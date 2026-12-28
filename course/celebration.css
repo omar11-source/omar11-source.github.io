@@ -1,0 +1,187 @@
+/* LISAN celebration screen: shown once a lesson is finished.
+   Same dark language as the rest of the course (deep teal ground, glass cards,
+   mint for progress, gold for the reward and for the one primary action).
+   It is a normal course stage, not an overlay: it renders through views[]. */
+
+.celebrate-page {
+  --cg-gold: #ffd170;
+  --cg-gold-deep: #f0b93f;
+  --cg-on-gold: #3a2904;
+  --cg-mint: #56edba;
+  --cg-glass: rgba(255, 255, 255, .06);
+  --cg-edge: rgba(255, 255, 255, .13);
+  --cg-text: #f2f7f5;
+  --cg-dim: rgba(242, 247, 245, .66);
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 22px 20px calc(26px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--cg-text);
+  background:
+    radial-gradient(74% 44% at 50% 2%, rgba(86, 237, 186, .20), transparent 66%),
+    linear-gradient(180deg, #0f4c4f 0%, #10514c 42%, #12463f 74%, #17483a 100%);
+  overflow: hidden;
+}
+
+/* ---------- headline ---------- */
+.celebrate-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--cg-mint);
+}
+.celebrate-title {
+  margin: 0;
+  font-size: clamp(28px, 8.6vw, 36px);
+  line-height: 1.16;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 6px 26px rgba(4, 26, 24, .55);
+}
+.celebrate-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cg-dim);
+}
+
+/* ---------- the mascot ---------- */
+.celebrate-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  margin: 2px 0 0;
+}
+.celebrate-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12% 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 209, 112, .34), rgba(255, 209, 112, 0) 68%);
+  filter: blur(2px);
+}
+.celebrate-mascot {
+  position: relative;
+  width: clamp(172px, 52vw, 232px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 18px 26px rgba(3, 24, 22, .45));
+  animation: celebrate-float 3.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes celebrate-float {
+  from { transform: translateY(6px) rotate(-1.5deg); }
+  to { transform: translateY(-14px) rotate(1.5deg); }
+}
+/* Two slow sparkles around the mascot: drawn in CSS so nothing extra loads. */
+.celebrate-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 24% 30%, rgba(255, 240, 200, .95) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 76% 26%, rgba(255, 209, 112, .9) 0 2.2px, transparent 3.2px),
+    radial-gradient(circle at 68% 74%, rgba(86, 237, 186, .9) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 30% 78%, rgba(255, 240, 200, .8) 0 1.4px, transparent 2.4px);
+  animation: celebrate-twinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes celebrate-twinkle {
+  from { opacity: .35; transform: scale(.98); }
+  to { opacity: 1; transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate-mascot { animation: none; }
+  .celebrate-stage::after { animation: none; opacity: .7; }
+}
+
+/* ---------- the three reward tiles ---------- */
+.celebrate-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.celebrate-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px 11px;
+  border-radius: 18px;
+  background: var(--cg-glass);
+  border: 1px solid var(--cg-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.celebrate-icon { display: block; line-height: 0; color: var(--cg-gold); }
+.celebrate-icon svg { width: 22px; height: 22px; }
+.celebrate-tile:nth-child(1) .celebrate-icon { color: #ff8f9c; }
+.celebrate-tile:nth-child(2) .celebrate-icon { color: var(--cg-mint); }
+.celebrate-value {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.celebrate-label {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--cg-dim);
+}
+
+/* ---------- streak line ---------- */
+.celebrate-streak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  align-self: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .12);
+  border: 1px solid rgba(255, 209, 112, .28);
+  color: #ffe3ad;
+  font-size: 13px;
+  font-weight: 600;
+}
+.celebrate-streak svg { width: 15px; height: 15px; color: var(--cg-gold); }
+
+/* ---------- actions ---------- */
+.celebrate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 6px;
+}
+#app .a1-page.celebrate-page button.celebrate-go {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 18px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--cg-on-gold);
+  background: linear-gradient(180deg, var(--cg-gold) 0%, var(--cg-gold-deep) 100%);
+  box-shadow: 0 10px 24px rgba(240, 185, 63, .26), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+#app .a1-page.celebrate-page button.celebrate-go:active { transform: translateY(1px); }
+#app .a1-page.celebrate-page button.celebrate-quiet {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cg-dim);
+  font-weight: 600;
+  font-size: 14px;
+  font-weight: 600;
+}
