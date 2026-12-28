@@ -7890,7 +7890,7 @@ function cgStore() {
       gems: typeof s.gems === "number" ? s.gems : 0,
       streak: s.streak && typeof s.streak.count === "number" ? s.streak : { count: 0, lastDay: null },
       lockedUntil: typeof s.lockedUntil === "number" ? s.lockedUntil : 0,
-      days: s.days && typeof s.days === "object" ? s.days : {},
+      days: s.days && typeof s.days === "object" && !Array.isArray(s.days) ? s.days : {},
       log: Array.isArray(s.log) ? s.log : [],
     };
   } catch (_) {
@@ -8073,6 +8073,14 @@ function homeUnitTotal(n) {
   } catch (_) {}
   return 0;
 }
+const safeText = (fn, fallback) => {
+  try {
+    const v = fn();
+    return v === undefined || v === null ? fallback : v;
+  } catch (_) {
+    return fallback;
+  }
+};
 function a1Home() {
   const ls = a1track(a1u)?.lessons || [],
     idx = ls.findIndex((l) => !a1lessonDone(l.id)),
@@ -8103,7 +8111,7 @@ function a1Home() {
   </div>
  </header>
  <article class="home-card home-unit-card">
-  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${a1UnitLabel(a1u)}`, `Прогресс в ${a1UnitLabel(a1u)}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
+  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${safeText(() => a1UnitLabel(a1u), t("هذه الوحدة", "этом модуле"))}`, `Прогресс в ${safeText(() => a1UnitLabel(a1u), "этом модуле")}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
   <ol class="home-steps">${circles}</ol>
   ${next
     ? `<div class="home-next">
@@ -8193,7 +8201,27 @@ function a1Celebrate() {
 </section>`;
 }
 
-function render({ move = false, focus } = {}) {
+/* Every screen goes through here. A screen that throws must never leave the
+   learner with an empty page: fall back to the level list, then to a message. */
+function render(opts = {}) {
+  try {
+    return renderInner(opts);
+  } catch (err) {
+    try {
+      console.error("LISAN render failed", err);
+    } catch (_) {}
+    if (stage !== "course-levels") {
+      stage = "course-levels";
+      try {
+        return renderInner(opts);
+      } catch (_) {}
+    }
+    try {
+      mount.innerHTML = `<main id="main"><section class="a1-page stack"><p class="note" dir="rtl">تعذّر عرض هذه الشاشة. أعد تحميل الصفحة.</p><p class="note muted" dir="ltr">Не удалось открыть экран. Перезагрузите страницу.</p></section></main>`;
+    } catch (_) {}
+  }
+}
+function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
@@ -8623,8 +8651,9 @@ window.addEventListener("message", (event) => {
   if (m.track !== target) return;
   const before = memory[target].size;
   for (const id of m.ids) if (validCourseId(id)) memory[target].add(id);
-  if (before !== memory[target].size || !mount.firstElementChild)
-    render({ move: !mount.firstElementChild });
+  const booting = !!mount.querySelector(".lisan-boot");
+  if (before !== memory[target].size || !mount.firstElementChild || booting)
+    render({ move: !mount.firstElementChild || booting });
 });
 b2Events();
 c1Events();
