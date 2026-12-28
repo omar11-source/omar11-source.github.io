@@ -4827,7 +4827,7 @@ function a2EnterExam(restart = false) {
       : {
           track: target,
           i: 0,
-          a: Array(18).fill(null),
+          a: Array(a2ExamQuestions().length).fill(null),
           writing: a2WriteBook(),
           spellResult: null,
           atWriting: false,
@@ -4847,14 +4847,48 @@ const a2Sect = () => [
   t("الاستماع", "Аудирование"),
   t("القراءة", "Чтение"),
   t("اللغة في موقف", "Лексика и грамматика"),
+  t("القواعد", "Грамматика"),
   t("الكتابة: الترجمة", "Письмо: перевод"),
 ];
+/* The A2 exam ends its questions on the grammar book: one item per A2 rule,
+   built from the rule itself so the section can never fall behind the rules. */
+function a2GrammarItems() {
+  return curriculum.grammar
+    .filter((r) => r.level === "A2")
+    .map((r) => {
+      const q = (r.tracks[target]?.qs || [])[0];
+      if (!q || !Array.isArray(q.options) || !Number.isInteger(q.correct)) return null;
+      if (!q.options[q.correct]) return null;
+      const both = { ar: q.prompt, ru: q.prompt };
+      return {
+        question: both,
+        choices: q.options.map((text, i) => ({ ar: text, ru: text, correct: i === q.correct })),
+      };
+    })
+    .filter(Boolean);
+}
+const a2ExamSectMax = () => {
+  const m = [0, 0, 0, 0];
+  a2ExamQuestions().forEach((q) => {
+    m[q.section]++;
+  });
+  return m;
+};
+const a2ExamSectTotal = (i) => (i === 4 ? 6 : a2ExamSectMax()[i]);
+const a2ExamTotalMax = () => a2ExamSectMax().reduce((a, b) => a + b, 0) + 6;
 function a2ExamQuestions() {
-  return a2.exam.items.flatMap((p) =>
+  const sections = [...a2.exam.items, { id: "grammar", body: {}, questions: a2GrammarItems() }];
+  return sections.flatMap((p) =>
     p.questions.map((q) => ({
       source: p.id,
       text: p.body,
-      section: p.id.startsWith("listen") ? 0 : p.id.startsWith("read") ? 1 : 2,
+      section: p.id.startsWith("listen")
+        ? 0
+        : p.id.startsWith("read")
+          ? 1
+          : p.id === "grammar"
+            ? 3
+            : 2,
       ...q,
     })),
   );
@@ -4895,7 +4929,7 @@ function a2ExamQ() {
     name = a2Sect()[q.section],
     key = ["listen", "read", "use"][q.section],
     opts = a2ExamOptions(q, i);
-  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ١٨`, `Вопрос ${i + 1} из 18`))}<div class="panel stack">${a2Prompt(key)}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}<h2>${targetText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === 17 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
+  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ${intl(a2ExamQuestions().length)}`, `Вопрос ${i + 1} из ${a2ExamQuestions().length}`))}<div class="panel stack">${q.section < 3 ? a2Prompt(key) : ""}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}<h2>${targetText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === a2ExamQuestions().length - 1 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
 }
 function a2ExamScores() {
   const qs = a2ExamQuestions();
@@ -4904,24 +4938,27 @@ function a2ExamScores() {
       if (a2ExamOptions(q, i)[a2Attempt.a[i]]?.correct) s[q.section]++;
       return s;
     },
-    [0, 0, 0],
+    [0, 0, 0, 0],
   );
 }
 const A2_PASS_TOTAL = 12,
   A2_PASS_SECTION = 3;
 const a2PassRule = () =>
   t(
-    `للنجاح: ${intl(A2_PASS_TOTAL)} من ٢٤ (نصف العلامة)، و${intl(A2_PASS_SECTION)} من ٦ على الأقل في كل قسم.`,
-    `Для сдачи нужно не менее ${A2_PASS_TOTAL} из 24 (половина) и не менее ${A2_PASS_SECTION} из 6 в каждом разделе.`,
+    `للنجاح: نصف العلامة الكاملة (${intl(a2ExamTotalMax())})، ونصف كل قسم على الأقل.`,
+    `Для сдачи нужна половина общего балла (${a2ExamTotalMax()}) и не менее половины в каждом разделе.`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 const a2MeetsRule = (scores) =>
   Array.isArray(scores) &&
-  scores.length === 4 &&
+  scores.length === 5 &&
   scores.every(
-    (n, i) => Number.isInteger(n * (i === 3 ? 2 : 1)) && n >= A2_PASS_SECTION && n <= 6,
+    (n, i) =>
+      Number.isInteger(n * (i === 4 ? 2 : 1)) &&
+      n >= Math.ceil(a2ExamSectTotal(i) / 2) &&
+      n <= a2ExamSectTotal(i),
   ) &&
-  a2Total(scores) >= A2_PASS_TOTAL;
+  a2Total(scores) >= Math.ceil(a2ExamTotalMax() / 2);
 const a2ExamSaved = () => a1state[target]?.examA2V1;
 const a2ExamPassed = () => {
   const x = a2ExamSaved();
@@ -4940,7 +4977,7 @@ function a2Grade() {
   if (
     !x ||
     x.track !== target ||
-    x.a.length !== 18 ||
+    x.a.length !== a2ExamQuestions().length ||
     !x.a.every((i) => Number.isInteger(i) && i >= 0 && i <= 2) ||
     x.spellResult?.length !== 6
   )
@@ -4955,15 +4992,15 @@ function a2Grade() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("القسم الرابع: الكتابة", "Четвёртый раздел: письмо"))}${x ? cgExamVerdict(x.passed, x.total / 24) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, 24)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, 6)}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
   if (!x) return;
   const out = [
     t("لسان: نتيجة اختبار A2", "ЯЗЫК: результат экзамена A2"),
-    ...x.scores.map((n, i) => `${a2Sect()[i]}: ${n} / 6`),
-    `${x.total} / 24`,
+    ...x.scores.map((n, i) => `${a2Sect()[i]}: ${n} / ${a2ExamSectTotal(i)}`),
+    `${x.total} / ${a2ExamTotalMax()}`,
     x.passed ? t("اجتياز", "Сдан") : t("لم يجتز", "Не сдан"),
   ].join("\n");
   const url = URL.createObjectURL(new Blob([out], { type: "text/plain;charset=utf-8" }));
@@ -5046,7 +5083,7 @@ function a2Assessment(action) {
     a2Attempt &&
     a2Attempt.a[a2Attempt.i] != null
   ) {
-    if (a2Attempt.i === 17) {
+    if (a2Attempt.i === a2ExamQuestions().length - 1) {
       if (a2Attempt.a.includes(null)) return;
       a2Attempt.atWriting = true;
       stage = "a2-exam-open";
