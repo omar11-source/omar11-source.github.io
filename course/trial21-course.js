@@ -8201,11 +8201,33 @@ function a1Celebrate() {
 </section>`;
 }
 
+/* The clips are separate files, so a tap used to wait for a download. Warm the
+   ones on the current screen as soon as it renders; each is fetched once per
+   session and the service worker keeps it for offline use. */
+const warmedClips = new Set();
+function warmClips() {
+  let budget = 12;
+  for (const b of mount.querySelectorAll('button[data-action="a1play"]')) {
+    if (budget-- <= 0) break;
+    const asset = a1.audio[b.dataset.id];
+    const src = asset && (asset.data || u2.audio[asset.ref]?.data);
+    if (!src || warmedClips.has(src)) continue;
+    warmedClips.add(src);
+    const a = new Audio();
+    a.preload = "auto";
+    a.src = src;
+  }
+}
+
 /* Every screen goes through here. A screen that throws must never leave the
    learner with an empty page: fall back to the level list, then to a message. */
 function render(opts = {}) {
   try {
-    return renderInner(opts);
+    const out = renderInner(opts);
+    try {
+      warmClips();
+    } catch (_) {}
+    return out;
   } catch (err) {
     try {
       console.error("LISAN render failed", err);

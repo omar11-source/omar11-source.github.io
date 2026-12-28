@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#0b3d47}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+<body><iframe id="f" src="course/a1.html"></iframe>
+<script>
+const f = document.getElementById('f');
+window.addEventListener('message', (e) => {
+  if (e.source !== f.contentWindow) return;
+  let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+  if (m.type === 'ready') f.contentWindow.postMessage(JSON.stringify({course:1, track:'ar', ids:[]}), '*');
+});
+</script></body></html>
