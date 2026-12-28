@@ -8078,6 +8078,28 @@ function cgPerfectMoment() {
   cgBurst();
 }
 const cgPlayed = {};
+/* Every sound keeps its own element, loaded once. A single element that changed
+   its src for every sound paid the fetch and the decode on the first note, which
+   is why a cheer used to land a beat after the burst it belongs to. */
+const cgAudio = new Map();
+function cgElement(src) {
+  let el = cgAudio.get(src);
+  if (el) return el;
+  el = document.createElement("audio");
+  el.preload = "auto";
+  el.setAttribute("playsinline", "");
+  el.src = src;
+  cgAudio.set(src, el);
+  return el;
+}
+function cgWarm() {
+  for (const src of [CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg", "wrong-answer.ogg"]) {
+    try {
+      const el = cgElement(src);
+      if (el.readyState === 0) el.load();
+    } catch (_) {}
+  }
+}
 /* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
 function cgPlay(src) {
   try {
@@ -8086,20 +8108,17 @@ function cgPlay(src) {
        gets a much shorter guard than the celebrations. */
     if (Date.now() - (cgPlayed[src] || 0) < (src === "wrong-answer.ogg" ? 700 : 3000)) return;
     cgPlayed[src] = Date.now();
-    let el = document.getElementById("lisan-sound");
-    if (!el) {
-      el = document.createElement("audio");
-      el.id = "lisan-sound";
-      el.preload = "auto";
-      el.setAttribute("playsinline", "");
-      document.body.appendChild(el);
-    }
-    if (!el.src.endsWith(src)) el.src = src;
+    const el = cgElement(src);
     el.currentTime = 0;
     const played = el.play();
     if (played && played.catch) played.catch(() => {});
   } catch (_) {}
 }
+cgWarm();
+/* iOS only starts audio after a gesture, so the first tap of a session warms
+   the same elements again: by the time an answer is checked, they are decoded. */
+document.addEventListener("pointerdown", cgWarm, { once: true, passive: true });
+document.addEventListener("touchstart", cgWarm, { once: true, passive: true });
 const cgCheer = () => cgPlay(CHEER_SRC);
 const cgFanfare = () => cgPlay("cheer-fanfare.ogg");
 /* The streak line has to read naturally in both languages, so the plural is picked
