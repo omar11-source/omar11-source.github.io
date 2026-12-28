@@ -3109,6 +3109,8 @@ Object.assign(a1.audio, {
     "kind": "generated",
   },
 });
+/* The reason card is per question: it closes when the learner moves on. */
+let a1WhyOpen = false;
 let a1u = 4,
   a1l = 0,
   a1card = 0,
@@ -5720,6 +5722,7 @@ function a1task() {
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
  ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : answer ? t("هذه هي الإجابة الصحيحة. سيظهر السؤال مرة أخرى في المراجعة.", "Вот ответ. Задание вернётся в повторении.") : t("قرّبت. جرّب مرة ثانية.", "Почти. Попробуйте ещё раз.")}</b>${answer ? `<p>${q.type === "listen" ? e(q.correct) : targetText(q.correct)}</p>` : ""}</div></div>` : ""}
+ ${a1r.feedback && q.why ? `<div class="a1-why">${button(t("ليش؟", "Почему?"), "a1why", "outline", `aria-expanded="${a1WhyOpen ? "true" : "false"}"`)}${a1WhyOpen ? `<div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${e(q.why)}</p></div>` : ""}</div>` : ""}
  ${answer ? button(t("تابع", "Далее"), "a1advance") : button(t("تحقّق", "Проверить"), "a1check", "primary", (order ? a1r.order.length !== q.options.length : a1r.select === null) ? "disabled" : "")}${order && !answer && a1r.order.length ? button(t("امسح ترتيب الكلمات", "Очистить порядок"), "a1clear", "text") : ""}</section>`;
 }
 function a1writing() {
@@ -6370,6 +6373,12 @@ function a1Act(action, b) {
     return;
   }
   a1stop();
+  if (action === "a1why") {
+    a1WhyOpen = !a1WhyOpen;
+    render({ move: false });
+    mount.querySelector(".a1-why-card")?.scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (action.startsWith("a1gram-")) {
     gramAction(action);
     return;
@@ -6500,6 +6509,7 @@ function a1Act(action, b) {
       a1r.order = [];
       a1r.attempt = 0;
       a1r.feedback = null;
+      a1WhyOpen = false;
     } else if (a1r.mode === "lesson") {
       stage = "a1-write";
     } else if (a1r.mode === "test" && a1r.score / a1r.list.length >= 0.8) {
