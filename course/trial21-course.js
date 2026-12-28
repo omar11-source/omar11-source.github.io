@@ -3229,6 +3229,10 @@ const officialIcons = {
   "review": '<path d="M4 10a8 8 0 1 1 1 7m-1-7V5m0 5h5m0 2 2 2 4-4"/>',
   "progress": '<path d="M4 19V5m0 14h16M8 15l4-5 3 2 5-7"/><path d="M16 5h4v4"/>',
   "account": '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>',
+  "home": '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+  "lessons": '<path d="M4 5h9a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-2a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h2z"/>',
+  "practice": '<path d="M4 10a8 8 0 1 1 1 7m-1-7V5m0 5h5m0 2 2 2 4-4"/>',
+  "me": '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>',
   "alphabet": '<path d="M3 18l5-12 5 12M5 14h6m10-1a3 3 0 1 0 0 4m0-5v6"/>',
   "book":
     '<path d="M12 6v15M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 2-3-3-6-3-9-2zM6 9h2m-2 4h2m8-4h2m-2 4h2"/>',
@@ -3263,12 +3267,12 @@ const officialAction = (label, act, icon, kind = "outline", disabled = false) =>
   `<button type="button" class="${kind} official-action" data-action="${act}"${disabled ? " disabled" : ""}>${officialIcon(icon)}<span>${e(label)}</span></button>`;
 function officialNav() {
   const current =
-    stage === "a1-reviewhub" ? "review" : stage === "a1-progress" ? "progress" : "route";
+    stage === "a1-home" ? "home" : stage === "a1-reviewhub" ? "practice" : stage === "a1-progress" ? "me" : "lessons";
   return `<nav class="official-nav" aria-label="${t("التنقّل", "Навигация")}">${[
-    ["route", "map", t("المسار", "Маршрут")],
-    ["review", "reviewhub", t("المراجعة", "Повторение")],
-    ["progress", "progress", t("التقدّم", "Прогресс")],
-    ["account", "account", t("الحساب", "Профиль")],
+    ["home", "a1home", t("الرئيسية", "Главная")],
+    ["lessons", "a1map", t("الدروس", "Уроки")],
+    ["practice", "a1reviewhub", t("التمارين", "Задания")],
+    ["me", "a1progress", t("ملفي", "Профиль")],
   ]
     .map(
       ([i, a, s]) =>
@@ -6514,6 +6518,8 @@ function a1Act(action, b) {
     a1save();
     buzz("complete");
     stage = "a1-result";
+  } else if (action === "a1home") {
+    stage = "a1-home";
   } else if (action.startsWith("a1card-")) {
     const total = lessonSamples(a1lesson() || { items: [] }).length;
     if (action === "a1card-know" || action === "a1card-practice") {
@@ -7723,6 +7729,7 @@ const views = {
   "a1-result": a1Result,
   "a1-celebrate": a1Celebrate,
   "a1-cards": a1Cards,
+  "a1-home": a1Home,
   "a1-credits": a1Credits,
   pick: choose,
   gate,
@@ -7799,6 +7806,7 @@ function courseUpTarget() {
       return "a1-exam-home";
     case "a1-celebrate":
     case "a1-cards":
+    case "a1-home":
     case "a1-task":
     case "a1-result":
       return a1r?.mode === "due" ? a1r.returnTo : "a1-unit";
@@ -7902,7 +7910,7 @@ function cgAward() {
   const today = s.days[day] || { answers: 0, correct: 0 };
   today.lessons = (today.lessons || 0) + 1;
   s.days[day] = today;
-  s.gems += 10;
+  s.gems += cgPerfect() ? 15 : 10;
   s.log = [...s.log, { at: Date.now(), kind: "lesson" }].slice(-200);
   try {
     localStorage.setItem("lisan.game.v1", JSON.stringify(s));
@@ -7911,9 +7919,92 @@ function cgAward() {
 }
 /* The cheer plays on the tap that opens this screen, so no browser blocks it.
    The sound preference is one switch the learner owns ("lisan.sound" = "off"). */
+/* ---------- the perfect-run burst ----------
+   A round solved with no mistakes at all ends in a full-screen burst: confetti
+   thrown from the middle of the screen, the cheer playing with it. Drawn on one
+   canvas that removes itself when the last piece lands, so nothing keeps running
+   in the background. */
+function cgPerfect() {
+  const r = a1r;
+  return !!(r && Array.isArray(r.list) && r.list.length >= 5 && r.score === r.list.length);
+}
+let cgBurstAt = 0;
+function cgBurst(freeze) {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.createElement("canvas");
+  canvas.className = "cg-burst";
+  canvas.setAttribute("aria-hidden", "true");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = window.innerWidth,
+    h = window.innerHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const colors = ["#56edba", "#9df6d5", "#ffd170", "#ff8f9c", "#ffffff", "#2ec7a0"];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pieces = Array.from({ length: reduced ? 40 : 150 }, () => {
+    const angle = rnd(-Math.PI * 0.92, -Math.PI * 0.08),
+      speed = rnd(320, 900);
+    return {
+      x: w / 2 + rnd(-30, 30),
+      y: h * 0.46 + rnd(-20, 20),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      w: rnd(5, 11),
+      h: rnd(7, 15),
+      rot: rnd(0, Math.PI),
+      spin: rnd(-9, 9),
+      color: colors[Math.floor(Math.random() * colors.length)],
+    };
+  });
+  const LIFE = reduced ? 0.9 : 1.9;
+  const draw = (t) => {
+    ctx.clearRect(0, 0, w, h);
+    const drag = Math.pow(0.12, 1 / 60);
+    for (const p of pieces) {
+      const x = p.x + (p.vx / 1.9) * (1 - Math.exp(-1.9 * t));
+      const y = p.y + (p.vy / 1.9) * (1 - Math.exp(-1.9 * t)) + 0.5 * 620 * t * t;
+      const a = Math.max(0, 1 - Math.max(0, t - LIFE * 0.55) / (LIFE * 0.45));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(x, y);
+      ctx.rotate(p.rot + p.spin * t);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    void drag;
+  };
+  if (typeof freeze === "number") {
+    draw(freeze);
+    setTimeout(() => canvas.remove(), 4000);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = (now - start) / 1000;
+    draw(t);
+    if (t < LIFE) requestAnimationFrame(step);
+    else canvas.remove();
+  };
+  requestAnimationFrame(step);
+}
+function cgPerfectMoment() {
+  if (Date.now() - cgBurstAt < 5000) return;
+  cgBurstAt = Date.now();
+  cgCheer();
+  cgBurst();
+}
+let cgCheerAt = 0;
 function cgCheer() {
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
+    if (Date.now() - cgCheerAt < 3000) return;
+    cgCheerAt = Date.now();
     let el = document.getElementById("lisan-cheer");
     if (!el) {
       el = document.createElement("audio");
@@ -7948,6 +8039,64 @@ function cgStreak(n) {
    words of the lesson as chips to jump between, and an example from the dialogue
    when the word appears in one. «بعرفها» moves on, «بدي أتمرّن» moves on as well -
    the practice that follows already covers every word of the lesson. */
+/* ---------- the greeting home ----------
+   The first screen of the app: a greeting, the lesson to continue, today's
+   challenge, then the units of the current level. The four tabs under it are
+   the app's real navigation, so every one of them is a stage of its own. */
+function a1Home() {
+  const ls = a1track(a1u)?.lessons || [],
+    idx = ls.findIndex((l) => !a1lessonDone(l.id)),
+    next = idx >= 0 ? ls[idx] : null,
+    units = a1.units || [],
+    done = ls.filter((l) => a1lessonDone(l.id)).length,
+    s = cgStore(),
+    pct = ls.length ? Math.round((100 * done) / ls.length) : 0;
+  return `<section class="a1-page home-page stack">
+ <header class="home-greet">
+  <div class="home-greet-text">
+   <p class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</p>
+   <h1 class="home-line">${t("جاهز لدرس جديد؟", "Готовы к новому уроку?")}</h1>
+  </div>
+  <img class="home-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async">
+ </header>
+ ${next
+   ? `<article class="home-card home-continue">
+   <div class="home-card-top"><span class="home-tag">${t("أكمل من حيث توقّفت", "Продолжить")}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)}</bdi></div>
+   <h2 class="home-card-title">${e(next.title)}</h2>
+   <p class="home-card-sub">${a1UnitLabel(a1u)} · ${t(`الدرس ${lessonNum(next.id)}`, `урок ${lessonNum(next.id)}`)}</p>
+   <div class="home-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+   ${button(t("تابع الدرس", "Продолжить урок"), `a1lesson-${idx}`, "home-go")}
+  </article>`
+   : `<article class="home-card home-continue"><h2 class="home-card-title">${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</h2><p class="home-card-sub">${t("راجع ما تعلّمته أو انتقل إلى المستوى التالي.", "Повторите пройденное или перейдите на следующий уровень.")}</p>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</article>`}
+ <article class="home-card home-challenge">
+  <div class="home-card-top"><span class="home-tag">${t("تحدّي اليوم", "Задание дня")}</span><span class="home-streak">${CG_FLAME}${cgNum(s.streak.count)}</span></div>
+  <p class="home-card-sub">${t("تمرين قصير على ما تعرفه، يحفظ السلسلة.", "Короткая тренировка, чтобы не потерять серию.")}</p>
+  ${button(t("ابدأ التحدّي", "Начать"), "a1reviewhub", "home-quiet")}
+ </article>
+ <div class="home-units-head"><h2>${t("الوحدات", "Модули")}</h2><span>${a1UnitLabel(a1u)}</span></div>
+ <div class="home-units">${units
+   .map((u, i) => {
+     const n = i + 1,
+       total = a1track(n)?.lessons.length || 0;
+     let finished = 0;
+     try {
+       finished = a1DoneCount(n);
+     } catch (_) {}
+     const state = finished && total && finished >= total ? "done" : n === a1u ? "now" : "next";
+     let title = "";
+     try {
+       title = a1Title(n);
+     } catch (_) {
+       try {
+         title = a1UnitLabel(n);
+       } catch (_) {}
+     }
+     return `<button type="button" class="home-unit ${state}" data-action="a1unit-${n}"><bdi class="home-unit-n">${cgNum(n)}</bdi><span class="home-unit-t">${e(title)}</span><small>${cgNum(finished)} / ${cgNum(total)}</small></button>`;
+   })
+   .join("")}</div>
+</section>`;
+}
+
 function a1Cards() {
   const l = a1lesson() || { id: 0, title: "", items: [], dialogue: [] },
     samples = lessonSamples(l),
@@ -7991,6 +8140,7 @@ function a1Celebrate() {
  <p class="celebrate-kicker">${t("أحسنت!", "Отлично!")}</p>
  <h1 class="celebrate-title">${t("خلصت الدرس!", "Урок пройден!")}</h1>
  <p class="celebrate-sub">${e(l.title)}${total ? ` · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi> ${t("من أول محاولة", "с первой попытки")}` : ""}</p>
+ ${cgPerfect() ? `<p class="celebrate-perfect">${t("ولا غلطة!", "Ни одной ошибки!")}</p>` : ""}
  <div class="celebrate-stage"><img class="celebrate-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"></div>
  <div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, s.gems, t("جواهر", "Кристаллы"))}${tile(CG_STAR, score * 10, t("نقاط", "Очки"))}</div>
  <p class="celebrate-streak">${CG_FLAME}${cgStreak(s.streak.count)}</p>
@@ -7999,6 +8149,7 @@ function a1Celebrate() {
 }
 
 function render({ move = false, focus } = {}) {
+  if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";
   else if (stage.startsWith("c2-")) document.documentElement.dataset.courseLevel = "C2";
@@ -8015,6 +8166,7 @@ function render({ move = false, focus } = {}) {
     "a2-progress",
     "a2-vocab",
     "a1-map",
+    "a1-home",
     "a1-progress",
     "a1-reviewhub",
     "a1-unit",

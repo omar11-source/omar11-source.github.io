@@ -185,3 +185,24 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* the badge a lesson with no mistakes earns */
+.celebrate-perfect {
+  align-self: center;
+  margin: 2px 0 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .16);
+  border: 1px solid rgba(255, 209, 112, .38);
+  color: #ffe3ad;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* the burst canvas: on top of everything, never in the way of a tap */
+.cg-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}

@@ -1,0 +1,118 @@
+/* LISAN greeting home: the first screen, and the four tabs that are the app's
+   real navigation. Same dark language as the rest of the course. */
+
+#app .a1-page.home-page,
+#app .a1-page.home-page.stack { gap: 12px; min-height: 0; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* greeting */
+.home-greet { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.home-hello { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: #56edba; }
+.home-line { margin: 4px 0 0; font-size: clamp(21px, 6.4vw, 26px); font-weight: 800; line-height: 1.25; color: #fff; }
+.home-mascot {
+  width: clamp(64px, 18vw, 86px);
+  height: auto;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 10px 18px rgba(3, 24, 22, .4));
+}
+
+/* cards */
+#app .a1-page.home-page .home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.home-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.home-tag { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: #56edba; }
+.home-figure { font-size: 12px; font-weight: 700; color: rgba(242, 247, 245, .55); }
+.home-card-title { margin: 0; font-size: 17.5px; font-weight: 800; line-height: 1.3; color: #fff; }
+.home-card-sub { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(242, 247, 245, .62); }
+.home-streak { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: #ffd170; }
+.home-streak svg { width: 13px; height: 13px; }
+.home-meter { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.home-meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #56edba, #9df6d5); }
+
+/* the buttons on the cards */
+#app .a1-page.home-page .home-card .home-go {
+  min-height: 46px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #ffd170, #f0b93f);
+  color: #3a2904;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(240, 185, 63, .22);
+}
+#app .a1-page.home-page .home-card .home-quiet {
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+  color: #eef5f3;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* units */
+.home-units-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px; }
+.home-units-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #fff; }
+.home-units-head span { font-size: 11.5px; color: rgba(242, 247, 245, .5); }
+.home-units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#app .a1-page.home-page .home-units button.home-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .045);
+  color: #eef5f3;
+  text-align: start;
+}
+#app .a1-page.home-page .home-units button.home-unit.now {
+  border-color: rgba(86, 237, 186, .5);
+  background: rgba(86, 237, 186, .12);
+}
+#app .a1-page.home-page .home-units button.home-unit.done { border-color: rgba(86, 237, 186, .28); }
+.home-unit-n { font-size: 11.5px; font-weight: 800; color: #56edba; }
+.home-unit-t { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #fff; }
+#app .a1-page.home-page .home-units button.home-unit small { font-size: 11px; color: rgba(242, 247, 245, .55); }
+
+/* the four tabs */
+#app .a1-page.home-page ~ .official-nav,
+#app .official-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(9, 45, 50, .92);
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  backdrop-filter: blur(14px);
+}
+#app .official-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: rgba(242, 247, 245, .55);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#app .official-nav button.on { color: #56edba; background: rgba(86, 237, 186, .1); }
+#app .official-nav button b { font-weight: 700; }
+#app .official-nav svg { width: 20px; height: 20px; }
