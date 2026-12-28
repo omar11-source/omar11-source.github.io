@@ -5,7 +5,7 @@
    are cached the first time they are used. Range requests are passed straight
    through so audio seeking keeps working. */
 
-const VERSION = 'lisan-pwa-20261228215844';
+const VERSION = 'lisan-pwa-20261228220425';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
