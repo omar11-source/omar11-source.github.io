@@ -49057,22 +49057,22 @@
         t3 = t2;
         t2 = t0;
       }
-      changePath = A.TextButton$icon(B.Icon_Xvt, A.Text$(t2, _null, _null, _null, _null, _null, _null, _null), t1);
-      t1 = A.BoxDecoration$(_null, A.BorderRadius$circular(30), _null, B.Color_pGA, _null, _null, B.BoxShape_0);
-      pathBadge = A.Container$(_null, A.Text$(t3 === "ru" ? "\u0645\u0633\u0627\u0631 \u062a\u0639\u0644\u0651\u0645 \u0627\u0644\u0631\u0648\u0633\u064a\u0629" : "\u041a\u0443\u0440\u0441 \u0430\u0440\u0430\u0431\u0441\u043a\u043e\u0433\u043e \u044f\u0437\u044b\u043a\u0430", 1, B.TextOverflow_2, _null, false, B.TextStyle_9y6, _null, _null), B.Clip_0, _null, t1, _null, _null, _null, B.EdgeInsets_11_4_11_4, _null, _null, _null);
+      changePath = A.IconButton$(B.Color_Vsc, _null, B.Icon_lpJ, _null, _null, t1, _null, _null, t2, B.VisualDensity_m2_m2);
+      t2 = A.BoxDecoration$(_null, A.BorderRadius$circular(30), _null, B.Color_pGA, _null, _null, B.BoxShape_0);
+      pathBadge = A.Container$(_null, A.Text$(t3 === "ru" ? "\u0645\u0633\u0627\u0631 \u062a\u0639\u0644\u0651\u0645 \u0627\u0644\u0631\u0648\u0633\u064a\u0629" : "\u041a\u0443\u0440\u0441 \u0430\u0440\u0430\u0431\u0441\u043a\u043e\u0433\u043e \u044f\u0437\u044b\u043a\u0430", 1, B.TextOverflow_2, _null, false, B.TextStyle_9y6, _null, _null), B.Clip_0, _null, t2, _null, _null, _null, B.EdgeInsets_11_4_11_4, _null, _null, _null);
       t1 = A.BorderRadius$circular(23);
       return A.ClipRRect$(t1, A.DecoratedBox$(new A.Padding(B.EdgeInsets_12_8_12_16, A.Column$(A._setArrayType([new A.Builder(new A._SignInCard_signInCard_closure0(changePath, pathBadge), _null), B.SizedBox_null_9_null_null, A.ConstrainedBox$(new A.Padding(B.EdgeInsets_4_12_4_4, A.Column$(_this.emailStep ? A._SignInCard__emailStep(_this, ready, notice) : A._SignInCard__wayIn(_this, ready, notice), B.CrossAxisAlignment_3, B.MainAxisAlignment_0, B.MainAxisSize_1), _null), B.BoxConstraints_i3q)], type$.JSArray_Widget), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1), _null), B.BoxDecoration_KcJ, B.DecorationPosition_0));
     },
     _SignInCard__cardStyle(_this) {
       var _null = null;
-      return A.OutlinedButton_styleFrom(_null, _null, B.Color_UYY, _null, _null, _null, _null, _null, _null, B.Color_26x, _null, B.Size_4Oe, B.EdgeInsets_16_0_16_0, _null, new A.RoundedRectangleBorder(A.BorderRadius$circular(22), B.BorderSide_Ah5), B.BorderSide_uCu, _null, _null, _null, _null);
+      return A.OutlinedButton_styleFrom(_null, _null, B.Color_UYY, _null, _null, _null, _null, _null, _null, B.Color_26x, _null, B.Size_Qzh, B.EdgeInsets_16_0_16_0, _null, new A.RoundedRectangleBorder(A.BorderRadius$circular(22), B.BorderSide_Ah5), B.BorderSide_uCu, _null, _null, _null, _null);
     },
     _SignInCard__wayIn(_this, ready, notice) {
-      var t2, t3, t4, t5, t6, t7, t8, t9, t10, _null = null,
+      var t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, _null = null,
         t1 = _this.get$context();
       A.debugCheckHasMediaQuery(t1);
       t2 = type$.MediaQuery;
-      t1 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, t2).data.size._dy * 0.12, _null);
+      t1 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, t2).data.size._dy * 0.08, _null);
       t3 = A.Center$(A.Image$asset("assets/brand/open-book.png", true, 88, 88), _null, _null);
       t4 = _this.___LisanState_target_A;
       t4 === $ && A.throwLateFieldNI("target");
@@ -49081,23 +49081,26 @@
       t5 = A.Text$(t5, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_gJc, _null, _null, _null, _null, _null, t4 ? "LISANArabic" : "LISANSans", _null, _null, 29, _null, _null, B.FontWeight_800, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
       t6 = _this.get$context();
       A.debugCheckHasMediaQuery(t6);
-      t2 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t6, B._MediaQueryAspect_0, t2).data.size._dy * 0.27, _null);
+      t6 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t6, B._MediaQueryAspect_0, t2).data.size._dy * 0.12, _null);
       t4 = ready ? new A._SignInCard__wayIn_closure(_this) : _null;
-      t6 = A.Image$asset("assets/brand/google.png", true, 20, 20);
-      t4 = A.OutlinedButton$icon(t6, B.ValueKey_Jqn, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 Google" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Google", _null, _null, _null, _null, _null, _null, _null), t4, A._SignInCard__cardStyle(_this));
-      t6 = type$.JSArray_Widget;
-      t7 = A.Row$(A._setArrayType([B.Expanded_9OD, new A.Padding(B.EdgeInsets_10_0_10_0, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0648" : "\u0438\u043b\u0438", _null, _null, _null, _null, B.TextStyle_0Ip, _null, _null), _null), B.Expanded_9OD], t6), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0);
-      t8 = ready ? new A._SignInCard__wayIn_closure0(_this) : _null;
-      t9 = A.Image$asset("assets/brand/telegram.png", true, 20, 20);
-      t8 = A.OutlinedButton$icon(t9, B.ValueKey_lzD, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Telegram", _null, _null, _null, _null, _null, _null, _null), t8, A._SignInCard__cardStyle(_this));
-      t9 = _this.authBusy ? _null : new A._SignInCard__wayIn_closure1(_this);
-      t10 = A._SignInCard__cardStyle(_this);
-      t1 = A._setArrayType([t1, t3, t5, t2, t4, new A.Padding(B.EdgeInsets_0_11_0_11, t7, _null), t8, B.SizedBox_null_10_null_null, A.OutlinedButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648 \u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628" : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_u7R, t9, t10)], t6);
+      t7 = A.Image$asset("assets/brand/google.png", true, 20, 20);
+      t4 = A.OutlinedButton$icon(t7, B.ValueKey_Jqn, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 Google" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Google", _null, _null, _null, _null, _null, _null, _null), t4, A._SignInCard__cardStyle(_this));
+      t7 = type$.JSArray_Widget;
+      t8 = A.Row$(A._setArrayType([B.Expanded_9OD, new A.Padding(B.EdgeInsets_10_0_10_0, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0648" : "\u0438\u043b\u0438", _null, _null, _null, _null, B.TextStyle_0Ip, _null, _null), _null), B.Expanded_9OD], t7), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0);
+      t9 = ready ? new A._SignInCard__wayIn_closure0(_this) : _null;
+      t10 = A.Image$asset("assets/brand/telegram.png", true, 20, 20);
+      t9 = A.OutlinedButton$icon(t10, B.ValueKey_lzD, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Telegram", _null, _null, _null, _null, _null, _null, _null), t9, A._SignInCard__cardStyle(_this));
+      t10 = _this.authBusy ? _null : new A._SignInCard__wayIn_closure1(_this);
+      t11 = A._SignInCard__cardStyle(_this);
+      t1 = A._setArrayType([t1, t3, t5, t6, t4, new A.Padding(B.EdgeInsets_0_9_0_9, t8, _null), t9, B.SizedBox_null_10_null_null, A.OutlinedButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648 \u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628" : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_u7R, t10, t11)], t7);
       if (notice != null)
         t1.push(new A.Padding(B.EdgeInsets_0_9_0_0, A.Semantics$(_null, _null, _null, A.Text$(notice, _null, _null, _null, _null, B.TextStyle_jOQ, _null, _null), false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null), _null));
-      t1.push(B.SizedBox_null_6_null_null);
-      t2 = _this.authBusy ? _null : _this.get$guest();
-      t1.push(A.Center$(A.TextButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u062e\u0637\u064a" : "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_guest, t2, _null), _null, _null));
+      t1.push(B.SizedBox_null_2_null_null);
+      t3 = _this.authBusy ? _null : _this.get$guest();
+      t1.push(A.Center$(A.TextButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u062e\u0637\u064a" : "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_guest, t3, _null), _null, _null));
+      t3 = _this.get$context();
+      A.debugCheckHasMediaQuery(t3);
+      t1.push(A.SizedBox$(_null, A.InheritedModel_inheritFrom(t3, B._MediaQueryAspect_0, t2).data.size._dy * 0.08, _null));
       return t1;
     },
     _SignInCard__emailStep(_this, ready, notice) {
@@ -53305,8 +53308,8 @@
     _MaterialLocalizationsDelegate_load_closure: function _MaterialLocalizationsDelegate_load_closure(t0) {
       this.locale = t0;
     },
-    IconButton$(color, constraints, icon, iconSize, key, onPressed, padding, style, tooltip) {
-      return new A.IconButton(iconSize, padding, icon, color, onPressed, tooltip, constraints, style, key);
+    IconButton$(color, constraints, icon, iconSize, key, onPressed, padding, style, tooltip, visualDensity) {
+      return new A.IconButton(iconSize, visualDensity, padding, icon, color, onPressed, tooltip, constraints, style, key);
     },
     IconButton_styleFrom(alignment, backgroundColor, disabledForegroundColor, disabledMouseCursor, enableFeedback, enabledMouseCursor, focusColor, foregroundColor, highlightColor, hoverColor, iconSize, maximumSize, minimumSize, padding, side, tapTargetSize, visualDensity) {
       var t1, t2, t3, overlayColorProp, t4, t5, t6, t7, _null = null;
@@ -53701,17 +53704,18 @@
       this.index = t0;
       this._name = t1;
     },
-    IconButton: function IconButton(t0, t1, t2, t3, t4, t5, t6, t7, t8) {
+    IconButton: function IconButton(t0, t1, t2, t3, t4, t5, t6, t7, t8, t9) {
       var _ = this;
       _.iconSize = t0;
-      _.padding = t1;
-      _.icon = t2;
-      _.color = t3;
-      _.onPressed = t4;
-      _.tooltip = t5;
-      _.constraints = t6;
-      _.style = t7;
-      _.key = t8;
+      _.visualDensity = t1;
+      _.padding = t2;
+      _.icon = t3;
+      _.color = t4;
+      _.onPressed = t5;
+      _.tooltip = t6;
+      _.constraints = t7;
+      _.style = t8;
+      _.key = t9;
     },
     _SelectableIconButton: function _SelectableIconButton(t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12) {
       var _ = this;
@@ -57797,10 +57801,6 @@
     TextButton$(child, key, onPressed, style) {
       var _null = null;
       return new A.TextButton(false, onPressed, _null, _null, _null, style, _null, _null, false, _null, _null, true, _null, child, key);
-    },
-    TextButton$icon(icon, label, onPressed) {
-      var _null = null;
-      return new A.TextButton(true, onPressed, _null, _null, _null, _null, B.Clip_0, _null, false, _null, _null, true, _null, new A._TextButtonWithIconChild(label, icon, _null, _null, _null), _null);
     },
     TextButton_styleFrom(alignment, animationDuration, backgroundColor, disabledBackgroundColor, disabledForegroundColor, disabledMouseCursor, elevation, enableFeedback, enabledMouseCursor, foregroundColor, maximumSize, minimumSize, padding, shadowColor, shape, side, splashFactory, tapTargetSize, textStyle, visualDensity) {
       var t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, _null = null;
@@ -204276,7 +204276,7 @@
         t2 = _this.___LisanState_target_A;
         t2 === $ && A.throwLateFieldNI(_s6_);
         t2 = t2 === "ru" ? "\u0627\u0631\u062c\u0639" : "\u041d\u0430\u0437\u0430\u0434";
-        t1.push(A.IconButton$(B.Color_mA0, _null, B.Icon_G80, _null, B.ValueKey_Res, _this.get$back(), _null, _null, t2));
+        t1.push(A.IconButton$(B.Color_mA0, _null, B.Icon_G80, _null, B.ValueKey_Res, _this.get$back(), _null, _null, t2, _null));
       } else
         t1.push(B.SizedBox_13_null_null_null);
       t1.push(B.SizedBox_4_null_null_null);
@@ -204305,7 +204305,7 @@
         t2 = _this.___LisanState_target_A;
         t2 === $ && A.throwLateFieldNI(_s6_);
         t2 = t2 === "ru" ? "\u0627\u0644\u062d\u0633\u0627\u0628 \u0648\u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629" : "\u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0438 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f";
-        t1.push(A.IconButton$(B.Color_mA0, _null, B.Icon_YS9, _null, B.ValueKey_A21, new A._LisanState_top_closure(_this), _null, _null, t2));
+        t1.push(A.IconButton$(B.Color_mA0, _null, B.Icon_YS9, _null, B.ValueKey_A21, new A._LisanState_top_closure(_this), _null, _null, t2, _null));
       }
       if (_this.get$signedIn() && _this.___LisanState_screen_A !== B.Screen_0) {
         t2 = _this.___LisanState_haptics_A;
@@ -204319,7 +204319,7 @@
           t3 === $ && A.throwLateFieldNI(_s6_);
           t3 = t3 === "ru" ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0627\u0647\u062a\u0632\u0627\u0632" : "\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0432\u0438\u0431\u0440\u0430\u0446\u0438\u044e";
         }
-        t1.push(A.IconButton$(B.Color_mA0, _null, A.Icon$(t2 ? B.IconData_59040_MaterialIcons_false : B.IconData_58349_MaterialIcons_false, _null, _null), _null, _null, new A._LisanState_top_closure0(_this), _null, _null, t3));
+        t1.push(A.IconButton$(B.Color_mA0, _null, A.Icon$(t2 ? B.IconData_59040_MaterialIcons_false : B.IconData_58349_MaterialIcons_false, _null, _null), _null, _null, new A._LisanState_top_closure0(_this), _null, _null, t3, _null));
       } else
         t1.push(B.Text_mNC);
       t1.push(B.SizedBox_8_null_null_null);
@@ -204388,7 +204388,8 @@
       t2 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t11, B._MediaQueryAspect_0, t2).data.size._dy * 0.075, _null);
       t11 = A.FilledButton_styleFrom(_null, _null, B.Size_Qzh, _null, new A.RoundedRectangleBorder(A.BorderRadius$circular(20), B.BorderSide_Ah5), _null);
       t4 = A.FilledButton$icon(_null, B.ValueKey_8oc, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0645\u062a\u0627\u0628\u0639\u0629" : "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c", _null, _null, _null, _null, B.TextStyle_0sU, _null, _null), new A._LisanState_languages_closure(_this), t11);
-      return A._setArrayType([t8, t7, t1, t3, t5, t6, t10, t2, t4, A.TextButton$icon(B.Icon_LZf, A.Text$(_this.entryPath === "ru" ? "\u062a\u0635\u0641\u0651\u062d \u0643\u0636\u064a\u0641 \xb7 \u0639\u0631\u0636 \u0641\u0642\u0637" : "\u0413\u043e\u0441\u0442\u044c \xb7 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440", _null, _null, _null, _null, B.TextStyle_4C7, _null, _null), new A._LisanState_languages_closure0(_this))], t9);
+      t11 = A.Text$(_this.entryPath === "ru" ? "\u062a\u0635\u0641\u0651\u062d \u0643\u0636\u064a\u0641 \xb7 \u0639\u0631\u0636 \u0641\u0642\u0637" : "\u0413\u043e\u0441\u0442\u044c \xb7 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440", _null, _null, _null, _null, B.TextStyle_4C7, _null, _null);
+      return A._setArrayType([t8, t7, t1, t3, t5, t6, t10, t2, t4, new A.TextButton(true, new A._LisanState_languages_closure0(_this), _null, _null, _null, _null, B.Clip_0, _null, false, _null, _null, true, _null, new A._TextButtonWithIconChild(t11, B.Icon_LZf, _null, _null, _null), _null)], t9);
     },
     _tile$6(id, symbol, heading, note, dir, font) {
       var narrow, t2, t3, t4, t5, t6, _this = this, _null = null,
@@ -209002,7 +209003,7 @@
         t1 = _this.get$iconSizeForVariant(),
         foreground = _this.foregroundColor$1(context),
         t2 = A.IconButton_styleFrom(_null, _this.backgroundColor$1(context), _null, _null, _null, _null, _null, foreground, _null, _null, _null, _null, _null, _null, _this._borderSide$1$color(foreground), B.MaterialTapTargetSize_0, _null);
-      return A.IconButton$(_null, B.BoxConstraints_32_32_32_32, A.Icon$(_this.icon, _this.semanticsLabel, _null), t1, _this.buttonKey, _this.onPressed, B.EdgeInsets_0_0_0_0, t2, _null);
+      return A.IconButton$(_null, B.BoxConstraints_32_32_32_32, A.Icon$(_this.icon, _this.semanticsLabel, _null), t1, _this.buttonKey, _this.onPressed, B.EdgeInsets_0_0_0_0, t2, _null, _null);
     },
     _borderSide$1$color(color) {
       switch (this.variant.index) {
@@ -217637,7 +217638,7 @@
       t2 = t1 == null;
       minSize = t2 ? _null : new A.Size(t1.minWidth, t1.minHeight);
       maxSize = t2 ? _null : new A.Size(t1.maxWidth, t1.maxHeight);
-      adjustedStyle = A.IconButton_styleFrom(_null, _null, _null, _null, _null, _null, _null, _this.color, _null, _null, _this.iconSize, maxSize, minSize, _this.padding, _null, _null, _null);
+      adjustedStyle = A.IconButton_styleFrom(_null, _null, _null, _null, _null, _null, _null, _this.color, _null, _null, _this.iconSize, maxSize, minSize, _this.padding, _null, _null, _this.visualDensity);
       t1 = _this.style;
       if (t1 != null)
         adjustedStyle = t1.merge$1(adjustedStyle);
@@ -217690,11 +217691,13 @@
       this._widget.toString;
     },
     build$1(context) {
-      var t2, _null = null,
+      var t2, t3, t4, _null = null,
         t1 = this._widget;
       t1.toString;
       t2 = this.get$statesController();
-      return new A._IconButtonM3(t1.variant, t1.styleVariant, false, t1.onPressed, t1.onLongPress, t1.onHover, _null, t1.style, B.Clip_0, t1.focusNode, false, t2, _null, true, t1.tooltip, A.Semantics$(_null, _null, _null, t1.child, false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, t1.isSelected, _null, _null, _null, _null, _null, _null), _null);
+      t3 = t1.onPressed;
+      t4 = t3 != null ? t1.onLongPress : _null;
+      return new A._IconButtonM3(t1.variant, t1.styleVariant, false, t3, t4, t1.onHover, _null, t1.style, B.Clip_0, t1.focusNode, false, t2, _null, true, t1.tooltip, A.Semantics$(_null, _null, _null, t1.child, false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, t1.isSelected, _null, _null, _null, _null, _null, _null), _null);
     },
     dispose$0() {
       var t1 = this._internalStatesController;
@@ -236250,7 +236253,7 @@
   A._TextSelectionToolbarOverflowButton.prototype = {
     build$1(context) {
       var _null = null;
-      return A.Material$(B.Duration_200000, true, _null, A.IconButton$(_null, _null, this.icon, _null, _null, this.onPressed, _null, _null, this.tooltip), B.Clip_0, B.Color_Edl, 0, _null, _null, _null, _null, _null, B.MaterialType_1);
+      return A.Material$(B.Duration_200000, true, _null, A.IconButton$(_null, _null, this.icon, _null, _null, this.onPressed, _null, _null, this.tooltip, _null), B.Clip_0, B.Color_Edl, 0, _null, _null, _null, _null, _null, B.MaterialType_1);
     }
   };
   A.__TextSelectionToolbarOverflowableState_State_TickerProviderStateMixin_dispose_closure.prototype = {
@@ -248449,8 +248452,8 @@
     B.EdgeInsetsDirectional_8_8_8_8 = new A.EdgeInsetsDirectional(8, 8, 8, 8);
     B.EdgeInsets_0_0_0_0 = new A.EdgeInsets(0, 0, 0, 0);
     B.EdgeInsets_0_10_0_0 = new A.EdgeInsets(0, 10, 0, 0);
-    B.EdgeInsets_0_11_0_11 = new A.EdgeInsets(0, 11, 0, 11);
     B.EdgeInsets_0_9_0_0 = new A.EdgeInsets(0, 9, 0, 0);
+    B.EdgeInsets_0_9_0_9 = new A.EdgeInsets(0, 9, 0, 9);
     B.EdgeInsets_10_0_10_0 = new A.EdgeInsets(10, 0, 10, 0);
     B.EdgeInsets_10_5_10_5 = new A.EdgeInsets(10, 5, 10, 5);
     B.EdgeInsets_11_4_11_4 = new A.EdgeInsets(11, 4, 11, 4);
@@ -248659,7 +248662,6 @@
     B.Color_jnV = new A.Color(0.4, 1, 1, 1, B.ColorSpace_0);
     B.Icon_NlG = new A.Icon(B.IconData_58628_MaterialIcons_false, 22, B.Color_jnV, null, null);
     B.Icon_SSd = new A.Icon(B.IconData_58289_MaterialIcons_false, 19, null, null, null);
-    B.Icon_Xvt = new A.Icon(B.IconData_57490_MaterialIcons_true, 18, null, null, null);
     B.IconData_60981_MaterialIcons_false = new A.IconData(60981, "MaterialIcons", false);
     B.Icon_YS9 = new A.Icon(B.IconData_60981_MaterialIcons_false, null, null, null, null);
     B.IconData_58240_MaterialIcons_false = new A.IconData(58240, "MaterialIcons", false);
@@ -248669,6 +248671,7 @@
     B.Icon_kzs = new A.Icon(B.IconData_57657_MaterialIcons_false, null, null, null, null);
     B.IconData_58927_MaterialIcons_false = new A.IconData(58927, "MaterialIcons", false);
     B.Icon_lkr = new A.Icon(B.IconData_58927_MaterialIcons_false, 21, B.Color_C6P, null, null);
+    B.Icon_lpJ = new A.Icon(B.IconData_57490_MaterialIcons_true, 22, null, null, null);
     B.Icon_sAJ = new A.Icon(B.IconData_58289_MaterialIcons_false, null, B.Color_gJc, null, null);
     B.Color_3ch = new A.Color(1, 0.043137254901960784, 0.22745098039215686, 0.20784313725490197, B.ColorSpace_0);
     B.Icon_zWg = new A.Icon(B.IconData_57686_MaterialIcons_false, 15, B.Color_3ch, null, null);
@@ -251461,7 +251464,6 @@
     B.Size_48_36 = new A.Size(48, 36);
     B.Size_48_48 = new A.Size(48, 48);
     B.Size_48_56 = new A.Size(48, 56);
-    B.Size_4Oe = new A.Size(1 / 0, 62);
     B.Size_52_40 = new A.Size(52, 40);
     B.Size_56_56 = new A.Size(56, 56);
     B.Size_64_136 = new A.Size(64, 136);
@@ -251492,7 +251494,6 @@
     B.SizedBox_null_2_null_null = new A.SizedBox(null, 2, null, null);
     B.SizedBox_null_4_null_null = new A.SizedBox(null, 4, null, null);
     B.SizedBox_null_5_null_null = new A.SizedBox(null, 5, null, null);
-    B.SizedBox_null_6_null_null = new A.SizedBox(null, 6, null, null);
     B.SizedBox_null_8_null_null = new A.SizedBox(null, 8, null, null);
     B.SizedBox_null_9_null_null = new A.SizedBox(null, 9, null, null);
     B.SliderThemeData_tAL = new A.SliderThemeData(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
