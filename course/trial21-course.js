@@ -4093,7 +4093,7 @@ function a2WriteAction(id) {
   if (!x.ok) s.tries = (s.tries || 0) + 1;
   /* An exam says nothing until it is handed in: one attempt, no marks, no
      revealed answer, and no sound that would give the result away. */
-  const examItem = mode === "exam";
+  const examItem = mode === "exam" || (a1r && a1r.mode === "test" && stage !== "a1-result");
   const spent = !x.ok && s.tries >= 3 && !examItem;
   s.status = x.ok
     ? "ok"
@@ -5795,7 +5795,7 @@ function a1Result() {
     r.mode === "final48"
       ? r.passed
       : (!test || r.score / r.list.length >= 0.8) && (!["test"].includes(r.mode) || r.practical);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}<div class="panel stack a1-score"><bdi class="numeric-counter">${r.score} / ${r.list.length}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${r.writeCorrect} / 3</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${r.practicalGroups} / 4</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${r.score} / ${r.list.length}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${r.writeCorrect} / 3</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${r.practicalGroups} / 4</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
       (x) =>
@@ -5803,7 +5803,7 @@ function a1Result() {
     )
     .join(
       "",
-    )}</ul>${a1WriteReview("a1lesson-retry")}${button(t("تابع", "Продолжить"), r.mode === "due" ? "a1map" : r.mode === "lesson" ? "a1celebrate" : "a1unitback")}</section>`;
+    )}</ul>${a1WriteReview("a1lesson-retry")}${test && !passed ? button(t("أعد المحاولة", "Попробовать снова"), "a1test") : ""}${button(t("تابع", "Продолжить"), r.mode === "due" ? "a1map" : r.mode === "lesson" ? "a1celebrate" : "a1unitback")}</section>`;
 }
 const lisanExamBook = JSON.parse(document.querySelector("#a1-exam-data").textContent);
 const examTitles = () => [
@@ -6518,6 +6518,23 @@ function a1Act(action, b) {
       got =
         q.type === "order" ? a1r.order.map((i) => q.options[i]).join(" ") : q.options[a1r.select],
       win = got === q.correct;
+    /* A unit test says nothing until it is handed in: no right, no wrong, no
+       sound, no second try. The answer is recorded and the next question comes. */
+    if (a1r.mode === "test") {
+      const clean = win && a1r.attempt === 0;
+      if (clean) a1r.score++;
+      a1r.results.push({ ...q, clean });
+      if (!clean) a1state[target][q.id] = { due: Date.now() + 10 * 60 * 1000, step: 0 };
+      a1save();
+      a1r.attempt = 0;
+      a1r.select = null;
+      a1r.order = [];
+      a1r.feedback = null;
+      if (a1r.i < a1r.list.length - 1) a1r.i++;
+      else stage = a1r.score / a1r.list.length >= 0.8 ? "a1-practical" : "a1-result";
+      render({ move: true });
+      return;
+    }
     if (win) {
       if (a1r.attempt === 0) a1r.score++;
       a1r.feedback = { solved: true };
@@ -8368,6 +8385,7 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-exam-result" && examAttempt) cgExamMoment(examAttempt);
   if (stage === "a2-exam-open" && a2Attempt?.result) cgExamMoment(a2Attempt.result);
   if (stage === "b1-exam-result" && b1Run?.result) cgExamMoment(b1Run.result);
+  if (stage === "a1-result" && a1r?.mode === "test" && a1r.practical && a1r.score / (a1r.list.length || 1) >= 0.8) cgExamMoment(a1r);
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";
   else if (stage.startsWith("c2-")) document.documentElement.dataset.courseLevel = "C2";
