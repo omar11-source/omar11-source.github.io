@@ -3604,6 +3604,9 @@ mount.addEventListener("change", (ev) => {
 });
 
 const a2 = JSON.parse(document.querySelector("#a2-content").textContent);
+/* This is a trial build: every level is open, with or without an account, so a
+   guest can walk the whole course instead of a single preview level. */
+a2.trialLevelsOpen = true;
 Object.assign(a1.audio, a2.audio);
 let a2u = 1,
   a2l = 0,
@@ -6899,6 +6902,7 @@ mount.addEventListener(
 );
 
 const b1 = JSON.parse(document.getElementById("b1-content").textContent);
+b1.trialLevelsOpen = true;
 Object.assign(a1.audio, JSON.parse(document.getElementById("b1-audio").textContent));
 const b1Data = () => b1.tracks[target],
   b1Units = () => b1Data().units;
