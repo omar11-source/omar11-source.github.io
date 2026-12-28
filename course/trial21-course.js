@@ -3218,6 +3218,8 @@ const a1slot = (l, n) => ({
   prompt: l.tasks[n].prompt,
   options: l.tasks[n].options,
   correct: l.tasks[n].correct,
+  /* Carried through, or the «ليش؟» card can never open: the render reads it. */
+  why: l.tasks[n].why,
 });
 const a1pool = () =>
   a1.units.flatMap((u) =>
