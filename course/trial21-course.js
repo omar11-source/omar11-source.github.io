@@ -5630,7 +5630,7 @@ function a1Map() {
   const total = a1titles().reduce((n, [u]) => n + a1DoneCount(u), 0);
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("تعلّم الروسية", "Учите арабский"))}<p class="note muted">${e(levelCaption("A1"))}</p></div>
  ${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(a1Number(f.u))} · ${e(units.find(([u]) => u === f.u)[1])}</small></div><h2>${e(f.title)}</h2><p class="note">${officialLast?.u === f.u && officialLast?.i === f.i ? t("آخر درس فتحته في هذه الجلسة", "Последний открытый урок в этой сессии") : t("درسك التالي", "Ваш следующий урок")}</p>${officialAction(t(total ? "أكمل الدرس" : "ابدأ الدرس", total ? "Продолжить урок" : "Начать урок"), "a1resume", ar() ? "left" : "right")}</div>` : ""}
- <div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag"><bdi class="numeric-counter">${total} / ${lessonCount()}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ <div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag"><bdi class="numeric-counter">${intl(total)} / ${intl(lessonCount())}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path a1-units">${units
    .map(([u, title]) => {
      const locked = !a1open(u),
