@@ -8703,8 +8703,21 @@ window.addEventListener("message", (event) => {
 b2Events();
 c1Events();
 c2Events();
-if (parent !== window) notifyShell({ type: "ready" });
-else mount.textContent = "افتح لسان من نافذة التطبيق · Откройте курс из приложения.";
+if (parent !== window) {
+  notifyShell({ type: "ready" });
+  /* The shell rebuilds the course frame when the account progress syncs, and a
+     fresh frame waits for this message before it drops its «جارٍ تحميل الدروس…»
+     placeholder. Repeating it for a few seconds costs nothing and stops the
+     placeholder sticking over a course that is already drawn. */
+  let readyPings = 0;
+  const readyTimer = setInterval(() => {
+    if (readyPings++ > 9) return clearInterval(readyTimer);
+    notifyShell({ type: "ready" });
+  }, 1500);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") notifyShell({ type: "ready" });
+  });
+} else mount.textContent = "افتح لسان من نافذة التطبيق · Откройте курс из приложения.";
 
 /* ---- study sync, page side (design §5b) ----------------------------------
    The shell pushes a merged study document back after a pull. The page owns
