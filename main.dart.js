@@ -48812,7 +48812,8 @@
       return null;
     },
     HostedEmailAuth_returnUrl() {
-      return "http://localhost:3001/";
+      var _s31_ = "https://omar11-source.github.io";
+      return B.JSString_methods.endsWith$1(_s31_, "/") ? _s31_ : "https://omar11-source.github.io/";
     },
     HostedEmailAuth_forLaunch() {
       var $async$goto = 0,
