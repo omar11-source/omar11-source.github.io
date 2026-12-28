@@ -4072,6 +4072,9 @@ function a2WriteAction(id) {
         : "retry-word";
   if (spent) {
     s.reveal = (item.answers && item.answers[0]) || item.answer || item.text || "";
+    /* The third miss writes the answer into the field itself, so it cannot be
+       missed: the learner sees the sentence where they were typing. */
+    s.value = s.reveal;
     if (!s.penalty) {
       s.penalty = true;
       try {
@@ -8201,6 +8204,24 @@ function a1Cards() {
 </section>`;
 }
 
+/* Praise rises with the score, the way a teacher would say it. */
+function cgPraise(ratio) {
+  if (ratio >= 0.999) return t("أحسنت", "Отлично");
+  if (ratio >= 0.9) return t("ممتاز", "Превосходно");
+  if (ratio >= 0.75) return t("جيد جدًا", "Очень хорошо");
+  if (ratio >= 0.5) return t("جيد", "Хорошо");
+  return t("قربت", "Почти");
+}
+/* One celebration per lesson: the cheer, the burst and the mascot's own sound. */
+let cgCelebratedFor = null;
+function cgCelebrateMoment() {
+  const key = (a1lesson() || {}).id || "lesson";
+  if (cgCelebratedFor === key) return;
+  cgCelebratedFor = key;
+  cgCheer();
+  cgBurst();
+  setTimeout(() => cgPlay("cheer-whoosh.ogg"), 240);
+}
 function a1Celebrate() {
   const l = a1lesson() || {},
     r = a1r || {},
@@ -8213,7 +8234,7 @@ function a1Celebrate() {
     tile = (icon, value, label) =>
       `<div class="celebrate-tile"><span class="celebrate-icon">${icon}</span><bdi class="celebrate-value">${cgNum(value)}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
   return `<section class="a1-page celebrate-page">
- <p class="celebrate-kicker">${t("أحسنت!", "Отлично!")}</p>
+ <p class="celebrate-kicker">${cgPraise(total ? score / total : 0)}</p>
  <h1 class="celebrate-title">${t("خلصت الدرس!", "Урок пройден!")}</h1>
  <p class="celebrate-sub">${e(l.title)}${total ? ` · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi> ${t("من أول محاولة", "с первой попытки")}` : ""}</p>
  ${cgPerfect() ? `<p class="celebrate-perfect">${t("ولا غلطة!", "Ни одной ошибки!")}</p>` : ""}
@@ -8268,6 +8289,7 @@ function render(opts = {}) {
 }
 function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
+  if (stage === "a1-celebrate") cgCelebrateMoment();
   if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";

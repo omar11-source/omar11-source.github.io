@@ -1084,6 +1084,48 @@ body {
   line-height: 1.75;
 }
 </style>
+<style id="lisan-table-fix">
+/* Tables came in on the light paper sheets: mint header, near-white cells, and
+   the dark layer paints their text white. One rule set for every table in the
+   course, on every level, so no cell can land white on white again. */
+#app .a1-page table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .05);
+}
+#app .a1-page table th {
+  background: rgba(86, 237, 186, .22);
+  color: #052e2c;
+  font-weight: 800;
+  text-align: start;
+  padding: 8px 10px;
+  border: 0;
+}
+#app .a1-page table td {
+  background: transparent;
+  color: #f2f7f5;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+#app .a1-page table td b,
+#app .a1-page table td strong { color: #ffffff; }
+/* The paper sheets give .gram-table a white card and zebra rows; on the dark
+   layer that made white text on a white card. */
+#app .a1-page .gram-table {
+  background: rgba(255, 255, 255, .05);
+  border-color: rgba(255, 255, 255, .12);
+}
+#app .a1-page .gram-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, .05); }
+#app .a1-page .gram-table tbody tr + tr > * { border-block-start-color: rgba(255, 255, 255, .12); }
+#app .a1-page .gram-table :is(th, td) { color: #f2f7f5; }
+#app .a1-page .gram-table thead,
+#app .a1-page .gram-table thead :is(th, td) { background: rgba(86, 237, 186, .22); color: #052e2c; }
+#app .a1-page .gram-table bdi[lang="ar"] { color: #f2f7f5; }
+#app .a1-page table td small { color: rgba(242, 247, 245, .72); }
+</style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>
 <style>
