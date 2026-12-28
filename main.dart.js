@@ -205023,7 +205023,10 @@
         for (t5 = J.getInterceptor$asx(_0_0), t7 = type$.ValueKey_String, t8 = _this.get$previewGate(), i = 0; i < t5.get$length(_0_0); i = i0) {
           t9 = A.OutlinedButton_styleFrom(_null, _null, B.Color_2N6, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null);
           i0 = i + 1;
-          B.JSArray_methods.addAll$1(t6, A._setArrayType([new A.SizedBox(_null, 9, _null, _null), A.OutlinedButton$(A.Row$(A._setArrayType([B.Icon_SSd, B.SizedBox_9_null_null_null, new A.Expanded(1, B.FlexFit_0, A.Column$(t2._as(A._setArrayType([A.Text$("" + i0 + ". " + A.S(J.$index$asx(t5.$index(_0_0, i), "title")), _null, _null, _null, _null, B.TextStyle_PrI, _null, _null), A.Text$(J.join$1$ax(t1._as(J.$index$asx(t5.$index(_0_0, i), _s7_)), " \xb7 "), _null, _null, _null, _null, B.TextStyle_TbJ, _null, _null)], t4)), B.CrossAxisAlignment_3, B.MainAxisAlignment_0, B.MainAxisSize_1), _null)], t4), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0), new A.ValueKey("preview-unit-" + i, t7), t8, t9)], t4));
+          t10 = A.Text$("" + i0 + ". " + A.S(J.$index$asx(t5.$index(_0_0, i), "title")), _null, _null, _null, _null, B.TextStyle_PrI, _null, _null);
+          t11 = J.join$1$ax(t1._as(J.$index$asx(t5.$index(_0_0, i), _s7_)), " \xb7 ");
+          _this.___LisanState_target_A !== "ru";
+          B.JSArray_methods.addAll$1(t6, A._setArrayType([new A.SizedBox(_null, 9, _null, _null), A.OutlinedButton$(A.Row$(A._setArrayType([B.Icon_SSd, B.SizedBox_9_null_null_null, new A.Expanded(1, B.FlexFit_0, A.Column$(t2._as(A._setArrayType([t10, new A.Directionality(B.TextDirection_1, A.Text$(t11, _null, _null, _null, _null, B.TextStyle_TbJ, _null, _null), _null)], t4)), B.CrossAxisAlignment_3, B.MainAxisAlignment_0, B.MainAxisSize_1), _null)], t4), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0), new A.ValueKey("preview-unit-" + i, t7), t8, t9)], t4));
         }
         B.JSArray_methods.addAll$1(t3, t6);
       }
