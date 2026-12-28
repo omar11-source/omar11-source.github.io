@@ -5769,6 +5769,28 @@ function a1lessonTasks(l) {
   out.push(...a1PictureTasks(l));
   return out;
 }
+/* The A2 unit check ends the same way the A1 one does: two blind items from
+   the rule this unit teaches, and nothing from another unit. */
+function a2GrammarTasks(u) {
+  const out = [];
+  gHome("A2", u).forEach((r) => {
+    /* gQuestions is the one accessor: it is what the drill renders, so the
+       check asks exactly what the rule taught */
+    const qs = gQuestions(r).slice(0, 2);
+    qs.forEach((q, i) => {
+      if (!q || !Array.isArray(q.options) || !q.options.length) return;
+      if (!Number.isInteger(q.correct) || !q.options[q.correct]) return;
+      out.push({
+        id: `g-${r.id}-${i}`,
+        prompt: q.prompt,
+        options: q.options.slice(),
+        correct: q.options[q.correct],
+        grammar: true,
+      });
+    });
+  });
+  return out;
+}
 /* The unit test ends on its own rules: two items per rule the unit teaches
    (recognition, then production), never a rule from another unit, never the
    same rule twice, and blind like the rest of the test. */
@@ -6813,8 +6835,24 @@ let gAnswers = new Map(),
 const gTitle = () => t("خلّينا نفهم القاعدة", "Разберём правило"),
   gBookTitle = () => t("دفتر القواعد", "Справочник по грамматике"),
   gReviewTitle = () => t("مراجعة المستوى", "Повторение перед экзаменом");
-const gHome = (level, u) => curriculum.grammar.filter((r) => r.level === level && r.unit === u);
-const gUnitName = (r) => (r.level === "A1" ? a1Title(r.unit) : a2Ui(a2.units[r.unit - 1].title));
+/* An A2 rule is homed by the lesson it is taught in, not by its number in the
+   list: the rule about dates belongs to the appointments unit because lesson
+   10.4 lives there, whatever its ordinal is. A1 keeps its own numbering. */
+const gHome = (level, u) =>
+  level === "A2"
+    ? curriculum.grammar.filter(
+        (r) =>
+          r.level === "A2" &&
+          (a2.units[u - 1]?.lessons || []).some((l) => String(l.id) === String(r.anchor)),
+      )
+    : curriculum.grammar.filter((r) => r.level === level && r.unit === u);
+/* which unit of the course actually teaches this rule */
+const gA2UnitOf = (r) =>
+  a2.units.findIndex((u) => u.lessons.some((l) => String(l.id) === String(r.anchor))) + 1;
+const gUnitName = (r) =>
+  r.level === "A1"
+    ? a1Title(r.unit)
+    : a2Ui(a2.units[(gA2UnitOf(r) || r.unit) - 1].title);
 const gText = (r) => r.tracks[target];
 const gAvailable = (r) => {
   const raw = a1state[target]?.grammarBookV1?.opened;
