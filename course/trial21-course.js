@@ -7867,6 +7867,7 @@ function courseGoUp(fromShell = false) {
    gems and the streak are one set of facts across the whole course. A finished lesson
    pays 10 gems and counts the day for the streak. */
 const CHEER_SRC = "cheer.ogg";
+const FANFARE_SRC = "cheer-fanfare.ogg";
 const CG_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6 4.7 13.4A4.9 4.9 0 0 1 12 6.5a4.9 4.9 0 0 1 7.3 6.9z" fill="currentColor"/></svg>';
 const CG_GEM = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 3h7.6l4.2 5.6L12 21 4 8.6z" fill="currentColor"/><path d="M4 8.6h16" stroke="rgba(6,42,40,.45)" stroke-width="1.1"/></svg>';
 const CG_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg>';
@@ -7999,26 +8000,29 @@ function cgPerfectMoment() {
   cgCheer();
   cgBurst();
 }
-let cgCheerAt = 0;
-function cgCheer() {
+const cgPlayed = {};
+/* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
+function cgPlay(src) {
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
-    if (Date.now() - cgCheerAt < 3000) return;
-    cgCheerAt = Date.now();
-    let el = document.getElementById("lisan-cheer");
+    if (Date.now() - (cgPlayed[src] || 0) < 3000) return;
+    cgPlayed[src] = Date.now();
+    let el = document.getElementById("lisan-sound");
     if (!el) {
       el = document.createElement("audio");
-      el.id = "lisan-cheer";
+      el.id = "lisan-sound";
       el.preload = "auto";
-      el.src = CHEER_SRC;
       el.setAttribute("playsinline", "");
       document.body.appendChild(el);
     }
+    if (!el.src.endsWith(src)) el.src = src;
     el.currentTime = 0;
     const played = el.play();
     if (played && played.catch) played.catch(() => {});
   } catch (_) {}
 }
+const cgCheer = () => cgPlay(CHEER_SRC);
+const cgFanfare = () => cgPlay("cheer-fanfare.ogg");
 /* The streak line has to read naturally in both languages, so the plural is picked
    by number: 2 is dual in Arabic, and Russian needs its own three forms. */
 function cgStreak(n) {
@@ -8150,6 +8154,7 @@ function a1Celebrate() {
 
 function render({ move = false, focus } = {}) {
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
+  if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";
   else if (stage.startsWith("c2-")) document.documentElement.dataset.courseLevel = "C2";
