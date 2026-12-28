@@ -3176,10 +3176,31 @@ const alphaDone = (id) =>
   /^ar-[78]$/.test(id) ? a1state.ar.alphabetReadingV1?.[id] === true : memory[target].has(id);
 const alphaUnitPassed = () =>
   memory[target].has(`${target}-review`) && trackData().lessons.every((l) => alphaDone(l.id));
+const activityKey = () => {
+  const d = new Date();
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+};
+/* A finished lesson is activity too: the week panel used to count only exercise answers. */
+const noteLessonActivity = () => {
+  try {
+    const key = "lisan.lessons.v1";
+    const log = JSON.parse(localStorage.getItem(key) || "{}");
+    const today = activityKey();
+    log[today] = (Number(log[today]) || 0) + 1;
+    localStorage.setItem(key, JSON.stringify(log));
+  } catch (_) {}
+};
 const markCompleted = (id) => {
   if (/^ar-[78]$/.test(id))
     a1state.ar.alphabetReadingV1 = { ...a1state.ar.alphabetReadingV1, [id]: true };
   else memory[target].add(id);
+  noteLessonActivity();
 };
 const a1titles = () =>
   Object.keys(curriculum.a1Titles)
@@ -3367,6 +3388,21 @@ function officialResume() {
   a1Act(`a1lesson-${f.i}`, null);
   return true;
 }
+/* Simple MSA counts: one lesson, two lessons, then the plain plural. */
+function lessonDonePhrase(n, ru) {
+  if (ru) return n === 1 ? "1 урок пройден" : n + " уроков пройдено";
+  if (n === 1) return "درس واحد مكتمل";
+  if (n === 2) return "درسان مكتملان";
+  if (n >= 3 && n <= 10) return intl(n) + " دروس مكتملة";
+  return intl(n) + " درسًا مكتملًا";
+}
+function lessonPhrase(n, ru) {
+  if (ru) return n === 1 ? "1 урок" : n + " уроков";
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسان";
+  if (n >= 3 && n <= 10) return intl(n) + " دروس";
+  return intl(n) + " درسًا";
+}
 function lisanWeekPanel() {
   var days = {};
   try {
@@ -3374,8 +3410,15 @@ function lisanWeekPanel() {
   } catch (_) {
     days = {};
   }
+  var lessons = {};
+  try {
+    lessons = JSON.parse(localStorage.getItem("lisan.lessons.v1") || "{}") || {};
+  } catch (_) {
+    lessons = {};
+  }
   var cols = [],
     total = 0,
+    lessonTotal = 0,
     peak = 1,
     fmt = new Intl.DateTimeFormat(ar() ? "ar" : "ru", { weekday: "narrow" });
   for (var i = 6; i >= 0; i--) {
@@ -3384,8 +3427,10 @@ function lisanWeekPanel() {
     var key =
       d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     var rec = days[key] || {};
-    var n = Number(rec.answers || 0);
+    var done = Number(lessons[key] || 0);
+    var n = Number(rec.answers || 0) + done;
     total += Number(rec.correct || 0);
+    lessonTotal += done;
     if (n > peak) peak = n;
     cols.push({ n: n, label: fmt.format(d), today: i === 0 });
   }
@@ -3403,7 +3448,13 @@ function lisanWeekPanel() {
     '<div class="lisan-week"><div class="lisan-week-top"><b>' +
     t("نشاطك هذا الأسبوع", "Активность за неделю") +
     '</b><span class="note muted">' +
-    (total ? t(total + " إجابة صحيحة", total + " верных ответов") : t("لا نشاط بعد", "Пока нет активности")) +
+    (total && lessonTotal
+      ? t(total + " إجابة صحيحة · " + lessonPhrase(lessonTotal), total + " верных ответов · " + lessonPhrase(lessonTotal, true))
+      : total
+        ? t(total + " إجابة صحيحة", total + " верных ответов")
+        : lessonTotal
+          ? t(lessonDonePhrase(lessonTotal), lessonDonePhrase(lessonTotal, true))
+          : t("لا نشاط بعد", "Пока нет активности")) +
     '</span></div><div class="lisan-week-bars" role="img" aria-label="' +
     t("عدد التمارين في كل يوم من آخر سبعة أيام", "Число упражнений за каждый из последних семи дней") +
     '">' +
