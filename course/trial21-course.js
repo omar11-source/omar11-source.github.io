@@ -3633,6 +3633,7 @@ const a2State = () => {
   return {
     done: Array.isArray(x?.done) ? [...new Set(x.done)].filter((s) => known.has(s)) : [],
     reviewed: Array.isArray(x?.reviewed) ? [...new Set(x.reviewed)] : [],
+    tests: Array.isArray(x?.tests) ? [...new Set(x.tests)] : [],
   };
 };
 const a2Store = (x) => {
@@ -5151,7 +5152,12 @@ let a2Card = 0,
   a2Last = null,
   a2Feedback = null,
   a2PracticeStep = 0,
-  a2PracticeTasks = [];
+  a2PracticeTasks = [],
+  a2TestTasks = [],
+  a2TestStep = 0,
+  a2TestChoice = null,
+  a2TestFeedback = null,
+  a2TestScore = 0;
 const a2LessonSeq = (u, i) =>
   a2.units.filter((x) => x.id < u).reduce((n, x) => n + x.lessons.length, 0) + i + 1;
 const a2DoneCount = (u) =>
@@ -5240,7 +5246,7 @@ function a2UnitPage() {
     })
     .join(
       "",
-    )}</div>${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
+    )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
 function a2StudyVocab(l) {
   return `<details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${a2NewWords(
@@ -5356,6 +5362,41 @@ function a2LayoutAction(action) {
     a2ShowText = !a2ShowText;
     render({ focus: action });
     return true;
+  } else if (action === "a2test-start" && stage === "a2-unit" && a2UnitDone(a2UnitNow())) {
+    a2TestTasks = a2UnitTestTasks(a2UnitNow());
+    a2TestStep = 0;
+    a2TestChoice = null;
+    a2TestFeedback = null;
+    a2TestScore = 0;
+    stage = "a2-test";
+  } else if (/^a2test-choice-[012]$/.test(action) && stage === "a2-test" && a2TestFeedback === null) {
+    a2TestChoice = Number(action.at(-1));
+    render({ focus: action });
+    return true;
+  } else if (action === "a2test-check" && stage === "a2-test" && a2TestChoice !== null && a2TestFeedback === null) {
+    a2TestFeedback = !!a2TestTasks[a2TestStep]?.options?.[a2TestChoice]?.correct;
+    if (a2TestFeedback) a2TestScore++;
+    buzz(a2TestFeedback ? "good" : "retry");
+    render();
+    document.querySelector("#a2test-feedback")?.focus();
+    return true;
+  } else if (action === "a2test-next" && stage === "a2-test" && a2TestFeedback !== null) {
+    if (a2TestStep + 1 < a2TestTasks.length) {
+      a2TestStep++;
+      a2TestChoice = null;
+      a2TestFeedback = null;
+    } else {
+      if (a2TestScore >= 8) a2MarkTest(a2UnitNow().id);
+      a2TestStep = a2TestTasks.length;
+    }
+  } else if (action === "a2test-again" && stage === "a2-test") {
+    a2TestTasks = a2UnitTestTasks(a2UnitNow());
+    a2TestStep = 0;
+    a2TestChoice = null;
+    a2TestFeedback = null;
+    a2TestScore = 0;
+  } else if (action === "a2test-exit" && stage === "a2-test") {
+    stage = "a2-unit";
   } else if (action === "a2practice" && stage === "a2-dialogue") {
     a2Choice = null;
     a2Feedback = null;
@@ -5790,6 +5831,42 @@ function a2GrammarTasks(u) {
     });
   });
   return out;
+}
+const a2MarkTest = (id) => a2Store({ tests: [...new Set([...a2State().tests, id])] });
+const a2TestPassed = (id) => a2State().tests.includes(id);
+/* Same shape as the A1 unit test: one question at a time, a score you only
+   see at the end, eight of ten to pass, and you can sit it again. */
+function a2TestPage() {
+  const u = a2UnitNow(),
+    n = a2TestTasks.length;
+  if (a2TestStep >= n) {
+    const pass = a2TestScore >= 8;
+    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(a2TestScore)} من ${intl(n)}.`, `Ваш результат: ${intl(a2TestScore)} из ${intl(n)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر.", "Для зачёта нужно восемь верных ответов из десяти.")}</b></div>${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
+  }
+  const q = a2TestTasks[a2TestStep],
+    options = q.options || [];
+  return `<section class="a1-page stack">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t("عشر أسئلة. تحتاج إلى ثماني إجابات صحيحة.", "Десять заданий. Для зачёта нужно восемь верных."))}${bar(a2TestStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2TestStep + 1)} من ${intl(n)}`, `Вопрос ${intl(a2TestStep + 1)} из ${intl(n)}`)}</p><p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p><div class="a1-options">${options.map((o, i) => `<button class="outline ${a2TestChoice === i ? "picked" : ""}" type="button" data-action="a2test-choice-${i}" aria-pressed="${a2TestChoice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2TestFeedback !== null ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2TestFeedback !== null ? `<div id="a2test-feedback" tabindex="-1" class="panel a1-feedback ${a2TestFeedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2TestFeedback ? "check" : "review")}</span><div><b>${a2TestFeedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("الإجابة الصحيحة هي:", "Правильный ответ:")}</b>${a2TestFeedback ? "" : `<p>${options.filter((o) => o.correct).map((o) => a2ExerciseView(o.text, q.optionLang)).join(" · ")}</p>`}</div></div>` : ""}${a2TestFeedback !== null ? button(a2TestStep + 1 === n ? t("اعرض النتيجة", "Показать результат") : t("تابع", "Далее"), "a2test-next") : button(t("تحقّق", "Проверить"), "a2test-check", "primary", a2TestChoice === null ? "disabled" : "")}</section>`;
+}
+/* The A2 unit test asks the same shape of question as the A1 one: the unit's
+   own lessons first, then the rules the unit teaches, capped at ten items.
+   Options carry a correct flag because that is what the exercise UI checks. */
+function a2UnitTestTasks(u) {
+  const out = [];
+  u.lessons.forEach((l) => {
+    const ex = a2LessonExercises(l);
+    if (ex.length) out.push(ex[0]);
+  });
+  a2GrammarTasks(u).forEach((g) => {
+    const options = g.options.map((text) => ({
+      text,
+      lang: target,
+      correct: text === g.correct,
+    }));
+    if (options.some((o) => o.correct)) {
+      out.push({ id: g.id, prompt: g.prompt, optionLang: target, options, grammar: true });
+    }
+  });
+  return out.slice(0, 10);
 }
 /* The unit test ends on its own rules: two items per rule the unit teaches
    (recognition, then production), never a rule from another unit, never the
@@ -7972,6 +8049,7 @@ const views = {
   "a2-lesson": a2LessonModel,
   "a2-dialogue": a2DialoguePage,
   "a2-practice": a2PracticePage,
+  "a2-test": a2TestPage,
   "a2-lesson-write": a2LessonWritePage,
   "a2-result": a2LessonResult,
   "a2-exam-home": a2Exam,
@@ -8049,6 +8127,8 @@ function courseUpTarget() {
     case "a2-role":
     case "a2-practice":
       return "a2-dialogue";
+    case "a2-test":
+      return "a2-unit";
     case "a2-lesson-write":
       return "a2-practice";
     case "a2-dialogue":

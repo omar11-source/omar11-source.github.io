@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: 'self'; font-src 'self'; media-src data: blob: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>لسان</title>
+<script>
+/* This page is the app's lesson surface: the shell frames it. Opened on its
+   own it has no header, no track and no way back, so hand the visitor to the
+   app instead of showing a half page. The query flag keeps it viewable alone. */
+if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
+  location.replace("/");
+}
+</script>
 <link rel="stylesheet" href="trial21-course.css">
 <link rel="stylesheet" href="b2-course.css"> <link rel="stylesheet" href="c2-course.css"> <link rel="stylesheet" href="c1-course.css">
 <style id="lisan-screen-layer">

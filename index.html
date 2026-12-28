@@ -35,6 +35,61 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <!-- A blank white page reads as a broken app while the engine boots. This
+       holds the brand and a quiet spinner until the first frame paints. -->
+  <div id="lisan-boot" aria-hidden="true">
+    <div class="lisan-boot-mark">لسان</div>
+    <div class="lisan-boot-spin"></div>
+  </div>
+  <style>
+    #lisan-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: radial-gradient(120% 90% at 70% 10%, #14524c 0%, #0c3a38 55%, #08312f 100%);
+      transition: opacity .35s ease;
+    }
+    #lisan-boot.gone { opacity: 0; pointer-events: none; }
+    .lisan-boot-mark {
+      font: 800 2.6rem/1 "LISANArabic", "Segoe UI", system-ui, sans-serif;
+      color: #2fe3c0;
+      letter-spacing: .02em;
+    }
+    .lisan-boot-spin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(47, 227, 192, .22);
+      border-top-color: #ffc65a;
+      animation: lisan-boot-turn .9s linear infinite;
+    }
+    @keyframes lisan-boot-turn { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .lisan-boot-spin { animation-duration: 2.4s; } }
+  </style>
+  <script>
+    (function () {
+      var boot = document.getElementById('lisan-boot');
+      function clear() {
+        if (!boot) return;
+        boot.classList.add('gone');
+        setTimeout(function () { boot.remove(); }, 400);
+      }
+      window.addEventListener('flutter-first-frame', clear);
+      var poll = setInterval(function () {
+        if (document.querySelector('flutter-view, flt-glass-pane, flt-scene-host')) {
+          clearInterval(poll);
+          setTimeout(clear, 260);
+        }
+      }, 120);
+      /* never let the splash be the reason the app looks stuck */
+      setTimeout(function () { clearInterval(poll); clear(); }, 20000);
+    })();
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
