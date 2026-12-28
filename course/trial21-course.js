@@ -5684,10 +5684,21 @@ function a1lessonTasks(l) {
   const clips = l.items.filter(
     (m) => m.audio && l.items.filter((x) => x.meaning === m.meaning).length === 1,
   );
+  /* Distractors come from the whole unit, not only this lesson's list: the
+     question should ask whether the word is known, not whether the list was
+     read a minute ago. The lesson's own words stay in the pool when the unit
+     has nothing else to offer. */
+  const unitWords = a1track(a1u)
+    ? a1track(a1u).lessons.flatMap((x) => x.items).filter((m) => m.audio && m.meaning)
+    : [];
+  const wider = unitWords.filter(
+    (m) => !l.items.some((x) => x.meaning === m.meaning) && unitWords.filter((x) => x.meaning === m.meaning).length === 1,
+  );
   if (clips.length >= 3) {
     const z = clips[(l.id + 1) % clips.length];
-    const d = clips
-      .filter((x) => x !== z)
+    const pool = wider.length >= 2 ? wider : clips.filter((x) => x !== z);
+    const d = pool
+      .filter((x) => x !== z && x.meaning !== z.meaning)
       .slice(0, 2)
       .map((m) => m.meaning);
     if (new Set([...d, z.meaning]).size === 3)
@@ -5734,9 +5745,19 @@ function a1TestTasks(u) {
     }
   return qs;
 }
+/* The words come back in a different order every run, so a lesson cannot be
+   passed by remembering the sequence rather than the words. */
+function a1shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 function a1begin(list, mode) {
   a1r = {
-    list,
+    list: a1shuffle(list),
     mode,
     returnTo: mode === "due" && stage === "a1-reviewhub" ? "a1-reviewhub" : "a1-unit",
     i: 0,
