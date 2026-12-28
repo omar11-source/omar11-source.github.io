@@ -30,7 +30,8 @@
   --edge: rgba(255, 255, 255, .12);
   --edge-soft: rgba(255, 255, 255, .07);
   --text: #f2f7f5;
-  --text-dim: rgba(242, 247, 245, .62);
+  /* raised from .62: on a phone the secondary lines were unreadable */
+  --text-dim: rgba(242, 247, 245, .84);
   --mint: #56edba;
   --mint-soft: rgba(86, 237, 186, .16);
   --gold: #ffd170;
@@ -108,7 +109,7 @@ body {
 #app .official-top .note,
 #app .a1-top .note,
 #app .a1-page .note { color: var(--text-dim); font-size: .86rem; }
-#app .a1-page .note.muted, #app .a1-page .muted { color: rgba(242, 247, 245, .74); }
+#app .a1-page .note.muted, #app .a1-page .muted { color: rgba(242, 247, 245, .9); }
 #app .a1-page small { color: var(--text-dim); }
 #app .a1-page h1, #app .a1-page h2, #app .a1-page h3, #app .a1-page b, #app .a1-page strong { color: #ffffff; }
 
@@ -170,6 +171,10 @@ body {
 #app .course-levels .unit-path .path-text b,
 #app .course-levels .unit-path .path-text strong { color: #ffffff; font-size: 1.04rem; }
 #app .course-levels .unit-path .path-text small { color: var(--text-dim); }
+/* the lesson subtitles on the unit page are the lines people squint at: they
+   get their own brighter value instead of the generic secondary one */
+#app .a1-units .path-text small, #app .course-levels .unit-path .path-text small,
+#app .a1-page .path-row small { color: rgba(242, 247, 245, .82); }
 #app .course-levels .unit-path .path-row > svg {
   width: 36px;
   height: 36px;
@@ -820,7 +825,7 @@ body {
 }
 
 /* polish: the quiet back link, and a lighter week chart */
-#app [data-action="a1up"] { color: rgba(242, 247, 245, .66); }
+#app [data-action="a1up"] { color: rgba(242, 247, 245, .84); }
 #app [data-action="a1up"]:hover,
 #app [data-action="a1up"]:focus-visible { color: var(--mint); }
 #app .lisan-week-bars { gap: 7px; }
@@ -1260,6 +1265,16 @@ body {
   justify-content: center;
   text-align: center;
 }
+</style>
+
+<style id="lisan-secondary-contrast">
+/* Secondary lines on the unit page (lesson subtitles, the unit stats) were
+   painted with the light stylesheet's muted ink, which is unreadable on the
+   dark course surface. They keep their quiet weight but move to a readable
+   value. Keyed on the row classes so it holds on every stage that uses them. */
+#app .path-row .path-text small { color: rgba(242, 247, 245, .78); }
+/* the stat cards are light surfaces, so their labels need dark ink, not white */
+#app .unit-stats span { color: #2f5145; }
 </style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>
