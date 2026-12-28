@@ -480,9 +480,10 @@ function buzz(event) {
     try {
       navigator.vibrate(buzzPatterns[event]);
     } catch {}
-  /* One place decides how an answer sounds: the marimba for a correct one.
-     The miss has no sound yet, so a wrong answer stays silent. */
+  /* One place decides how an answer sounds: the marimba for a correct answer,
+     the short low pair for a miss. Both are the sounds he picked. */
   if (event === "good") cgCheer();
+  if (event === "retry") cgPlay("wrong-answer.ogg");
 }
 const MAX_RECORD = 8000;
 let mic = {
