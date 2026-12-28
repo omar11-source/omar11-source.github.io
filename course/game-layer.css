@@ -1,0 +1,40 @@
+/* LISAN game layer: hearts, gems and the streak flame. */
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  margin-block-end: 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .13);
+  color: #f2f7f5;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.game-group { display: inline-flex; align-items: center; gap: 3px; }
+.game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; line-height: 1; }
+.game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
+.game-gems { color: var(--gold, #ffd170); }
+.game-streak { color: var(--accentline, #56edba); }
+.game-lock {
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .18);
+  color: var(--gold, #ffd170);
+  font-variant-numeric: tabular-nums;
+}
+.game-toast {
+  position: sticky;
+  bottom: 12px;
+  margin-block-start: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(11, 61, 71, .94);
+  color: #f2f7f5;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }

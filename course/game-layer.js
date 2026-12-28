@@ -1,0 +1,174 @@
+/* LISAN game layer: hearts, gems and the streak flame.
+   Rules (from the product owner):
+     - 5 hearts. A wrong answer costs one. At zero, answering unlocks again after 5 minutes.
+     - A win adds a heart back (up to 5) and adds gems.
+     - The streak flame counts consecutive days with activity.
+   Kept in its own storage key so it can never corrupt the study document.
+   Presentation only: it observes the course page and never rewrites course state. */
+(function () {
+  var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000, KEY = 'lisan.game.v1';
+  var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
+  /* Drawn inline so the flame is the same on every device: an emoji would fall
+     back to a missing-glyph box on some Android builds and in headless Chrome. */
+  var FLAME = '<svg class="game-flame" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">' +
+    '<path d="M12 2.5c3.4 3.6 5.5 6.2 5.5 9.2a5.5 5.5 0 1 1-11 0c0-2 .9-3.6 2.2-5.1.4 1 .9 1.7 1.6 2.2.6-2.2 1-4.1 1.7-6.3z" fill="currentColor"/></svg>';
+  var RIGHT = ['إجابة صحيحة', 'Верный ответ', 'Правильно'];
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return {
+        hearts: typeof s.hearts === 'number' ? s.hearts : MAX_HEARTS,
+        gems: typeof s.gems === 'number' ? s.gems : 0,
+        streak: s.streak && typeof s.streak.count === 'number' ? s.streak : { count: 0, lastDay: null },
+        lockedUntil: typeof s.lockedUntil === 'number' ? s.lockedUntil : 0,
+        days: s.days && typeof s.days === 'object' ? s.days : {},
+        log: Array.isArray(s.log) ? s.log : [],
+      };
+    } catch (_) {
+      return { hearts: MAX_HEARTS, gems: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, days: {}, log: [] };
+    }
+  }
+  var state = load();
+  function save() {
+    state.log = state.log.slice(-200);
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  function locked() { return Date.now() < state.lockedUntil; }
+  /* The approved rule: when the 5-minute lock runs out, the hearts refill to 5.
+     Settled on load and on every repaint so it survives a closed tab. */
+  function settle() {
+    if (state.hearts > 0 || !state.lockedUntil) return;
+    if (Date.now() < state.lockedUntil) return;
+    state.hearts = MAX_HEARTS;
+    state.lockedUntil = 0;
+    save();
+  }
+  function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
+  /* m:ss, digits only: the lock reads the same in Arabic and Russian UI. */
+  function fmt(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function markDay(ok) {
+    var day = today();
+    var d = state.days[day] || (state.days[day] = { answers: 0, correct: 0 });
+    d.answers++; if (ok) d.correct++;
+    if (state.streak.lastDay !== day) {
+      var prev = state.streak.lastDay;
+      var gap = 1;
+      if (prev) {
+        var a = new Date(prev + 'T00:00:00'), b = new Date(day + 'T00:00:00');
+        gap = Math.round((b - a) / 86400000);
+      }
+      state.streak.count = gap === 1 && prev ? state.streak.count + 1 : 1;
+      state.streak.lastDay = day;
+    }
+  }
+  function onWrong() {
+    state.hearts = Math.max(0, state.hearts - 1);
+    if (state.hearts === 0) state.lockedUntil = Date.now() + LOCK_MS;
+    markDay(false); save(); paint();
+  }
+  function onRight() {
+    state.gems += 1;
+    state.hearts = Math.min(MAX_HEARTS, state.hearts + 1);
+    markDay(true); save(); paint();
+  }
+
+  var bar = null;
+  function ensureBar() {
+    var page = document.querySelector('#app .a1-page');
+    if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
+    /* Lesson screens swap actions as they advance: a1next on the model cards,
+       a1check while answering, a1advance on the feedback card. The bar must
+       survive all of them, or the learner never sees the heart leave or the
+       gem land. .a1-top is the lesson header on every one of those cards. */
+    var isLesson = !!page.querySelector('.path-row, .a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"]');
+    if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
+    if (bar && bar.isConnected) return bar;
+    bar = document.createElement('div');
+    bar.className = 'game-bar';
+    bar.setAttribute('role', 'status');
+    page.insertBefore(bar, page.firstChild);
+    return bar;
+  }
+  function paint() {
+    settle();
+    /* A re-render can leave an orphaned bar behind; keep exactly one. */
+    var strays = document.querySelectorAll('.game-bar');
+    for (var i = 0; i < strays.length; i++) if (strays[i] !== bar) strays[i].remove();
+    var el = ensureBar();
+    if (!el) return;
+    var hearts = '';
+    for (var i = 0; i < MAX_HEARTS; i++) {
+      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
+    }
+    var lock = locked()
+      ? '<span class="game-lock">' + fmt(lockLeft()) + '</span>'
+      : '';
+    var html =
+      '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
+      '<span class="game-group game-gems" aria-label="gems">◆ ' + state.gems + '</span>' +
+      '<span class="game-group game-streak" aria-label="streak">' + FLAME + state.streak.count + '</span>' +
+      lock;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'game-toast';
+    t.textContent = msg;
+    document.querySelector('#app .a1-page').appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+
+  function feedbackKind() {
+    var text = document.querySelector('#app').innerText || '';
+    for (var i = 0; i < RIGHT.length; i++) if (text.indexOf(RIGHT[i]) >= 0) return 'right';
+    for (var j = 0; j < WRONG.length; j++) if (text.indexOf(WRONG[j]) >= 0) return 'wrong';
+    return null;
+  }
+
+  var last = null;
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest && ev.target.closest('[data-action]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-action');
+    if (action === 'a1check' && locked()) {
+      ev.preventDefault(); ev.stopPropagation();
+      toast('انتهت القلوب · تعود بعد ' + fmt(lockLeft()));
+      return;
+    }
+    if (action !== 'a1check') return;
+    last = null;
+    setTimeout(function () {
+      var kind = feedbackKind();
+      if (kind === last) return;
+      last = kind;
+      if (kind === 'wrong') onWrong();
+      if (kind === 'right') onRight();
+    }, 350);
+  }, true);
+
+  setInterval(function () { if (locked()) paint(); }, 1000);
+  var mo = new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var t = records[i].target;
+      if (t === bar || (bar && bar.contains(t))) return;
+    }
+    paint();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    paint();
+  });
+  if (document.readyState !== 'loading') {
+    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    paint();
+  }
+})();
