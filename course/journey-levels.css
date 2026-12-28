@@ -1,0 +1,188 @@
+/* LISAN journey map: the levels screen drawn as the approved path.
+   Presentation only. Every level button, its order, its action and its label stay
+   exactly as the app renders them; this layer positions those buttons as stations
+   on the trail and draws the trail, the summit badge and the start badge around them.
+
+   Geometry is the designer's, in a 390-wide space. The stage is a size container, so
+   every value below is expressed in cqw and scales with the screen width; on a 390
+   screen 100cqw = 390px and the numbers land exactly where the spec puts them.
+
+   Font traps: the bundled NotoSansArabic has no U+042F, so «Я» is drawn with AppSans
+   (the Cyrillic-capable family the app ships); «ع» is drawn with AppArabic, larger,
+   because the isolated ain carries less mass at the same size. */
+
+#app .course-levels .unit-path {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 390 / 676;      /* the map art ends at y=676; the stage cannot read its own cqw for its height */
+  height: auto;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+/* the trail: one dashed cubic running from inside the start badge to the summit badge */
+#app .course-levels .journey-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+#app .course-levels .journey-trail path {
+  fill: none;
+  stroke: rgba(255, 255, 255, .45);
+  stroke-width: 3;
+  stroke-dasharray: 9 11;
+  stroke-linecap: round;
+}
+
+/* the six level buttons become stations */
+#app .course-levels .unit-path .path-row {
+  position: absolute;
+  width: calc(100cqw * 96 / 390);
+  height: calc(100cqw * 96 / 390);
+  left: calc(100cqw * (var(--jx) - 48) / 390);
+  top: calc(100cqw * (var(--jy) - 48) / 390);
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(100cqw * 26 / 390);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .12);
+  z-index: 1;
+}
+#app .course-levels .unit-path .path-row .path-node {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(242, 247, 245, .82);
+}
+#app .course-levels .unit-path .path-row .path-node svg { width: calc(100cqw * 26 / 390); height: calc(100cqw * 26 / 390); }
+#app .course-levels .unit-path .path-row > svg { display: none; }   /* the row's trailing arrow; the book icon lives inside .path-node */
+#app .course-levels .unit-path .path-row .path-text {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;                 /* still the button's accessible name */
+}
+#app .course-levels .unit-path .path-row .journey-caption {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(100cqw * 13.5 / 390);
+  font-weight: 700;
+  color: rgba(242, 247, 245, .92);
+  white-space: nowrap;
+  direction: rtl;
+}
+
+/* the level the app marks as the current one reads as the cream card in the mock */
+#app .course-levels .unit-path .path-row.b1-level-card {
+  width: calc(100cqw * 130 / 390);
+  height: calc(100cqw * 130 / 390);
+  left: calc(100cqw * (var(--jx) - 65) / 390);
+  top: calc(100cqw * (var(--jy) - 65) / 390);
+  border-radius: calc(100cqw * 34 / 390);
+  background: linear-gradient(160deg, #fffdf6, #f4ecd9);
+  border-color: rgba(255, 255, 255, .8);
+  color: #17342f;
+  box-shadow: 0 26px 44px -20px rgba(0, 0, 0, .8), inset 0 2px 0 rgba(255, 255, 255, .9);
+}
+#app .course-levels .unit-path .path-row.b1-level-card .path-node { color: #17342f; }
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption { color: #fffdf6; }
+
+/* the summit badge */
+#app .course-levels .journey-badge {
+  position: absolute;
+  width: calc(100cqw * 98 / 390);
+  height: calc(100cqw * 98 / 390);
+  border-radius: calc(100cqw * 32 / 390);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  box-shadow: 0 22px 40px -16px rgba(0, 0, 0, .75), inset 0 2px 0 rgba(255, 255, 255, .55);
+}
+#app .course-levels .journey-badge::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
+}
+#app .course-levels .journey-badge--goal {
+  left: calc(100cqw * (200 - 49) / 390);
+  top: calc(100cqw * 4 / 390);
+  background: linear-gradient(150deg, #2fe3c0, #9dffb0);
+  color: #04322b;
+}
+#app .course-levels .journey-badge--goal::after {
+  inset: calc(100cqw * -17 / 390);
+  background: radial-gradient(circle, rgba(47, 227, 192, .5), transparent 70%);
+}
+#app .course-levels .journey-badge--start {
+  left: calc(100cqw * (100 - 49) / 390);
+  top: calc(100cqw * 548 / 390);
+  background: linear-gradient(150deg, #ffe08a, #ffb43d);
+  color: #3a2a05;
+}
+#app .course-levels .journey-badge--start::after {
+  inset: calc(100cqw * -35 / 390);
+  background: radial-gradient(circle, rgba(255, 224, 138, .5), transparent 70%);
+}
+#app .course-levels .journey-badge__glyph {
+  font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(100cqw * 52 / 390);
+  font-weight: 700;
+  line-height: 1;
+}
+#app .course-levels .journey-badge--start .journey-badge__glyph {
+  font-family: AppArabic, AppSans, system-ui, sans-serif;
+  font-size: calc(100cqw * 64 / 390);
+  font-weight: 600;
+}
+#app .course-levels .journey-chip {
+  position: absolute;
+  left: calc(100cqw * 100 / 390);
+  top: calc(100cqw * 648 / 390);
+  transform: translateX(-50%);
+  padding: calc(100cqw * 7 / 390) calc(100cqw * 16 / 390);
+  border-radius: calc(100cqw * 14 / 390);
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .1);
+  color: rgba(242, 247, 245, .9);
+  font-size: calc(100cqw * 13 / 390);
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+}
+
+
+/* the header reads as one centred block, and the footnote sits clear of the bottom bar */
+#app .course-levels .official-top { text-align: center; padding-bottom: 6px; }
+#app .course-levels .official-top h1 { margin-inline: auto; }
+#app .course-levels .official-top .note {
+  text-align: center;
+  margin-inline: auto;
+  max-width: 32ch;
+}
+#app .course-levels > .note {
+  text-align: center;
+  margin-inline: auto;
+  max-width: 46ch;
+  margin-top: 0;
+  font-size: .85rem;
+  padding-bottom: 10px;      /* this screen carries no bottom bar, so the note sits under the map */
+}
+/* the app reserves 104px under this section for a bottom bar this screen does not show */
+#app .course-levels { padding-bottom: 0; }
+#app main:has(> .course-levels) { padding-bottom: 12px; }

@@ -1,0 +1,354 @@
+"use strict";
+// LISAN B2, installed as an additive course module. No networking or speech scoring.
+const b2Content = JSON.parse(document.querySelector("#b2-content").textContent);
+const b2Audio = JSON.parse(document.querySelector("#b2-audio").textContent);
+let b2UnitId = 1;
+let b2LessonId = "";
+let b2ListeningText = false;
+let b2Run = null;
+let b2Restart = false;
+let b2Mic = null;
+let b2MicURL = "";
+let b2MicOwner = 0;
+let b2MicTimer = null;
+
+const b2Track = () => b2Content.tracks[target];
+const b2Units = () => b2Track().units;
+const b2Unit = () => b2Units()[b2UnitId - 1];
+const b2Lesson = () => b2Unit().lessons.find((item) => item.id === b2LessonId);
+const b2State = () => (a1state[target].b2StudyV1 ??= { lessons: {}, review: false });
+const b2LessonState = (lesson = b2Lesson()) =>
+  (b2State().lessons[lesson.id] ??= { complete: false, text: "", oral: false, turn: 0 });
+const b2FinalId = () => b2Units().length + 1;
+const b2Count = (u) => u.lessons.filter((l) => b2State().lessons[l.id]?.complete).length;
+const b2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
+const b2Button = (label, action, kind = "primary", disabled = false) =>
+  officialAction(label, `b2-${action}`, "arrow", kind, disabled);
+const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في هذا المتصفّح ولا يتزامن بين الأجهزة.", "Прогресс B2 хранится в этом браузере и не переносится на другие устройства."))}</p>${html}</section>`;
+const b2Row = (title, detail, action, done = false, locked = false) =>
+  `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b2-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
+const b2Label = () => levelCaption("B2");
+const b2FinalName = () => t("المراجعة والاختبار الختامي", "Повторение и итоговый экзамен");
+const b2First = () => b2Units().flatMap((u) => u.lessons).find((l) => !b2State().lessons[l.id]?.complete);
+const b2ObjectiveLabel = () => t("الأسئلة المصحَّحة تلقائيًّا", "Задания с автоматической проверкой");
+const b2Draft = () => b2State().examDraft;
+const b2SavedText = () => ({text:"",oral:false,turn:0});
+const b2ExamPending = () => (b2State().examProduction ??= b2SavedText());
+const b2NewAttempt = () => { delete b2State().examDraft; delete b2State().examProduction; };
+// The existing shell clamps its local-study envelope at 64,000 UTF-16 code units.
+// Leave headroom for scores and for existing course records. Never trim older levels.
+const b2StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...unitMistakes[target]]}).length;
+const b2DeviceNote = () => t("يُحفَظ تقدّم B2 في هذا المتصفّح لهذا الحساب فقط.", "Прогресс B2 хранится в этом браузере для этой учётной записи.");
+const b2HasSound = (id) => typeof b2Audio[id] === "string";
+const b2AudioView = (id, label, compact = false) => b2HasSound(id)
+  ? compact ? `<button type="button" class="outline b1-audio" data-action="b2-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="b2-inline" hidden preload="none" src="${e(b2Audio[id])}" data-b2-id="${e(id)}"></audio>`
+    : `<audio class="b2-audio" controls preload="none" src="${e(b2Audio[id])}" data-b2-id="${e(id)}" aria-label="${e(label)}"></audio>`
+  : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
+const b2Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
+const b2Score = (n,d) => `<bdi dir="${uiDir()}">${t(`${intl(n)} من ${intl(d)}`,`${intl(n)} из ${intl(d)}`)}</bdi>`;
+
+function b2LevelCard() {
+  return b2Row(b2Label(), t("افتح وحدات B2", "Открыть модули B2"), "map", !!a1state[target].b2StudyV1?.best?.passed);
+}
+function b2Map() {
+  const first = b2First();
+  const preview = b2Content.complete || b2Content.fixture ? "" : `<p class="note b2-preview" role="status">${t("قيد البناء. هذه معاينة للتصميم والمحتوى وليست إصدارًا كاملًا.", "Рабочая версия: показ структуры и материалов, не готовый выпуск.")}</p>`;
+  return b2Wrap(`${a2Top(b2Label(),t("وحدات التقدّم", "Модули уровня «Уверенное общение»"),t("تدرّب على شرح رأيك، ومقارنة الأدلة، والتصرّف باللغة في مواقف جديدة.", "Объясняйте свою позицию, сравнивайте аргументы и применяйте язык в новых ситуациях."))}${preview}<div class="b1-links">${b2Button(t("مفردات المستوى", "Словарь уровня"),"vocab","outline")}${b2Button(t("دفتر الشرح", "Книга объяснений"),"book","outline")}${b2Button(t("التقدّم", "Прогресс"),"progress","outline")}</div>${first ? b2Button(t("تابع التعلّم", "Продолжить обучение"),"resume") : ""}<div class="unit-path b2-flat-units">${b2Units().map((u)=>b2Row(`${intl(u.id)} · ${u.title}`,u.lessons.length ? t(`أُنجِز ${intl(b2Count(u))} من ${intl(u.lessons.length)}`, `Завершено ${intl(b2Count(u))} из ${intl(u.lessons.length)}`) : t("قيد الإعداد", "В разработке"),`unit-${u.id}`,!!u.lessons.length&&b2Count(u)===u.lessons.length,!u.lessons.length)).join("")}${b2Row(`${intl(b2FinalId())} · ${b2FinalName()}`,b2Content.complete?t("مراجعة ثم أسئلة في مواقف جديدة", "Повторение и задания в новых ситуациях"):t("المراجعة متاحة؛ الاختبار قيد الإعداد", "Повторение доступно, экзамен в разработке"),"final",!!b2State().best?.passed)}</div>`);
+}
+function b2UnitView() {
+  const u=b2Unit();
+  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),4)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>`);
+}
+function b2GlossaryRows(l) {
+  return l.v.map(([term,gloss],i)=>`<li>${b2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${b2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
+}
+function b2Vocab() {
+  const sections=b2Units().filter((u)=>u.lessons.some((l)=>l.v.length)).map((u)=>`<details class="panel stack"><summary>${e(`${intl(u.id)} · ${u.title}`)}</summary><ul class="b1-vocab">${u.lessons.map(b2GlossaryRows).join("")}</ul></details>`);
+  return b2Wrap(`${a2Top(b2Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في B2.", "Здесь только новые слова и выражения B2."))}${sections.join("")}`);
+}
+function b2Book() {
+  return b2Wrap(`${a2Top(b2Label(),t("دفتر الشرح", "Книга объяснений"))}${b2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.lessons.map((l,i)=>b2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+}
+function b2Progress() {
+  const n=b2Units().reduce((a,u)=>a+b2Count(u),0);
+  const max=b2Units().length*4;
+  return b2Wrap(`${a2Top(b2Label(),t("تقدّمك", "Ваш прогресс"),b2DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${b2Score(n,max)}</p><p>${b2State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${b2State().best?b2Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
+}
+function b2LessonView() {
+  const l=b2Lesson();
+  return b2Wrap(`${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+}
+function b2Dialogue() {
+  const l=b2Lesson();
+  return b2Wrap(`${a1head(t("استمع واقرأ", "Слушайте и читайте"),l.title,t("استمع قبل إظهار النص، ثم اقرأ النصّ الآخر قبل التمارين.", "Сначала послушайте запись. Затем прочитайте отдельный текст и переходите к заданиям."))}<article class="panel stack"><h2>${b2Badge("listen")}</h2>${b2AudioView(`${l.id}-l`,b2Badge("listen"))}${b2ListeningText?b2Text(l.listening,"a2-spoken"):""}${b2Button(b2ListeningText?t("أخفِ النص", "Скрыть текст"):t("أظهر النص", "Показать текст"),"transcript","outline")}</article><article class="panel stack"><h2>${b2Badge("read")}</h2>${b2Text(l.reading,"u2-phrase")}</article>${b2Button(t("ابدأ التمارين", "Начать упражнения"),"practice")}`);
+}
+function b2Shuffled(q,index) {
+  const orders = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0]];
+  const offset = [...q.prompt].reduce((sum,c)=>(sum+c.codePointAt(0))%6,0);
+  return orders[(offset+index)%6];
+}
+function b2RunQuestions(mode) {
+  if(mode==="lesson") return b2Lesson().q.map((q)=>({...q,reading:b2Lesson().reading,clip:`${b2LessonId}-l`}));
+  if(mode==="review") return b2Units().map((u,i)=>{const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
+  return b2Track().exam?.items ?? [];
+}
+function b2Fresh(mode, restore=false) {
+  const questions=b2RunQuestions(mode);
+  const draft=restore ? (mode==="exam"?b2Draft():b2LessonState().quiz) : null;
+  const usable=draft?.size===questions.length&&Array.isArray(draft.records);
+  b2Run={mode,questions,i:usable?Math.min(Math.max(0,Number(draft.i)||0),questions.length-1):0,
+    records:usable?draft.records.slice(0,questions.length):[], heard:new Set(usable&&Array.isArray(draft.heard)?draft.heard:[]), result:null};
+}
+function b2RunSave() {
+  const r=b2Run;
+  if(!r||r.mode==="review")return;
+  const val={size:r.questions.length,i:r.i,records:r.records,heard:[...r.heard]};
+  if(r.mode==="exam") b2State().examDraft=val;
+  else b2LessonState().quiz=val;
+  a1save();
+}
+function b2PracticeView() {
+  const r=b2Run,q=r.questions[r.i],old=r.records[r.i] ?? {};
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const verified=old.checked;
+  const blocked=q.kind==="listen"&&(!b2HasSound(q.clip)||!r.heard.has(r.i));
+  const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
+  const feedback=verified&&r.mode!=="exam"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
+  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+}
+function b2Production(mode) {
+  const l = mode==="lesson" ? b2Lesson() : b2Track().exam;
+  const exam=mode==="exam";
+  const prior=mode==="exam-readback";
+  const p=exam ? b2ExamPending() : prior ? b2State().lastProduction : b2LessonState();
+  const question=p.turn ? l.s[p.turn] : "";
+  return b2Wrap(`${a1head(t("طبّق بكلامك", "Примените своими словами"),t("الكتابة والمحادثة", "Письмо и устная речь"),t("الإجابات المفتوحة للتدريب والمراجعة. لا تدخل في العلامة التلقائيّة.", "Открытые ответы предназначены для практики и самопроверки. Они не входят в автоматический балл."))}<article class="panel stack"><h2>${t("مهمّة كتابة", "Письменное задание")}</h2><label for="b2-writing">${e(l.w[0])}</label><textarea id="b2-writing" dir="${studyDir()}" lang="${target}" maxlength="2200"${prior?" readonly":""}>${e(p.text)}</textarea><p id="b2-storage-note" class="note" role="status">${b2DeviceNote()}</p><details><summary>${t("معايير المراجعة", "Критерии самопроверки")}</summary><p>${e(l.w[1])}</p></details></article><article class="panel stack"><h2>${t("مهمّة محادثة", "Устное задание")}</h2><p>${e(l.s[0])}</p>${question?`<p class="note">${t("سؤال متابعة", "Дополнительный вопрос")}</p>${b2Text(question,"u2-phrase")}`:prior?"":b2Button(t("أظهر سؤال المتابعة بعد جوابك", "Открыть дополнительный вопрос после ответа"),"follow-up","outline")}<details><summary>${t("معايير المراجعة", "Критерии самопроверки")}</summary><p>${e(l.c)}</p></details><div class="a1-nav">${b2Button(t("سجّل صوتك على هذا الجهاز", "Записать свой ответ на этом устройстве"),"record","outline")}${b2Button(t("أوقف التسجيل", "Остановить запись"),"stop","outline",!b2Mic||b2Mic.state!=="recording")}</div><p id="b2-mic-note" class="note" role="status">${t("اختياري: التسجيل يبقى في هذه الصفحة ولا يُرسل أو يُحفظ بعد مغادرتها.", "Необязательно: запись остаётся на этой странице, не отправляется и не сохраняется после выхода.")}</p>${b2MicURL?`<audio class="b2-audio" controls src="${e(b2MicURL)}" aria-label="${e(t("استمع إلى تسجيلك","Прослушать свой ответ"))}"></audio>`:""}<label><input type="checkbox" id="b2-oral-check"${p.oral?" checked":""}${(!question||prior)?" disabled":""}> ${t("أجبت شفهيًّا وراجعت المعايير", "Я ответил(а) вслух и сверился(-лась) с критериями")}</label></article>${b2Button(prior?t("ارجع إلى النتيجة", "К результатам"):exam?t("راجع الإجابات", "К проверке ответов"):t("أنه الدرس", "Завершить урок"),prior?"score":exam?"exam-open-done":"finish","primary",!prior&&(!p.text.trim()||!p.oral))}`);
+}
+function b2LessonResult() {
+  const l=b2Lesson(), p=b2LessonState(l);
+  const next=b2Unit().lessons.findIndex((x)=>x.id===l.id)+1;
+  return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,5)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
+}
+function b2Final() {
+  const n=b2Units().filter((u)=>u.lessons.length===4).length;
+  return b2Wrap(`${a2Top(b2Label(),b2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${b2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",n!==b2Units().length)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!b2State().review||!b2Track().exam)}${b2State().best?b2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
+}
+function b2Exam() {
+  const missing=!b2Track().exam || b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip));
+  return b2Wrap(`${a2Top(b2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ١٥ من ١٨. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.", "Для выполнения автоматической части нужно не менее 15 из 18. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${b2Button(b2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${b2Draft()?(b2Restart?b2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+b2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):b2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+}
+function b2Confirm() {
+  const r=b2Run;
+  return b2Wrap(`${a2Top(b2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>b2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${b2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${b2Button(t("أرسل الاختبار", "Отправить ответы"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!b2ExamPending().text.trim()||!b2ExamPending().oral)}`);
+}
+function b2ScoreView() {
+  const result=b2Run?.result??b2State().best;
+  const review=b2Run?.mode==="review";
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${b2Score(result.total,result.max)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+}
+function b2FinishRun() {
+  const r=b2Run;
+  if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
+  const scores={read:0,listen:0,use:0};
+  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[q.kind]++;});
+  const total=Object.values(scores).reduce((a,b)=>a+b,0);
+  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=15};
+  if(r.mode==="review")b2State().review=true;
+  else {
+    const prior=b2State().best;
+    if(!prior||(r.result.passed&&!prior.passed)||(r.result.passed===prior.passed&&r.result.total>=prior.total))b2State().best=r.result;
+    b2State().lastProduction={...b2ExamPending()};
+    b2State().attempts=(b2State().attempts??0)+1;
+    b2NewAttempt();
+  }
+  a1save(); b2Go("score");
+}
+function b2StopMedia() {
+  b2MicOwner++;
+  clearTimeout(b2MicTimer);
+  if(b2Mic&&b2Mic.state!=="inactive")b2Mic.stop();
+  b2Mic?.stream.getTracks().forEach((tr)=>tr.stop());
+  b2Mic=null;
+  if(b2MicURL)URL.revokeObjectURL(b2MicURL);
+  b2MicURL="";
+}
+function b2StopPlayback() {
+  mount.querySelectorAll('.b2-page audio').forEach((a)=>{ if(!a.paused)a.pause(); });
+}
+function b2Go(next, move=true) {
+  if(move)b2StopPlayback();
+  const dest=`b2-${next}`;
+  if(stage!==dest && ["b2-write","b2-exam-production","b2-exam-readback"].includes(stage))b2StopMedia();
+  a1stop(); stage=dest; render({move});
+}
+async function b2Record() {
+  if(b2Mic?.state==="recording")return;
+  b2StopMedia();
+  const owner=b2MicOwner;
+  const startStage=stage;
+  let stream;
+  try {
+    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw Error("unsupported");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(owner!==b2MicOwner||stage!==startStage){stream.getTracks().forEach((tr)=>tr.stop());return;}
+    const rec=new MediaRecorder(stream), buffers=[];
+    rec.addEventListener("dataavailable",(evt)=>{if(evt.data.size)buffers.push(evt.data);});
+    rec.addEventListener("stop",()=>{
+      stream.getTracks().forEach((tr)=>tr.stop());
+      clearTimeout(b2MicTimer);
+      if(owner!==b2MicOwner||stage!==startStage)return;
+      b2Mic=null;
+      if(buffers.length)b2MicURL=URL.createObjectURL(new Blob(buffers,{type:rec.mimeType}));
+      render();
+    });
+    rec.addEventListener("error",()=>{if(owner===b2MicOwner){b2StopMedia();render();}});
+    b2Mic=rec;rec.start();b2MicTimer=setTimeout(()=>{if(rec.state==="recording")rec.stop();},90000);
+    render();
+    document.querySelector("#b2-mic-note").textContent=t("التسجيل جارٍ. الحدّ الأقصى ٩٠ ثانية.", "Идёт запись. Не более 90 секунд.");
+  } catch {
+    stream?.getTracks().forEach((tr)=>tr.stop());
+    if(owner===b2MicOwner&&stage===startStage) {
+      b2Mic=null;
+      document.querySelector("#b2-mic-note").textContent=t("لم يُفتح الميكروفون. يمكنك الإجابة بصوتك دون تسجيل.", "Микрофон недоступен. Можно ответить вслух без записи.");
+    }
+  }
+}
+function b2OpenLesson(l) {
+  b2UnitId=l.unit;
+  b2LessonId=l.id;
+  b2ListeningText=false;
+  b2Run=null;
+  b2Go("lesson");
+}
+function b2Up() {
+  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score"})[stage]??null;
+}
+function b2UpLabel(dest) {
+  if(dest==="b2-map")return t("العودة إلى قائمة الوحدات", "Ко всем модулям");
+  if(dest==="b2-dialogue")return t("العودة إلى الاستماع والقراءة", "К аудированию и чтению");
+  if(dest==="b2-lesson")return t("العودة إلى الدرس", "К уроку");
+  if(dest==="b2-practice")return t("العودة إلى الأسئلة", "К заданиям");
+  if(dest==="b2-exam")return t("العودة إلى الاختبار", "К экзамену");
+  if(dest==="b2-final")return t("العودة إلى المراجعة والاختبار", "К повторению и экзамену");
+  if(dest==="b2-score")return t("العودة إلى النتيجة", "К результатам");
+  return null;
+}
+function b2Back() {
+  const dest=b2Up();
+  if(!dest)return;
+  b2StopPlayback();
+  if(["b2-write","b2-exam-production","b2-exam-readback"].includes(stage))b2StopMedia();
+  if(stage==="b2-practice"||stage==="b2-confirm")b2RunSave();
+  if(stage==="b2-exam")b2Restart=false;
+  a1stop();stage=dest;render({move:true});
+}
+function b2Action(action) {
+  const a=action.slice(3),r=b2Run;
+  if(a==="map"&&stage==="course-levels")return b2Go("map");
+  if(stage==="course-levels")return;
+  if(a.startsWith("word-")&&["b2-lesson","b2-vocab"].includes(stage)){
+    const id=a.slice(5);
+    if(!/^(ru|ar)-b2-\d{2}-[1-4]-v[1-4]$/.test(id)||!b2HasSound(id))return;
+    const audio=mount.querySelector(`audio[data-b2-id="${id}"]`);
+    if(!audio)return;
+    if(!audio.paused){audio.pause();return;}
+    audio.currentTime=0;
+    return audio.play().catch(()=>{
+      const live=mount.querySelector(`button[data-action="b2-word-${id}"]`);
+      if(live)live.setAttribute("aria-pressed","false");
+      announcer.textContent=t("تعذّر تشغيل التسجيل.", "Не удалось воспроизвести запись.");
+    });
+  }
+  const m=/^(unit|lesson|book|pick|edit)-(\d+)(?:-(\d+))?$/.exec(a);
+  if(m){
+    const i=Number(m[2]);
+    if(m[1]==="unit"&&b2Units()[i-1]?.lessons.length){b2UnitId=i;return b2Go("unit");}
+    if(m[1]==="lesson"&&b2Unit().lessons[i])return b2OpenLesson(b2Unit().lessons[i]);
+    if(m[1]==="book"&&b2Units()[i-1]?.lessons[Number(m[3])])return b2OpenLesson(b2Units()[i-1].lessons[Number(m[3])]);
+    if(m[1]==="pick"&&stage==="b2-practice"&&i<3&&!r.records[r.i]?.checked){r.records[r.i]={pick:i,checked:false};b2RunSave();
+      mount.querySelectorAll('[data-action^="b2-pick-"]').forEach((el)=>el.setAttribute("aria-pressed", String(el.dataset.action===action)));
+      const go=mount.querySelector('[data-action="b2-task-check"]');
+      if(go)go.disabled=r.questions[r.i].kind==="listen"&&(!b2HasSound(r.questions[r.i].clip)||!r.heard.has(r.i));
+      return;}
+    if(m[1]==="edit"&&stage==="b2-confirm"&&r.mode==="exam"&&r.questions[i]){r.i=i;r.returnConfirm=true;r.records[i]={pick:r.records[i]?.pick,checked:false};b2RunSave();return b2Go("practice");}
+    return;
+  }
+  if(a==="resume"&&b2First())return b2OpenLesson(b2First());
+  if(["vocab","book","progress","final"].includes(a))return b2Go(a);
+  if(a==="dialogue"&&stage==="b2-lesson")return b2Go("dialogue");
+  if(a==="transcript"&&stage==="b2-dialogue"){b2ListeningText=!b2ListeningText;return render();}
+  if(a==="practice"&&stage==="b2-dialogue"){b2Fresh("lesson",true);return b2Go("practice");}
+  if(a==="review"&&b2RunQuestions("review").length>0){b2Fresh("review");return b2Go("practice");}
+  if(a==="exam"&&b2State().review&&b2Track().exam){b2Restart=false;return b2Go("exam");}
+  if(a==="exam-start"&&stage==="b2-exam"&&b2Track().exam&&!b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip))){b2Fresh("exam",true);return b2Go("practice");}
+  if(stage==="b2-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
+    if(a==="exam-clear"&&b2Restart){b2NewAttempt(); a1save();}
+    b2Restart=a==="exam-restart";return render();
+  }
+  if(a==="task-check"&&stage==="b2-practice"){
+    const q=r.questions[r.i], item=r.records[r.i];
+    if(!item||!Number.isInteger(item.pick)||item.checked||(q.kind==="listen"&&!r.heard.has(r.i)))return;
+    item.checked=true;b2RunSave();return render({focus:"b2-task-next"});
+  }
+  if(a==="task-next"&&stage==="b2-practice"&&r.records[r.i]?.checked){
+    if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return b2Go("confirm");}
+    if(r.i<r.questions.length-1){r.i++;b2RunSave();return b2Go("practice");}
+    if(r.mode==="exam")return b2Go("exam-production");
+    if(r.mode==="review")return b2FinishRun();
+    return b2Go("write");
+  }
+  if(a==="submit"&&stage==="b2-confirm"&&r?.mode==="exam"&&b2ExamPending().text.trim()&&b2ExamPending().oral)return b2FinishRun();
+  if(a==="last-score"&&b2State().best){b2Run=null;return b2Go("score");}
+  if(a==="exam-readback"&&stage==="b2-score"&&b2State().lastProduction)return b2Go("exam-readback");
+  if(a==="score"&&stage==="b2-exam-readback")return b2Go("score");
+  if(a==="exam-open-edit"&&stage==="b2-confirm")return b2Go("exam-production");
+  if(["b2-write","b2-exam-production","b2-exam-readback"].includes(stage)){
+    const exam=stage==="b2-exam-production";
+    const p=exam?b2ExamPending():b2LessonState();
+    if(a==="exam-open-done"&&exam&&p.text.trim()&&p.oral)return b2Go("confirm");
+    if(a==="follow-up"&&!p.turn){const i=exam?(b2State().attempts??0):Number(b2LessonId.match(/\d$/)?.[0])||1;p.turn=1+(i%2);a1save();return render();}
+    if(a==="record")return b2Record();
+    if(a==="stop"&&b2Mic?.state==="recording")return b2Mic.stop();
+    if(a==="finish"&&!exam&&p.text.trim()&&p.oral&&r?.mode==="lesson"&&r.questions.every((_,i)=>r.records[i]?.checked)){
+      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.complete=true;delete p.quiz;a1save();return b2Go("result");
+    }
+  }
+}
+function b2Events() {
+  mount.addEventListener("play",(event)=>{
+    const current=event.target;
+    if(!current.closest(".b2-page"))return;
+    mount.querySelectorAll('.b2-page audio').forEach((a)=>{if(a!==current&&!a.paused)a.pause();});
+    if(current.classList.contains("b2-inline"))mount.querySelector(`button[data-action="b2-word-${current.dataset.b2Id}"]`)?.setAttribute("aria-pressed","true");
+  },true);
+  function clearWord(event){
+    if(event.target.classList.contains("b2-inline"))mount.querySelector(`button[data-action="b2-word-${event.target.dataset.b2Id}"]`)?.setAttribute("aria-pressed","false");
+  }
+  mount.addEventListener("pause",clearWord,true);
+  mount.addEventListener("ended",(event)=>{
+    clearWord(event);
+    if(stage!=="b2-practice"||!b2Run||event.target.dataset.b2Id!==b2Run.questions[b2Run.i]?.clip)return;
+    b2Run.heard.add(b2Run.i);b2RunSave();
+    const status=document.querySelector("#b2-task-status"); if(status)status.textContent="";
+    const go=document.querySelector('[data-action="b2-task-check"]');if(go)go.disabled=!Number.isInteger(b2Run.records[b2Run.i]?.pick);
+  },true);
+  mount.addEventListener("input",(event)=>{
+    if(!["b2-write","b2-exam-production"].includes(stage))return;
+    const p=stage==="b2-write"?b2LessonState():b2ExamPending();
+    if(event.target.id==="b2-writing"){
+      const previous=p.text;
+      p.text=event.target.value.slice(0,2200);
+      const status=mount.querySelector("#b2-storage-note");
+      if(p.text.length>previous.length&&b2StudySize()>56000){
+        p.text=previous;event.target.value=previous;
+        status.textContent=t("مساحة حفظ الإجابات ممتلئة. يمكنك تفريغ جواب كتابيّ سابق لتوفير مساحة.", "Память ответов заполнена. Чтобы освободить место, можно удалить один из прежних письменных ответов.");
+      } else status.textContent=b2DeviceNote();
+    }
+    else if(event.target.id==="b2-oral-check")p.oral=!!event.target.checked;
+    else return;
+    const finish=document.querySelector('[data-action="b2-finish"], [data-action="b2-exam-open-done"]');if(finish)finish.disabled=!p.text.trim()||!p.oral;
+    a1save();
+  });
+  window.addEventListener("pagehide",b2StopMedia);
+}
+const b2Views={"b2-map":b2Map,"b2-unit":b2UnitView,"b2-vocab":b2Vocab,"b2-book":b2Book,"b2-progress":b2Progress,"b2-lesson":b2LessonView,"b2-dialogue":b2Dialogue,"b2-practice":b2PracticeView,"b2-write":()=>b2Production("lesson"),"b2-result":b2LessonResult,"b2-final":b2Final,"b2-exam":b2Exam,"b2-confirm":b2Confirm,"b2-score":b2ScoreView,"b2-exam-production":()=>b2Production("exam"),"b2-exam-readback":()=>b2Production("exam-readback")};

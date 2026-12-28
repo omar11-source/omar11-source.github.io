@@ -1,0 +1,874 @@
+[
+  {
+    "track": "ar",
+    "glyph": "ا",
+    "name": "أَلِف",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      0,
+      1.1653
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1653,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ب",
+    "name": "بَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      1.5825,
+      2.5292
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 0.9467,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ت",
+    "name": "تَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      3.1141,
+      4.0355
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 0.9214,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ث",
+    "name": "ثَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      4.5831,
+      5.7402
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1571,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ج",
+    "name": "جِيم",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      6.4325,
+      7.5295
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.097,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ح",
+    "name": "حَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      8.0185,
+      9.2252
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.2067,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "خ",
+    "name": "خَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      9.6885,
+      10.8245
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.136,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "د",
+    "name": "دَال",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      11.4855,
+      12.5027
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.0172,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ذ",
+    "name": "ذَال",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      13.0462,
+      14.1719
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1257,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ر",
+    "name": "رَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      14.9942,
+      16.1279
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1337,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ز",
+    "name": "زَاي",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      16.9418,
+      18.0649
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1231,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "س",
+    "name": "سِين",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      18.4402,
+      19.7627
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.3225,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ش",
+    "name": "شِين",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      20.1435,
+      21.4337
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.2902,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ص",
+    "name": "صَاد",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      21.8916,
+      23.1051
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.2135,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ض",
+    "name": "ضَاد",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      23.7605,
+      24.8932
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1327,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ط",
+    "name": "طَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      25.6758,
+      26.7505
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.0747,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ظ",
+    "name": "ظَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      27.2399,
+      28.595
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.3551,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ع",
+    "name": "عَيْن",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      29.0177,
+      30.1738
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1561,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "غ",
+    "name": "غَيْن",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      30.758,
+      31.9185
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1605,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ف",
+    "name": "فَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      32.4156,
+      33.7977
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.3821,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ق",
+    "name": "قَاف",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      34.4971,
+      35.6214
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1243,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ك",
+    "name": "كَاف",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      36.1054,
+      37.2814
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.176,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ل",
+    "name": "لَام",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      37.7094,
+      38.8494
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.14,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "م",
+    "name": "مِيم",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      39.3158,
+      40.5096
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1938,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ن",
+    "name": "نُون",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      41.068,
+      42.2284
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1604,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ه",
+    "name": "هَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      42.8004,
+      43.989
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1886,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "و",
+    "name": "وَاو",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      44.6303,
+      45.7791
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.1488,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ar",
+    "glyph": "ي",
+    "name": "يَاء",
+    "credit": "Ibraheem alex · Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "original": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg",
+    "license": "https://mirrors.edge.kernel.org/gnu/Licenses/fdl-1.2.txt",
+    "terms": "GNU FDL 1.2 или позднее",
+    "span": [
+      46.3516,
+      47.7741
+    ],
+    "asset": "audio/ar/alphabet.ogg",
+    "seconds": 1.4225,
+    "sha256": "39a711f1e4077f8d29afef8fc582b480f703e2b8fb56740e1bdcb896edf3dce2"
+  },
+  {
+    "track": "ru",
+    "glyph": "А",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-01-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%90.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Ru-01-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%90.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/01.wav",
+    "seconds": 1.9331,
+    "sha256": "4e636bf59bf22e9e74bbfb87c324d8dd38eaf09e095251f1f3ba010f5961632a"
+  },
+  {
+    "track": "ru",
+    "glyph": "Б",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-02-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%91.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Ru-02-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%91.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/02.wav",
+    "seconds": 1.4629,
+    "sha256": "31979b91d5260e8b5d0c28d4a6f872924a19d4d1f93d1a6e640480a9c92ca807"
+  },
+  {
+    "track": "ru",
+    "glyph": "В",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-03-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%92.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/46/Ru-03-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%92.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/03.wav",
+    "seconds": 1.4367,
+    "sha256": "c6b34b27b0cea35982da7e51c39f96c8191b796d5b10896215d319938b0addd9"
+  },
+  {
+    "track": "ru",
+    "glyph": "Г",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-04-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%93.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/43/Ru-04-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%93.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/04.wav",
+    "seconds": 1.489,
+    "sha256": "411f0401bec839e3ddb17ea1e32fbc0223d4c76e1e0d4582c1ec4c30c7ccf202"
+  },
+  {
+    "track": "ru",
+    "glyph": "Д",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-05-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%94.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Ru-05-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%94.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/05.wav",
+    "seconds": 1.5413,
+    "sha256": "06544d18d0e754a1874d718d2e9d2ba2fac72205b6f8e2698099aebb223ba69e"
+  },
+  {
+    "track": "ru",
+    "glyph": "Е",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-06-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%95.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/05/Ru-06-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%95.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/06.wav",
+    "seconds": 1.489,
+    "sha256": "04d32f0509fca4a431b607cc2e7d459b5f5bf38b7b5d76997baa217b9e8d4c20"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ё",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-07-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%81.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Ru-07-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%81.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/07.wav",
+    "seconds": 1.5413,
+    "sha256": "0d6972079896680a0f6818e64279a0cbd3feb0048f36d24f7d30117ce1542543"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ж",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-08-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%96.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Ru-08-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%96.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/08.wav",
+    "seconds": 1.5935,
+    "sha256": "9406c6bda49fd611d709eb9d1554b9cf5881fd1d7cab0005a6c72be6c73c1cd6"
+  },
+  {
+    "track": "ru",
+    "glyph": "З",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-09-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%97.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/43/Ru-09-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%97.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/09.wav",
+    "seconds": 1.5673,
+    "sha256": "d77d11a9a2c77aa365528dc294186bf30a79825cc9e01126ea963baab570fe1f"
+  },
+  {
+    "track": "ru",
+    "glyph": "И",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-10-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%98.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Ru-10-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%98.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/10.wav",
+    "seconds": 1.3584,
+    "sha256": "f702aa9304af6003f7a2fd2b1255ca3dd55c4747f09bae8a2e666032b9703ca6"
+  },
+  {
+    "track": "ru",
+    "glyph": "Й",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-11-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%99.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/08/Ru-11-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%99.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/11.wav",
+    "seconds": 2.4816,
+    "sha256": "ce179d41386d013ef70cd0aa00dd33fa2e88b79e8d1555558a304f0278901728"
+  },
+  {
+    "track": "ru",
+    "glyph": "К",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-12-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9A.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/9/97/Ru-12-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9A.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/12.wav",
+    "seconds": 1.8286,
+    "sha256": "85bd8cdee0082ce1ac3e2f4f5f23922f0426cfa66464fd9b55ad6d2e7c7e6d29"
+  },
+  {
+    "track": "ru",
+    "glyph": "Л",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-13-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9B.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/36/Ru-13-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9B.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/13.wav",
+    "seconds": 1.7241,
+    "sha256": "7c9b1848bc96ee117f457dff6da187bc4e20d5a2053c58c239fcce302a1d55f2"
+  },
+  {
+    "track": "ru",
+    "glyph": "М",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-14-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9C.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/37/Ru-14-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9C.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/14.wav",
+    "seconds": 1.8025,
+    "sha256": "f7e1eee30a354e237f634751a176c6a0b94adfaa4c1a5b15327811ad8384fc45"
+  },
+  {
+    "track": "ru",
+    "glyph": "Н",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-15-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9D.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/17/Ru-15-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9D.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/15.wav",
+    "seconds": 1.8025,
+    "sha256": "ad4738daec1af58f4206d572a5200cc05a98b037974f33ccb1f3c04ec5aa31b1"
+  },
+  {
+    "track": "ru",
+    "glyph": "О",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-16-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9E.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Ru-16-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9E.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/16.wav",
+    "seconds": 1.6196,
+    "sha256": "d12c26e394315c487f5b2b77c50b7e7ae9eb11ace02c745a514a40aaa6baa6ae"
+  },
+  {
+    "track": "ru",
+    "glyph": "П",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-17-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9F.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/11/Ru-17-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%9F.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/17.wav",
+    "seconds": 1.7241,
+    "sha256": "ed16a8bdb1d9ab91cafb19499c575bba63238bd2a69de6c5d990d06c783081e5"
+  },
+  {
+    "track": "ru",
+    "glyph": "Р",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-18-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A0.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Ru-18-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A0.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/18.wav",
+    "seconds": 2.142,
+    "sha256": "03ebab9b6be1e3ac0a8cc96b35d6f72f54bf8e6d32e42aa6784886fb1e676c65"
+  },
+  {
+    "track": "ru",
+    "glyph": "С",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-19-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A1.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/37/Ru-19-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A1.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/19.wav",
+    "seconds": 2.2727,
+    "sha256": "3a1171078449e861da29287d72dfa0e7db133d43a33fd3c76766d00c48c2ba1a"
+  },
+  {
+    "track": "ru",
+    "glyph": "Т",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-20-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A2.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/33/Ru-20-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A2.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/20.wav",
+    "seconds": 1.6718,
+    "sha256": "4e1570928db6a9315f090624ba042e676b2060c3a1cebd3587d23ac66823c73b"
+  },
+  {
+    "track": "ru",
+    "glyph": "У",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-21-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A3.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/30/Ru-21-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A3.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/21.wav",
+    "seconds": 2.2465,
+    "sha256": "52c8e021b8d39232a46e8e5f9a272178dab159a646c3c6fbb2259839970be213"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ф",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-22-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A4.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Ru-22-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A4.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/22.wav",
+    "seconds": 1.907,
+    "sha256": "1c63ed543f3ae8af78adda726e1c498c5d98db2cc6ebb91025019c47458c480b"
+  },
+  {
+    "track": "ru",
+    "glyph": "Х",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-23-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A5.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Ru-23-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A5.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/23.wav",
+    "seconds": 1.7241,
+    "sha256": "e499a3fec1555c883e7deab5a97f7f587679ff6dfea8fb108ad0b70d435e8129"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ц",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-24-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A6.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/40/Ru-24-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A6.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/24.wav",
+    "seconds": 1.7502,
+    "sha256": "188ac6d6aa7626206782abb6625cdc62c2f4cc59a47631947fac8b335b381e35"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ч",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-25-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A7.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/15/Ru-25-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A7.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/25.wav",
+    "seconds": 1.8808,
+    "sha256": "80f4dc0aff36681a35e651e3e84e773c9ac63096218fdcb00d72744489eee984"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ш",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-26-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A8.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Ru-26-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A8.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/26.wav",
+    "seconds": 1.9853,
+    "sha256": "68ddfac6d572efc8b5e5651b0910afaa11f822a53ac62018b63d217246096699"
+  },
+  {
+    "track": "ru",
+    "glyph": "Щ",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-27-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A9.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Ru-27-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%A9.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/27.wav",
+    "seconds": 2.0898,
+    "sha256": "c289f275f5560ab85dea46a1219ccc16a72c7c8eac0672cefd9cbb13a3efff80"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ъ",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-28-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AA.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Ru-28-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AA.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/28.wav",
+    "seconds": 1.8025,
+    "sha256": "a859a146cab0b6ef31f6932ef20c21c9a507aabbb2045013dbee336d73a3ba93"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ы",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-29-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AB.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Ru-29-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AB.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/29.wav",
+    "seconds": 1.6718,
+    "sha256": "238838d227355207534001c252eb0ec243c7c2ea9e19e881076d1bb2ac83e542"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ь",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-30-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AC.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Ru-30-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AC.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/30.wav",
+    "seconds": 1.8286,
+    "sha256": "dac5020293c0af94fc3bb37c42efa5502e5f689c6bb7a29214b4540cbc451b69"
+  },
+  {
+    "track": "ru",
+    "glyph": "Э",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-31-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AD.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/15/Ru-31-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AD.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/31.wav",
+    "seconds": 1.6457,
+    "sha256": "ad70496face4a213b3dd226b32dfdc3a7fcab60381ea92ca4365bdc6f5578692"
+  },
+  {
+    "track": "ru",
+    "glyph": "Ю",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-32-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AE.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/9/98/Ru-32-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AE.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/32.wav",
+    "seconds": 1.6457,
+    "sha256": "fa433c3cd77d2064b0c39b1e7e9f07230edf2c38b95b7bfe92415fb70249d686"
+  },
+  {
+    "track": "ru",
+    "glyph": "Я",
+    "credit": "Cherus / Wikimedia Commons",
+    "lesson": "https://commons.wikimedia.org/wiki/File:Ru-33-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AF.ogg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Ru-33-%D0%B1%D1%83%D0%BA%D0%B2%D0%B0-%D0%AF.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "terms": "CC BY-SA 3.0 · بدون تعديل",
+    "asset": "audio/ru/33.wav",
+    "seconds": 2.0637,
+    "sha256": "0388f0a9194ef61b8c678fd3b5a54a1e32cae7656e28e63a1227a55eccad4cb8"
+  }
+]

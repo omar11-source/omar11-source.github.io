@@ -1,0 +1,77 @@
+/* Match the existing course panels, path rows and type scale. Only B2 components. */
+.c1-page .c1-flat-units{display:grid;grid-template-columns:minmax(0,1fr)}
+.c1-page .c1-audio{width:100%;max-width:34rem;display:block;min-height:2.75rem}
+.c1-page .u2-phrase{font-size:clamp(1.03rem,2.6vw,1.26rem);line-height:1.65;overflow-wrap:anywhere}
+.c1-page .c1-preview{padding:.8rem 1rem;border:1px dashed currentColor;border-radius:.65rem}
+.c1-page textarea{display:block;width:100%;box-sizing:border-box;min-height:9rem;padding:.8rem;font:inherit;border-radius:.65rem;resize:vertical}
+.c1-page .vocab-grid p{margin:0;overflow-wrap:anywhere}
+.c1-page .b1-choice[aria-pressed='true']{border:2px solid currentColor;font-weight:700}
+.c1-page button:disabled{opacity:.66}
+.c1-page p.u2-phrase{font-weight:500;text-align:start;margin-block:.25rem}
+.c1-page .b1-links{gap:.45rem}
+.c1-page .b1-links button{flex:none}
+
+.c1-page input[type=checkbox]{width:1.15rem;min-height:0;padding:0;margin-inline-end:.4rem;accent-color:var(--pine)}
+
+.c1-page p.a2-spoken{font-size:clamp(1.03rem,2.6vw,1.26rem);font-weight:500;text-align:start;line-height:1.65;overflow-wrap:anywhere}
+.c1-page .c1-fixture-marker{border:1px solid currentColor;border-radius:.45rem;padding:.38rem .55rem;font-size:.8rem;font-weight:700}
+.c1-page .c1-local-notice{margin:0;padding:.48rem .7rem;border-inline-start:3px solid currentColor;border-radius:.3rem;color:var(--pine);font-size:.86rem;line-height:1.45;font-weight:600;text-align:start;overflow-wrap:anywhere}
+
+/* Palette D, Сланцево-синий: B2's own identity, scoped to B2 only. */
+.c1-level-card,.c1-page{--pine:#2f5066;--deep:#1d3546;--mint:#e7eef3;--gold:#e8c27a;--ice:#d5e3ea}
+.c1-level-card .path-node{background:var(--gold)!important;color:var(--deep)!important}
+.c1-level-card.path-row.current{background:var(--ice)!important;border-color:var(--pine)!important}
+.c1-page .official-focus .official-action{background:var(--gold)!important;color:var(--deep)!important}
+.c1-page .path-row.current{background:var(--ice)!important;border-color:var(--pine)!important}
+.c1-page .official-section-title .a1-tag{background:var(--mint)!important;color:var(--deep)!important}
+.c1-page .official-node{background:var(--mint)!important;color:var(--pine)!important}
+.c1-page .hero{background:linear-gradient(143deg,#2f5066,#1d3546)}
+.c1-page .u2-kicker{color:#2f5066}
+.c1-page .primary{background:#2f5066;color:#fff!important}
+.c1-page .path-node{background:#e7eef3;color:#2f5066}
+
+.c1-page .a2-hero{background:linear-gradient(143deg,#2f5066,#1d3546)!important;color:#e7eef3!important;border-color:#2f5066!important}
+.c1-page .a2-hero .a1-tag,.c1-page .a2-hero .u2-kicker{color:#e8c27a!important;background:transparent!important}
+.c1-page .a2-hero h1,.c1-page .a2-hero h2,.c1-page .a2-hero p,.c1-page .a2-hero span{color:#e7eef3!important}
+.c1-page .official-action.primary{background:#e8c27a!important;color:#1d3546!important;border-color:#e8c27a!important}
+
+.c1-page .u2-phrase{white-space:pre-line}
+/* C1 palette, approved: hero #2b4a3e, button #b3cfa9. */
+.c1-page .a2-hero{background:linear-gradient(143deg,#2b4a3e,#1d3528)!important;color:#f2f7f3!important;border-color:#2b4a3e!important}
+.c1-page .a2-hero .a1-tag,.c1-page .a2-hero .u2-kicker{color:#b3cfa9!important;background:transparent!important}
+.c1-page .a2-hero h1,.c1-page .a2-hero h2,.c1-page .a2-hero p,.c1-page .a2-hero span{color:#f2f7f3!important}
+.c1-page .official-action.primary{background:#b3cfa9!important;color:#1d3528!important;border-color:#b3cfa9!important}
+
+/* --- c1-page in the app's design system ---------------------------------------
+   Keeps this level's palette. Fixes the parts that were set for a light page:
+   the page kicker, the local-notice line and the plain primary button. */
+.c1-page .u2-kicker,
+.c1-page .official-section-title h2 { color: #b3cfa9 !important; }
+.c1-page .note.muted,
+.c1-page .muted { color: rgba(242,247,243,.74) !important; }
+.c1-page .c1-local-notice {
+  color: #f2f7f3 !important;
+  border-inline-start-color: #b3cfa9 !important;
+  background: rgba(255, 255, 255, .05);
+}
+.c1-page .primary,
+.c1-page .official-action.primary {
+  background: #b3cfa9 !important;
+  color: #1d3528 !important;
+  border-color: #b3cfa9 !important;
+}
+.c1-page .a2-hero {
+  background: linear-gradient(150deg, #2b4a3e, #1d3528) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  color: #f2f7f3 !important;
+  box-shadow: 0 18px 44px rgba(6, 16, 38, .34);
+}
+.c1-page .a2-hero h1, .c1-page .a2-hero h2, .c1-page .a2-hero p, .c1-page .a2-hero span { color: #f2f7f3 !important; }
+.c1-page .a2-hero .u2-kicker, .c1-page .a2-hero .a1-tag { color: #b3cfa9 !important; background: rgba(255,255,255,.10) !important; }
+.c1-page .panel, .c1-page .path-row { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .14) !important; color: #f2f7f3 !important; }
+.c1-page .path-row small { color: rgba(255, 255, 255, .68) !important; }
+.c1-page button.outline, .c1-page .b1-links .outline { background: rgba(255, 255, 255, .05) !important; border-color: rgba(255, 255, 255, .16) !important; color: #f2f7f3 !important; }
+
+/* The app already shows «تقدّمك في الدروس متزامن مع حسابك» at the top, so the
+   level page does not repeat it. */
+.c1-page .c1-local-notice { display: none !important; }
