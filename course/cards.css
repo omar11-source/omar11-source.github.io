@@ -1,0 +1,117 @@
+/* LISAN flashcards: the word pass that opens a lesson.
+   Same dark language: glass deck, mint for the active word and the primary
+   action, gold kept for the streak. */
+
+#app .a1-page.cards-page,
+#app .a1-page.cards-page.stack {
+  min-height: 0;
+  gap: 9px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.cards-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cards-title { margin: 0; font-size: 22px; font-weight: 800; color: #fff; }
+.cards-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .62); }
+
+/* the deck */
+#app .a1-page.cards-page .cards-deck {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 20px 18px 16px;
+  border-radius: 26px;
+  text-align: center;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 40px rgba(4, 26, 24, .28);
+}
+.cards-count { margin: 0; font-size: 12px; font-weight: 600; color: rgba(242, 247, 245, .55); }
+.cards-word {
+  margin: 0;
+  font-size: clamp(24px, 7.2vw, 31px);
+  font-weight: 800;
+  line-height: 1.24;
+  color: #fff;
+}
+.cards-meaning { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(242, 247, 245, .72); }
+.cards-speak { margin-top: 6px; }
+#app .a1-page.cards-page .cards-speak .a1-audio { display: flex; justify-content: center; }
+#app .a1-page.cards-page .cards-speak button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(86, 237, 186, .38);
+  background: rgba(86, 237, 186, .12);
+  color: #9df6d5;
+  font-weight: 700;
+}
+.cards-dots { display: flex; align-items: center; gap: 7px; margin-top: 10px; }
+.cards-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(242, 247, 245, .28);
+  transition: width .18s ease, background .18s ease;
+}
+.cards-dots i.on { width: 20px; background: #56edba; }
+
+/* the lesson words */
+.cards-chips-head { display: flex; align-items: baseline; justify-content: space-between; }
+.cards-chips-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+.cards-chips-head span { font-size: 11.5px; color: rgba(242, 247, 245, .5); }
+.cards-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+#app .a1-page.cards-page .cards-chips button.cards-chip {
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .04);
+  color: #eef5f3;
+  font-size: 14px;
+  font-weight: 600;
+}
+#app .a1-page.cards-page .cards-chips button.cards-chip.on {
+  border-color: transparent;
+  background: #56edba;
+  color: #06322b;
+  font-weight: 800;
+}
+
+/* example from the dialogue */
+.cards-quote {
+  margin: 0;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.cards-quote-label { margin: 0 0 5px; font-size: 11.5px; color: rgba(242, 247, 245, .5); }
+.cards-quote-line { margin: 0; font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.45; }
+.cards-quote-meaning { margin: 4px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .6); }
+
+/* the two actions */
+.cards-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
+#app .a1-page.cards-page .cards-actions button {
+  min-height: 54px;
+  border-radius: 18px;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+#app .a1-page.cards-page .cards-actions .cards-know {
+  border: 0;
+  background: #56edba;
+  color: #06322b;
+  box-shadow: 0 10px 24px rgba(86, 237, 186, .22);
+}
+#app .a1-page.cards-page .cards-actions .cards-practice {
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .05);
+  color: #eef5f3;
+}

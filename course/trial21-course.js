@@ -6412,7 +6412,7 @@ function a1Act(action, b) {
     a1l = i;
     a1card = 0;
     a1seen = 0;
-    stage = "a1-model";
+    stage = "a1-cards";
   } else if (action === "a1next" || action === "a1prev") {
     a1card = Math.min(
       lessonSamples(a1lesson()).length - 1,
@@ -6514,6 +6514,19 @@ function a1Act(action, b) {
     a1save();
     buzz("complete");
     stage = "a1-result";
+  } else if (action.startsWith("a1card-")) {
+    const total = lessonSamples(a1lesson() || { items: [] }).length;
+    if (action === "a1card-know" || action === "a1card-practice") {
+      if (a1card + 1 < total) a1card += 1;
+      else {
+        a1seen = 0;
+        a1card = 0;
+        stage = "a1-model";
+      }
+    } else {
+      const k = Number(action.slice(7));
+      if (Number.isInteger(k) && k >= 0 && k < total) a1card = k;
+    }
   } else if (action === "a1celebrate") {
     cgCheer();
     stage = "a1-celebrate";
@@ -6525,7 +6538,7 @@ function a1Act(action, b) {
       a1l = i + 1;
       a1card = 0;
       a1seen = 0;
-      stage = "a1-model";
+      stage = "a1-cards";
     } else stage = "a1-unit";
   } else return;
   render({
@@ -7709,6 +7722,7 @@ const views = {
   "a1-practical": a1Practical,
   "a1-result": a1Result,
   "a1-celebrate": a1Celebrate,
+  "a1-cards": a1Cards,
   "a1-credits": a1Credits,
   pick: choose,
   gate,
@@ -7784,6 +7798,7 @@ function courseUpTarget() {
     case "a1-exam-confirm":
       return "a1-exam-home";
     case "a1-celebrate":
+    case "a1-cards":
     case "a1-task":
     case "a1-result":
       return a1r?.mode === "due" ? a1r.returnTo : "a1-unit";
@@ -7928,6 +7943,39 @@ function cgStreak(n) {
   if (one >= 2 && one <= 4 && (hundred < 12 || hundred > 14)) return `${cgNum(n)} дня подряд`;
   return `${cgNum(n)} дней подряд`;
 }
+/* ---------- flashcards: the word pass at the start of a lesson ----------
+   One card per new word: the word itself, its meaning, its recording, the other
+   words of the lesson as chips to jump between, and an example from the dialogue
+   when the word appears in one. «بعرفها» moves on, «بدي أتمرّن» moves on as well -
+   the practice that follows already covers every word of the lesson. */
+function a1Cards() {
+  const l = a1lesson() || { id: 0, title: "", items: [], dialogue: [] },
+    samples = lessonSamples(l),
+    total = samples.length,
+    i = Math.min(Math.max(a1card, 0), Math.max(0, total - 1)),
+    m = samples[i] || { text: "", meaning: "" },
+    clip = m.text ? a1VocabClip(m) || m.audio : null,
+    stem = String(m.text || "").split(/\s+/)[0],
+    ex = stem ? (l.dialogue || []).find((x) => String(x.text).includes(stem)) : null,
+    position = (k) => t(`كلمة ${cgNum(k)} من ${cgNum(total)}`, `Слово ${cgNum(k)} из ${cgNum(total)}`);
+  if (!total) return `<section class="a1-page cards-page stack"><p class="cards-empty">${t("لا توجد كلمات جديدة في هذا الدرس.", "В этом уроке нет новых слов.")}</p>${button(t("تابع", "Далее"), "a1card-know", "cards-know")}</section>`;
+  return `<section class="a1-page cards-page stack">
+ <header class="cards-top"><div><h1 class="cards-title">${t("المفردات", "Слова")}</h1><p class="cards-sub">${t(`${cgNum(total)} كلمات جديدة · الدرس ${lessonNum(l.id)}`, `${cgNum(total)} новых слов · урок ${lessonNum(l.id)}`)}</p></div></header>
+ ${segs(i + 1, total)}
+ <article class="cards-deck">
+  <p class="cards-count">${position(i + 1)}</p>
+  <p class="cards-word">${targetText(m.text)}</p>
+  <p class="cards-meaning">${e(m.meaning)}</p>
+  ${clip ? `<div class="cards-speak">${a1listen(clip)}</div>` : ""}
+  <div class="cards-dots">${samples.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+ </article>
+ <div class="cards-chips-head"><h2>${t("كلمات الدرس", "Слова урока")}</h2><span>${t(`${cgNum(total)} كلمات`, `${cgNum(total)} слов`)}</span></div>
+ <div class="cards-chips">${samples.map((x, k) => `<button type="button" class="cards-chip${k === i ? " on" : ""}" data-action="a1card-${k}" aria-pressed="${k === i}">${targetText(x.text)}</button>`).join("")}</div>
+ ${ex ? `<article class="cards-quote"><p class="cards-quote-label">${t("مثال من الحوار", "Пример из диалога")}</p><p class="cards-quote-line">${targetText(ex.text)}</p><p class="cards-quote-meaning">${e(ex.meaning)}</p></article>` : ""}
+ <div class="cards-actions">${button(t("بعرفها", "Знаю"), "a1card-know", "cards-know")}${button(t("بدي أتمرّن", "Хочу потренироваться"), "a1card-practice", "cards-practice")}</div>
+</section>`;
+}
+
 function a1Celebrate() {
   const l = a1lesson() || {},
     r = a1r || {},

@@ -88,7 +88,7 @@
        a1check while answering, a1advance on the feedback card. The bar must
        survive all of them, or the learner never sees the heart leave or the
        gem land. .a1-top is the lesson header on every one of those cards. */
-    var isLesson = !!page.querySelector('.path-row, .a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"]');
+    var isLesson = !!page.querySelector('.path-row, .a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"]');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) return bar;
     bar = document.createElement('div');
