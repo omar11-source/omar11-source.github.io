@@ -65,6 +65,12 @@ const letterSets = Object.fromEntries(
 const speakerShape =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h5l5 4V5L8 9H3Zm13 0c2 1 2 5 0 6m2-8c3 2 3 8 0 10"/></svg>';
 const player = new Audio();
+/* iOS Safari will not play a clip that it thinks is not inline, and it gives up
+   on a data: source that is still being decoded unless the element is primed
+   inside the same tap. Both are one attribute each. */
+player.setAttribute("playsinline", "");
+player.setAttribute("webkit-playsinline", "");
+player.preload = "auto";
 let audioTurn = 0,
   letterActive = false;
 const arabicMaster = JSON.parse(document.getElementById("arabic-master-data").textContent);
@@ -3685,7 +3691,7 @@ function a2Status() {
 }
 function a2WordAudio(id, text) {
   if (!a1.audio[id]) return "";
-  return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
+  return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
 }
 function a2Forms(d) {
   const g = d.grammar;
@@ -5302,7 +5308,7 @@ function a2PracticePage() {
   const q = a2CurrentExercise(),
     n = a2PracticeTasks.length,
     options = a2PracticeOptions();
-  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p><p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true)}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p><p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true, q.correct || "")}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
 }
 function a2LessonWritePage() {
   return `<section class="a1-page stack">${a1head(t("تدريب الكتابة", "ПИСЬМЕННОЕ ЗАДАНИЕ"), t("ترجم واكتب", "Переведите и напишите"), t("اكتب كلمةً واحدةً ثم جملةً بلغة التعلّم.", "Напишите одно слово и одно предложение на изучаемом языке."))}<div class="panel stack">${a2WritingCard(a2LessonWordItem(), a2LessonWord, "lesson-word", "a2write-lesson-word", t("اكتب كلمةً من الدرس", "Напишите слово из урока"))}${a2LessonWritingPanel()}</div>${button(t("اعرض نتيجة الدرس", "К результатам урока"), "a2write-finish", "primary", a2LessonWritingDone() ? "" : "disabled")}</section>`;
@@ -5602,11 +5608,11 @@ function a1unit() {
  <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("أجب عن ثمانية أسئلة من أصل عشرة إجابة صحيحة من المحاولة الأولى، ثم أكمل مهمة تطبيقية قصيرة. لا حدّ زمنيًّا.", "8 из 10 с первой попытки и короткое практическое задание. Без таймера.")}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}</div>
  ${button(t(`راجع أخطاء الوحدة (${due})`, `Разобрать ошибки (${due})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
 }
-function a1listen(id, rate = false) {
+function a1listen(id, rate = false, say = "") {
   const m = a1.audio[id];
   if (!id || !m)
     return `<span class="u2-textonly note">${t("للقراءة فقط · لا يتوفّر تسجيل مُراجَع لهذا النصّ", "Пока только текст · аудио не проверено")}</span>`;
-  return `<div class="a1-audio"><button type="button" class="card-speaker outline" data-action="a1play" data-id="${e(id)}" aria-pressed="false">${officialIcon("speaker")}<span>${t("اسمع", "Слушать")}</span></button>${rate ? `<button type="button" class="outline a1-slow official-action" data-action="a1play" data-id="${e(id)}" data-slow="1" aria-pressed="false">${officialIcon("slow")}${t("أبطأ", "Медленнее")}</button>` : ""}</div>`;
+  return `<div class="a1-audio"><button type="button" class="card-speaker outline" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" aria-pressed="false">${officialIcon("speaker")}<span>${t("اسمع", "Слушать")}</span></button>${rate ? `<button type="button" class="outline a1-slow official-action" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" data-slow="1" aria-pressed="false">${officialIcon("slow")}${t("أبطأ", "Медленнее")}</button>` : ""}</div>`;
 }
 function a1ListenAlphabet(glyph) {
   const id = a1.alpha[target + ":" + glyph];
@@ -5971,7 +5977,7 @@ function a1task() {
     ? t("قواعد الوحدة", "Грамматика модуля")
     : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ");
   return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
- ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true) : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
+ ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
  ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : answer ? t("هذه هي الإجابة الصحيحة. سيظهر السؤال مرة أخرى في المراجعة.", "Вот ответ. Задание вернётся в повторении.") : t("قرّبت. جرّب مرة ثانية.", "Почти. Попробуйте ещё раз.")}</b>${answer ? `<p>${q.type === "listen" ? e(q.correct) : targetText(q.correct)}</p>` : ""}</div></div>` : ""}
@@ -6614,6 +6620,10 @@ function a1play(b) {
   player.src = asset.data || u2.audio[asset.ref].data;
   player.playbackRate = b.dataset.slow ? 0.8 : 1;
   b.setAttribute("aria-pressed", "true");
+  /* Safari needs the element loaded inside the tap before play() is called */
+  try {
+    player.load();
+  } catch (err) {}
   player
     .play()
     .then(() => {
@@ -6624,10 +6634,18 @@ function a1play(b) {
       if (a1playId !== b) return;
       a1stop();
       if (status) {
-        status.textContent = t(
-          "تعذّر على المتصفّح تشغيل التسجيل.",
-          "Не удалось воспроизвести аудио.",
-        );
+        /* the recording is the exercise, so when it will not play the learner
+           still gets the words instead of guessing */
+        const say = b.dataset.say || "";
+        status.textContent = say
+          ? t(
+              `تعذّر تشغيل التسجيل. النصّ: ${say}`,
+              `Аудио не воспроизвелось. Текст: ${say}`,
+            )
+          : t(
+              "تعذّر على المتصفّح تشغيل التسجيل.",
+              "Не удалось воспроизвести аудио.",
+            );
         status.hidden = false;
       }
     });
@@ -7314,7 +7332,7 @@ const b1RuleLabel = () => t("خلّينا نفهم القاعدة", "Разбе�
 const b1BookLabel = () => t("دفتر قواعد B1", "Тетрадь по грамматике B1");
 const b1Listen = (id, label) =>
   a1.audio[id]
-    ? `<button type="button" class="outline b1-audio" data-action="a1play" data-id="${e(id)}" aria-pressed="false"${label ? ` aria-label="${e(label)}"` : ""}>${officialIcon("speaker")}${t("اسمع", "Слушать")}</button>`
+    ? `<button type="button" class="outline b1-audio" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" aria-pressed="false"${label ? ` aria-label="${e(label)}"` : ""}>${officialIcon("speaker")}${t("اسمع", "Слушать")}</button>`
     : "";
 const b1ListenLine = (x) => b1Listen(x.clip, t(`استمع: ${x.text}`, `Прослушать: ${x.text}`));
 const b1Top = (k, h, d = "") => a2Top(k, h, d);
