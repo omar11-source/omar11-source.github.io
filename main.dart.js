@@ -49068,72 +49068,58 @@
       return A.OutlinedButton_styleFrom(_null, _null, B.Color_UYY, _null, B.Color_WeC, _null, _null, _null, _null, B.Color_26x, _null, B.Size_Qzh, B.EdgeInsets_16_0_16_0, _null, new A.RoundedRectangleBorder(A.BorderRadius$circular(22), B.BorderSide_Ah5), B.BorderSide_uCu, _null, _null, _null, _null);
     },
     _SignInCard__wayIn(_this, ready, notice) {
-      var t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, _null = null,
-        t1 = _this.get$context();
-      A.debugCheckHasMediaQuery(t1);
-      t2 = type$.MediaQuery;
-      t1 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, t2).data.size._dy * 0.08, _null);
-      t3 = A.Center$(A.Image$asset("assets/brand/open-book.png", true, 88, 88), _null, _null);
-      t4 = _this.___LisanState_target_A;
-      t4 === $ && A.throwLateFieldNI("target");
-      t4 = t4 === "ru";
-      t5 = t4 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
-      t5 = A.Text$(t5, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_gJc, _null, _null, _null, _null, _null, t4 ? "LISANArabic" : "LISANSans", _null, _null, 29, _null, _null, B.FontWeight_800, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
-      t6 = _this.get$context();
-      A.debugCheckHasMediaQuery(t6);
-      t6 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t6, B._MediaQueryAspect_0, t2).data.size._dy * 0.12, _null);
-      t4 = ready ? new A._SignInCard__wayIn_closure(_this) : _null;
-      t7 = A.Image$asset("assets/brand/google.png", true, 20, 20);
-      t4 = A.OutlinedButton$icon(t7, B.ValueKey_Jqn, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 Google" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Google", _null, _null, _null, _null, _null, _null, _null), t4, A._SignInCard__cardStyle(_this));
-      t7 = type$.JSArray_Widget;
-      t8 = A.Row$(A._setArrayType([B.Expanded_9OD, new A.Padding(B.EdgeInsets_10_0_10_0, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0648" : "\u0438\u043b\u0438", _null, _null, _null, _null, B.TextStyle_Ir6, _null, _null), _null), B.Expanded_9OD], t7), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0);
-      t9 = ready ? new A._SignInCard__wayIn_closure0(_this) : _null;
-      t10 = A.Image$asset("assets/brand/telegram.png", true, 20, 20);
-      t9 = A.OutlinedButton$icon(t10, B.ValueKey_lzD, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Telegram", _null, _null, _null, _null, _null, _null, _null), t9, A._SignInCard__cardStyle(_this));
-      t10 = _this.authBusy ? _null : new A._SignInCard__wayIn_closure1(_this);
-      t11 = A._SignInCard__cardStyle(_this);
-      t1 = A._setArrayType([t1, t3, t5, t6, t4, new A.Padding(B.EdgeInsets_0_9_0_9, t8, _null), t9, B.SizedBox_null_10_null_null, A.OutlinedButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648 \u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628" : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_u7R, t10, t11)], t7);
+      var t4, t5, t6, t7, t8, t9, t10, _null = null,
+        t1 = A.SizedBox$(_null, _this.vgap$1(0.08), _null),
+        t2 = A.Center$(A.Image$asset("assets/brand/open-book.png", true, 88, 88), _null, _null),
+        t3 = _this.___LisanState_target_A;
+      t3 === $ && A.throwLateFieldNI("target");
+      t3 = t3 === "ru";
+      t4 = t3 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
+      t4 = A.Text$(t4, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_gJc, _null, _null, _null, _null, _null, t3 ? "LISANArabic" : "LISANSans", _null, _null, 29, _null, _null, B.FontWeight_800, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
+      t5 = A.SizedBox$(_null, _this.vgap$1(0.12), _null);
+      t3 = ready ? new A._SignInCard__wayIn_closure(_this) : _null;
+      t6 = A.Image$asset("assets/brand/google.png", true, 20, 20);
+      t3 = A.OutlinedButton$icon(t6, B.ValueKey_Jqn, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 Google" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Google", _null, _null, _null, _null, _null, _null, _null), t3, A._SignInCard__cardStyle(_this));
+      t6 = type$.JSArray_Widget;
+      t7 = A.Row$(A._setArrayType([B.Expanded_9OD, new A.Padding(B.EdgeInsets_10_0_10_0, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0648" : "\u0438\u043b\u0438", _null, _null, _null, _null, B.TextStyle_Ir6, _null, _null), _null), B.Expanded_9OD], t6), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1, 0);
+      t8 = ready ? new A._SignInCard__wayIn_closure0(_this) : _null;
+      t9 = A.Image$asset("assets/brand/telegram.png", true, 20, 20);
+      t8 = A.OutlinedButton$icon(t9, B.ValueKey_lzD, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645" : "\u0412\u043e\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 Telegram", _null, _null, _null, _null, _null, _null, _null), t8, A._SignInCard__cardStyle(_this));
+      t9 = _this.authBusy ? _null : new A._SignInCard__wayIn_closure1(_this);
+      t10 = A._SignInCard__cardStyle(_this);
+      t1 = A._setArrayType([t1, t2, t4, t5, t3, new A.Padding(B.EdgeInsets_0_9_0_9, t7, _null), t8, B.SizedBox_null_10_null_null, A.OutlinedButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648 \u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628" : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_u7R, t9, t10)], t6);
       if (notice != null)
         t1.push(new A.Padding(B.EdgeInsets_0_9_0_0, A.Semantics$(_null, _null, _null, A.Text$(notice, _null, _null, _null, _null, B.TextStyle_TbJ, _null, _null), false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null), _null));
       t1.push(B.SizedBox_null_2_null_null);
-      t3 = _this.authBusy ? _null : _this.get$guest();
-      t1.push(A.Center$(A.TextButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u062e\u0637\u064a" : "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_guest, t3, _null), _null, _null));
-      t3 = _this.get$context();
-      A.debugCheckHasMediaQuery(t3);
-      t1.push(A.SizedBox$(_null, A.InheritedModel_inheritFrom(t3, B._MediaQueryAspect_0, t2).data.size._dy * 0.08, _null));
+      t2 = _this.authBusy ? _null : _this.get$guest();
+      t1.push(A.Center$(A.TextButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u062e\u0637\u064a" : "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_guest, t2, _null), _null, _null));
+      t1.push(A.SizedBox$(_null, _this.vgap$1(0.08), _null));
       return t1;
     },
     _SignInCard__emailStep(_this, ready, notice) {
-      var t2, t3, t4, t5, t6, t7, t8, t9, _null = null,
-        t1 = _this.get$context();
-      A.debugCheckHasMediaQuery(t1);
-      t2 = type$.MediaQuery;
-      t1 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, t2).data.size._dy * 0.14, _null);
-      t3 = A.Center$(A.Image$asset("assets/brand/open-book.png", true, 65, 65), _null, _null);
-      t4 = _this.___LisanState_target_A;
-      t4 === $ && A.throwLateFieldNI("target");
-      t4 = t4 === "ru";
-      t5 = t4 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
-      t5 = A.Text$(t5, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_gJc, _null, _null, _null, _null, _null, t4 ? "LISANArabic" : "LISANSans", _null, _null, 22, _null, _null, B.FontWeight_800, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
-      t4 = _this.___LisanState_target_A === "ru";
-      t6 = A.Semantics$(_null, _null, _null, A.Text$(t4 ? "\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644" : "\u0412\u043e\u0439\u0442\u0438", _null, _null, _null, _null, B.TextStyle_Ade, B.TextAlign_2, _null), false, _null, _null, false, false, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null);
-      t7 = A.Text$(t4 ? "\u0627\u062d\u0641\u0638 \u062a\u0642\u062f\u0651\u0645\u0643 \u0648\u0648\u0627\u0635\u0644 \u0645\u0646 \u062d\u064a\u062b \u062a\u0648\u0642\u0641\u062a." : "\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u0441 \u0442\u043e\u0433\u043e \u0436\u0435 \u043c\u0435\u0441\u0442\u0430.", _null, _null, _null, _null, B.TextStyle_bzA, B.TextAlign_2, _null);
-      t8 = _this.get$context();
-      A.debugCheckHasMediaQuery(t8);
-      t8 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t8, B._MediaQueryAspect_0, t2).data.size._dy * 0.09, _null);
-      t4 = ready ? new A._SignInCard__emailStep_closure(_this) : _null;
-      t9 = _this.___LisanState_target_A === "ru" ? "\u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a" : "\u042d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u0430\u044f \u043f\u043e\u0447\u0442\u0430";
-      t4 = A.TextField$(false, B.List_email, _this.emailControl, A.InputDecoration$(_null, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_ViT), _null, B.EdgeInsets_13_14_13_14, _null, _null, _null, _null, true, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_BZd), _null, _null, _null, _null, _null, _null, _null, _null, B.FloatingLabelBehavior_2, B.TextStyle_fte, _null, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_QQ8), _null, _null, _null, _null, _null, _null, _null, _null, B.TextStyle_VQf, "name@example.com", _null, _null, _null, _null, _null, _null, _null, B.TextStyle_bzA, t9, _null, true, true, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null), false, ready, B.ValueKey_E8T, B.TextInputType_5_null_null_null, _null, t4, B.TextStyle_DCw, B.TextAlign_4, B.TextDirection_1, B.TextInputAction_5);
-      t9 = ready ? _this.get$requestCode() : _null;
-      t1 = A._setArrayType([t1, t3, t5, B.SizedBox_null_4_null_null, t6, B.SizedBox_null_4_null_null, t7, t8, new A.AutofillGroup(t4, _null), B.SizedBox_null_8_null_null, B.SizedBox_null_8_null_null, A.FilledButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0631\u0633\u0644 \u0631\u0645\u0632 \u0627\u0644\u062f\u062e\u0648\u0644" : "\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u043a\u043e\u0434", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_yRw, t9, _null)], type$.JSArray_Widget);
+      var t4, t5, t6, t7, t8, _null = null,
+        t1 = A.SizedBox$(_null, _this.vgap$1(0.14), _null),
+        t2 = A.Center$(A.Image$asset("assets/brand/open-book.png", true, 65, 65), _null, _null),
+        t3 = _this.___LisanState_target_A;
+      t3 === $ && A.throwLateFieldNI("target");
+      t3 = t3 === "ru";
+      t4 = t3 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
+      t4 = A.Text$(t4, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_gJc, _null, _null, _null, _null, _null, t3 ? "LISANArabic" : "LISANSans", _null, _null, 22, _null, _null, B.FontWeight_800, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
+      t3 = _this.___LisanState_target_A === "ru";
+      t5 = A.Semantics$(_null, _null, _null, A.Text$(t3 ? "\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644" : "\u0412\u043e\u0439\u0442\u0438", _null, _null, _null, _null, B.TextStyle_Ade, B.TextAlign_2, _null), false, _null, _null, false, false, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null);
+      t6 = A.Text$(t3 ? "\u0627\u062d\u0641\u0638 \u062a\u0642\u062f\u0651\u0645\u0643 \u0648\u0648\u0627\u0635\u0644 \u0645\u0646 \u062d\u064a\u062b \u062a\u0648\u0642\u0641\u062a." : "\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u0438 \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u0441 \u0442\u043e\u0433\u043e \u0436\u0435 \u043c\u0435\u0441\u0442\u0430.", _null, _null, _null, _null, B.TextStyle_bzA, B.TextAlign_2, _null);
+      t7 = A.SizedBox$(_null, _this.vgap$1(0.09), _null);
+      t3 = ready ? new A._SignInCard__emailStep_closure(_this) : _null;
+      t8 = _this.___LisanState_target_A === "ru" ? "\u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a" : "\u042d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u0430\u044f \u043f\u043e\u0447\u0442\u0430";
+      t3 = A.TextField$(false, B.List_email, _this.emailControl, A.InputDecoration$(_null, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_ViT), _null, B.EdgeInsets_13_14_13_14, _null, _null, _null, _null, true, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_BZd), _null, _null, _null, _null, _null, _null, _null, _null, B.FloatingLabelBehavior_2, B.TextStyle_fte, _null, new A.OutlineInputBorder(4, A.BorderRadius$circular(13), B.BorderSide_QQ8), _null, _null, _null, _null, _null, _null, _null, _null, B.TextStyle_VQf, "name@example.com", _null, _null, _null, _null, _null, _null, _null, B.TextStyle_bzA, t8, _null, true, true, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null), false, ready, B.ValueKey_E8T, B.TextInputType_5_null_null_null, _null, t3, B.TextStyle_DCw, B.TextAlign_4, B.TextDirection_1, B.TextInputAction_5);
+      t8 = ready ? _this.get$requestCode() : _null;
+      t1 = A._setArrayType([t1, t2, t4, B.SizedBox_null_4_null_null, t5, B.SizedBox_null_4_null_null, t6, t7, new A.AutofillGroup(t3, _null), B.SizedBox_null_8_null_null, B.SizedBox_null_8_null_null, A.FilledButton$(A.Text$(_this.___LisanState_target_A === "ru" ? "\u0623\u0631\u0633\u0644 \u0631\u0645\u0632 \u0627\u0644\u062f\u062e\u0648\u0644" : "\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u043a\u043e\u0434", _null, _null, _null, _null, _null, _null, _null), B.ValueKey_yRw, t8, _null)], type$.JSArray_Widget);
       if (_this.authBusy)
         t1.push(B.Padding_VxL);
       if (notice != null)
         t1.push(new A.Padding(B.EdgeInsets_0_9_0_0, A.Semantics$(_null, _null, _null, A.Text$(notice, _null, _null, _null, _null, B.TextStyle_TbJ, _null, _null), false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null), _null));
       t1.push(new A.Padding(B.EdgeInsets_0_10_0_0, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0645\u0627 \u0639\u0646\u062f\u0643 \u062d\u0633\u0627\u0628\u061f \u0646\u0646\u0634\u0626\u0647 \u0644\u0643 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b" : "\u041d\u0435\u0442 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430? \u0421\u043e\u0437\u0434\u0430\u0434\u0438\u043c \u0435\u0433\u043e \u0434\u043b\u044f \u0432\u0430\u0441", _null, _null, _null, _null, B.TextStyle_Ir6, B.TextAlign_2, _null), _null));
-      t3 = _this.get$context();
-      A.debugCheckHasMediaQuery(t3);
-      t1.push(A.SizedBox$(_null, A.InheritedModel_inheritFrom(t3, B._MediaQueryAspect_0, t2).data.size._dy * 0.07, _null));
+      t1.push(A.SizedBox$(_null, _this.vgap$1(0.07), _null));
       return t1;
     },
     Screen: function Screen(t0, t1) {
@@ -203792,6 +203778,11 @@
       var t1 = type$.Map_String_dynamic;
       return J.cast$1$0$ax(type$.List_dynamic._as(t1._as(row).$index(0, key)), t1);
     },
+    vgap$1(fraction) {
+      var t1 = this.get$context();
+      A.debugCheckHasMediaQuery(t1);
+      return B.JSNumber_methods.clamp$2(A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, type$.MediaQuery).data.size._dy * fraction, 0, 760 * fraction);
+    },
     initState$0() {
       var s, t1, t2, returnedTrack, t3, _this = this, _null = null;
       _this.super$State$initState();
@@ -204271,7 +204262,7 @@
       return A._asyncStartSync($async$advance$0, $async$completer);
     },
     build$1(context) {
-      var t2, t3, t4, t5, t6, t7, t8, t9, t10, _this = this, _null = null, _s6_ = "target",
+      var t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, _this = this, _null = null, _s6_ = "target",
         t1 = _this.___LisanState_screen_A;
       t1 === $ && A.throwLateFieldNI("screen");
       t1 = t1 === B.Screen_0;
@@ -204318,42 +204309,44 @@
         t9.toString;
         t9 = _this.embeddedCourse$1(t9);
       } else {
-        t9 = A._setArrayType([], t7);
+        A.debugCheckHasMediaQuery(context);
+        t9 = A.InheritedModel_inheritFrom(context, B._MediaQueryAspect_0, type$.MediaQuery).data.size._dy > 900 ? B.MainAxisAlignment_0 : B.MainAxisAlignment_2;
+        t10 = A._setArrayType([], t7);
         if (!_this.storageOkay)
-          t9.push(_this.inset$1(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0639\u0630\u0651\u0631 \u062d\u0641\u0638 \u062a\u0642\u062f\u0651\u0645\u0643 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632." : "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435.", _null, _null, _null, _null, _null, _null, _null)));
+          t10.push(_this.inset$1(A.Text$(_this.___LisanState_target_A === "ru" ? "\u062a\u0639\u0630\u0651\u0631 \u062d\u0641\u0638 \u062a\u0642\u062f\u0651\u0645\u0643 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632." : "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435.", _null, _null, _null, _null, _null, _null, _null)));
         switch (_this.___LisanState_screen_A.index) {
           case 0:
-            t10 = _this.languages$0();
+            t11 = _this.languages$0();
             break;
           case 1:
-            t10 = _this.get$signedIn() || _this.accountProgress != null ? _this.accountView$0() : A._setArrayType([A._SignInCard_signInCard(_this)], t7);
+            t11 = _this.get$signedIn() || _this.accountProgress != null ? _this.accountView$0() : A._setArrayType([A._SignInCard_signInCard(_this)], t7);
             break;
           case 2:
-            t10 = _this.emailCode$0();
+            t11 = _this.emailCode$0();
             break;
           case 3:
-            t10 = _this.preview$0();
+            t11 = _this.preview$0();
             break;
           case 4:
-            t10 = _this.get$signedIn() ? _this.map$0(0) : _this.preview$0();
+            t11 = _this.get$signedIn() ? _this.map$0(0) : _this.preview$0();
             break;
           case 5:
-            t10 = _this.letter$0();
+            t11 = _this.letter$0();
             break;
           case 6:
-            t10 = _this.exercise$0();
+            t11 = _this.exercise$0();
             break;
           case 7:
-            t10 = _this.result$0();
+            t11 = _this.result$0();
             break;
           case 8:
-            t10 = _this.credits$0();
+            t11 = _this.credits$0();
             break;
           default:
-            t10 = _null;
+            t11 = _null;
         }
-        B.JSArray_methods.addAll$1(t9, t10);
-        t9 = A._setArrayType([new A.SliverPadding(B.EdgeInsets_18_20_18_30, new A.SliverFillRemaining(A.Column$(t9, B.CrossAxisAlignment_3, B.MainAxisAlignment_2, B.MainAxisSize_1), false, _null), _null)], t7);
+        B.JSArray_methods.addAll$1(t10, t11);
+        t9 = A._setArrayType([new A.SliverPadding(B.EdgeInsets_18_20_18_30, new A.SliverFillRemaining(A.Column$(t10, B.CrossAxisAlignment_3, t9, B.MainAxisSize_1), false, _null), _null)], t7);
         t9 = new A.CustomScrollView(t9, B.Axis_1, false, _this.scroll, _null, _null, _null, false, _null, 0, _null, _null, _null, B.SliverPaintOrder_0, B.DragStartBehavior_1, B.ScrollViewKeyboardDismissBehavior_1, _null, B.Clip_1, B.HitTestBehavior_1, _null);
       }
       t8.push(A.Expanded$(t9, 1));
@@ -204442,47 +204435,38 @@
       return this.tr$2$size(s, 26);
     },
     languages$0() {
-      var t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, _this = this, _null = null,
+      var t5, t6, t7, t8, t9, t10, t11, _this = this, _null = null,
         _s11_ = "LISANArabic",
         _s9_ = "LISANSans",
-        t1 = _this.get$context();
-      A.debugCheckHasMediaQuery(t1);
-      t2 = type$.MediaQuery;
-      t1 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t1, B._MediaQueryAspect_0, t2).data.size._dy * 0.055, _null);
-      t3 = A.Center$(A.Container$(B.Alignment_0_0, A.Image$asset("assets/brand/open-book.png", true, 108, 108), B.Clip_0, _null, _null, _null, 132, _null, _null, _null, _null, 132), _null, _null);
-      t4 = A.SizedBox$(_null, 8, _null);
-      t5 = _this.___LisanState_target_A;
-      t5 === $ && A.throwLateFieldNI("target");
-      t5 = t5 === "ru";
-      t6 = t5 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
-      t6 = A.Text$(t6, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_A6T, _null, _null, _null, _null, _null, t5 ? _s11_ : _s9_, _null, _null, 45, _null, _null, B.FontWeight_900, _null, 1.36, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
-      t7 = A.SizedBox$(_null, 2, _null);
-      t5 = _this.___LisanState_target_A === "ru";
-      t8 = t5 ? "\u0645\u0646 \u0623\u0648\u0651\u0644 \u062d\u0631\u0641 \u0625\u0644\u0649 \u0623\u0648\u0651\u0644 \u0645\u062d\u0627\u062f\u062b\u0629." : "\u041e\u0442 \u043f\u0435\u0440\u0432\u043e\u0439 \u0431\u0443\u043a\u0432\u044b \u0434\u043e \u043f\u0435\u0440\u0432\u043e\u0433\u043e \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u0430.";
-      t9 = type$.JSArray_Widget;
-      t8 = A.Column$(A._setArrayType([t1, t3, t4, t6, t7, A.Text$(t8, _null, _null, _null, _null, B.TextStyle_0rL, B.TextAlign_2, t5 ? B.TextDirection_0 : B.TextDirection_1)], t9), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1);
-      t7 = _this.get$context();
-      A.debugCheckHasMediaQuery(t7);
-      t7 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t7, B._MediaQueryAspect_0, t2).data.size._dy * 0.045, _null);
-      t1 = A._setArrayType([A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u062e\u062a\u064e\u0631 \u0645\u0633\u0627\u0631 \u0627\u0644\u062a\u0639\u0644\u0651\u0645" : "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435", _null, _null, _null, _null, B.TextStyle_V8n, B.TextAlign_2, _null)], t9);
+        t1 = A.SizedBox$(_null, _this.vgap$1(0.055), _null),
+        t2 = A.Center$(A.Container$(B.Alignment_0_0, A.Image$asset("assets/brand/open-book.png", true, 108, 108), B.Clip_0, _null, _null, _null, 132, _null, _null, _null, _null, 132), _null, _null),
+        t3 = A.SizedBox$(_null, 8, _null),
+        t4 = _this.___LisanState_target_A;
+      t4 === $ && A.throwLateFieldNI("target");
+      t4 = t4 === "ru";
+      t5 = t4 ? "\u0644\u0633\u0627\u0646" : "\u042f\u0437\u044b\u043a";
+      t5 = A.Text$(t5, _null, _null, _null, _null, A.TextStyle$(_null, _null, B.Color_A6T, _null, _null, _null, _null, _null, t4 ? _s11_ : _s9_, _null, _null, 45, _null, _null, B.FontWeight_900, _null, 1.36, true, _null, _null, _null, _null, _null, _null, _null, _null), B.TextAlign_2, _null);
+      t6 = A.SizedBox$(_null, 2, _null);
+      t4 = _this.___LisanState_target_A === "ru";
+      t7 = t4 ? "\u0645\u0646 \u0623\u0648\u0651\u0644 \u062d\u0631\u0641 \u0625\u0644\u0649 \u0623\u0648\u0651\u0644 \u0645\u062d\u0627\u062f\u062b\u0629." : "\u041e\u0442 \u043f\u0435\u0440\u0432\u043e\u0439 \u0431\u0443\u043a\u0432\u044b \u0434\u043e \u043f\u0435\u0440\u0432\u043e\u0433\u043e \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u0430.";
+      t8 = type$.JSArray_Widget;
+      t7 = A.Column$(A._setArrayType([t1, t2, t3, t5, t6, A.Text$(t7, _null, _null, _null, _null, B.TextStyle_0rL, B.TextAlign_2, t4 ? B.TextDirection_0 : B.TextDirection_1)], t8), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1);
+      t6 = A.SizedBox$(_null, _this.vgap$1(0.045), _null);
+      t1 = A._setArrayType([A.Text$(_this.___LisanState_target_A === "ru" ? "\u0627\u062e\u062a\u064e\u0631 \u0645\u0633\u0627\u0631 \u0627\u0644\u062a\u0639\u0644\u0651\u0645" : "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435", _null, _null, _null, _null, B.TextStyle_V8n, B.TextAlign_2, _null)], t8);
       if (_this.___LisanState_target_A === "ru")
         t1.push(B.Text_vId);
       t1 = A.Column$(t1, B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1);
-      t3 = _this.get$context();
-      A.debugCheckHasMediaQuery(t3);
-      t3 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t3, B._MediaQueryAspect_0, t2).data.size._dy * 0.022, _null);
-      t4 = _this.___LisanState_target_A === "ru";
-      t5 = t4 ? "\u0627\u0644\u0631\u0648\u0633\u064a\u0629 \u0644\u0644\u0646\u0627\u0637\u0642\u064a\u0646 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629" : "\u0420\u0443\u0441\u0441\u043a\u0438\u0439 \u0434\u043b\u044f \u0430\u0440\u0430\u0431\u043e\u0433\u043e\u0432\u043e\u0440\u044f\u0449\u0438\u0445";
-      t5 = _this._tile$6("ru", "\u042f", t5, t4 ? "\u0627\u0644\u0634\u0631\u062d \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629" : "\u041e\u0431\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043f\u043e-\u0430\u0440\u0430\u0431\u0441\u043a\u0438", B.TextDirection_0, _s11_);
-      t6 = A.SizedBox$(_null, 8, _null);
-      t10 = _this._tile$6("ar", "\u0639", "\u0410\u0440\u0430\u0431\u0441\u043a\u0438\u0439 \u0434\u043b\u044f \u0440\u0443\u0441\u0441\u043a\u043e\u044f\u0437\u044b\u0447\u043d\u044b\u0445", "\u041f\u043e\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c", B.TextDirection_1, _s9_);
-      t11 = _this.get$context();
-      A.debugCheckHasMediaQuery(t11);
-      t2 = A.SizedBox$(_null, A.InheritedModel_inheritFrom(t11, B._MediaQueryAspect_0, t2).data.size._dy * 0.075, _null);
+      t2 = A.SizedBox$(_null, _this.vgap$1(0.022), _null);
+      t3 = _this.___LisanState_target_A === "ru";
+      t4 = t3 ? "\u0627\u0644\u0631\u0648\u0633\u064a\u0629 \u0644\u0644\u0646\u0627\u0637\u0642\u064a\u0646 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629" : "\u0420\u0443\u0441\u0441\u043a\u0438\u0439 \u0434\u043b\u044f \u0430\u0440\u0430\u0431\u043e\u0433\u043e\u0432\u043e\u0440\u044f\u0449\u0438\u0445";
+      t4 = _this._tile$6("ru", "\u042f", t4, t3 ? "\u0627\u0644\u0634\u0631\u062d \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629" : "\u041e\u0431\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043f\u043e-\u0430\u0440\u0430\u0431\u0441\u043a\u0438", B.TextDirection_0, _s11_);
+      t5 = A.SizedBox$(_null, 8, _null);
+      t9 = _this._tile$6("ar", "\u0639", "\u0410\u0440\u0430\u0431\u0441\u043a\u0438\u0439 \u0434\u043b\u044f \u0440\u0443\u0441\u0441\u043a\u043e\u044f\u0437\u044b\u0447\u043d\u044b\u0445", "\u041f\u043e\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c", B.TextDirection_1, _s9_);
+      t10 = A.SizedBox$(_null, _this.vgap$1(0.075), _null);
       t11 = A.FilledButton_styleFrom(_null, _null, B.Size_Qzh, _null, new A.RoundedRectangleBorder(A.BorderRadius$circular(20), B.BorderSide_Ah5), _null);
-      t4 = A.FilledButton$icon(_null, B.ValueKey_8oc, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0645\u062a\u0627\u0628\u0639\u0629" : "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c", _null, _null, _null, _null, B.TextStyle_0sU, _null, _null), new A._LisanState_languages_closure(_this), t11);
+      t3 = A.FilledButton$icon(_null, B.ValueKey_8oc, A.Text$(_this.___LisanState_target_A === "ru" ? "\u0645\u062a\u0627\u0628\u0639\u0629" : "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c", _null, _null, _null, _null, B.TextStyle_0sU, _null, _null), new A._LisanState_languages_closure(_this), t11);
       t11 = A.Text$(_this.entryPath === "ru" ? "\u062a\u0635\u0641\u0651\u062d \u0643\u0636\u064a\u0641 \xb7 \u0639\u0631\u0636 \u0641\u0642\u0637" : "\u0413\u043e\u0441\u0442\u044c \xb7 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440", _null, _null, _null, _null, B.TextStyle_YtC, _null, _null);
-      return A._setArrayType([t8, t7, t1, t3, t5, t6, t10, t2, t4, new A.TextButton(true, new A._LisanState_languages_closure0(_this), _null, _null, _null, _null, B.Clip_0, _null, false, _null, _null, true, _null, new A._TextButtonWithIconChild(t11, B.Icon_LZf, _null, _null, _null), _null)], t9);
+      return A._setArrayType([t7, t6, t1, t2, t4, t5, t9, t10, t3, new A.TextButton(true, new A._LisanState_languages_closure0(_this), _null, _null, _null, _null, B.Clip_0, _null, false, _null, _null, true, _null, new A._TextButtonWithIconChild(t11, B.Icon_LZf, _null, _null, _null), _null)], t8);
     },
     _tile$6(id, symbol, heading, note, dir, font) {
       var narrow, t2, t3, t4, t5, t6, _this = this, _null = null,
