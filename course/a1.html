@@ -1163,6 +1163,20 @@ body {
 }
 #app .a1-page :is(input, textarea)::placeholder { color: rgba(242, 247, 245, .5); }
 </style>
+<style id="lisan-chip-center">
+/* Highlight chips hold a Latin digit or a single glyph inside an RTL page, so they
+   aligned to the start edge. Every mint chip centres what it holds. */
+#app .a1-page .a1-number,
+#app .a1-page .a1-result-highlight,
+#app .a1-page .a1-letter,
+#app .a1-page .a1-scene-grid > span,
+#app .a1-page .a1-unit-visual > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+</style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>
 <style>
