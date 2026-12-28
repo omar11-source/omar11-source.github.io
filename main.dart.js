@@ -205100,7 +205100,7 @@
       local = B.C_JsonCodec.decode$2$reviver(progress.readStudy$1(t1), _null);
       t2 = A.Semantics$(_null, _null, _null, A.Text$(_this.syncLabel$1(progress), _null, _null, _null, B.TextStyle_jOQ, _null, _null), false, _null, _null, false, false, _null, _null, _null, _null, _null, _null, _null, _null, _null, true, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null, _null);
       t3 = type$.JSArray_Widget;
-      t4 = A.Center$(A.Column$(A._setArrayType([B.SizedBox_54B, B.SizedBox_null_12_null_null, A.Text$(_this.___LisanState_target_A === "ru" ? "\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062f\u0631\u0648\u0633\u2026" : "\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0443\u0440\u043e\u043a\u043e\u0432\u2026", _null, _null, _null, B.TextStyle_jOQ, _null, _null)], t3), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_0), _null, _null);
+      t4 = B.SizedBox_0_0_null_null;
       t5 = type$.Map_String_dynamic._is(local) ? local : B.Map_empty4;
       return A.Column$(A._setArrayType([new A.Padding(B.EdgeInsets_18_5_18_5, t2, _null), A.Expanded$(A.Stack$(B.AlignmentDirectional_m1_m1, A._setArrayType([t4, new A.CourseFrame(_this.courseBack, _this.courseStudy, t1, ids, t5, new A._LisanState_embeddedCourse_closure0(_this, progress, t1, ids), new A._LisanState_embeddedCourse_closure1(_this), new A._LisanState_embeddedCourse_closure2(_this), new A.ValueKey(progress.backend.ownerId + "-" + t1, type$.ValueKey_String))], t3), B.Clip_1, B.StackFit_1), 1)], t3), B.CrossAxisAlignment_2, B.MainAxisAlignment_0, B.MainAxisSize_1);
     },
