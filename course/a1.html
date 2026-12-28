@@ -1063,6 +1063,18 @@ body {
   color: #56edba;
 }
 #app .a1-page .exam-verdict-retry { font-size: 1.2rem; color: #ffd170; }
+/* The score is the whole point of this screen: full white, large, and lifted
+   above the confetti canvas (z-index 60) so nothing lands on top of it. */
+#app .a1-page .exam-total {
+  color: #ffffff;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+}
+#app .a1-page .exam-total,
+#app .a1-page .exam-verdict { position: relative; z-index: 61; }
 #app .a1-page .a2-writing-feedback.exam-locked {
   border-color: #b9d6d4;
   background: #eef7f6;
