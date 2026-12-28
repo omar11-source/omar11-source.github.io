@@ -5869,6 +5869,35 @@ const levelExamLabel = (id) =>
   t(`الاختبار الختامي · ${levelCaption(id)}`, `Итоговый экзамен · ${levelCaption(id)}`);
 const examN = (n) =>
   new Intl.NumberFormat(ar() ? "ar-EG" : "ru-RU", { useGrouping: false }).format(n);
+/* The level exam is sectioned, and a section is as long as it needs to be:
+   the grammar section carries one item per rule the level teaches, so no rule
+   goes unexamined. Everything below reads lengths, never a fixed 6. */
+const examBook = () => {
+  const book = lisanExamBook[target];
+  const rules = curriculum.grammar.filter((r) => r.level === "A1");
+  if (rules.length) {
+    const items = rules
+      .map((r) => {
+        const q = (r.tracks[target]?.qs || [])[0];
+        return q ? { p: q.prompt, options: q.options, answer: q.correct } : null;
+      })
+      .filter(Boolean);
+    if (items.length) book[1] = items;
+  }
+  return book;
+};
+const examLens = () => examBook().map((rows) => rows.length);
+const examTotalN = () => examLens().reduce((a, b) => a + b, 0);
+const examStartOf = (sec) => examLens().slice(0, sec).reduce((a, b) => a + b, 0);
+const examAt = (i) => {
+  let k = i;
+  const rows = examBook();
+  for (let sec = 0; sec < rows.length; sec++) {
+    if (k < rows[sec].length) return { sec, q: rows[sec][k], start: i - k };
+    k -= rows[sec].length;
+  }
+  return { sec: 0, q: rows[0][0], start: i };
+};
 const examScore = (n, total) =>
   ar()
     ? `${examN(n)} من ${examN(total)}`
@@ -5880,10 +5909,10 @@ const examPassed = () => {
     x &&
     x.passed === true &&
     Array.isArray(x.scores) &&
-    x.scores.length === 5 &&
-    x.scores.every((n) => Number.isInteger(n) && n >= 3 && n <= 6) &&
+    x.scores.length === examLens().length &&
+    x.scores.every((n, i) => Number.isInteger(n) && n >= Math.ceil(examLens()[i] / 2) && n <= examLens()[i]) &&
     x.scores.reduce((a, b) => a + b, 0) === x.total &&
-    x.total >= 15 &&
+    x.total >= Math.ceil(examTotalN() / 2) &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date)
   );
 };
@@ -5898,7 +5927,7 @@ function a1StoredExamDraft() {
     Number.isInteger(d.i) &&
     d.i >= 0 &&
     d.i < 30 &&
-    examDraftChoices(d.answers, 30)
+    examDraftChoices(d.answers, examTotalN())
     ? d
     : null;
 }
@@ -5918,7 +5947,7 @@ function a1EnterExam(restart = false) {
   const d = restart ? null : a1StoredExamDraft();
   examRun = d
     ? { track: target, i: d.i, answers: [...d.answers] }
-    : { track: target, i: 0, answers: Array(30).fill(null) };
+    : { track: target, i: 0, answers: Array(examTotalN()).fill(null) };
   stage = d?.atReview && !d.answers.includes(null) ? "a1-exam-confirm" : "a1-exam-question";
   a1AskExamRestart = false;
   a1SaveExamDraft();
@@ -5926,8 +5955,8 @@ function a1EnterExam(restart = false) {
 
 const examPassMark = () =>
   t(
-    "للنجاح: ١٥ من ٣٠ (نصف العلامة)، و٣ من ٦ على الأقل في كل قسم.",
-    "Для зачёта нужно не менее 15 из 30 (половина) и не менее 3 из 6 в каждом разделе.",
+    "للنجاح: نصف العلامة الكاملة، ونصف كل قسم على الأقل.",
+    "Для зачёта нужна половина общего балла и не менее половины в каждом разделе.",
   );
 const examHelp = () =>
   t(
@@ -5943,11 +5972,13 @@ function examHome() {
 }
 function examQuestion() {
   const r = examRun,
-    q = lisanExamBook[target][Math.floor(r.i / 6)][r.i % 6],
+    at = examAt(r.i),
+    q = at.q,
     selected = r.answers[r.i];
-  const direction = r.i < 12 || r.i >= 24 ? studyDir() : uiDir();
-  const optionLanguage = r.i < 12 || r.i >= 24 ? target : ar() ? "ar" : "ru";
-  return `<section class="a1-page stack exam">${a1head(`${examLabel()} · ${examTitles()[Math.floor(r.i / 6)]}`, q.p)}${segs(r.answers.filter((x) => x !== null).length, 30)}<p class="note exam-index">${t("السؤال", "Вопрос")} ${examScore(r.i + 1, 30)}</p>${q.text ? `<div class="panel exam-context" lang="${target}" dir="${studyDir()}">${targetText(q.text)}</div>` : ""}${q.audio ? `<div class="panel stack exam-audio"><p>${t("استمع إلى التسجيل، ثم اختر الإجابة.", "Послушайте запись и выберите ответ.")}</p>${a1listen(q.audio)}<p id="a1-play-status" class="note" role="status" hidden></p></div>` : ""}<div class="exam-options stack" role="group" aria-label="${t("خيارات الإجابة", "Варианты ответа")}">${q.options.map((v, i) => `<button type="button" data-action="a1exam-pick-${i}" class="outline exam-option" aria-pressed="${i === selected}" dir="${direction}" lang="${optionLanguage}">${direction === studyDir() && optionLanguage === target ? targetText(v) : e(v)}</button>`).join("")}</div><div class="a1-nav">${button(t("السابق", "Назад"), "a1exam-prev", "outline", r.i === 0 ? "disabled" : "")}${button(r.i === 29 ? t("راجع إجاباتك", "Проверить ответы") : t("التالي", "Далее"), "a1exam-next", "primary", selected === null ? "disabled" : "")}</div><p class="note">${t("الأسئلة المجاب عنها", "Дано ответов")}: ${examScore(r.answers.filter((x) => x !== null).length, 30)}</p></section>`;
+  const passage = at.sec === 2 || at.sec === 3;
+  const direction = passage ? uiDir() : studyDir();
+  const optionLanguage = passage ? (ar() ? "ar" : "ru") : target;
+  return `<section class="a1-page stack exam">${a1head(`${examLabel()} · ${examTitles()[at.sec]}`, q.p)}${segs(r.answers.filter((x) => x !== null).length, examTotalN())}<p class="note exam-index">${t("السؤال", "Вопрос")} ${examScore(r.i + 1, 30)}</p>${q.text ? `<div class="panel exam-context" lang="${target}" dir="${studyDir()}">${targetText(q.text)}</div>` : ""}${q.audio ? `<div class="panel stack exam-audio"><p>${t("استمع إلى التسجيل، ثم اختر الإجابة.", "Послушайте запись и выберите ответ.")}</p>${a1listen(q.audio)}<p id="a1-play-status" class="note" role="status" hidden></p></div>` : ""}<div class="exam-options stack" role="group" aria-label="${t("خيارات الإجابة", "Варианты ответа")}">${q.options.map((v, i) => `<button type="button" data-action="a1exam-pick-${i}" class="outline exam-option" aria-pressed="${i === selected}" dir="${direction}" lang="${optionLanguage}">${direction === studyDir() && optionLanguage === target ? targetText(v) : e(v)}</button>`).join("")}</div><div class="a1-nav">${button(t("السابق", "Назад"), "a1exam-prev", "outline", r.i === 0 ? "disabled" : "")}${button(r.i === 29 ? t("راجع إجاباتك", "Проверить ответы") : t("التالي", "Далее"), "a1exam-next", "primary", selected === null ? "disabled" : "")}</div><p class="note">${t("الأسئلة المجاب عنها", "Дано ответов")}: ${examScore(r.answers.filter((x) => x !== null).length, 30)}</p></section>`;
 }
 function examConfirm() {
   const r = examRun;
@@ -5955,11 +5986,11 @@ function examConfirm() {
     .map(
       (title, i) =>
         `<div><p class="bold">${e(title)}</p><div class="exam-jumps">${r.answers
-          .slice(i * 6, i * 6 + 6)
+          .slice(examStartOf(i), examStartOf(i) + examLens()[i])
           .map((x, j) =>
             button(
               examN(i * 6 + j + 1),
-              `a1exam-jump-${i * 6 + j}`,
+              `a1exam-jump-${examStartOf(i) + j}`,
               x === null ? "outline" : "primary",
             ),
           )
@@ -5974,7 +6005,7 @@ function examResults() {
   return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / 30)}<div class="panel stack"><p class="exam-total">${examScore(r.total, 30)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
-        `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], 6)}</strong></div>`,
+        `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
     )
     .join(
       "",
@@ -6043,11 +6074,14 @@ function examAction(action) {
     a1SaveExamDraft();
   } else if (action === "a1exam-submit") {
     if (stage !== "a1-exam-confirm" || r.answers.includes(null)) return;
-    const scores = lisanExamBook[target].map((rows, i) =>
-      rows.reduce((n, q, j) => n + Number(r.answers[i * 6 + j] === q.answer), 0),
+    const book = examBook();
+    const scores = book.map((rows, i) =>
+      rows.reduce((n, q, j) => n + Number(r.answers[examStartOf(i) + j] === q.answer), 0),
     );
     const total = scores.reduce((a, b) => a + b, 0);
-    const passed = total >= 15 && scores.every((n) => n >= 3);
+    const passed =
+      total >= Math.ceil(examTotalN() / 2) &&
+      scores.every((n, i) => n >= Math.ceil(examLens()[i] / 2));
     examAttempt = { scores, total, passed, date: examDate() };
     if (passed) {
       a1state[target].examA1V1 = examAttempt;
@@ -6237,7 +6271,7 @@ function certDraw() {
     style: "percent",
     maximumFractionDigits: 1,
   })
-    .format(x.total / (forB1 ? b1ExamMax() : forA2 ? 24 : 30))
+    .format(x.total / (forB1 ? b1ExamMax() : forA2 ? 24 : examTotalN()))
     .replace(/\u061c/g, "");
   const values = [forB1 ? "B1" : forA2 ? "A2" : "A1", examCertDate(x.date), pct];
   [320, 720, 1120].forEach((X, i) => {
