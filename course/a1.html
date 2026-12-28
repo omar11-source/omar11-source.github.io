@@ -1022,6 +1022,30 @@ body {
 <link rel="stylesheet" href="cards.css">
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="game-layer.css">
+<style id="lisan-writing-fix">
+/* The writing feedback card is a light card, so its text cannot inherit the
+   white headings the screen layer gives every <strong> on a dark panel. */
+#app .a1-page .a2-writing-feedback,
+#app .a1-page .a2-writing-feedback strong,
+#app .a1-page .a2-writing-feedback b { color: #71251d; }
+#app .a1-page .a2-writing-feedback.correct,
+#app .a1-page .a2-writing-feedback.correct strong { color: #175747; }
+#app .a1-page .a2-writing-feedback small { color: #8a3a30; }
+#app .a1-page .a2-writing-feedback.correct small { color: #2c6b5c; }
+#app .a1-page .a2-writing-feedback .a2-writing-points { color: #71251d; }
+#app .a1-page .a2-writing-marks { color: #0b3d47; }
+#app .a1-page .a2-write-answer {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e6b9a9;
+  color: #0b3d47;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+#app .a1-page .a2-writing-feedback.correct .a2-write-answer { border-color: #a1dacc; }
+</style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>
 <style>

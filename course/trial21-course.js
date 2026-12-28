@@ -3970,7 +3970,7 @@ function a2WritingCard(item, s, id, action, tag) {
       !!s.status &&
       !(s.status === "fix" && s.lastChecked !== undefined && s.value !== s.lastChecked),
     retry = feedback && s.status === "fix" && !!s.marks;
-  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.") : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
+  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? (s.reveal ? t("انتهت المحاولات الثلاث. هذه الإجابة الصحيحة:", "Три попытки закончились. Вот правильный ответ:") : t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.")) : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${s.status === "bad-word" && s.reveal ? `<div class="a2-write-answer" dir="${studyDir()}" lang="${target}">${targetText(s.reveal)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
 }
 function a2WritingPanel() {
   const book = a2Attempt.writing;
@@ -4057,13 +4057,26 @@ function a2WriteAction(id) {
   if (!s || !item || !s.value.trim() || ["ok", "bad-word"].includes(s.status)) return;
   const x = a2WriteCheck(item, s.value, target, a2WritingMode());
   s.first ??= x.points;
+  /* Three tries, words and sentences alike. On the third miss the answer is
+     shown and one heart is spent, the same currency as a missed question. */
+  if (!x.ok) s.tries = (s.tries || 0) + 1;
+  const spent = !x.ok && s.tries >= 3;
   s.status = x.ok
     ? "ok"
-    : item.kind === "sentence"
-      ? "fix"
-      : mode === "retry"
-        ? "retry-word"
-        : "bad-word";
+    : spent
+      ? "bad-word"
+      : item.kind === "sentence"
+        ? "fix"
+        : "retry-word";
+  if (spent) {
+    s.reveal = (item.answers && item.answers[0]) || item.answer || item.text || "";
+    if (!s.penalty) {
+      s.penalty = true;
+      try {
+        window.LISANGame && window.LISANGame.wrong();
+      } catch (_) {}
+    }
+  }
   s.marks = x.showMarks || id === "number" ? x.marks : null;
   if (item.kind === "sentence" && (id === "lesson" || mode === "exam")) s.lastChecked = s.value;
   if (mode === "exam") a2SaveExamDraft();

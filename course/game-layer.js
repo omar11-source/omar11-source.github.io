@@ -81,6 +81,13 @@
   }
 
   var bar = null;
+  /* At most one bar may exist at any time. A re-render can leave the old bar
+     behind (or re-attach a cached page with the bar inside it), and the learner
+     then sees the same row twice. Every paint enforces the invariant. */
+  function dropStrays(keep) {
+    var all = document.querySelectorAll('.game-bar');
+    for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].remove();
+  }
   function ensureBar() {
     var page = document.querySelector('#app .a1-page');
     if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
@@ -90,7 +97,8 @@
        gem land. .a1-top is the lesson header on every one of those cards. */
     var isLesson = !!page.querySelector('.path-row, .a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"]');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
-    if (bar && bar.isConnected) return bar;
+    if (bar && bar.isConnected) { dropStrays(bar); return bar; }
+    dropStrays(null);
     bar = document.createElement('div');
     bar.className = 'game-bar';
     bar.setAttribute('role', 'status');
@@ -99,10 +107,8 @@
   }
   function paint() {
     settle();
-    /* A re-render can leave an orphaned bar behind; keep exactly one. */
-    var strays = document.querySelectorAll('.game-bar');
-    for (var i = 0; i < strays.length; i++) if (strays[i] !== bar) strays[i].remove();
     var el = ensureBar();
+    dropStrays(el);
     if (!el) return;
     var hearts = '';
     for (var i = 0; i < MAX_HEARTS; i++) {
@@ -156,12 +162,22 @@
   }, true);
 
   setInterval(function () { if (locked()) paint(); }, 1000);
+  /* The course page tells the bar when a written answer was revealed or a
+     question missed, so one heart economy runs the whole app. */
+  window.LISANGame = {
+    wrong: onWrong,
+    right: onRight,
+    hearts: function () { return state.hearts; },
+  };
+  /* The bar's own repaint must not trigger another pass, but any other change
+     must: a stray bar can only be removed by a paint that runs after it appears. */
   var mo = new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i++) {
       var t = records[i].target;
-      if (t === bar || (bar && bar.contains(t))) return;
+      if (t === bar || (bar && bar.contains(t))) continue;
+      paint();
+      return;
     }
-    paint();
   });
   document.addEventListener('DOMContentLoaded', function () {
     mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
