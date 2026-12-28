@@ -8044,9 +8044,23 @@ function cgStreak(n) {
    when the word appears in one. «بعرفها» moves on, «بدي أتمرّن» moves on as well -
    the practice that follows already covers every word of the lesson. */
 /* ---------- the greeting home ----------
-   The first screen of the app: a greeting, the lesson to continue, today's
-   challenge, then the units of the current level. The four tabs under it are
-   the app's real navigation, so every one of them is a stage of its own. */
+   Matches the mock: greeting, the unit you are in with its lesson circles and the
+   lesson to continue, today's challenge, then the units of the level. The four
+   tabs under it are the app's real navigation, so each one is a stage of its own. */
+const HOME_UNIT_ICON = ["book", "chat", "card", "badge", "headphones", "alphabet", "mic", "progress"];
+/* Units are not all shaped alike: the alphabet unit and the second unit keep
+   their lessons outside the a1 track, so ask each one where its lessons live. */
+function homeUnitTotal(n) {
+  try {
+    const t = a1track(n)?.lessons;
+    if (t && t.length) return t.length;
+  } catch (_) {}
+  try {
+    if (n === 1) return trackData().lessons.length;
+    if (n === 2) return u2Lessons().length;
+  } catch (_) {}
+  return 0;
+}
 function a1Home() {
   const ls = a1track(a1u)?.lessons || [],
     idx = ls.findIndex((l) => !a1lessonDone(l.id)),
@@ -8054,40 +8068,51 @@ function a1Home() {
     units = a1.units || [],
     done = ls.filter((l) => a1lessonDone(l.id)).length,
     s = cgStore(),
-    pct = ls.length ? Math.round((100 * done) / ls.length) : 0;
+    words = next ? (next.items || []).length : 0,
+    circles = ls
+      .map((l, k) => {
+        const state = a1lessonDone(l.id) ? "done" : k === idx ? "now" : "next";
+        return `<li class="home-step ${state}">${state === "done" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `<bdi>${cgNum(k + 1)}</bdi>`}</li>`;
+      })
+      .join("");
   return `<section class="a1-page home-page stack">
- <header class="home-greet">
-  <div class="home-greet-text">
-   <p class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</p>
-   <h1 class="home-line">${t("جاهز لدرس جديد؟", "Готовы к новому уроку?")}</h1>
+ <header class="home-top">
+  <div class="home-pills">
+   <span class="home-hearts" aria-label="${t("القلوب", "Сердца")}">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.hearts ? "on" : ""}"></i>`).join("")}</span>
+   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
+   <span class="home-pill home-pill-gems">${cgNum(s.gems)}${CG_GEM}</span>
   </div>
-  <img class="home-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async">
+  <div class="home-greet">
+   <h1 class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</h1>
+   <p class="home-line">${t("خلّينا نكمّل من وين وقفت", "Продолжим с того места, где вы остановились")}</p>
+  </div>
  </header>
- ${next
-   ? `<article class="home-card home-continue">
-   <div class="home-card-top"><span class="home-tag">${t("أكمل من حيث توقّفت", "Продолжить")}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)}</bdi></div>
-   <h2 class="home-card-title">${e(next.title)}</h2>
-   <p class="home-card-sub">${a1UnitLabel(a1u)} · ${t(`الدرس ${lessonNum(next.id)}`, `урок ${lessonNum(next.id)}`)}</p>
-   <div class="home-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-   ${button(t("تابع الدرس", "Продолжить урок"), `a1lesson-${idx}`, "home-go")}
-  </article>`
-   : `<article class="home-card home-continue"><h2 class="home-card-title">${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</h2><p class="home-card-sub">${t("راجع ما تعلّمته أو انتقل إلى المستوى التالي.", "Повторите пройденное или перейдите на следующий уровень.")}</p>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</article>`}
- <article class="home-card home-challenge">
-  <div class="home-card-top"><span class="home-tag">${t("تحدّي اليوم", "Задание дня")}</span><span class="home-streak">${CG_FLAME}${cgNum(s.streak.count)}</span></div>
-  <p class="home-card-sub">${t("تمرين قصير على ما تعرفه، يحفظ السلسلة.", "Короткая тренировка, чтобы не потерять серию.")}</p>
-  ${button(t("ابدأ التحدّي", "Начать"), "a1reviewhub", "home-quiet")}
+ <article class="home-card home-unit-card">
+  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${a1UnitLabel(a1u)}`, `Прогресс в ${a1UnitLabel(a1u)}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
+  <ol class="home-steps">${circles}</ol>
+  ${next
+    ? `<div class="home-next">
+   <img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async">
+   <div class="home-next-text"><b>${e(next.title)}</b><small>${t(`الدرس ${cgNum(idx + 1)} من ${cgNum(ls.length)}`, `урок ${cgNum(idx + 1)} из ${cgNum(ls.length)}`)}${words ? ` · ${t(`${cgNum(words)} كلمات`, `${cgNum(words)} слов`)}` : ""}</small></div>
+   ${button(t("كمّل", "Продолжить"), `a1lesson-${idx}`, "home-go")}
+  </div>`
+    : `<div class="home-next"><img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"><div class="home-next-text"><b>${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</b><small>${t("راجع ما تعلّمته قبل الاختبار.", "Повторите пройденное перед экзаменом.")}</small></div>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</div>`}
  </article>
- <div class="home-units-head"><h2>${t("الوحدات", "Модули")}</h2><span>${a1UnitLabel(a1u)}</span></div>
+ <button type="button" class="home-card home-challenge" data-action="a1reviewhub">
+  <span class="home-trophy">${officialIcon("badge")}</span>
+  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${t("مراجعة قصيرة تحفظ سلسلتك", "Короткое повторение, чтобы не потерять серию")}</small></span>
+  <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
+ </button>
+ <div class="home-units-head"><h2>${t(`وحدات المستوى ${levelCaption("A1")}`, `Модули уровня ${levelCaption("A1")}`)}</h2><button type="button" class="home-all" data-action="a1map">${t("عرض الكل", "Все")}</button></div>
  <div class="home-units">${units
    .map((u, i) => {
      const n = i + 1,
-       total = a1track(n)?.lessons.length || 0;
-     let finished = 0;
+       total = homeUnitTotal(n);
+     let finished = 0,
+       title = "";
      try {
        finished = a1DoneCount(n);
      } catch (_) {}
-     const state = finished && total && finished >= total ? "done" : n === a1u ? "now" : "next";
-     let title = "";
      try {
        title = a1Title(n);
      } catch (_) {
@@ -8095,7 +8120,8 @@ function a1Home() {
          title = a1UnitLabel(n);
        } catch (_) {}
      }
-     return `<button type="button" class="home-unit ${state}" data-action="a1unit-${n}"><bdi class="home-unit-n">${cgNum(n)}</bdi><span class="home-unit-t">${e(title)}</span><small>${cgNum(finished)} / ${cgNum(total)}</small></button>`;
+     const state = total && finished >= total ? "done" : n === a1u ? "now" : "next";
+     return `<button type="button" class="home-unit ${state}" data-action="a1unit-${n}">${state === "now" ? `<span class="home-unit-badge">${t("الحالية", "Сейчас")}</span>` : ""}<span class="home-unit-icon">${officialIcon(HOME_UNIT_ICON[i % HOME_UNIT_ICON.length])}</span><span class="home-unit-t">${e(title)}</span><small>${total ? `${cgNum(total)} ${t("دروس", "уроков")}` : ""}</small></button>`;
    })
    .join("")}</div>
 </section>`;
