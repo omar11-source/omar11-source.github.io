@@ -3276,7 +3276,7 @@ function officialNav() {
   ]
     .map(
       ([i, a, s]) =>
-        `<button type="button" class="${i === current ? "on" : ""}" data-action="a1${a}" ${i === current ? 'aria-current="page"' : ""}><span>${officialIcon(i)}</span><b>${s}</b></button>`,
+        `<button type="button" class="${i === current ? "on" : ""}" data-action="${a}" ${i === current ? 'aria-current="page"' : ""}><span>${officialIcon(i)}</span><b>${s}</b></button>`,
     )
     .join("")}</nav>`;
 }
