@@ -908,7 +908,7 @@ function practiceView() {
     </section>`;
 }
 function result() {
-  const passed = !round.review || round.score >= 8,
+  const passed = !round.review || round.score >= 5,
     isMistakes = round.mode === "mistakes",
     pending = mistakesFor(u2Round()).length;
   const title = round.review
@@ -4907,12 +4907,12 @@ function a2ExamScores() {
     [0, 0, 0],
   );
 }
-const A2_PASS_TOTAL = 20,
+const A2_PASS_TOTAL = 12,
   A2_PASS_SECTION = 3;
 const a2PassRule = () =>
   t(
-    `للنجاح: ${intl(A2_PASS_TOTAL)} من ٢٤ على الأقل، و${intl(A2_PASS_SECTION)} من ٦ على الأقل في كل قسم.`,
-    `Для сдачи нужно не менее ${A2_PASS_TOTAL} из 24 баллов и не менее ${A2_PASS_SECTION} из 6 в каждом разделе.`,
+    `للنجاح: ${intl(A2_PASS_TOTAL)} من ٢٤ (نصف العلامة)، و${intl(A2_PASS_SECTION)} من ٦ على الأقل في كل قسم.`,
+    `Для сдачи нужно не менее ${A2_PASS_TOTAL} из 24 (половина) и не менее ${A2_PASS_SECTION} из 6 в каждом разделе.`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 const a2MeetsRule = (scores) =>
@@ -5845,7 +5845,7 @@ function a1Result() {
   const passed =
     r.mode === "final48"
       ? r.passed
-      : (!test || r.score / r.list.length >= 0.8) && (!["test"].includes(r.mode) || r.practical);
+      : (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
   return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${r.score} / ${r.list.length}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${r.writeCorrect} / 3</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${r.practicalGroups} / 4</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
@@ -5883,7 +5883,7 @@ const examPassed = () => {
     x.scores.length === 5 &&
     x.scores.every((n) => Number.isInteger(n) && n >= 3 && n <= 6) &&
     x.scores.reduce((a, b) => a + b, 0) === x.total &&
-    x.total >= 24 &&
+    x.total >= 15 &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date)
   );
 };
@@ -5926,8 +5926,8 @@ function a1EnterExam(restart = false) {
 
 const examPassMark = () =>
   t(
-    "للنجاح: ٢٤ من ٣٠ على الأقل، و٣ من ٦ على الأقل في كل قسم.",
-    "Для зачёта нужны не менее 24 баллов из 30 и не менее 3 из 6 в каждом разделе.",
+    "للنجاح: ١٥ من ٣٠ (نصف العلامة)، و٣ من ٦ على الأقل في كل قسم.",
+    "Для зачёта нужно не менее 15 из 30 (половина) и не менее 3 из 6 в каждом разделе.",
   );
 const examHelp = () =>
   t(
@@ -6047,7 +6047,7 @@ function examAction(action) {
       rows.reduce((n, q, j) => n + Number(r.answers[i * 6 + j] === q.answer), 0),
     );
     const total = scores.reduce((a, b) => a + b, 0);
-    const passed = total >= 24 && scores.every((n) => n >= 3);
+    const passed = total >= 15 && scores.every((n) => n >= 3);
     examAttempt = { scores, total, passed, date: examDate() };
     if (passed) {
       a1state[target].examA1V1 = examAttempt;
@@ -6582,7 +6582,7 @@ function a1Act(action, b) {
       a1r.order = [];
       a1r.feedback = null;
       if (a1r.i < a1r.list.length - 1) a1r.i++;
-      else stage = a1r.score / a1r.list.length >= 0.8 ? "a1-practical" : "a1-result";
+      else stage = a1r.score / a1r.list.length >= 0.5 ? "a1-practical" : "a1-result";
       render({ move: true });
       return;
     }
@@ -6620,10 +6620,10 @@ function a1Act(action, b) {
       a1WhyOpen = false;
     } else if (a1r.mode === "lesson") {
       stage = "a1-write";
-    } else if (a1r.mode === "test" && a1r.score / a1r.list.length >= 0.8) {
+    } else if (a1r.mode === "test" && a1r.score / a1r.list.length >= 0.5) {
       stage = "a1-practical";
     } else {
-      if (a1r.mode === "review47" && a1r.score / a1r.list.length >= 0.8) {
+      if (a1r.mode === "review47" && a1r.score / a1r.list.length >= 0.5) {
         memory[target].add(a1key(55));
         a1save();
       }
@@ -7075,7 +7075,7 @@ const b1ExamRule = (scores, total) =>
       Number.isInteger(x * 2),
   ) &&
   total === scores.reduce((a, b) => a + b, 0) &&
-  total >= Math.ceil((b1ExamMax() * 5) / 6);
+  total >= Math.ceil(b1ExamMax() / 2);
 const b1ExamPassed = () => {
   const x = b1ExamSaved();
   return !!(
@@ -8438,7 +8438,7 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-exam-result" && examAttempt) cgExamMoment(examAttempt);
   if (stage === "a2-exam-open" && a2Attempt?.result) cgExamMoment(a2Attempt.result);
   if (stage === "b1-exam-result" && b1Run?.result) cgExamMoment(b1Run.result);
-  if (stage === "a1-result" && a1r?.mode === "test" && a1r.practical && a1r.score / (a1r.list.length || 1) >= 0.8) cgExamMoment(a1r);
+  if (stage === "a1-result" && a1r?.mode === "test" && a1r.practical && a1r.score / (a1r.list.length || 1) >= 0.5) cgExamMoment(a1r);
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";
   else if (stage.startsWith("c2-")) document.documentElement.dataset.courseLevel = "C2";
