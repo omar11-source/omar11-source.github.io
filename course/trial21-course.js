@@ -7079,9 +7079,17 @@ function grammarReviewEntry(level) {
   );
 }
 function grammarUnitEnd(level, u) {
-  const r = gHome(level, u)[0];
-  if (!r) return "";
-  return `<section id="grammar-unit-end" class="stack g-unit-end" aria-label="${e(gTitle())}">${gEntry(gTitle(), t("اختياري · دقيقتان إلى ثلاث", "По желанию · 2–3 минуты"), "g-open-" + r.id)}${button(gBookTitle(), "g-book-" + level, "text")}</section>`;
+  const rs = gHome(level, u);
+  if (!rs.length) return "";
+  const one = rs.length === 1;
+  const cards = rs
+    .map((r) =>
+      one
+        ? gEntry(gTitle(), t("اختياري · دقيقتان إلى ثلاث", "По желанию · 2–3 минуты"), "g-open-" + r.id)
+        : gEntry(gText(r).title, t("اختياري · دقيقتان إلى ثلاث", "По желанию · 2–3 минуты"), "g-open-" + r.id),
+    )
+    .join("");
+  return `<section id="grammar-unit-end" class="stack g-unit-end" aria-label="${e(gTitle())}">${cards}${button(gBookTitle(), "g-book-" + level, "text")}</section>`;
 }
 function grammarLessonLink(level, u, id) {
   const k = String(id).split("-").at(-1),
