@@ -8082,7 +8082,9 @@ const cgPlayed = {};
 function cgPlay(src) {
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
-    if (Date.now() - (cgPlayed[src] || 0) < 3000) return;
+    /* The miss is a short tick: two misses in a row must both be heard, so it
+       gets a much shorter guard than the celebrations. */
+    if (Date.now() - (cgPlayed[src] || 0) < (src === "wrong-answer.ogg" ? 700 : 3000)) return;
     cgPlayed[src] = Date.now();
     let el = document.getElementById("lisan-sound");
     if (!el) {
