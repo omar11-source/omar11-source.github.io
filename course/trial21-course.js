@@ -480,6 +480,9 @@ function buzz(event) {
     try {
       navigator.vibrate(buzzPatterns[event]);
     } catch {}
+  /* One place decides how an answer sounds: the marimba for a correct one.
+     The miss has no sound yet, so a wrong answer stays silent. */
+  if (event === "good") cgCheer();
 }
 const MAX_RECORD = 8000;
 let mic = {
@@ -3963,16 +3966,18 @@ function a2WriteMarks(value, marks) {
 }
 function a2WritingCard(item, s, id, action, tag) {
   const word = item.kind === "word",
+    copying = s.status === "bad-word" && !!s.copying,
     done =
-      s.status === "ok" ||
-      s.status === "bad-word" ||
-      s.status === "b1-vocab-wrong" ||
-      s.status === "b1-sentence-finished",
+      !copying &&
+      (s.status === "ok" ||
+        s.status === "bad-word" ||
+        s.status === "b1-vocab-wrong" ||
+        s.status === "b1-sentence-finished"),
     feedback =
       !!s.status &&
       !(s.status === "fix" && s.lastChecked !== undefined && s.value !== s.lastChecked),
     retry = feedback && s.status === "fix" && !!s.marks;
-  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? (s.reveal ? t("انتهت المحاولات الثلاث. هذه الإجابة الصحيحة:", "Три попытки закончились. Вот правильный ответ:") : t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.")) : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${s.status === "bad-word" && s.reveal ? `<div class="a2-write-answer" dir="${studyDir()}" lang="${target}">${targetText(s.reveal)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
+  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${copying ? t("هذه الإجابة الصحيحة. اكتبها هنا بنفسك:", "Вот правильный ответ. Напишите его здесь сами:") : s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? (s.reveal ? t("انتهت المحاولات الثلاث. هذه الإجابة الصحيحة:", "Три попытки закончились. Вот правильный ответ:") : t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.")) : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${s.status === "bad-word" && s.reveal ? `<div class="a2-write-answer" dir="${studyDir()}" lang="${target}">${targetText(s.reveal)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
 }
 function a2WritingPanel() {
   const book = a2Attempt.writing;
@@ -4056,8 +4061,25 @@ function a2WriteContext(id) {
 }
 function a2WriteAction(id) {
   const [item, s, mode] = a2WriteContext(id);
-  if (!s || !item || !s.value.trim() || ["ok", "bad-word"].includes(s.status)) return;
+  if (!s || !item || !s.value.trim()) return;
+  /* Once the answer is revealed the learner writes it himself. That pass never
+     spends a second heart and never reveals twice; the box stays until he gets
+     it right, and the card only closes when it does. */
+  const copying = s.status === "bad-word" && !!s.copying;
+  if (!copying && ["ok", "bad-word"].includes(s.status)) return;
   const x = a2WriteCheck(item, s.value, target, a2WritingMode());
+  if (copying) {
+    s.status = x.ok ? "ok" : "bad-word";
+    s.copying = !x.ok;
+    s.marks = null;
+    buzz(x.ok ? "good" : "retry");
+    if (mode === "exam") a2SaveExamDraft();
+    render();
+    const copyField = document.querySelector(`#a2-write-${id}`);
+    if (!x.ok) copyField?.focus({ preventScroll: true });
+    document.querySelector(`#a2-card-${id}`)?.scrollIntoView({ block: "nearest" });
+    return;
+  }
   s.first ??= x.points;
   /* Three tries, words and sentences alike. On the third miss the answer is
      shown and one heart is spent, the same currency as a missed question. */
@@ -4072,9 +4094,10 @@ function a2WriteAction(id) {
         : "retry-word";
   if (spent) {
     s.reveal = (item.answers && item.answers[0]) || item.answer || item.text || "";
-    /* The third miss writes the answer into the field itself, so it cannot be
-       missed: the learner sees the sentence where they were typing. */
-    s.value = s.reveal;
+    /* The answer goes in the box and nowhere else: the field is cleared so he
+       types it himself. Typing it is the part that makes it stick. */
+    s.copying = true;
+    s.value = "";
     if (!s.penalty) {
       s.penalty = true;
       try {
@@ -4083,6 +4106,7 @@ function a2WriteAction(id) {
     }
   }
   s.marks = x.showMarks || id === "number" ? x.marks : null;
+  buzz(x.ok ? "good" : "retry");
   if (item.kind === "sentence" && (id === "lesson" || mode === "exam")) s.lastChecked = s.value;
   if (mode === "exam") a2SaveExamDraft();
   render();
@@ -5303,6 +5327,7 @@ function a2LayoutAction(action) {
     a2Feedback !== true
   ) {
     a2Feedback = !!a2PracticeOptions(a2LessonNow().lesson)[a2Choice]?.correct;
+    buzz(a2Feedback ? "good" : "retry");
     render();
     document.querySelector("#a2-feedback")?.focus();
     return true;
@@ -6906,6 +6931,7 @@ function grammarAction(action) {
       el.querySelector(".g-feedback").textContent = correct
         ? t("صحيح.", "Верно.")
         : t("جرّب الخيار الآخر.", "Попробуйте другой вариант.");
+      buzz(correct ? "good" : "retry");
     }
   }
 }
