@@ -477,7 +477,7 @@ function unitStatistics() {
   const count = alphaSize(),
     left = mistakesFor(false).length,
     n = trackData().lessons.filter((l) => alphaDone(l.id)).length;
-  return `<div class="unit-stats"><div><bdi class="numeric-counter">${n} / ${count}</bdi><span>${t("دروس مكتملة", "Уроков пройдено")}</span></div><div><bdi>${left}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>`;
+  return `<div class="unit-stats"><div><bdi class="numeric-counter">${intl(n)} / ${intl(count)}</bdi><span>${t("دروس مكتملة", "Уроков пройдено")}</span></div><div><bdi>${intl(left)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>`;
 }
 const buzzPatterns = { good: [14, 28, 28], retry: 35, complete: [20, 35, 35] };
 let effects = true;
@@ -767,7 +767,7 @@ function home() {
    })
    .join("")}</div>
  ${button(t(`راجع أخطاءك (${mistakes})`, `Разобрать ошибки (${mistakes})`), "mistakes", "outline", mistakes ? "" : "disabled")}
- ${next >= 0 ? button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", openLessonsTrial() ? "" : "disabled") : ""}
+ ${button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
  <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر في المحاولة الأولى.", "Для зачёта нужно 8 из 10 с первой попытки.")}</p>
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
