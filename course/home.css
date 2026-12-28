@@ -223,3 +223,6 @@
 #app .official-nav button b { font-weight: 700; }
 #app .official-nav button.on { color: #0c3b40; background: #fff; }
 #app .official-nav svg { width: 20px; height: 20px; }
+
+#app .a1-page.home-page .home-pill-done { background: rgba(86, 237, 186, .16); color: #9df6d5; border: 1px solid rgba(86, 237, 186, .3); }
+#app .a1-page.home-page .home-card.home-challenge.paid .home-trophy { background: rgba(86, 237, 186, .14); color: #56edba; }

@@ -7910,8 +7910,16 @@ function cgAward() {
   }
   const today = s.days[day] || { answers: 0, correct: 0 };
   today.lessons = (today.lessons || 0) + 1;
+  if (cgPerfect()) today.perfect = (today.perfect || 0) + 1;
   s.days[day] = today;
   s.gems += cgPerfect() ? 15 : 10;
+  /* The daily challenge pays once, and only when three lessons really went
+     through without a single mistake. */
+  if ((today.perfect || 0) >= 3 && !today.challengePaid) {
+    today.challengePaid = true;
+    s.gems += 10;
+    s.log = [...s.log, { at: Date.now(), kind: "challenge" }].slice(-200);
+  }
   s.log = [...s.log, { at: Date.now(), kind: "lesson" }].slice(-200);
   try {
     localStorage.setItem("lisan.game.v1", JSON.stringify(s));
@@ -8068,6 +8076,9 @@ function a1Home() {
     units = a1.units || [],
     done = ls.filter((l) => a1lessonDone(l.id)).length,
     s = cgStore(),
+    today = s.days[cgDay()] || {},
+    perfectToday = Math.min(3, today.perfect || 0),
+    challengePaid = !!today.challengePaid,
     words = next ? (next.items || []).length : 0,
     circles = ls
       .map((l, k) => {
@@ -8098,10 +8109,10 @@ function a1Home() {
   </div>`
     : `<div class="home-next"><img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"><div class="home-next-text"><b>${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</b><small>${t("راجع ما تعلّمته قبل الاختبار.", "Повторите пройденное перед экзаменом.")}</small></div>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</div>`}
  </article>
- <button type="button" class="home-card home-challenge" data-action="a1reviewhub">
+ <button type="button" class="home-card home-challenge${challengePaid ? " paid" : ""}" data-action="a1reviewhub">
   <span class="home-trophy">${officialIcon("badge")}</span>
-  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${t("مراجعة قصيرة تحفظ سلسلتك", "Короткое повторение, чтобы не потерять серию")}</small></span>
-  <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
+  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${challengePaid ? t("استلمت الجواهر · بكرا تحدّي جديد", "Награда получена · новое задание завтра") : t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
+  <span class="home-pill ${challengePaid ? "home-pill-done" : "home-pill-gems"}">${challengePaid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
  </button>
  <div class="home-units-head"><h2>${t(`وحدات المستوى ${levelCaption("A1")}`, `Модули уровня ${levelCaption("A1")}`)}</h2><button type="button" class="home-all" data-action="a1map">${t("عرض الكل", "Все")}</button></div>
  <div class="home-units">${units
@@ -8593,7 +8604,7 @@ window.addEventListener("message", (event) => {
     target = m.track;
     grammarReset();
     document.title = t("لسان", "ЯЗЫК");
-    stage = "course-levels";
+    stage = "a1-home";
     shellReady = true;
     if (m.study && typeof m.study === "object") {
       const merged = lisanStudyMerge.merge(
