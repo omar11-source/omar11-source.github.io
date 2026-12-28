@@ -80,7 +80,7 @@
     markDay(true); save(); paint();
   }
 
-  var bar = null;
+  var bar = null, lastHtml = null;
   /* At most one bar may exist at any time. A re-render can leave the old bar
      behind (or re-attach a cached page with the bar inside it), and the learner
      then sees the same row twice. Every paint enforces the invariant. */
@@ -95,10 +95,15 @@
        a1check while answering, a1advance on the feedback card. The bar must
        survive all of them, or the learner never sees the heart leave or the
        gem land. .a1-top is the lesson header on every one of those cards. */
-    var isLesson = !!page.querySelector('.path-row, .a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"]');
+    /* A lesson screen is the only place the bar belongs. `.path-row` also appears
+       on the unit map and the level list, and the bar must not be inserted there:
+       the map is a flex column of path rows, and putting the bar at its top made
+       the page re-lay-out against the observer without settling. */
+    var isLesson = !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"]');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
+    lastHtml = null;
     bar = document.createElement('div');
     bar.className = 'game-bar';
     bar.setAttribute('role', 'status');
@@ -122,7 +127,14 @@
       '<span class="game-group game-gems" aria-label="gems">◆ ' + state.gems + '</span>' +
       '<span class="game-group game-streak" aria-label="streak">' + FLAME + state.streak.count + '</span>' +
       lock;
-    if (el.innerHTML !== html) el.innerHTML = html;
+    /* Compare against what we last wrote, not against innerHTML: the browser
+       re-serialises the flame's <path/> as <path></path>, so an innerHTML
+       comparison never matches and every repaint writes again, which feeds the
+       observer and freezes the page. */
+    if (lastHtml !== html) {
+      el.innerHTML = html;
+      lastHtml = html;
+    }
   }
 
   function toast(msg) {
