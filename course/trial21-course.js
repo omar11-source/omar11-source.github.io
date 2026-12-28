@@ -3965,7 +3965,8 @@ function a2WriteMarks(value, marks) {
   return `<div class="a2-writing-marks" dir="${studyDir()}" lang="${target}">${marks.raw.map((x) => gap(x.start) + (marks.wrong[x.start] ? `<mark class="a2-writing-letter" data-offset="${x.start}">${e(/^\s+$/u.test(x.text) ? "␣" : x.text)}</mark>` : e(x.text))).join("")}${gap(value.length)}</div>`;
 }
 function a2WritingCard(item, s, id, action, tag) {
-  const word = item.kind === "word",
+  const exam = id.startsWith("exam-"),
+    word = item.kind === "word",
     copying = s.status === "bad-word" && !!s.copying,
     done =
       !copying &&
@@ -3974,10 +3975,13 @@ function a2WritingCard(item, s, id, action, tag) {
         s.status === "b1-vocab-wrong" ||
         s.status === "b1-sentence-finished"),
     feedback =
+      !exam &&
       !!s.status &&
       !(s.status === "fix" && s.lastChecked !== undefined && s.value !== s.lastChecked),
+    /* An exam keeps its answers to itself until it is handed in. */
+    examLocked = exam && !!s.status,
     retry = feedback && s.status === "fix" && !!s.marks;
-  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${copying ? t("هذه الإجابة الصحيحة. اكتبها هنا بنفسك:", "Вот правильный ответ. Напишите его здесь сами:") : s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? (s.reveal ? t("انتهت المحاولات الثلاث. هذه الإجابة الصحيحة:", "Три попытки закончились. Вот правильный ответ:") : t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.")) : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${s.status === "bad-word" && s.reveal ? `<div class="a2-write-answer" dir="${studyDir()}" lang="${target}">${targetText(s.reveal)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
+  return `<article id="a2-card-${id}" class="a2-write-card stack"><label for="a2-write-${id}"><span class="a2-write-tag">${tag}</span><b class="a2-write-prompt" dir="${uiDir()}" lang="${target === "ar" ? "ru" : "ar"}">${e(item.prompt)}</b></label><textarea id="a2-write-${id}" data-write="${id}" rows="${word ? 1 : 2}" lang="${target}" dir="${studyDir()}" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="180"${done ? " readonly" : ""}${feedback ? ` aria-describedby="a2-write-status-${id}"` : ""}>${e(s.value)}</textarea>${examLocked ? `<div id="a2-write-status-${id}" class="a2-writing-feedback exam-locked" role="status"><strong>${t("تم تسجيل إجابتك. النتيجة تظهر بعد التسليم.", "Ответ записан. Результат появится после сдачи.")}</strong></div>` : ""}${feedback ? `<div id="a2-write-status-${id}" class="a2-writing-feedback ${done && s.status === "ok" ? "correct" : "incorrect"}" role="status"><strong>${copying ? t("هذه الإجابة الصحيحة. اكتبها هنا بنفسك:", "Вот правильный ответ. Напишите его здесь сами:") : s.status === "ok" ? t("صحيح", "Верно") : s.status === "b1-vocab-wrong" ? t("الإجابة غير صحيحة. يمكنك إعادتها بعد النتيجة.", "Ответ неверный. Его можно повторить после показа результата.") : s.status === "b1-sentence-finished" ? t("انتهت محاولة التصحيح. يمكنك عرض النتيجة بعد التحقّق من الإجابتين.", "Попытка исправления завершена. После проверки обоих ответов можно перейти к результату.") : s.status === "bad-word" ? (s.reveal ? t("انتهت المحاولات الثلاث. هذه الإجابة الصحيحة:", "Три попытки закончились. Вот правильный ответ:") : t("الكلمة غير صحيحة. ستعيدها بعد النتيجة.", "Слово написано неверно. Повторите его после результата.")) : s.status === "retry-word" ? t("الكلمة غير صحيحة. أعد كتابتها.", "Слово написано неверно. Попробуйте ещё раз.") : retry ? t("صحّح الموضع المحدّد في إجابتك.", "Исправьте отмеченные места в своём ответе.") : t("الجملة خاطئة. أعد كتابتها.", "Предложение неверно. Напишите его заново.")}</strong>${!word || ((id.startsWith("a1") || id === "lesson-word") && !id.endsWith("-retry")) ? `<div class="a2-writing-points">${t(`علامة المحاولة الأولى: ${intl(s.first)} من ${intl(1)}`, `Баллы за первый ответ: ${intl(s.first)} из 1`)}</div>` : ""}${s.status === "bad-word" && s.reveal ? `<div class="a2-write-answer" dir="${studyDir()}" lang="${target}">${targetText(s.reveal)}</div>` : ""}${retry ? `${s.checkedValue !== undefined ? `<small>${t("مواضع الخطأ في آخر إجابة تحقّقت منها:", "Ошибки в последнем проверенном ответе:")}</small>` : ""}${a2WriteMarks(s.checkedValue ?? s.value, s.marks)}<small>${t("المربّع يعني أن حرفًا أو مسافة ناقصة.", "Квадрат обозначает пропущенную букву или пробел.")}</small>` : ""}</div>` : ""}${!done ? button(retry ? t("تحقّق مجدّدًا", "Проверить ещё раз") : t("تحقّق", "Проверить"), action, "outline", s.value.trim() ? "" : "disabled") : ""}</article>`;
 }
 function a2WritingPanel() {
   const book = a2Attempt.writing;
@@ -4072,7 +4076,7 @@ function a2WriteAction(id) {
     s.status = x.ok ? "ok" : "bad-word";
     s.copying = !x.ok;
     s.marks = null;
-    buzz(x.ok ? "good" : "retry");
+    if (mode !== "exam") buzz(x.ok ? "good" : "retry");
     if (mode === "exam") a2SaveExamDraft();
     render();
     const copyField = document.querySelector(`#a2-write-${id}`);
@@ -4084,10 +4088,13 @@ function a2WriteAction(id) {
   /* Three tries, words and sentences alike. On the third miss the answer is
      shown and one heart is spent, the same currency as a missed question. */
   if (!x.ok) s.tries = (s.tries || 0) + 1;
-  const spent = !x.ok && s.tries >= 3;
+  /* An exam says nothing until it is handed in: one attempt, no marks, no
+     revealed answer, and no sound that would give the result away. */
+  const examItem = mode === "exam";
+  const spent = !x.ok && s.tries >= 3 && !examItem;
   s.status = x.ok
     ? "ok"
-    : spent
+    : spent || examItem
       ? "bad-word"
       : item.kind === "sentence"
         ? "fix"
@@ -4105,8 +4112,8 @@ function a2WriteAction(id) {
       } catch (_) {}
     }
   }
-  s.marks = x.showMarks || id === "number" ? x.marks : null;
-  buzz(x.ok ? "good" : "retry");
+  s.marks = examItem ? null : x.showMarks || id === "number" ? x.marks : null;
+  if (!examItem) buzz(x.ok ? "good" : "retry");
   if (item.kind === "sentence" && (id === "lesson" || mode === "exam")) s.lastChecked = s.value;
   if (mode === "exam") a2SaveExamDraft();
   render();
@@ -4945,7 +4952,7 @@ function a2Grade() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("القسم الرابع: الكتابة", "Четвёртый раздел: письмо"))}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, 24)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, 6)}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("القسم الرابع: الكتابة", "Четвёртый раздел: письмо"))}${x ? cgExamVerdict(x.passed, x.total / 24) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, 24)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, 6)}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -5910,14 +5917,14 @@ function examConfirm() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}<div class="panel stack"><p class="exam-total">${examScore(r.total, 30)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / 30)}<div class="panel stack"><p class="exam-total">${examScore(r.total, 30)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], 6)}</strong></div>`,
     )
     .join(
       "",
-    )}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : ""}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",
@@ -5949,6 +5956,8 @@ function examAction(action) {
     render({ focus: a1AskExamRestart ? "a1exam-restart-confirm" : "a1exam-restart" });
     return;
   } else if (stage === "a1-exam-home" && a1AskExamRestart && action === "a1exam-restart-confirm") {
+    a1EnterExam(true);
+  } else if (stage === "a1-exam-result" && action === "a1exam-again") {
     a1EnterExam(true);
   } else if (action === "a1exam-certificate") {
     if (!examPassed()) return;
@@ -7491,7 +7500,7 @@ function b1FinishExam() {
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
-    `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1ExamMax())}</p><ul>${b1Data()
+    `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1ExamMax())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1ExamMax())}</p><ul>${b1Data()
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`)
       .join(
         "",
@@ -8241,6 +8250,18 @@ function cgPraise(ratio) {
   if (ratio >= 0.5) return t("جيد", "Хорошо");
   return t("قربت", "Почти");
 }
+/* A level exam ends on one line: the grade he earned, or the reason to try
+   again. No per-question answer is ever shown during the exam itself. */
+let cgExamBurstedFor = null;
+function cgExamMoment(run) {
+  if (!run || !run.passed || cgExamBurstedFor === run) return;
+  cgExamBurstedFor = run;
+  cgBurst();
+}
+function cgExamVerdict(passed, ratio) {
+  if (passed) return `<p class="exam-verdict">${cgPraise(ratio)}</p>`;
+  return `<p class="exam-verdict exam-verdict-retry">${t("قريب! جرّب مرة تانية وبتجيبها.", "Почти! Попробуйте ещё раз — получится.")}</p>`;
+}
 /* One celebration per lesson: the cheer, the burst and the mascot's own sound. */
 let cgCelebratedFor = null;
 function cgCelebrateMoment() {
@@ -8320,6 +8341,9 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (stage === "a1-celebrate") cgCelebrateMoment();
   if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
+  if (stage === "a1-exam-result" && examAttempt) cgExamMoment(examAttempt);
+  if (stage === "a2-exam-open" && a2Attempt?.result) cgExamMoment(a2Attempt.result);
+  if (stage === "b1-exam-result" && b1Run?.result) cgExamMoment(b1Run.result);
   if (!a2MicView() && (a2Mic.ok || a2Mic.phase !== "idle")) a2MicReset();
   if (stage.startsWith("c1-")) document.documentElement.dataset.courseLevel = "C1";
   else if (stage.startsWith("c2-")) document.documentElement.dataset.courseLevel = "C2";
