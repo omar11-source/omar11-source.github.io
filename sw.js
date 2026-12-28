@@ -5,7 +5,7 @@
    are cached the first time they are used. Range requests are passed straight
    through so audio seeking keeps working. */
 
-const VERSION = 'lisan-pwa-20261228232456';
+const VERSION = 'lisan-pwa-20261228233711';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -148,6 +148,27 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(SHELL_CACHE);
         return (await cache.match('index.html')) || (await cache.match('./')) ||
           new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      }
+    })());
+    return;
+  }
+
+  /* Code and data go to the network first: a cached main.dart.js or catalog
+     served next to a fresh index.html is how a deploy turns into a blank or
+     stale screen. Media stays cache-first because it never changes in place. */
+  const isCode = /\.(?:html|js|json|css|bin)$/.test(url.pathname) || url.pathname.endsWith('.bin.json');
+
+  if (isCode) {
+    event.respondWith((async () => {
+      const cache = await caches.open(RUNTIME_CACHE);
+      try {
+        const res = await fetch(req);
+        if (isCacheable(res)) cache.put(req, res.clone());
+        return res;
+      } catch (e) {
+        const hit = (await cache.match(req)) || (await (await caches.open(SHELL_CACHE)).match(req));
+        if (hit) return hit;
+        throw e;
       }
     })());
     return;
