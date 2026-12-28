@@ -1126,6 +1126,43 @@ body {
 #app .a1-page .gram-table bdi[lang="ar"] { color: #f2f7f5; }
 #app .a1-page table td small { color: rgba(242, 247, 245, .72); }
 </style>
+<style id="lisan-short-screens">
+/* A short screen used to leave a dead strip under its card. Screens without the
+   bottom bar now fill the viewport and centre what they hold; a long screen is
+   unaffected because it overflows and keeps its natural flow. `safe` keeps the
+   top edge reachable if a screen ever grows past the viewport. */
+#app > main:not(.with-tabbar) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#app > main:not(.with-tabbar) > .a1-page {
+  flex: 1 1 auto;
+  /* no bottom bar on these screens, so the 104px it reserves is wasted space */
+  padding-bottom: 28px;
+  justify-content: center;
+}
+@supports (justify-content: safe center) {
+  #app > main:not(.with-tabbar) > .a1-page { justify-content: safe center; }
+}
+/* The paper sheets still hand some cards and every form field a white ground.
+   One rule set for the app's inputs and the search cards, both tracks. */
+#app .a1-page .lisan-vocab-search,
+#app .a1-page .g-book-row,
+#app .a1-page .level-card {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+}
+#app .a1-page :is(input, select, textarea) {
+  background: rgba(255, 255, 255, .08);
+  color: #f2f7f5;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 12px;
+}
+#app .a1-page :is(input, textarea)::placeholder { color: rgba(242, 247, 245, .5); }
+</style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>
 <style>
