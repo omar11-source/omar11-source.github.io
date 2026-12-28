@@ -1076,6 +1076,32 @@ body {
 /* The writing card is deliberately a light card with dark ink. */
 #app .a1-page :is(.a2-writing-feedback, .a2-write-answer, .a2-writing-marks) :is(b, strong, bdi, p, span, small) { color: inherit !important; }
 </style>
+<style id="lisan-vocab-dark">
+/* The vocabulary screen came in on the light paper sheet: pale hero, white rows,
+   dark ink. The dark layer then painted its headings and its words white, so the
+   list read as white on white. It is a dark screen now, like every other. */
+#app .a1-page.lisan-vocab-page .lisan-vocab-hero {
+  background: rgba(255, 255, 255, .06) !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+  color: #ffffff !important;
+}
+#app .a1-page.lisan-vocab-page .lisan-vocab-hero > p:first-child { color: #56edba !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-hero .note { color: rgba(242, 247, 245, .78) !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-group {
+  background: rgba(255, 255, 255, .04) !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+}
+#app .a1-page.lisan-vocab-page .lisan-vocab-group h2 {
+  background: rgba(255, 255, 255, .07) !important;
+  color: #ffffff !important;
+}
+#app .a1-page.lisan-vocab-page .lisan-vocab-row + .lisan-vocab-row { border-top-color: rgba(255, 255, 255, .1) !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-word { color: #ffffff !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-meaning { color: rgba(242, 247, 245, .82) !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-filter span { color: rgba(242, 247, 245, .8) !important; }
+#app .a1-page.lisan-vocab-page .lisan-vocab-filter select,
+#app .a1-page.lisan-vocab-page .lisan-vocab-search input { color: #f2f7f5 !important; }
+</style>
 <style id="lisan-exam-verdict">
 /* The one line a level exam ends on: the grade, or the reason to go again. */
 #app .a1-page .exam-verdict {
