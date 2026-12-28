@@ -5771,12 +5771,42 @@ function a1begin(list, mode) {
   };
   stage = "a1-task";
 }
+/* One rule, one home. A lesson that teaches a rule points at it; the rule itself
+   lives only in the grammar book, opened alone with its examples. Lessons with
+   no rule show nothing, and no rule is listed twice. */
+const A1_RULE_HOME = {
+  12: "a1-questions",
+  16: "a1-about",
+  19: "a1-family",
+  29: "a1-place",
+  33: "a1-routine",
+  37: "a1-likes",
+  40: "a1-politeness",
+  42: "a1-order",
+  44: "a1-show",
+  49: "a1-directions",
+};
+function a1TaskLessonId() {
+  const q = a1r && a1r.list[a1r.i];
+  const m = q && /^q-(\d+)-/.exec(q.id || "");
+  return m ? Number(m[1]) : null;
+}
+function a1LessonRule() {
+  const id = A1_RULE_HOME[a1TaskLessonId()];
+  const r = id && gById.get(id);
+  if (!r) return "";
+  return gEntry(
+    gText(r).title,
+    t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — целиком с примерами"),
+    "g-open-" + r.id,
+  );
+}
 function a1task() {
   const q = a1r.list[a1r.i],
     answer = a1r.feedback?.solved || a1r.feedback?.failed;
   const order = q.type === "order";
   if (q.type === "picture") return a1PictureTask(q, answer);
-  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
+  return `<section class="a1-page stack">${a1LessonRule()}${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true) : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
@@ -6899,13 +6929,15 @@ function grammarAction(action) {
       (r.level === "A1" &&
         ((stage === "u2-lesson" && r.unit === 2) || (stage === "a1-model" && r.unit === a1u))) ||
       (r.level === "A2" && stage === "a2-lesson" && r.unit === a2u);
-    if (!(validBook || validUnit || validLesson)) return;
+    const validPointer =
+      r.level === "A1" && stage === "a1-task" && A1_RULE_HOME[a1TaskLessonId()] === r.id;
+    if (!(validBook || validUnit || validLesson || validPointer)) return;
     a1stop();
     stopLetter();
     gRule = r;
     gTrail = [];
     gOrigin = stage;
-    gFromLesson = validLesson;
+    gFromLesson = validLesson || validPointer;
     gMark(r);
     stage = "grammar-rule";
     render({ move: true });
