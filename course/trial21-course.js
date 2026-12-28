@@ -5732,6 +5732,31 @@ function a1lessonTasks(l) {
   out.push(...a1PictureTasks(l));
   return out;
 }
+/* The unit test ends on its own rules: two items per rule the unit teaches
+   (recognition, then production), never a rule from another unit, never the
+   same rule twice, and blind like the rest of the test. */
+function a1UnitRules(u) {
+  const ids = [...new Set(a1track(u).lessons.map((l) => A1_RULE_HOME[l.id]).filter(Boolean))];
+  return ids.map((id) => gById.get(id)).filter(Boolean);
+}
+function a1GrammarTasks(u) {
+  const out = [];
+  a1UnitRules(u).forEach((r) => {
+    const qs = (gText(r)?.qs || []).slice(0, 2);
+    qs.forEach((q, i) => {
+      if (!q || !Array.isArray(q.options) || !q.options.length) return;
+      if (!Number.isInteger(q.correct) || !q.options[q.correct]) return;
+      out.push({
+        id: `g-${r.id}-${i}`,
+        prompt: q.prompt,
+        options: q.options.slice(),
+        correct: q.options[q.correct],
+        grammar: true,
+      });
+    });
+  });
+  return out;
+}
 function a1TestTasks(u) {
   const ls = a1track(u).lessons;
   const by = ls.map((l) => a1lessonTasks(l));
@@ -5743,7 +5768,7 @@ function a1TestTasks(u) {
       const x = i === 2 ? pool.find((x) => x.type === "order") || pool[2] : pool[i];
       qs.push({ ...x, options: a1rotate(x.options, i + j + 1) });
     }
-  return qs;
+  return [...qs, ...a1GrammarTasks(u)];
 }
 /* The words come back in a different order every run, so a lesson cannot be
    passed by remembering the sequence rather than the words. */
@@ -5806,7 +5831,10 @@ function a1task() {
     answer = a1r.feedback?.solved || a1r.feedback?.failed;
   const order = q.type === "order";
   if (q.type === "picture") return a1PictureTask(q, answer);
-  return `<section class="a1-page stack">${a1LessonRule()}${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
+  const head = q.grammar
+    ? t("قواعد الوحدة", "Грамматика модуля")
+    : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ");
+  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true) : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
