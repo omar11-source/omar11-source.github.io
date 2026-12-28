@@ -38,3 +38,33 @@
 }
 
 .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
+
+/* The course page styles bare spans inside .a1-page (tag pills), so the bar sets
+   its own children explicitly or the hearts and counters inherit that chrome. */
+#app .a1-page .game-bar .game-group,
+#app .a1-page .game-bar .game-heart,
+#app .a1-page .game-bar .game-lock,
+#app .a1-page .game-bar .game-flame {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1;
+  letter-spacing: 0;
+  border-radius: 0;
+}
+#app .a1-page .game-bar .game-group { gap: 3px; }
+#app .a1-page .game-bar .game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; }
+#app .a1-page .game-bar .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
+#app .a1-page .game-bar .game-gems { color: #ffd170; }
+#app .a1-page .game-bar .game-streak { color: #56edba; }
+#app .a1-page .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
+#app .a1-page .game-bar .game-lock {
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .18);
+  color: #ffd170;
+  font-variant-numeric: tabular-nums;
+}
