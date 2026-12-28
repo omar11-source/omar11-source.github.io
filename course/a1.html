@@ -1045,6 +1045,13 @@ body {
   font-weight: 700;
 }
 #app .a1-page .a2-writing-feedback.correct .a2-write-answer { border-color: #a1dacc; }
+/* The dark theme paints every <bdi> white. On a light surface that white text
+   disappears: the revealed answer looked like an empty box, and a grammar-quiz
+   or A2 option would have read blank. Light surfaces keep their own colour. */
+#app .a1-page .a2-writing-feedback bdi,
+#app .a1-page .a2-write-answer bdi,
+#app .a1-page .a2-writing-marks bdi { color: #0b3d47; }
+#app .a1-page :is(.outline, .panel, .a2-option, .exam-option, .chip, .tag, .a1-hero button, .gram-table) bdi { color: inherit; }
 </style>
 <style id="lisan-why">
 /* «ليش؟» — one short reason after the answer, in the app's own card language. */

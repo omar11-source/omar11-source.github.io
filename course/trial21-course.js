@@ -7967,7 +7967,6 @@ function cgPerfect() {
   const r = a1r;
   return !!(r && Array.isArray(r.list) && r.list.length >= 5 && r.score === r.list.length);
 }
-let cgBurstAt = 0;
 function cgBurst(freeze) {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.createElement("canvas");
@@ -8032,9 +8031,13 @@ function cgBurst(freeze) {
   };
   requestAnimationFrame(step);
 }
+/* Once per round, not once per render. The result screen repaints every time a
+   review answer is checked, so a time-based guard let a wrong written answer
+   set off the winning burst again. A round is the object that holds its score. */
+let cgPerfectRun = null;
 function cgPerfectMoment() {
-  if (Date.now() - cgBurstAt < 5000) return;
-  cgBurstAt = Date.now();
+  if (cgPerfectRun === a1r) return;
+  cgPerfectRun = a1r;
   cgCheer();
   cgBurst();
 }
