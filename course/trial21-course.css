@@ -4138,3 +4138,29 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
    instead of sitting at the top over a void. */
 #app .a1-page.b1-page.b1-test,
 #app .a1-page.b1-page.b1-result { align-content: center; }
+
+/* Result screens: the mark and the actions are one tight block, centred in the
+   viewport, so a short result never reads as a half-empty page. */
+#app .a1-page.stack:has(.a1-score),
+#app .a1-page:has(.exam-total) {
+  /* Grid: align-content is the vertical axis, and the rows must stay at their
+     own height or the spare space reappears as gaps between blocks. */
+  align-content: center;
+  justify-content: stretch;
+  grid-auto-rows: max-content;
+  min-height: 100dvh;
+  gap: 10px;
+  padding-block: 12px 24px;
+  box-sizing: border-box;
+}
+#app .a1-page .a1-score {
+  gap: 4px;
+  padding-block: 18px;
+}
+#app .a1-page .a1-score bdi {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+#app .a1-page:has(.exam-total) .panel {
+  padding-block: 14px;
+}
