@@ -4397,23 +4397,47 @@ function a2LessonExercises(l, lang = target) {
       beat: l.hints && l.hints["*first*"] ? undefined : x.beat,
     });
   }
-  const spec = [
-    ["reading", lang, other],
-    ["recognition", other, lang],
-    ["listening", lang, other],
-    ["reading", lang, other],
+  /* Ten questions, one mark each. The lesson's own comprehension question comes
+     first, then its authored items, then the rule item, and the generated items
+     fill the rest: they alternate reading, recognition and listening so the shape
+     stays varied, and each one asks about a different word before any word is
+     asked about twice. */
+  const TARGET_ITEMS = 10;
+  const reserveRule = d.grammar ? 1 : 0;
+  const kinds = [
+    "reading",
+    "recognition",
+    "listening",
+    "reading",
+    "recognition",
+    "reading",
+    "listening",
+    "recognition",
+    "reading",
+    "listening",
+    "recognition",
+    "reading",
   ];
-  for (const [kind, lead, out] of spec) {
+  let attempts = 0;
+  /* A word may carry one item per kind, so a short lesson still reaches ten: the
+     guard is the kind and the word together, not the word alone. */
+  const usedSlots = new Set();
+  while (tasks.length < TARGET_ITEMS - reserveRule && attempts < kinds.length * 3) {
+    const kind = kinds[attempts % kinds.length];
+    attempts++;
+    const lead = kind === "recognition" ? other : lang,
+      out = kind === "recognition" ? lang : other;
     const promptKey = (w) => a2ExerciseKey(a2ExerciseText(w, lead), lead),
       answerKey = (w) => a2ExerciseKey(a2ExerciseText(w, out), out);
-    const relevant = ordered.find(
-      (w) =>
-        !picked.includes(w) &&
-        !picked.some((v) => promptKey(v) === promptKey(w)) &&
-        ordered.filter((v) => promptKey(v) === promptKey(w)).length === 1 &&
-        (kind !== "listening" || a1.audio[w.clip?.[lang]]),
-    );
-    if (!relevant) throw new Error(`Incomplete A2 question source ${l.id}/${lang}/${kind}`);
+    const usable = (w) =>
+      !usedSlots.has(kind + "|" + promptKey(w)) &&
+      ordered.filter((v) => promptKey(v) === promptKey(w)).length === 1 &&
+      (kind !== "listening" || a1.audio[w.clip?.[lang]]);
+    const relevant =
+      ordered.find((w) => usable(w) && !tasks.some((t) => t.answerWord === w)) ||
+      ordered.find((w) => usable(w));
+    if (!relevant) continue;
+    usedSlots.add(kind + "|" + promptKey(relevant));
     picked.push(relevant);
     const distractors = [],
       keys = new Set([answerKey(relevant)]),
@@ -4429,8 +4453,9 @@ function a2LessonExercises(l, lang = target) {
       distractors.push(w);
       if (distractors.length === 2) break;
     }
-    if (distractors.length !== 2)
-      throw new Error(`Incomplete A2 distractors ${l.id}/${lang}/${kind}`);
+    /* Too few clean distractors: skip this kind and let the next one fill the
+       slot rather than failing the whole lesson. */
+    if (distractors.length !== 2) continue;
     const correctAt = (offset + tasks.length) % 3;
     const options = distractors.map((w) => ({ text: w[out], correct: false }));
     options.splice(correctAt, 0, { text: relevant[out], correct: true });
@@ -4444,6 +4469,7 @@ function a2LessonExercises(l, lang = target) {
     const guided = !!hint && !tasks.some((t) => t.beat === "guided");
     tasks.push({
       kind,
+      answerWord: relevant,
       leadLang: lead,
       optionLang: out,
       display: kind === "listening" ? "" : relevant[lead],
