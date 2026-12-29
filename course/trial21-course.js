@@ -7679,9 +7679,13 @@ function b1PracticeView() {
     q = r.items[r.i],
     n = b1LessonCount(r),
     cur = r.records[r.i] || {},
-    seed = r.i + (q.ordinal || 0) + b1u + b1i;
+    seed = r.i + (q.ordinal || 0) + b1u + b1i,
+    guide =
+      q.beat === "guided" && q.why
+        ? `<div class="panel a1-guide"><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p>${a2BiText(q.why)}</p></div>`
+        : "";
   return b1Wrap(
-    `${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.kind === "listen" ? t("الاستماع", "Аудирование") : t("تحقّق من الفهم", "Проверьте понимание"))}${bar(r.i + 1, n)}<p class="small muted a2-question-count">${t(`السؤال ${intl(r.i + 1)} من ${intl(n)}`, `Вопрос ${r.i + 1} из ${n}`)}</p><div class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${q.clip ? `<div class="stack a2-exercise-listen">${a1listen(q.clip, true)}${a2Status()}</div>` : ""}${b1Choices(b1Options(q, seed), cur.pick ?? null, !!cur.checked, "pick", true)}${cur.checked ? b1TaskFeedback(q, cur) : ""}<p id="b1-answer-status" class="note" role="status"></p></div>${cur.checked ? b1Btn(r.i === n - 1 ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "task-next") : b1Btn(t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}`,
+    `${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.kind === "listen" ? t("الاستماع", "Аудирование") : t("تحقّق من الفهم", "Проверьте понимание"))}${bar(r.i + 1, n)}<p class="small muted a2-question-count">${t(`السؤال ${intl(r.i + 1)} من ${intl(n)}`, `Вопрос ${r.i + 1} из ${n}`)}</p><div class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${guide}${q.clip ? `<div class="stack a2-exercise-listen">${a1listen(q.clip, true)}${a2Status()}</div>` : ""}${b1Choices(b1Options(q, seed), cur.pick ?? null, !!cur.checked, "pick", true)}${cur.checked ? b1TaskFeedback(q, cur) : ""}<p id="b1-answer-status" class="note" role="status"></p></div>${cur.checked ? b1Btn(r.i === n - 1 ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "task-next") : b1Btn(t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}`,
     "b1-lesson-flow",
   );
 }
@@ -7782,9 +7786,22 @@ const b1PracticeItems = (l) => {
   );
   const writeWord = { kind: "word", ...l.writeWord };
   const writeSentence = { kind: "sentence", ...l.writeSentence };
-  return (b1u + b1i) % 2
+  /* The pilot beats: the guided items walk the rule through once, the fresh
+     ones hand the same move to the learner with no scaffolding. They are
+     lesson data, not generator picks, so the guided item is the one where the
+     rule is the point. */
+  const pilot = (l.tasks || []).map((x) => ({
+    kind: "choice",
+    prompt: x.prompt,
+    options: x.options,
+    answerIndex: x.answerIndex ?? 0,
+    why: x.why,
+    beat: x.beat,
+  }));
+  const base = (b1u + b1i) % 2
     ? [heardWord, reads[0], reads[1], heardTurn, reads[2], writeWord, writeSentence]
     : [reads[0], heardTurn, reads[1], heardWord, reads[2], writeWord, writeSentence];
+  return pilot.length ? [...pilot, ...base] : base;
 };
 const b1RunTitle = (mode) =>
   mode === "exam"
