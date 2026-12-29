@@ -7901,7 +7901,7 @@ function b1TestResult() {
     u = b1At();
   return b1Wrap(
     `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.correct ?? 0)} من ${intl(x.total ?? 10)}.`, `Верных ответов: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 10)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.", "Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
-    "exam",
+    "b1-test",
   );
 }
 const b1ExamItems = () =>
