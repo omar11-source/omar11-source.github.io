@@ -7576,8 +7576,16 @@ function b1Map() {
 function b1UnitView() {
   const u = b1At();
   return b1Wrap(
-    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>`,
+    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}`,
   );
+}
+/* The unit test sits on the unit page: ten questions from this unit's own
+   checks and its own rule, eight to pass, and the best score stays here. */
+function b1TestPanel(u) {
+  const done = u.lessons.every((l) => b1Done(l)),
+    last = (a1state[target].b1UnitTestsV1 || {})[u.id],
+    open = openLessonsTrial() || done;
+  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. تحتاج إلى ثمانية إجابات صحيحة.", "Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
 }
 function b1Vocab() {
   return b1Wrap(
@@ -7823,7 +7831,79 @@ const b1RunTitle = (mode) =>
     ? t("الاختبار الختامي", "Итоговый экзамен")
     : mode === "review"
       ? t("مراجعة B1", "Повторение B1")
-      : b1Lesson().title;
+      : mode === "test"
+        ? t("اختبار الوحدة", "Проверка модуля")
+        : b1Lesson().title;
+/* A unit test answers silently, like the final exam, so the score means
+   something: exam and test share the silent path. */
+const b1Silent = (mode) => mode === "exam" || mode === "test";
+/* Ten questions from the unit's own material: eight of its twelve checks,
+   rotating which four are left out so a retake is not the same paper, then
+   two rule items that ask which sentence follows this unit's rule. The
+   distractors are other units' own examples, so no sentence is invented. */
+function b1TestItems(u) {
+  const checks = u.lessons.flatMap((l) => l.checks || []);
+  const start = checks.length ? (u.id * 3) % checks.length : 0;
+  const skip = new Set([start, (start + 1) % Math.max(checks.length, 1), (start + 2) % Math.max(checks.length, 1), (start + 3) % Math.max(checks.length, 1)]);
+  const items = checks
+    .filter((_, i) => !skip.has(i))
+    .slice(0, 8)
+    .map((x, i) => {
+      const n = (u.id + i) % Math.max(x.options.length, 1);
+      return {
+        kind: "choice",
+        prompt: x.prompt,
+        options: x.options.slice(n).concat(x.options.slice(0, n)),
+        answerIndex: (x.options.length + (x.answerIndex ?? 0) - n) % x.options.length,
+        group: u.title,
+      };
+    });
+  const others = b1Units().filter((v) => v.id !== u.id && v.rule?.example);
+  const ruleItems = [0, 1]
+    .map((k) => {
+      const pool = [u.rule.example];
+      for (let j = 0; j < others.length && pool.length < 3; j++) {
+        const ex = others[(u.id * 2 + k + j) % others.length].rule.example;
+        if (!pool.includes(ex)) pool.push(ex);
+      }
+      const n = (u.id + k) % pool.length;
+      return {
+        kind: "choice",
+        prompt: t(
+          `أيّ جملة تُطبّق القاعدة: ${u.rule.title}؟`,
+          `Какая фраза следует правилу: ${u.rule.title}?`,
+        ),
+        options: pool.slice(n).concat(pool.slice(0, n)),
+        answerIndex: (pool.length - n) % pool.length,
+        group: t("القواعد", "Правила"),
+      };
+    })
+    .filter((q) => q.options.length >= 2);
+  return [...items, ...ruleItems];
+}
+function b1FinishTest() {
+  const r = b1Run,
+    u = b1At(),
+    correct = r.records.reduce((n, x) => n + (x?.first ?? 0), 0),
+    total = r.items.length,
+    passed = correct >= 8;
+  r.finished = true;
+  r.result = { correct, total, passed, date: examDate() };
+  const all = a1state[target].b1UnitTestsV1 || {},
+    old = all[u.id];
+  if (!old || (!old.passed && passed) || (old.passed === passed && old.correct <= correct))
+    a1state[target].b1UnitTestsV1 = { ...all, [u.id]: r.result };
+  a1save();
+  stage = "b1-test-result";
+}
+function b1TestResult() {
+  const x = b1Run?.result || {},
+    u = b1At();
+  return b1Wrap(
+    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.correct ?? 0)} من ${intl(x.total ?? 10)}.`, `Верных ответов: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 10)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.", "Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    "exam",
+  );
+}
 const b1ExamItems = () =>
   b1Data().exam.flatMap((g, groupIndex) =>
     g.items.map((q) => ({ ...q, group: g.title, groupIndex })),
@@ -7905,11 +7985,11 @@ function b1TaskView() {
   const r = b1Run,
     q = r.items[r.i],
     current = r.records[r.i] || {},
-    exam = r.mode === "exam",
+    exam = b1Silent(r.mode),
     feedback = !exam && current.checked,
     seed = r.i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
   return b1Wrap(
-    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${b1Score(r.i + 1, r.items.length)}</p>${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip)}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
+    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip)}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
   );
 }
 function b1TaskFeedback(q, r) {
@@ -7919,7 +7999,7 @@ function b1RecordCheck() {
   const r = b1Run,
     q = r.items[r.i],
     old = r.records[r.i] || {},
-    exam = r.mode === "exam",
+    exam = b1Silent(r.mode),
     input = document.querySelector("#b1-answer");
   if (old.checked && !exam) return false;
   if (q.kind === "listen" && q.clip && !r.heard.has(r.i)) {
@@ -7974,6 +8054,10 @@ function b1TaskNext() {
   }
   if (r.mode === "exam") {
     stage = "b1-exam-confirm";
+    return true;
+  }
+  if (r.mode === "test") {
+    b1FinishTest();
     return true;
   }
   r.finished = true;
@@ -8073,6 +8157,8 @@ function b1Up() {
       return "b1-unit";
     case "b1-exam-confirm":
       return "b1-task";
+    case "b1-test-result":
+      return "b1-unit";
     case "b1-review-result":
     case "b1-exam-home":
     case "b1-exam-result":
@@ -8094,6 +8180,7 @@ const b1UpLabel = (p) =>
     "b1-exam-home": t("العودة إلى الاختبار", "К экзамену"),
     "b1-exam-result": t("العودة إلى النتيجة", "К результатам"),
     "b1-task": t("العودة إلى الأسئلة", "К заданиям"),
+    "b1-test-result": t("العودة إلى الوحدة", "К модулю"),
   })[p];
 const b1View = {
   "b1-map": b1Map,
@@ -8112,6 +8199,7 @@ const b1View = {
   "b1-exam-home": b1ExamHome,
   "b1-exam-confirm": b1ExamConfirm,
   "b1-exam-result": b1ExamResult,
+  "b1-test-result": b1TestResult,
   "b1-certificate": examCert,
 };
 function b1Action(a) {
@@ -8197,6 +8285,10 @@ function b1Action(a) {
     b1Run.i = b1Run.items.length - 1;
     if (!b1TaskNext()) return;
   } else if (a === "b1-review-start" && stage === "b1-final") b1Start("review", b1ReviewItems());
+  else if (a === "b1-test" && stage === "b1-unit") {
+    if (openLessonsTrial() || b1At().lessons.every((l) => b1Done(l))) b1Start("test", b1TestItems(b1At()));
+  } else if (a === "b1-test-retry" && stage === "b1-test-result") b1Start("test", b1TestItems(b1At()));
+  else if (a === "b1-test-back" && stage === "b1-test-result") stage = "b1-unit";
   else if (
     a === "b1-exam-home" &&
     b1Read()?.review &&
