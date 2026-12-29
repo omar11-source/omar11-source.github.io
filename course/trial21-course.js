@@ -4464,7 +4464,11 @@ function a2LessonExercises(l, lang = target) {
        which is always the target-language one: the prompt on reading and
        listening items, the answer on recognition items. The first hinted item
        of a lesson is the guided beat, exactly as the authored levels do it. */
-    const hintWord = kind === "reading" || kind === "listening" ? relevant[lead] : relevant[out];
+    /* The clue always describes the word in the language being learned, which is
+       the track's own language: the prompt on reading, the audio on listening,
+       the answer on recognition. One rule, so no item can pick up the clue for
+       the language the learner already knows. */
+    const hintWord = relevant[lang];
     const hint = l.hints && l.hints[hintWord];
     const guided = !!hint && !tasks.some((t) => t.beat === "guided");
     tasks.push({
