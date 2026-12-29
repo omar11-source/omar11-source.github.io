@@ -57,11 +57,12 @@
         gems: typeof s.gems === 'number' ? s.gems : 0,
         streak: s.streak && typeof s.streak.count === 'number' ? s.streak : { count: 0, lastDay: null },
         lockedUntil: typeof s.lockedUntil === 'number' ? s.lockedUntil : 0,
+        deficitDay: typeof s.deficitDay === 'string' ? s.deficitDay : null,
         days: s.days && typeof s.days === 'object' ? s.days : {},
         log: Array.isArray(s.log) ? s.log : [],
       };
     } catch (_) {
-      return { hearts: MAX_HEARTS, gems: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, days: {}, log: [] };
+      return { hearts: MAX_HEARTS, gems: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, days: {}, log: [] };
     }
   }
   var state = load();
@@ -69,29 +70,28 @@
     state.log = state.log.slice(-200);
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
-  /* The approved rule: each heart comes back on its own, five minutes apart.
-     One timer, so a lost heart is restored five minutes after it was lost and
-     the next one five minutes after that, not all five at once. Settled on load
-     and on every repaint so it survives a closed tab. */
+  /* The approved rule, corrected by Omar: a lost heart stays lost. Only when
+     all five are gone does the five-minute timer start, and when it runs out
+     all five come back together. Settled on load and on every repaint so it
+     survives a closed tab. */
   function settle() {
-    var now = Date.now(), changed = false;
-    if (state.hearts >= MAX_HEARTS) {
-      if (state.lockedUntil) { state.lockedUntil = 0; changed = true; }
-    } else {
-      if (!state.lockedUntil) { state.lockedUntil = now + LOCK_MS; changed = true; }
-      while (state.hearts < MAX_HEARTS && now >= state.lockedUntil) {
-        state.hearts++;
-        state.lockedUntil = state.hearts >= MAX_HEARTS ? 0 : state.lockedUntil + LOCK_MS;
-        changed = true;
-      }
+    var changed = false;
+    if (state.hearts === 0 && state.lockedUntil && Date.now() >= state.lockedUntil) {
+      state.hearts = MAX_HEARTS;
+      state.lockedUntil = 0;
+      changed = true;
     }
+    /* A partial deficit heals once a whole day has passed since the first heart
+       was lost; the count itself does not creep back before that. */
+    if (state.hearts > 0 && state.hearts < MAX_HEARTS && state.deficitDay && state.deficitDay !== today()) {
+      state.hearts = MAX_HEARTS;
+      changed = true;
+    }
+    if (state.hearts >= MAX_HEARTS && state.deficitDay) { state.deficitDay = null; changed = true; }
     if (changed) save();
   }
-  function locked() { return state.hearts <= 0; }
-  function lockLeft() {
-    if (state.hearts > 0) return 0;
-    return Math.max(0, (state.lockedUntil || 0) - Date.now());
-  }
+  function locked() { return Date.now() < state.lockedUntil; }
+  function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
   /* Numerals follow the interface language, exactly as the course text does:
      Arabic-Indic digits under the Arabic UI, Latin digits under the Russian one.
      documentElement.lang is what the course sets when the track changes. */
@@ -122,13 +122,16 @@
   }
   function onWrong() {
     state.hearts = Math.max(0, state.hearts - 1);
-    /* The first heart lost starts the clock; later losses ride the same timer. */
-    if (!state.lockedUntil) state.lockedUntil = Date.now() + LOCK_MS;
+    /* The timer starts only when the last heart is gone; the day of the first
+       loss is what the daily refill counts from. */
+    if (state.hearts === 0) state.lockedUntil = Date.now() + LOCK_MS;
+    if (!state.deficitDay) state.deficitDay = today();
     markDay(false); save(); paint();
   }
   function onRight() {
     state.gems += 1;
     state.hearts = Math.min(MAX_HEARTS, state.hearts + 1);
+    if (state.hearts >= MAX_HEARTS) state.deficitDay = null;
     markDay(true); save(); paint();
   }
 
