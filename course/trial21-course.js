@@ -3765,7 +3765,9 @@ function a2Status() {
 }
 function a2WordAudio(id, text) {
   if (!a1.audio[id]) return "";
-  return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
+  /* The word itself is what the fallback speaks: this screen has no `say`
+     parameter, and referencing one threw on every A2 and B1 lesson screen. */
+  return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" data-say="${e(text)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
 }
 function a2Forms(d) {
   const g = d.grammar;
