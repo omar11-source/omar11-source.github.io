@@ -6033,12 +6033,18 @@ function a2TestPage() {
    own lessons first, then the rules the unit teaches, capped at ten items.
    Options carry a correct flag because that is what the exercise UI checks. */
 function a2UnitTestTasks(u) {
+  /* Twenty questions, one mark each: the unit's lessons are drawn from in turn,
+     one item per lesson per round, so the test covers every lesson in the unit
+     and never repeats an item. The unit's rules fill anything left over. */
   const out = [];
-  u.lessons.forEach((l) => {
-    const ex = a2LessonExercises(l);
-    if (ex.length) out.push(ex[0]);
-  });
+  const perLesson = u.lessons.map((l) => a2LessonExercises(l));
+  for (let round = 0; out.length < 20 && round < 12; round++) {
+    perLesson.forEach((ex) => {
+      if (ex[round] && out.length < 20) out.push(ex[round]);
+    });
+  }
   a2GrammarTasks(u).forEach((g) => {
+    if (out.length >= 20) return;
     const options = (g.options || []).map((text) => ({
       text,
       lang: target,
@@ -6048,7 +6054,7 @@ function a2UnitTestTasks(u) {
       out.push({ id: g.id, prompt: g.prompt, optionLang: target, options, grammar: true });
     }
   });
-  return out.slice(0, 10);
+  return out.slice(0, 20);
 }
 /* The unit test ends on its own rules: two items per rule the unit teaches
    (recognition, then production), never a rule from another unit, never the
