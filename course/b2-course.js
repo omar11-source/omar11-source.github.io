@@ -91,7 +91,14 @@ function b2Shuffled(q,index) {
   return orders[(offset+index)%6];
 }
 function b2RunQuestions(mode) {
-  if(mode==="lesson") return b2Lesson().q.map((q)=>({...q,reading:b2Lesson().reading,clip:`${b2LessonId}-l`}));
+  if(mode==="lesson") {
+    const l=b2Lesson();
+    /* The pilot beats are lesson data, not generator picks: the guided items
+       walk the reasoning through once, the fresh ones hand the same move to
+       the learner with no scaffolding. */
+    const pilot=(l.tasks||[]).map((q)=>({...q,kind:q.kind||"choice",clip:null}));
+    return [...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`})), ...pilot];
+  }
   if(mode==="review") return b2Units().map((u,i)=>{const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
   return b2Track().exam?.items ?? [];
 }
@@ -117,7 +124,7 @@ function b2PracticeView() {
   const blocked=q.kind==="listen"&&(!b2HasSound(q.clip)||!r.heard.has(r.i));
   const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${q.beat==="guided"&&q.why?`<div class="panel a1-guide"><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p>${a2BiText(q.why)}</p></div>`:""}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function b2Production(mode) {
   const l = mode==="lesson" ? b2Lesson() : b2Track().exam;
@@ -130,7 +137,7 @@ function b2Production(mode) {
 function b2LessonResult() {
   const l=b2Lesson(), p=b2LessonState(l);
   const next=b2Unit().lessons.findIndex((x)=>x.id===l.id)+1;
-  return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,5)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
+  return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,(b2Lesson().q||[]).length+((b2Lesson().tasks||[]).length))}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
 }
 function b2Final() {
   const n=b2Units().filter((u)=>u.lessons.length===4).length;
