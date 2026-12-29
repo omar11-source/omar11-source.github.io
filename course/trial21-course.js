@@ -767,7 +767,7 @@ function home() {
    })
    .join("")}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
- ${button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
+ ${button(t("اختبار الوحدة · ٢٠ سؤالًا", "Проверка модуля · 20 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
  <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")}</p>
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
@@ -6060,17 +6060,38 @@ function a1GrammarTasks(u) {
   return out;
 }
 function a1TestTasks(u) {
+  /* Twenty questions, one mark each, no scaling: the unit's lessons are drawn
+     from in turn, one item per lesson per round, so every lesson in the unit is
+     covered and no item is asked twice. The test still ends on the rules the unit
+     teaches: the unit's rule items replace the last lesson items, so the total
+     stays twenty. */
   const ls = a1track(u).lessons;
   const by = ls.map((l) => a1lessonTasks(l));
   const qs = [];
-  for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 4; j++) {
-      if (i === 2 && j % 2) continue;
+  for (let i = 0; i < 5 && qs.length < 20; i++)
+    for (let j = 0; j < ls.length && qs.length < 20; j++) {
       const pool = by[j];
-      const x = i === 2 ? pool.find((x) => x.type === "order") || pool[2] : pool[i];
+      if (pool.length <= i) continue;
+      const x = pool[i];
       qs.push({ ...x, options: a1rotate(x.options, i + j + 1) });
     }
-  return [...qs, ...a1GrammarTasks(u)];
+  /* A lesson not yet brought to ten items must not shorten the test: fill from
+     the same pools by round, never asking the same item twice. */
+  if (qs.length < 20) {
+    const seen = new Set(qs.map((q) => q.id));
+    for (let round = 0; qs.length < 20 && round < 40; round++)
+      for (const pool of by) {
+        if (qs.length >= 20) break;
+        if (!pool.length) continue;
+        const x = pool[round % pool.length];
+        if (!x || seen.has(x.id)) continue;
+        seen.add(x.id);
+        qs.push({ ...x, options: a1rotate(x.options, round) });
+      }
+  }
+  const rules = a1GrammarTasks(u).slice(0, 4);
+  if (rules.length) qs.splice(qs.length - rules.length, rules.length, ...rules);
+  return qs.slice(0, 20);
 }
 /* The words come back in a different order every run, so a lesson cannot be
    passed by remembering the sequence rather than the words. */
@@ -6274,7 +6295,7 @@ function a1StoredExamDraft() {
     d.version === 1 &&
     Number.isInteger(d.i) &&
     d.i >= 0 &&
-    d.i < 30 &&
+    d.i < examTotalN() &&
     examDraftChoices(d.answers, examTotalN())
     ? d
     : null;
@@ -6312,7 +6333,7 @@ const examHelp = () =>
     "До завершения экзамена можно вернуться к любому вопросу. Результат появится после ответа на все вопросы.",
   );
 function examHome() {
-  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t("خمسة أقسام. في كل قسم ستة أسئلة، ولكل سؤال نقطة واحدة.", "Пять разделов по шесть вопросов. За каждый верный ответ начисляется один балл."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${examTitles()
+  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t("خمسة أقسام، ولكل سؤال نقطة واحدة.", "Пять разделов, по одному баллу за каждый верный ответ."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${examTitles()
     .map((x) => `<li>${e(x)}</li>`)
     .join(
       "",
@@ -6326,7 +6347,7 @@ function examQuestion() {
   const passage = at.sec === 2 || at.sec === 3;
   const direction = passage ? uiDir() : studyDir();
   const optionLanguage = passage ? (ar() ? "ar" : "ru") : target;
-  return `<section class="a1-page stack exam">${a1head(`${examLabel()} · ${examTitles()[at.sec]}`, q.p)}${segs(r.answers.filter((x) => x !== null).length, examTotalN())}<p class="note exam-index">${t("السؤال", "Вопрос")} ${examScore(r.i + 1, 30)}</p>${q.text ? `<div class="panel exam-context" lang="${target}" dir="${studyDir()}">${targetText(q.text)}</div>` : ""}${q.audio ? `<div class="panel stack exam-audio"><p>${t("استمع إلى التسجيل، ثم اختر الإجابة.", "Послушайте запись и выберите ответ.")}</p>${a1listen(q.audio)}<p id="a1-play-status" class="note" role="status" hidden></p></div>` : ""}<div class="exam-options stack" role="group" aria-label="${t("خيارات الإجابة", "Варианты ответа")}">${q.options.map((v, i) => `<button type="button" data-action="a1exam-pick-${i}" class="outline exam-option" aria-pressed="${i === selected}" dir="${direction}" lang="${optionLanguage}">${direction === studyDir() && optionLanguage === target ? targetText(v) : e(v)}</button>`).join("")}</div><div class="a1-nav">${button(t("السابق", "Назад"), "a1exam-prev", "outline", r.i === 0 ? "disabled" : "")}${button(r.i === 29 ? t("راجع إجاباتك", "Проверить ответы") : t("التالي", "Далее"), "a1exam-next", "primary", selected === null ? "disabled" : "")}</div><p class="note">${t("الأسئلة المجاب عنها", "Дано ответов")}: ${examScore(r.answers.filter((x) => x !== null).length, 30)}</p></section>`;
+  return `<section class="a1-page stack exam">${a1head(`${examLabel()} · ${examTitles()[at.sec]}`, q.p)}${segs(r.answers.filter((x) => x !== null).length, examTotalN())}<p class="note exam-index">${t("السؤال", "Вопрос")} ${examScore(r.i + 1, examTotalN())}</p>${q.text ? `<div class="panel exam-context" lang="${target}" dir="${studyDir()}">${targetText(q.text)}</div>` : ""}${q.audio ? `<div class="panel stack exam-audio"><p>${t("استمع إلى التسجيل، ثم اختر الإجابة.", "Послушайте запись и выберите ответ.")}</p>${a1listen(q.audio)}<p id="a1-play-status" class="note" role="status" hidden></p></div>` : ""}<div class="exam-options stack" role="group" aria-label="${t("خيارات الإجابة", "Варианты ответа")}">${q.options.map((v, i) => `<button type="button" data-action="a1exam-pick-${i}" class="outline exam-option" aria-pressed="${i === selected}" dir="${direction}" lang="${optionLanguage}">${direction === studyDir() && optionLanguage === target ? targetText(v) : e(v)}</button>`).join("")}</div><div class="a1-nav">${button(t("السابق", "Назад"), "a1exam-prev", "outline", r.i === 0 ? "disabled" : "")}${button(r.i === examTotalN() - 1 ? t("راجع إجاباتك", "Проверить ответы") : t("التالي", "Далее"), "a1exam-next", "primary", selected === null ? "disabled" : "")}</div><p class="note">${t("الأسئلة المجاب عنها", "Дано ответов")}: ${examScore(r.answers.filter((x) => x !== null).length, examTotalN())}</p></section>`;
 }
 function examConfirm() {
   const r = examRun;
@@ -6337,7 +6358,7 @@ function examConfirm() {
           .slice(examStartOf(i), examStartOf(i) + examLens()[i])
           .map((x, j) =>
             button(
-              examN(i * 6 + j + 1),
+              examN(examStartOf(i) + j + 1),
               `a1exam-jump-${examStartOf(i) + j}`,
               x === null ? "outline" : "primary",
             ),
