@@ -141,3 +141,12 @@
   #app .a1-page .game-bar { gap: 5px !important; padding: 8px 10px !important; }
   #app .a1-page .game-bar .game-heart { font-size: .88rem; }
 }
+
+/* The streak reads as a lit flame: warm body, bright core, sized to the bar. */
+#app .a1-page .game-bar .game-flame {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+  filter: drop-shadow(0 0 4px rgba(255, 138, 61, .45));
+}
+#app .a1-page .game-bar .game-streak { color: #ffb066; }

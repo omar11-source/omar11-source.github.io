@@ -10,8 +10,10 @@
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   /* Drawn inline so the flame is the same on every device: an emoji would fall
      back to a missing-glyph box on some Android builds and in headless Chrome. */
-  var FLAME = '<svg class="game-flame" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">' +
-    '<path d="M12 2.5c3.4 3.6 5.5 6.2 5.5 9.2a5.5 5.5 0 1 1-11 0c0-2 .9-3.6 2.2-5.1.4 1 .9 1.7 1.6 2.2.6-2.2 1-4.1 1.7-6.3z" fill="currentColor"/></svg>';
+  var FLAME = '<svg class="game-flame" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">' +
+    '<path d="M13.5.7c.5 2.2.8 3.6.8 5 0 2.1-1.4 3.7-3.4 3.7S7.3 7.8 7.3 5.7l.1-.5C5.2 7.6 4 10.7 4 14c0 4.4 3.6 8 8 8s8-3.6 8-8c0-5.4-2.6-10.2-6.5-13.3z" fill="#ff7a2f"/>' +
+    '<path d="M12 19.7c-1.6 0-2.8-1.2-2.8-2.7 0-1.4 1-2.4 2.5-2.7 1.4-.3 2.7-1 3.5-2.1.3 1 .5 2.1.5 3.2 0 2.4-1.7 4.3-3.7 4.3z" fill="#ffd170"/>' +
+    '</svg>';
   var RIGHT = ['إجابة صحيحة', 'Верный ответ', 'Правильно'];
   var HINT_COST = 5;
   var BULB = '<svg class="game-bulb" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
