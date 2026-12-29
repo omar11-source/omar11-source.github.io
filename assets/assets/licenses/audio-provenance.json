@@ -870,5 +870,57 @@
     "asset": "audio/ru/33.wav",
     "seconds": 2.0637,
     "sha256": "0388f0a9194ef61b8c678fd3b5a54a1e32cae7656e28e63a1227a55eccad4cb8"
-  }
+  },
+{
+  "kind": "generated-tts",
+  "track": "ru+ar",
+  "credit": "Generated with Google Gemini TTS, voice Iapetus",
+  "voice": "Iapetus",
+  "voiceType": "synthetic prebuilt voice; no human speaker recorded these clips",
+  "engine": "Google Gemini TTS API",
+  "generationMode": "pre-generated offline; the app makes no runtime AI calls",
+  "generatedDate": null,
+  "generatedDateNote": "The generation date is not recorded in this repository. The earliest commit that carries these files is 2026-12-28, which is repository evidence and not the generation date.",
+  "covers": [
+    {
+      "path": "course/audio/*.ogg",
+      "count": 3299,
+      "note": "lesson, dialogue and exam clips for A1, A2 and B1"
+    },
+    {
+      "path": "course/b2-audio/*.ogg",
+      "count": 469
+    },
+    {
+      "path": "course/c1-audio/*.ogg",
+      "count": 488
+    },
+    {
+      "path": "course/c2-audio/*.ogg",
+      "count": 488
+    },
+    {
+      "path": "assets/assets/audio/ru/*.wav",
+      "count": 33,
+      "note": "Russian model and alphabet example clips"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "assets/assets/audio/ar/alphabet.ogg",
+      "note": "Wikimedia Commons source, covered by the per-glyph entries in this file"
+    }
+  ],
+  "rights": {
+    "basis": "Google Gemini API Additional Terms, 'Use of Generated Content'",
+    "ownership": "Google claims no ownership of content generated through the API",
+    "commercialBundling": "Bundling the generated audio in a commercial app and in the public repository is permitted",
+    "tier": "The free and paid tiers give the same rights to generated output"
+  },
+  "constraints": [
+    "The app ships pre-generated audio only; it makes no runtime Gemini API calls, which the all-ages terms require.",
+    "No Gemini API key is stored in this repository.",
+    "These clips must never be described as human recordings in app copy or in a store listing."
+  ]
+}
 ]
