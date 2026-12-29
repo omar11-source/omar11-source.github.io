@@ -7058,7 +7058,7 @@ let gAnswers = new Map(),
   gTrail = [],
   gramLegacyActive = false,
   grammarLegacyReturn = "grammar-rule";
-const gTitle = () => t("خلّينا نفهم القاعدة", "Разберём правило"),
+const gTitle = () => t("لنفهم القاعدة", "Разберём правило"),
   gBookTitle = () => t("دفتر القواعد", "Справочник по грамматике"),
   gReviewTitle = () => t("مراجعة المستوى", "Повторение перед экзаменом");
 /* An A2 rule is homed by the lesson it is taught in, not by its number in the
@@ -7550,7 +7550,7 @@ const b1Label = () => levelCaption("B1");
 const b1UnitLabel = (id) =>
   t(`الوحدة ${intl(id)} · ${levelName("B1")}`, `Модуль ${id} · ${b1Label()}`);
 const b1Score = (n, d) => `<bdi dir="ltr">${intl(n)} / ${intl(d)}</bdi>`;
-const b1RuleLabel = () => t("خلّينا نفهم القاعدة", "Разберёмся с правилом");
+const b1RuleLabel = () => t("لنفهم القاعدة", "Разберёмся с правилом");
 const b1BookLabel = () => t("دفتر قواعد B1", "Тетрадь по грамматике B1");
 const b1Listen = (id, label) =>
   a1.audio[id]
@@ -7616,7 +7616,7 @@ function b1Book() {
       .slice(0, 14)
       .filter((u) => open[u.id] === 1);
   return b1Wrap(
-    `${b1Top(b1Label(), b1BookLabel(), t("قواعد B1 التي فتحتها في هذا المسار.", "Правила B1, которые вы открыли в этом направлении."))}${rows.length ? `<div class="unit-path">${rows.map((u) => b1Path(u.rule.title, u.title, `rule-${u.id}`, !!b1Read()?.rules?.[u.id])).join("")}</div>` : `<p class="panel">${t("دفترك فارغ الآن. افتح «خلّينا نفهم القاعدة» في نهاية أيّ وحدة لتظهر القاعدة هنا.", "Пока тетрадь пуста. Откройте «Разберёмся с правилом» в конце любого модуля, и правило появится здесь.")}</p>`}`,
+    `${b1Top(b1Label(), b1BookLabel(), t("قواعد B1 التي فتحتها في هذا المسار.", "Правила B1, которые вы открыли в этом направлении."))}${rows.length ? `<div class="unit-path">${rows.map((u) => b1Path(u.rule.title, u.title, `rule-${u.id}`, !!b1Read()?.rules?.[u.id])).join("")}</div>` : `<p class="panel">${t("دفترك فارغ الآن. افتح «لنفهم القاعدة» في نهاية أيّ وحدة لتظهر القاعدة هنا.", "Пока тетрадь пуста. Откройте «Разберёмся с правилом» в конце любого модуля, и правило появится здесь.")}</p>`}`,
   );
 }
 function b1RuleView() {
@@ -8740,7 +8740,7 @@ function a1Home() {
   </div>
   <div class="home-greet">
    <h1 class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</h1>
-   <p class="home-line">${t("خلّينا نكمّل من وين وقفت", "Продолжим с того места, где вы остановились")}</p>
+   <p class="home-line">${t("لنكمل من حيث توقفت", "Продолжим с того места, где вы остановились")}</p>
   </div>
  </header>
  <article class="home-card home-unit-card">
@@ -8750,7 +8750,7 @@ function a1Home() {
     ? `<div class="home-next">
    <img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async">
    <div class="home-next-text"><b>${e(next.title)}</b><small>${t(`الدرس ${cgNum(idx + 1)} من ${cgNum(ls.length)}`, `урок ${cgNum(idx + 1)} из ${cgNum(ls.length)}`)}${words ? ` · ${t(`${cgNum(words)} كلمات`, `${cgNum(words)} слов`)}` : ""}</small></div>
-   ${button(t("كمّل", "Продолжить"), `a1lesson-${idx}`, "home-go")}
+   ${button(t("أكمل", "Продолжить"), `a1lesson-${idx}`, "home-go")}
   </div>`
     : `<div class="home-next"><img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"><div class="home-next-text"><b>${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</b><small>${t("راجع ما تعلّمته قبل الاختبار.", "Повторите пройденное перед экзаменом.")}</small></div>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</div>`}
  </article>
