@@ -4387,7 +4387,9 @@ function a2LessonExercises(l, lang = target) {
         (x.options || []).map((o, i) => ({ text: o?.[lang], correct: i === x.correct })),
         (offset + tasks.length) % x.options.length,
       ),
-      why: x.why?.[lang],
+      /* Authored A2 clues are written in the learner's language (Arabic, as on
+         A1); an older batch stored them per track, so accept both shapes. */
+      why: typeof x.why === 'string' ? x.why : x.why?.[lang],
       /* One guided beat per lesson: when the lesson opens on its own clue, the
          opening item is the guided one and authored items keep only their clue. */
       beat: l.hints && l.hints["*first*"] ? undefined : x.beat,
@@ -4446,7 +4448,15 @@ function a2LessonExercises(l, lang = target) {
       beat: guided ? "guided" : undefined,
     });
   }
-  if (d.grammar) addOriginal("grammar", d.grammar.q[lang], d.grammar.choices);
+  if (d.grammar) {
+    addOriginal("grammar", d.grammar.q[lang], d.grammar.choices);
+    /* The rule item closes the lesson, so it carries the lesson's rule clue and
+       no item is left without one. It never takes the guided beat: the lesson
+       opens on that one. */
+    const ruleHint = l.hints && l.hints["*grammar*"];
+    const ruleItem = tasks[tasks.length - 1];
+    if (ruleHint && ruleItem.kind === "grammar") ruleItem.why = ruleHint;
+  }
   return tasks;
 }
 const a2LessonWordFallback = {
