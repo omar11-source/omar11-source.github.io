@@ -170,15 +170,13 @@
         (state.gems < HINT_COST && !hintUsed(hint) ? ' disabled' : '') + '>' +
         BULB + '<span class="game-hint-cost">' + dn(HINT_COST) + '</span></button>'
       : '';
-    /* Hearts and the streak belong together at one end of the bar, the way the
-       learner reads them; the hint and the gems take the rest of the row. */
+    /* Spread across the bar: hearts at one edge, the streak at the far edge,
+       the hint and the gems between them. */
     var html =
-      '<span class="game-side">' +
       '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
-      '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
-      '</span>' +
       hintBtn +
       '<span class="game-group game-gems" aria-label="gems">◆ ' + dn(state.gems) + '</span>' +
+      '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
       lock;
     /* Compare against what we last wrote, not against innerHTML: the browser
        re-serialises the flame's <path/> as <path></path>, so an innerHTML

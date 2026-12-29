@@ -69,46 +69,61 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The hint sits with the hearts and costs gems, so it belongs to the bar's own
-   row: same type scale, no pill of its own, so the course page cannot paint it
-   as a gold button. One tap shows the question's clue, once per question. */
-#app .a1-page .game-bar .game-hint,
-#app .a1-page .game-bar .game-hint .game-hint-cost {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  box-shadow: none;
-  background: none;
-  line-height: 1;
-  letter-spacing: 0;
-  border-radius: 0;
-  flex: none;
-}
+/* The hint is a quiet tonal pill in the bar's own language: the bulb carries
+   the gold, the frame stays a thin tint, and the number is the bar's text. */
 #app .a1-page .game-bar .game-hint {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 2px 8px !important;
+  gap: 3px;
+  flex: 0 0 auto;
+  height: 24px !important;
   min-height: 0 !important;
-  height: 26px !important;
   width: auto !important;
+  padding: 0 8px !important;
+  margin: 0;
+  border: 1px solid rgba(255, 209, 112, .30) !important;
   border-radius: 999px !important;
+  background: rgba(255, 209, 112, .10) !important;
+  box-shadow: none !important;
+  color: rgba(242, 247, 245, .84) !important;
   font-size: 11px !important;
-  line-height: 1 !important;
   font-weight: 800;
-  color: #3a2904 !important;
+  line-height: 1 !important;
+  letter-spacing: 0;
   cursor: pointer;
 }
-#app .a1-page .game-bar .game-hint .game-hint-cost { font-variant-numeric: tabular-nums; }
-#app .a1-page .game-bar .game-bulb { display: inline-block; vertical-align: -2px; width: 14px; height: 14px; }
-#app .a1-page .game-bar .game-hint.used { color: rgba(58, 41, 4, .55) !important; }
-#app .a1-page .game-bar .game-hint[disabled] { color: rgba(242, 247, 245, .38) !important; cursor: default; }
+#app .a1-page .game-bar .game-hint .game-bulb {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  color: #ffd170;
+  vertical-align: -2px;
+}
+#app .a1-page .game-bar .game-hint .game-hint-cost {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#app .a1-page .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
+#app .a1-page .game-bar .game-hint.used .game-bulb { color: rgba(255, 209, 112, .5); }
+#app .a1-page .game-bar .game-hint[disabled] {
+  color: rgba(242, 247, 245, .34) !important;
+  border-color: rgba(242, 247, 245, .14) !important;
+  background: rgba(242, 247, 245, .05) !important;
+  cursor: default;
+}
+#app .a1-page .game-bar .game-hint[disabled] .game-bulb { color: rgba(242, 247, 245, .34); }
 /* A clue stays hidden until it is bought, whatever the panel styles say. */
 #app [data-hint][hidden] { display: none !important; }
 
-/* One row, always: gems, hint, hearts and the streak share a single line, and
-   the row tightens as the phone narrows instead of dropping an element under. */
+/* One row, spread across the bar: hearts at one edge, the streak at the far
+   edge, the hint and the gems between them. The row tightens as the phone
+   narrows instead of dropping an element under. */
 #app .a1-page .game-bar {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -117,28 +132,12 @@
   gap: 8px !important;
 }
 #app .a1-page .game-bar > * { flex: 0 0 auto !important; min-width: 0; }
-#app .a1-page .game-bar .game-streak { margin-inline-start: 0 !important; }
 @media (max-width: 380px) {
   #app .a1-page .game-bar { gap: 6px !important; padding: 9px 11px !important; }
   #app .a1-page .game-bar .game-heart { font-size: .95rem; }
-  #app .a1-page .game-bar .game-hint { height: 24px !important; padding: 2px 6px !important; }
+  #app .a1-page .game-bar .game-hint { height: 23px !important; padding: 0 6px !important; }
 }
 @media (max-width: 340px) {
   #app .a1-page .game-bar { gap: 5px !important; padding: 8px 10px !important; }
   #app .a1-page .game-bar .game-heart { font-size: .88rem; }
-}
-
-/* Hearts and the streak stay together as one block at the bar's edge. */
-#app .a1-page .game-bar .game-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-@media (max-width: 380px) {
-  #app .a1-page .game-bar .game-side { gap: 7px; }
 }
