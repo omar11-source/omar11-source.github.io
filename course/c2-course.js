@@ -45,6 +45,10 @@ const c2AudioView = (id, label, compact = false) => c2HasSound(id)
     : `<audio class="c2-audio" controls preload="metadata" src="${e(c2Audio[id])}" data-c2-id="${e(id)}" aria-label="${e(label)}"></audio>`
   : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
 const c2Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
+/* The C2 items are tagged read, listen, use and lang. The score has three
+   buckets, so lang is scored as the language-in-context bucket; without this
+   the total came out as NaN and the result screen printed "ليس رقمًا". */
+const c2Bucket = (k) => (k === "listen" ? "listen" : k === "read" ? "read" : "use");
 const c2Score = (n,d) => `<bdi dir="${uiDir()}">${t(`${intl(n)} من ${intl(d)}`,`${intl(n)} из ${intl(d)}`)}</bdi>`;
 
 function c2LevelCard() {
@@ -58,7 +62,7 @@ function c2Map() {
 function c2UnitView() {
   const u=c2Unit();
   const last=(c2State().tests??{})[u.id];
-  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),4)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. تحتاج إلى ثمانية إجابات صحيحة.","Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. تحتاج إلى ثمانية إجابات صحيحة.","Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
 }
 function c2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${c2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${c2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
@@ -72,7 +76,7 @@ function c2Book() {
 }
 function c2Progress() {
   const n=c2Units().reduce((a,u)=>a+c2Count(u),0);
-  const max=c2Units().length*4;
+  const max=c2Units().reduce((a,u)=>a+u.lessons.length,0);
   return c2Wrap(`${a2Top(c2Label(),t("تقدّمك", "Ваш прогресс"),c2DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${c2Score(n,max)}</p><p>${c2State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${c2State().best?c2Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
 }
 function c2LessonView() {
@@ -147,8 +151,8 @@ function c2LessonResult() {
   return c2Wrap(`${a2Top(c2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c2ObjectiveLabel()}</h2><p>${c2Score(p.score??0,5)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${c2Button(next<c2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c2Unit().lessons.length?`lesson-${next}`:`unit-${c2UnitId}`)}`);
 }
 function c2Final() {
-  const n=c2Units().filter((u)=>u.lessons.length===4).length;
-  return c2Wrap(`${a2Top(c2Label(),c2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",n!==c2Units().length)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c2State().review||!c2Track().exam)}${c2State().best?c2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
+  const ready=c2Units().every((u)=>u.lessons.length>0);
+  return c2Wrap(`${a2Top(c2Label(),c2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c2State().review||!c2Track().exam)}${c2State().best?c2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function c2Exam() {
   const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&!c2HasSound(q.clip));
@@ -171,9 +175,9 @@ function c2FinishRun() {
   const r=c2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0};
-  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[q.kind]++;});
+  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c2Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"?total>=Math.ceil(r.questions.length/2):r.mode==="test"?total>=8:false};
+  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"?total>=15:r.mode==="test"?total>=8:false};
   if(r.mode==="review")c2State().review=true;
   else if(r.mode==="test"){
     const all=c2State().tests??{};
