@@ -35,6 +35,15 @@
   color: #f2f7f5;
   text-align: center;
   font-weight: 700;
+  animation: game-toast-fade 2.6s ease forwards;
+}
+
+/* The notice says itself and leaves: it fades out on its own, no tap to close. */
+@keyframes game-toast-fade {
+  0% { opacity: 0; transform: translateY(4px); }
+  10% { opacity: 1; transform: none; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
@@ -99,15 +108,6 @@
   height: 13px;
   color: #ffd170;
   vertical-align: -2px;
-}
-#app .a1-page .game-bar .game-hint .game-hint-cost {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  font-variant-numeric: tabular-nums;
 }
 #app .a1-page .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
 #app .a1-page .game-bar .game-hint.used .game-bulb { color: rgba(255, 209, 112, .5); }

@@ -8,6 +8,8 @@
 (function () {
   var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000, KEY = 'lisan.game.v1';
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
+  var HINT_COST = 5;
+
   /* Drawn inline so the flame is the same on every device: an emoji would fall
      back to a missing-glyph box on some Android builds and in headless Chrome. */
   /* The streak flame. Drawn rather than typed as an emoji character: a font
@@ -21,7 +23,6 @@
     '<path fill="#ffcc4d" d="M28.394 23.999c.148 3.084-2.561 4.293-4.019 3.709-2.106-.843-1.541-2.291-2.083-5.291s-2.625-5.083-5.708-6c2.25 6.333-1.247 8.667-3.08 9.084-1.872.426-3.753-.001-3.968-4.007C7.352 23.668 6 26.676 6 30c0 .368.023.73.055 1.09C9.125 34.124 13.342 36 18 36s8.875-1.876 11.945-4.91c.032-.36.055-.722.055-1.09 0-2.187-.584-4.236-1.606-6.001z"/>' +
     '</svg>';
   var RIGHT = ['إجابة صحيحة', 'Верный ответ', 'Правильно'];
-  var HINT_COST = 5;
   var BULB = '<svg class="game-bulb" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
     '<path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1H10z" fill="currentColor"/></svg>';
   /* The clue belongs to the question, so the question renders it hidden and the
@@ -32,6 +33,8 @@
   function hintUsed(el) {
     return el.getAttribute('data-hint-paid') === '1';
   }
+  /* Each reveal costs HINT_COST gems. Hints are unlimited: the button never
+     runs out, it only needs enough gems for the reveal at hand. */
   function revealHint() {
     var el = hintEl();
     if (!el) return;
@@ -195,11 +198,9 @@
     var hint = hintEl();
     var hintBtn = hint
       ? '<button type="button" class="game-group game-hint' + (hintUsed(hint) ? ' used' : '') +
-        '" data-game-hint="1" aria-label="' + (state.gems >= HINT_COST || hintUsed(hint)
-          ? 'التلميح (٥ جواهر)'
-          : 'التلميح غير متاح: تحتاج ٥ جواهر') + '"' +
+        '" data-game-hint="1" aria-label="التلميح"' +
         (state.gems < HINT_COST && !hintUsed(hint) ? ' aria-disabled="true"' : '') + '>' +
-        BULB + '<span class="game-hint-cost">' + dn(HINT_COST) + '</span></button>'
+        BULB + '</button>'
       : '';
     /* Spread across the bar: hearts at one edge, the streak at the far edge,
        the hint and the gems between them. */
@@ -224,7 +225,7 @@
     t.className = 'game-toast';
     t.textContent = msg;
     document.querySelector('#app .a1-page').appendChild(t);
-    setTimeout(function () { t.remove(); }, 2600);
+    setTimeout(function () { t.remove(); }, 2700);
   }
 
   function feedbackKind() {
