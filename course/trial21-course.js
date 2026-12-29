@@ -7558,8 +7558,11 @@ for (const b2Key of Object.keys(b2Content.tracks)) {
         : null;
     })
     .filter(Boolean);
-  if (items.length) {
-    ex.items = [...ex.items, ...items];
+  /* The exam is forty items and one item is one mark, so the rule items only
+     top up a short exam: they never push it past forty. */
+  const room = 40 - ex.items.length;
+  if (items.length && room > 0) {
+    ex.items = [...ex.items, ...items.slice(0, room)];
     ex.grammar = true;
   }
 }
