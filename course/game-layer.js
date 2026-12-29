@@ -13,6 +13,29 @@
   var FLAME = '<svg class="game-flame" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">' +
     '<path d="M12 2.5c3.4 3.6 5.5 6.2 5.5 9.2a5.5 5.5 0 1 1-11 0c0-2 .9-3.6 2.2-5.1.4 1 .9 1.7 1.6 2.2.6-2.2 1-4.1 1.7-6.3z" fill="currentColor"/></svg>';
   var RIGHT = ['إجابة صحيحة', 'Верный ответ', 'Правильно'];
+  var HINT_COST = 5;
+  var BULB = '<svg class="game-bulb" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">' +
+    '<path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1H10z" fill="currentColor"/></svg>';
+  /* The clue belongs to the question, so the question renders it hidden and the
+     bar offers it on demand. Reading it costs gems, once per question. */
+  function hintEl() {
+    return document.querySelector('#app [data-hint]');
+  }
+  function hintUsed(el) {
+    return el.getAttribute('data-hint-paid') === '1';
+  }
+  function revealHint() {
+    var el = hintEl();
+    if (!el) return;
+    if (!hintUsed(el)) {
+      if (state.gems < HINT_COST) return;
+      state.gems -= HINT_COST;
+      save();
+    }
+    el.hidden = false;
+    el.setAttribute('data-hint-paid', '1');
+    paint();
+  }
 
   function today() {
     var d = new Date();
@@ -118,6 +141,14 @@
     page.insertBefore(bar, page.firstChild);
     return bar;
   }
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    var btn = target && target.closest ? target.closest('[data-game-hint]') : null;
+    if (!btn) return;
+    event.preventDefault();
+    revealHint();
+  }, true);
+
   function paint() {
     settle();
     var el = ensureBar();
@@ -130,8 +161,18 @@
     var lock = locked()
       ? '<span class="game-lock">' + fmt(lockLeft()) + '</span>'
       : '';
+    var hint = hintEl();
+    var hintBtn = hint
+      ? '<button type="button" class="game-group game-hint' + (hintUsed(hint) ? ' used' : '') +
+        '" data-game-hint="1" aria-label="' + (state.gems >= HINT_COST || hintUsed(hint)
+          ? 'التلميح (٥ جواهر)'
+          : 'التلميح غير متاح: تحتاج ٥ جواهر') + '"' +
+        (state.gems < HINT_COST && !hintUsed(hint) ? ' disabled' : '') + '>' +
+        BULB + '<span class="game-hint-cost">' + dn(HINT_COST) + '</span></button>'
+      : '';
     var html =
       '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
+      hintBtn +
       '<span class="game-group game-gems" aria-label="gems">◆ ' + dn(state.gems) + '</span>' +
       '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
       lock;

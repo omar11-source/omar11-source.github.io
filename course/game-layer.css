@@ -68,3 +68,41 @@
   color: #ffd170;
   font-variant-numeric: tabular-nums;
 }
+
+/* The hint sits with the hearts and costs gems, so it belongs to the bar's own
+   row: same type scale, no pill of its own, so the course page cannot paint it
+   as a gold button. One tap shows the question's clue, once per question. */
+#app .a1-page .game-bar .game-hint,
+#app .a1-page .game-bar .game-hint .game-hint-cost {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  line-height: 1;
+  letter-spacing: 0;
+  border-radius: 0;
+  flex: none;
+}
+#app .a1-page .game-bar .game-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 8px !important;
+  min-height: 0 !important;
+  height: 26px !important;
+  width: auto !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 800;
+  color: #3a2904 !important;
+  cursor: pointer;
+}
+#app .a1-page .game-bar .game-hint .game-hint-cost { font-variant-numeric: tabular-nums; }
+#app .a1-page .game-bar .game-bulb { display: inline-block; vertical-align: -2px; width: 14px; height: 14px; }
+#app .a1-page .game-bar .game-hint.used { color: rgba(58, 41, 4, .55) !important; }
+#app .a1-page .game-bar .game-hint[disabled] { color: rgba(242, 247, 245, .38) !important; cursor: default; }
+/* A clue stays hidden until it is bought, whatever the panel styles say. */
+#app [data-hint][hidden] { display: none !important; }
