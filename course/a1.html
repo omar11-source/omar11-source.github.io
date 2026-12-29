@@ -305,8 +305,7 @@ body {
 }
 
 /* ---------- bottom navigation, the glass bar from the mocks ---------- */
-#app .official-nav,
-#app .a1-nav {
+#app .official-nav {
   position: sticky;
   inset-block-end: 8px;
   display: flex;
@@ -320,8 +319,7 @@ body {
   background: rgba(11, 61, 71, .55);
   backdrop-filter: blur(14px);
 }
-#app .official-nav button,
-#app .a1-nav button {
+#app .official-nav button {
   flex: 1 1 0;
   display: grid;
   gap: 4px;
@@ -336,9 +334,7 @@ body {
   box-shadow: none;
 }
 #app .official-nav button[aria-current="page"],
-#app .a1-nav button[aria-current="page"],
-#app .official-nav button.is-current,
-#app .a1-nav button.is-current {
+#app .official-nav button.is-current {
   background: #fdfdf8;
   color: #0b3d47;
 }
