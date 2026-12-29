@@ -4367,7 +4367,15 @@ function a2LessonExercises(l, lang = target) {
       ),
     });
   }
+  /* The lesson opens on its comprehension question; it carries the lesson's
+     own opening clue so the first item is the guided beat, as on every level. */
   addOriginal("comprehension", d.question[lang], d.choices);
+  const openHint = l.hints && l.hints["*first*"];
+  if (openHint) {
+    const first = tasks[tasks.length - 1];
+    first.why = openHint;
+    first.beat = "guided";
+  }
   /* Pilot beats for this lesson: explicit items, so the guided one is the item
      where the rule is the point rather than whatever the generator picked. */
   for (const x of l.tasks || []) {
@@ -4420,6 +4428,11 @@ function a2LessonExercises(l, lang = target) {
     const correctAt = (offset + tasks.length) % 3;
     const options = distractors.map((w) => ({ text: w[out], correct: false }));
     options.splice(correctAt, 0, { text: relevant[out], correct: true });
+    /* A2 items are generated from the lesson's words, so the clue lives on the
+       word: l.hints maps the answer word to one scaffold. The first hinted item
+       of a lesson is the guided beat, exactly as the authored levels do it. */
+    const hint = l.hints && l.hints[relevant[out]];
+    const guided = !!hint && !tasks.some((t) => t.beat === "guided");
     tasks.push({
       kind,
       leadLang: lead,
@@ -4427,6 +4440,8 @@ function a2LessonExercises(l, lang = target) {
       display: kind === "listening" ? "" : relevant[lead],
       audio: kind === "listening" ? relevant.clip?.[lang] : null,
       options,
+      why: hint || undefined,
+      beat: guided ? "guided" : undefined,
     });
   }
   if (d.grammar) addOriginal("grammar", d.grammar.q[lang], d.grammar.choices);
