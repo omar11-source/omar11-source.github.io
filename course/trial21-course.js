@@ -246,7 +246,7 @@ function u2Home() {
     pending = mistakesFor(true).length;
   const audioCount = lessons.reduce((sum, l) => sum + l.models.filter((m) => m.audio).length, 0),
     total = lessons.reduce((sum, l) => sum + l.models.length, 0);
-  return `<section class="stack u2-page"><div class="hero stack u2-hero"><p class="tag">${a1UnitLabel(2)}</p>${heading(a1Title(2))}<p class="note">${t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится.")}</p>${bar(n, 4)}<p class="note"><b>${t(`أكملت ${n} من ٤ دروس`, `Пройдено ${n} из 4 уроков`)}</b></p></div>
+  return `<section class="stack u2-page"><div class="hero stack u2-hero"><p class="tag">${a1UnitLabel(2)}</p>${heading(a1Title(2))}<p class="note">${t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится.")}</p>${bar(n, 4)}<p class="note"><b>${t(`أكملت ${intl(n)} من ٤ دروس`, `Пройдено ${intl(n)} из 4 уроков`)}</b></p></div>
  ${next === -1 ? "" : button(t("تابع من الدرس التالي", "Продолжить со следующего урока"), "u2lesson-" + next)}
  <div class="unit-path">${lessons
    .map((l, i) => {
@@ -257,15 +257,15 @@ function u2Home() {
    })
    .join("")}</div>
  ${button(memory[target].has(`${target}-u2-review`) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "u2test", "outline", openLessonsTrial() || next === -1 ? "" : "disabled")}${openLessonsTrial() || next === -1 ? "" : `<p class="note muted">${t("يتاح الاختبار بعد الدروس الأربعة.", "Проверка откроется после четырёх уроков.")}</p>`}
- <div class="panel u2-callout stack"><strong>${t("التسجيلات في النسخة التجريبية", "Аудио в демо")}</strong><p class="note muted">${t(`${audioCount} من ${total} من الكلمات والعبارات لها تسجيلات متاحة دون اتصال.`, `${audioCount} из ${total} слов и фраз доступны офлайн.`)} ${audioCount < total ? t("بقية العبارات متاحة للقراءة فقط.", "Остальное пока без аудио.") : ""}</p></div>
- ${button(t(`راجع أخطاء الوحدة (${pending})`, `Разобрать ошибки в модуле (${pending})`), "u2mistakes", "outline", pending ? "" : "disabled")}${button(t("مصادر الصوت", "Источники аудио"), "u2refs", "text")}${button(t("العودة إلى الوحدة الأولى: الحروف", "К модулю 1: алфавит"), "unit1", "text")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", 2)}</section>`;
+ <div class="panel u2-callout stack"><strong>${t("التسجيلات في النسخة التجريبية", "Аудио в демо")}</strong><p class="note muted">${t(`${intl(audioCount)} من ${intl(total)} من الكلمات والعبارات لها تسجيلات متاحة دون اتصال.`, `${intl(audioCount)} из ${intl(total)} слов и фраз доступны офлайн.`)} ${audioCount < total ? t("بقية العبارات متاحة للقراءة فقط.", "Остальное пока без аудио.") : ""}</p></div>
+ ${button(t(`راجع أخطاء الوحدة (${intl(pending)})`, `Разобрать ошибки в модуле (${intl(pending)})`), "u2mistakes", "outline", pending ? "" : "disabled")}${button(t("مصادر الصوت", "Источники аудио"), "u2refs", "text")}${button(t("العودة إلى الوحدة الأولى: الحروف", "К модулю 1: алфавит"), "unit1", "text")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", 2)}</section>`;
 }
 function u2Lesson() {
   const m = lesson.models[u2Card],
     n = lesson.models.length,
     ready = u2Seen >= n - 1;
   return `<section class="stack u2-page"><div><p class="u2-kicker">${t("الدرس", "УРОК")} ${intl(alphaSize() + Number(lesson.id.split("-").at(-1)) - 6)} · ${t("تعرّف على العبارات", "ЗНАКОМСТВО С ФРАЗАМИ")}</p>${heading(lesson.title)}<p class="note muted">${e(lesson.goal)}</p></div>${bar(u2Seen + 1, n)}${studyVocab("P" + (Number(lesson.id.split("-").at(-1)) - 7))}
- <article class="panel stack u2-model"><div class="row"><span class="small bold">${t("اقرأ وافهم", "ПРОЧИТАЙТЕ И ПОЙМИТЕ")}</span><bdi class="small muted numeric-counter">${u2Card + 1} / ${n}</bdi></div><p class="u2-phrase">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${u2Listen(m.audio)}${m.note ? `<p class="note muted u2-model-tip">${e(m.note)}</p>` : ""}</article>
+ <article class="panel stack u2-model"><div class="row"><span class="small bold">${t("اقرأ وافهم", "ПРОЧИТАЙТЕ И ПОЙМИТЕ")}</span><bdi class="small muted numeric-counter">${intl(u2Card + 1)} / ${intl(n)}</bdi></div><p class="u2-phrase">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${u2Listen(m.audio)}${m.note ? `<p class="note muted u2-model-tip">${e(m.note)}</p>` : ""}</article>
  <div class="row navrow">${button(t("السابق", "Назад"), "u2-prev", "outline", u2Card === 0 ? "disabled" : "")}${u2Card < n - 1 ? button(t("التالي", "Далее"), "u2-next") : ""}</div>${button(t("ابدأ التمارين", "Попробовать упражнения"), "u2-start", ready ? "primary" : "outline", ready ? "" : "disabled")}${ready ? "" : `<p class="note muted">${t("راجع جميع الكلمات والعبارات قبل بدء التمارين.", "Посмотрите все слова и фразы, прежде чем перейти к заданиям.")}</p>`}${grammarLessonLink("A1", 2, lesson.id)}</section>`;
 }
 function u2Speak() {
@@ -763,10 +763,10 @@ function home() {
      const complete = alphaDone(l.id),
        current = next === i,
        locked = !openLessonsTrial() && next >= 0 && i > next;
-     return `<button type="button" class="outline row path-row${current ? " current" : ""}${complete ? " complete" : ""}" data-action="lesson-${i}" ${locked ? "disabled" : ""} ${current ? 'aria-current="step"' : ""}><span class="path-node" aria-hidden="true">${complete ? svg("check") : i + 1}</span><span class="path-text fill">${e(l.title)}<small>${complete ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : current ? t("الدرس التالي", "Следующий урок") : locked ? t("بعد الدرس السابق", "После предыдущего урока") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${svg("arrow", "arrow")}</button>`;
+     return `<button type="button" class="outline row path-row${current ? " current" : ""}${complete ? " complete" : ""}" data-action="lesson-${i}" ${locked ? "disabled" : ""} ${current ? 'aria-current="step"' : ""}><span class="path-node" aria-hidden="true">${complete ? svg("check") : intl(i + 1)}</span><span class="path-text fill">${e(l.title)}<small>${complete ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : current ? t("الدرس التالي", "Следующий урок") : locked ? t("بعد الدرس السابق", "После предыдущего урока") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${svg("arrow", "arrow")}</button>`;
    })
    .join("")}</div>
- ${button(t(`راجع أخطاءك (${mistakes})`, `Разобрать ошибки (${mistakes})`), "mistakes", "outline", mistakes ? "" : "disabled")}
+ ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
  ${button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
  <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر في المحاولة الأولى.", "Для зачёта нужно 8 из 10 с первой попытки.")}</p>
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
@@ -781,7 +781,7 @@ function lessonView() {
   const formNames = ar() ? ["كبير", "صغير"] : ["Отдельно", "В конце", "В середине", "В начале"];
   return `<section class="stack">${heading(lesson.title)}<p class="muted">${e(lesson.goal)}</p><p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), true)}
    <div class="letters" dir="${studyDir()}">${lesson.cards.map((c, i) => `<button type="button" class="chip" data-action="card-${i}" aria-pressed="${i === card}">${targetText(c.glyph)}</button>`).join("")}</div>
-   <article class="panel stack"><div class="row"><div class="letter-headline"><h2>${targetText(item.glyph, "target")}</h2>${letterControl(item.glyph)}</div><bdi dir="ltr" class="muted small numeric-counter">${card + 1} / ${lesson.cards.length}</bdi></div><p class="note" id="letter-play-status" role="status" hidden></p>
+   <article class="panel stack"><div class="row"><div class="letter-headline"><h2>${targetText(item.glyph, "target")}</h2>${letterControl(item.glyph)}</div><bdi dir="ltr" class="muted small numeric-counter">${intl(card + 1)} / ${intl(lesson.cards.length)}</bdi></div><p class="note" id="letter-play-status" role="status" hidden></p>
    <div class="marks">${item.forms.map((form, i) => (form == null ? "" : `<div class="mark"><strong>${targetText(form)}</strong><span>${e(formNames[i])}</span></div>`)).join("")}</div><p class="note">${e(item.note)}</p>${wordIsCore ? `<p class="words">${targetText(item.example, "target")} <span class="muted note">${e(item.gloss)}</span></p>${a1ListenAlphabet(item.glyph)}` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
    ${lesson.cards.length > 1 ? `<div class="row navrow">${button(t("الحرف السابق", "Предыдущая"), "previous", "text", card === 0 ? "disabled" : "")}${button(t("الحرف التالي", "Следующая"), "following", "text", card === lesson.cards.length - 1 ? "disabled" : "")}</div>` : ""}
    ${lesson.marks.length ? `<article class="panel stack"><h2>${t("علامات إضافية", "Дополнительные знаки")}</h2>${lesson.marks.map((pair) => `<p class="words">${targetText(pair[0], "target")} <span class="note">${e(pair[1])}</span></p>`).join("")}</article>` : ""}
@@ -901,7 +901,7 @@ function practiceView() {
   const total = round.originalCount;
   const position = q.retryCopy
     ? t("مراجعة سؤال سابق", "Повторение предыдущего задания")
-    : t(`سؤال ${round.i + 1} من ${total}`, `Задание ${round.i + 1} из ${total}`);
+    : t(`سؤال ${intl(round.i + 1)} من ${intl(total)}`, `Задание ${intl(round.i + 1)} из ${intl(total)}`);
   const showHintTile =
     order && !ended && !round.review && round.tries === 2 && round.order.length === 0;
   return `<section class="stack">${bar(Math.min(round.i, total), total)}<p class="small bold muted">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
@@ -927,7 +927,7 @@ function result() {
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
   return `<section class="panel stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
-  <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${round.score} / ${round.originalCount}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${pending}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>
+  <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(pending)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>
   <div class="result-callout"><p class="note">${round.review ? (passed ? t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر في المحاولة الأولى.", "Для зачёта нужно 8 из 10 с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
 }
@@ -3497,7 +3497,7 @@ function officialReview() {
   const due = a1Due(false).length,
     alphabet = mistakesFor(false).length,
     phrases = mistakesFor(true).length;
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">A1</p>${heading(t("المراجعة", "Повторение"))}<p class="note muted">${t("راجع الأسئلة التي تحتاج إلى مزيد من التدريب.", "Вернитесь к заданиям, которые стоит повторить.")}</p></div><div class="panel stack"><b>${t("مراجعة الدروس", "Повторение уроков")}</b><p class="note muted">${due ? t("توجد أسئلة جاهزة للمراجعة.", "Есть задания для повторения.") : t("لا توجد أسئلة حان وقت مراجعتها الآن.", "Сейчас нет заданий для повторения.")}</p>${officialAction(t("ابدأ المراجعة", "Начать повторение"), "a1due", "review", "primary", !due)}</div><div class="panel stack"><b>${t("أخطاء الحروف والعبارات", "Ошибки в буквах и фразах")}</b>${officialAction(t(`أخطاء الحروف (${alphabet})`, `Буквы: ошибки (${alphabet})`), "a1alphabetmistakes", "alphabet", "outline", !alphabet)}${officialAction(t(`أخطاء العبارات (${phrases})`, `Фразы: ошибки (${phrases})`), "a1phrasemistakes", "chat", "outline", !phrases)}</div></section>`;
+  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">A1</p>${heading(t("المراجعة", "Повторение"))}<p class="note muted">${t("راجع الأسئلة التي تحتاج إلى مزيد من التدريب.", "Вернитесь к заданиям, которые стоит повторить.")}</p></div><div class="panel stack"><b>${t("مراجعة الدروس", "Повторение уроков")}</b><p class="note muted">${due ? t("توجد أسئلة جاهزة للمراجعة.", "Есть задания для повторения.") : t("لا توجد أسئلة حان وقت مراجعتها الآن.", "Сейчас нет заданий для повторения.")}</p>${officialAction(t("ابدأ المراجعة", "Начать повторение"), "a1due", "review", "primary", !due)}</div><div class="panel stack"><b>${t("أخطاء الحروف والعبارات", "Ошибки в буквах и фразах")}</b>${officialAction(t(`أخطاء الحروف (${intl(alphabet)})`, `Буквы: ошибки (${intl(alphabet)})`), "a1alphabetmistakes", "alphabet", "outline", !alphabet)}${officialAction(t(`أخطاء العبارات (${intl(phrases)})`, `Фразы: ошибки (${intl(phrases)})`), "a1phrasemistakes", "chat", "outline", !phrases)}</div></section>`;
 }
 function officialMicView() {
   const l = a1lesson(),
@@ -5557,7 +5557,7 @@ function gramExercise() {
   const label = r.review ? t("مراجعة مختلطة", "Повторение всех тем") : gramLabel(gramIndex);
   const checkReady = order ? r.order.length === q.options.length : r.selected !== null;
   return `<section class="a1-page stack gram">${a1head(label, order ? t("ركّب الجملة", "Соберите фразу") : t("اختر الإجابة", "Выберите ответ"))}
- <div class="gram-step"><bdi class="numeric-counter">${r.i + 1} / ${r.tasks.length}</bdi>${bar(r.i, r.tasks.length)}</div>
+ <div class="gram-step"><bdi class="numeric-counter">${intl(r.i + 1)} / ${intl(r.tasks.length)}</bdi>${bar(r.i, r.tasks.length)}</div>
  <article class="panel stack gram-prompt">${gramArt(q.art)}<p>${gramInline(q.prompt)}</p></article>
  ${order ? `<div class="panel gram-answer stack"><p class="note muted">${t("جملتك: اضغط على أي كلمة لحذفها.", "Ваша фраза. Нажмите на слово, чтобы удалить его.")}</p><div class="gram-words" dir="${studyDir()}">${r.order.map((j, i) => `<button type="button" class="outline gram-chip" data-action="a1gram-remove-${i}" ${fb ? "disabled" : ""}>${targetText(q.options[j])}</button>`).join("") || `<span class="gram-placeholder" aria-hidden="true">···</span>`}</div></div>` : ""}
  <div class="${order ? "gram-words" : "stack gram-options"}" dir="${studyDir()}">${q.options.map((x, i) => `<button type="button" class="outline ${order ? "gram-chip" : "gram-option"}" data-action="a1gram-pick-${i}" ${order ? (r.order.includes(i) || fb ? "disabled" : "") : `aria-pressed="${r.selected === i}" ${fb ? `data-check="${q.options[i] === q.answer ? "correct" : r.selected === i ? "wrong" : "neutral"}" disabled` : ""}`}>${targetText(x)}</button>`).join("")}</div>
@@ -5574,7 +5574,7 @@ function gramResult() {
         "راجع القاعدة وحاول مرة أخرى. يمكنك أن تخطئ في سؤال واحد فقط لاجتياز التدريب.",
         "Вернитесь к правилу и попробуйте ещё раз. Допускается одна ошибка.",
       );
-  return `<section class="a1-page stack gram">${a1head(gramKey(), t("نتيجة التدريب", "Результат"), desc)}<div class="panel stack a1-score"><bdi class="numeric-counter">${r.score} / ${r.tasks.length}</bdi><p>${t("إجابات صحيحة من المحاولة الأولى", "Верных ответов с первой попытки")}</p></div>
+  return `<section class="a1-page stack gram">${a1head(gramKey(), t("نتيجة التدريب", "Результат"), desc)}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(r.tasks.length)}</bdi><p>${t("إجابات صحيحة من المحاولة الأولى", "Верных ответов с первой попытки")}</p></div>
  ${officialAction(r.review ? t("العودة إلى مراجعة المستوى", "К повторению уровня") : t("العودة إلى القاعدة", "К правилу"), "a1unitback", ar() ? "right" : "left", "primary")}${officialAction(r.review ? t("أعد المراجعة", "Повторить ещё раз") : t("راجع القاعدة", "Вернуться к правилу"), r.review ? "a1gram-review" : `a1gram-lesson-${gramIndex}`, "review")}</section>`;
 }
 function gramStart(review) {
@@ -5659,7 +5659,7 @@ function a1Map() {
      const locked = !a1open(u),
        done = a1passed(u),
        num = u === 1 ? alphaSize() : u === FINAL_UNIT ? 2 : 4;
-     return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small><bdi class="numeric-counter">${a1DoneCount(u)} / ${num}</bdi> · ${done ? t("مجتاز", "Зачтено") : locked ? t("بعد اختبار الوحدة السابقة", "После проверки прошлого модуля") : t("متاحة للتجربة", "Доступно для пробы")}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
+     return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small><bdi class="numeric-counter">${intl(a1DoneCount(u))} / ${intl(num)}</bdi> · ${done ? t("مجتاز", "Зачтено") : locked ? t("بعد اختبار الوحدة السابقة", "После проверки прошлого модуля") : t("متاحة للتجربة", "Доступно для пробы")}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
  ${grammarBookEntry("A1")}${vocabEntryCard()}<p class="note muted">${t("نسخة التجربة: كل الوحدات والدروس مفتوحة بعد تسجيل الدخول. يتزامن تقدّم الدروس الأصلية مع حسابك. يُحفظ دفتر القواعد في هذا المتصفّح.", "Пробная версия: после входа открыты все модули и уроки. Пройденные уроки синхронизируются как обычно, а справочник и прогресс в дополнительных уроках чтения хранятся в этом браузере.")}</p>${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
@@ -5672,7 +5672,7 @@ function a1unit() {
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
   return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${bar(ls.length - (idx < 0 ? 0 : ls.filter((x) => !a1lessonDone(x.id)).length), ls.length)}
- ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${ls.filter((l) => a1lessonDone(l.id)).length} / ${ls.length}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(ls.filter((l) => a1lessonDone(l.id)).length)} / ${intl(ls.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path">${ls
    .map((l, i) => {
      const locked = !openLessonsTrial() && idx >= 0 && i > idx;
@@ -5680,7 +5680,7 @@ function a1unit() {
    })
    .join("")}</div>
  <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("أجب عن ثمانية أسئلة من أصل عشرة إجابة صحيحة من المحاولة الأولى، ثم أكمل مهمة تطبيقية قصيرة. لا حدّ زمنيًّا.", "8 из 10 с первой попытки и короткое практическое задание. Без таймера.")}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}</div>
- ${button(t(`راجع أخطاء الوحدة (${due})`, `Разобрать ошибки (${due})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
+ ${button(t(`راجع أخطاء الوحدة (${intl(due)})`, `Разобрать ошибки (${intl(due)})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
 }
 function a1listen(id, rate = false, say = "") {
   const m = a1.audio[id];
@@ -5826,7 +5826,7 @@ function a1Model() {
   const number = m.meaning.match(/^\d+$/)?.[0];
   const illustration = a1PictureFor(l, m);
   return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${segs(a1seen + 1, total)}${studyVocab(String(l.id))}
- <article class="panel a1-card stack${illustration ? " a1-picture-word" : ""}"><div class="row"><span class="a1-tag">${t("نموذج", "ОБРАЗЕЦ")}</span><bdi class="muted small numeric-counter">${a1card + 1} / ${total}</bdi></div>${illustration}${number ? `<div class="a1-number" dir="ltr">${e(number)}</div>` : ""}<p class="u2-phrase" dir="${studyDir()}">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${a1listen(a1VocabClip(m) || m.audio, true)}${a1.audio[m.audio]?.preposition ? `<p class="note muted">${t("استمع إلى صوت حرف الجر منفردًا. ستسمعه أيضًا في جملة «Телефо́н в ко́мнате.» في هذا الدرس.", "Здесь звучит только согласный предлога. В этом уроке также есть целая фраза «Телефо́н в ко́мнате.»")}</p>` : ""}${m.template ? `<p class="note muted">${t("ضع كلمة مناسبة مكان النقاط.", "В шаблоне добавьте подходящее слово вместо многоточия.")}</p>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
+ <article class="panel a1-card stack${illustration ? " a1-picture-word" : ""}"><div class="row"><span class="a1-tag">${t("نموذج", "ОБРАЗЕЦ")}</span><bdi class="muted small numeric-counter">${intl(a1card + 1)} / ${intl(total)}</bdi></div>${illustration}${number ? `<div class="a1-number" dir="ltr">${e(number)}</div>` : ""}<p class="u2-phrase" dir="${studyDir()}">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${a1listen(a1VocabClip(m) || m.audio, true)}${a1.audio[m.audio]?.preposition ? `<p class="note muted">${t("استمع إلى صوت حرف الجر منفردًا. ستسمعه أيضًا في جملة «Телефо́н в ко́мнате.» في هذا الدرس.", "Здесь звучит только согласный предлога. В этом уроке также есть целая фраза «Телефо́н в ко́мнате.»")}</p>` : ""}${m.template ? `<p class="note muted">${t("ضع كلمة مناسبة مكان النقاط.", "В шаблоне добавьте подходящее слово вместо многоточия.")}</p>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
  <button type="button" class="outline official-action official-mic" data-action="a1mic">${officialIcon("mic")}<span><b>${t("كرّر بصوتك", "Повторите вслух")}</b><small>${t("تدريب بدون تقييم النطق", "Практика без оценки произношения")}</small></span></button>
  <div class="a1-nav">${button(t("السابق", "Назад"), "a1prev", "outline", a1card ? "" : "disabled")}${button(t("التالي", "Далее"), "a1next", "primary", a1card < total - 1 ? "" : "disabled")}</div>
  ${l.items.length > total ? `<details class="panel lesson-vocab"><summary>${l.id === 18 ? t("مرجع الأعداد", "Справочник по числам") : t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="vocab-grid">${(l.id === 18 ? l.items : l.items.slice(total)).map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>` : ""}${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
@@ -6090,7 +6090,7 @@ function a1Result() {
     r.mode === "final48"
       ? r.passed
       : (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${r.score} / ${r.list.length}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${r.writeCorrect} / 3</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${r.practicalGroups} / 4</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
       (x) =>

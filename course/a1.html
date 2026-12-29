@@ -1396,9 +1396,18 @@ body {
   }
   function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
   /* m:ss, digits only: the lock reads the same in Arabic and Russian UI. */
+  /* Numerals follow the interface language, exactly as the course text does:
+     Arabic-Indic digits under the Arabic UI, Latin digits under the Russian one.
+     documentElement.lang is what the course sets when the track changes. */
+  var AR_DIGITS = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+  function dn(value) {
+    var text = String(value);
+    if (document.documentElement.lang !== 'ar') return text;
+    return text.replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  }
   function fmt(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000));
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    return dn(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
   }
   function markDay(ok) {
     var day = today();
@@ -1456,8 +1465,8 @@ body {
       : '';
     var html =
       '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
-      '<span class="game-group game-gems" aria-label="gems">◆ ' + state.gems + '</span>' +
-      '<span class="game-group game-streak" aria-label="streak">' + FLAME + state.streak.count + '</span>' +
+      '<span class="game-group game-gems" aria-label="gems">◆ ' + dn(state.gems) + '</span>' +
+      '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
       lock;
     if (el.innerHTML !== html) el.innerHTML = html;
   }
