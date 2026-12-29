@@ -3765,8 +3765,8 @@ function a2Status() {
 }
 function a2WordAudio(id, text) {
   if (!a1.audio[id]) return "";
-  /* The word itself is what the fallback speaks: this screen has no `say`
-     parameter, and referencing one threw on every A2 and B1 lesson screen. */
+  /* The word itself is what the fallback speaks, so it is the text, not a
+     free variable: this screen has no `say` parameter. */
   return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" data-say="${e(text)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
 }
 function a2Forms(d) {
@@ -7009,27 +7009,48 @@ const gTitle = () => t("خلّينا نفهم القاعدة", "Разберём
 /* An A2 rule is homed by the lesson it is taught in, not by its number in the
    list: the rule about dates belongs to the appointments unit because lesson
    10.4 lives there, whatever its ordinal is. A1 keeps its own numbering. */
-const gHome = (level, u) =>
-  level === "A2"
-    ? curriculum.grammar.filter(
-        (r) =>
-          r.level === "A2" &&
-          (a2.units[u - 1]?.lessons || []).some((l) => String(l.id) === String(r.anchor)),
-      )
-    : curriculum.grammar.filter((r) => r.level === level && r.unit === u);
+/* A1 numbers its rules by unit; A2 and B1 home a rule by the lesson it is
+   taught in, because those levels renumber lessons as units grow. */
+const gUnitsOf = (level) =>
+  level === "A2" ? a2.units : level === "B1" ? b1Units() : null;
+const gHome = (level, u) => {
+  const units = gUnitsOf(level);
+  if (!units) return curriculum.grammar.filter((r) => r.level === level && r.unit === u);
+  /* B1 lesson ids carry the level prefix ("b1-01.2") while a rule's anchor is
+     the bare lesson key ("01.2"), so a match is either form. */
+  return curriculum.grammar.filter(
+    (r) =>
+      r.level === level &&
+      (units[u - 1]?.lessons || []).some(
+        (l) =>
+          String(l.id) === String(r.anchor) ||
+          String(l.id).split("-").at(-1) === String(r.anchor),
+      ),
+  );
+};
 /* which unit of the course actually teaches this rule */
+const gUnitOf = (r) => {
+  const units = gUnitsOf(r.level);
+  if (!units) return r.unit;
+  return units.findIndex((u) => u.lessons.some((l) => String(l.id) === String(r.anchor))) + 1 || r.unit;
+};
 const gA2UnitOf = (r) =>
   a2.units.findIndex((u) => u.lessons.some((l) => String(l.id) === String(r.anchor))) + 1;
-const gUnitName = (r) =>
-  r.level === "A1"
-    ? a1Title(r.unit)
-    : a2Ui(a2.units[(gA2UnitOf(r) || r.unit) - 1].title);
+const gUnitName = (r) => {
+  if (r.level === "A1") return a1Title(r.unit);
+  if (r.level === "B1") return b1Units()[(gUnitOf(r) || r.unit) - 1].title;
+  return a2Ui(a2.units[(gUnitOf(r) || r.unit) - 1].title);
+};
 const gText = (r) => r.tracks[target];
 const gAvailable = (r) => {
   const raw = a1state[target]?.grammarBookV1?.opened;
   if (Array.isArray(raw) && raw.includes(r.id)) return true;
   if (r.legacy != null && a1state[target]?.grammar13?.["lesson" + r.legacy] === true) return true;
   if (r.level === "A2") return a2State().done.includes(r.anchor) || a2ExamPassed();
+  if (r.level === "B1") {
+    const l = b1Units().flatMap((u) => u.lessons).find((x) => String(x.id) === String(r.anchor));
+    return (l ? b1Done(l) : false) || b1ExamPassed();
+  }
   return (
     examPassed() ||
     (r.unit !== 2
@@ -7062,6 +7083,7 @@ function gMark(r) {
 const gLevelRoutes = {
   A1: { hub: "a1-unit", inside: () => a1u === FINAL_UNIT, exam: () => a1Act("a1final48") },
   A2: { hub: "a2-unit", inside: () => a2u === A2_FINAL, exam: () => a2Action("a2final-exam") },
+  B1: { hub: "b1-unit", inside: () => b1u === 15, exam: () => b1Action("b1-exam-start") },
 };
 function grammarUp() {
   return stage === "grammar-book"
@@ -7118,10 +7140,13 @@ function grammarUnitEnd(level, u) {
 }
 function grammarLessonLink(level, u, id) {
   const k = String(id).split("-").at(-1),
-    r = gHome(level, u).find((x) => [x.anchor, ...(x.refs || [])].some((a) => String(a) === k));
+    /* a rule's anchor is written either as the bare lesson key ("01.2") or as
+       the full id ("b1-01.2"), so both forms match here */
+    same = (a) => String(a) === k || String(a).split("-").at(-1) === k,
+    r = gHome(level, u).find((x) => [x.anchor, ...(x.refs || [])].some(same));
   if (!r) return "";
   const a = gText(r);
-  if (String(r.anchor) !== k) {
+  if (!same(r.anchor)) {
     return gEntry(t("قاعدة من هذه الوحدة", "Правило из этого модуля"), a.title, "g-open-" + r.id);
   }
   return `<details class="panel g-lesson-tip"><summary>${e(a.title)}</summary><p>${a2BiText(a.rule[0])}</p>${button(t("أمثلة وتدريب قصير", "Примеры и короткая практика"), "g-open-" + r.id, "outline")}</details>`;
@@ -7180,6 +7205,7 @@ function grammarRuleView() {
 function gBookSourceLevel() {
   if (stage === "a1-map" || stage === "a1-unit" || stage === "u2-home") return "A1";
   if (stage === "a2-map" || stage === "a2-unit") return "A2";
+  if (stage === "b1-map" || stage === "b1-unit") return "B1";
   if (stage === "grammar-rule" && gOrigin !== "grammar-book" && !gTrail.length) return gRule?.level;
   return null;
 }
@@ -7240,11 +7266,13 @@ function grammarAction(action) {
     const validUnit =
       (r.level === "A1" &&
         ((stage === "u2-home" && r.unit === 2) || (stage === "a1-unit" && r.unit === a1u))) ||
-      (r.level === "A2" && stage === "a2-unit" && r.unit === a2u);
+      (r.level === "A2" && stage === "a2-unit" && r.unit === a2u) ||
+      (r.level === "B1" && stage === "b1-unit" && gUnitOf(r) === b1u);
     const validLesson =
       (r.level === "A1" &&
         ((stage === "u2-lesson" && r.unit === 2) || (stage === "a1-model" && r.unit === a1u))) ||
-      (r.level === "A2" && stage === "a2-lesson" && r.unit === a2u);
+      (r.level === "A2" && stage === "a2-lesson" && r.unit === a2u) ||
+      (r.level === "B1" && stage === "b1-lesson" && gUnitOf(r) === b1u);
     const validPointer =
       r.level === "A1" && stage === "a1-task" && A1_RULE_HOME[a1TaskLessonId()] === r.id;
     if (!(validBook || validUnit || validLesson || validPointer)) return;
@@ -7356,6 +7384,23 @@ b1.trialLevelsOpen = true;
 Object.assign(a1.audio, JSON.parse(document.getElementById("b1-audio").textContent));
 const b1Data = () => b1.tracks[target],
   b1Units = () => b1Data().units;
+/* The B1 exam ends on grammar: one item per B1 rule, drawn from the first
+   question of that rule's own drill, so the exam never asks about a rule the
+   course did not teach. Appended once per track, in rule order. */
+for (const b1Track of Object.keys(b1.tracks)) {
+  const groups = b1.tracks[b1Track].exam;
+  if (!Array.isArray(groups) || groups.some((g) => g.grammar)) continue;
+  const items = curriculum.grammar
+    .filter((r) => r.level === "B1")
+    .map((r, i) => {
+      const q = r.tracks[b1Track]?.qs?.[0];
+      return q
+        ? { ordinal: i, kind: "choice", prompt: q.prompt, options: q.options, answerIndex: q.correct }
+        : null;
+    })
+    .filter(Boolean);
+  if (items.length) groups.push({ grammar: true, title: b1Track === "ru" ? "القواعد" : "Грамматика", items });
+}
 let b1u = 1,
   b1i = 0,
   b1Run = null,
@@ -7432,7 +7477,7 @@ function b1Map() {
       const count = b1DoneCount(u);
       const done = u.id === 15 ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
-    }).join("")}</div>`,
+    }).join("")}</div>${grammarBookEntry("B1")}`,
   );
 }
 function b1UnitView() {
@@ -7539,7 +7584,7 @@ function b1LessonView() {
     ? `<article class="panel stack b1-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${targetText(b1Rule.example)}</p><p>${e(b1Rule.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(b1Rule.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(b1Rule.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(b1Rule.check.prompt)}</p>${b1Choices(b1Options(b1Rule.check, b1RuleUnitNow.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<p class="note" role="status">${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}</article>`
     : "";
   return b1Wrap(
-    `${b1RuleCard}${a1head(t(`الدرس ${intl(seq)} · انظر واستمع`, `УРОК ${seq} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${bar(b1ModelSeen + 1, n)}<details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${l.words.map((r) => `<li>${targetText(r.text, "study-word")}<span class="note muted">${e(r.hint)}</span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul></details><article class="panel a1-card stack"><div class="row">${a1tag(t("نموذج", "ОБРАЗЕЦ"))}<bdi dir="ltr" class="muted small numeric-counter">${intl(b1ModelCard + 1)} / ${intl(n)}</bdi></div><p class="u2-phrase" dir="${studyDir()}">${targetText(w.text)}</p><p class="u2-meaning">${e(w.hint)}</p>${a1listen(w.clip, true)}${a2Status()}</article><div class="a1-nav">${b1Btn(t("السابق", "Назад"), "model-prev", "outline", b1ModelCard === 0)}${b1Btn(t("التالي", "Далее"), "model-next", "primary", b1ModelCard === n - 1)}</div>${b1ModelSeen >= n - 1 ? b1Btn(t("استمع إلى الحوار", "Послушать диалог"), "dialogue") : `<p class="note muted">${t("راجع النماذج قبل بدء الحوار.", "Сначала посмотрите все образцы.")}</p>`}`,
+    `${b1RuleCard}${a1head(t(`الدرس ${intl(seq)} · انظر واستمع`, `УРОК ${seq} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${bar(b1ModelSeen + 1, n)}<details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${l.words.map((r) => `<li>${targetText(r.text, "study-word")}<span class="note muted">${e(r.hint)}</span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul></details><article class="panel a1-card stack"><div class="row">${a1tag(t("نموذج", "ОБРАЗЕЦ"))}<bdi dir="ltr" class="muted small numeric-counter">${intl(b1ModelCard + 1)} / ${intl(n)}</bdi></div><p class="u2-phrase" dir="${studyDir()}">${targetText(w.text)}</p><p class="u2-meaning">${e(w.hint)}</p>${a1listen(w.clip, true)}${a2Status()}</article><div class="a1-nav">${b1Btn(t("السابق", "Назад"), "model-prev", "outline", b1ModelCard === 0)}${b1Btn(t("التالي", "Далее"), "model-next", "primary", b1ModelCard === n - 1)}</div>${grammarLessonLink("B1", b1u, l.id)}${b1ModelSeen >= n - 1 ? b1Btn(t("استمع إلى الحوار", "Послушать диалог"), "dialogue") : `<p class="note muted">${t("راجع النماذج قبل بدء الحوار.", "Сначала посмотрите все образцы.")}</p>`}`,
     "b1-lesson-flow",
   );
 }
