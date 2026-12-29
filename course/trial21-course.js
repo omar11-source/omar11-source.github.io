@@ -3416,14 +3416,23 @@ function lisanWeekPanel() {
   } catch (_) {
     lessons = {};
   }
+  // The week runs Saturday to Friday in the Arabic interface and Monday to Sunday in the Russian one.
+  var order = ar() ? [6, 0, 1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 0];
+  var shortNames = ar()
+    ? ["س", "ح", "ن", "ث", "ر", "خ", "ج"]
+    : ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
+  var longNames = ar()
+    ? ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]
+    : ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var sinceStart = (today.getDay() - order[0] + 7) % 7;
   var cols = [],
     total = 0,
     lessonTotal = 0,
-    peak = 1,
-    fmt = new Intl.DateTimeFormat(ar() ? "ar" : "ru", { weekday: "narrow" });
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date();
-    d.setDate(d.getDate() - i);
+    peak = 1;
+  for (var k = 0; k < 7; k++) {
+    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - sinceStart + k);
     var key =
       d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     var rec = days[key] || {};
@@ -3432,13 +3441,24 @@ function lisanWeekPanel() {
     total += Number(rec.correct || 0);
     lessonTotal += done;
     if (n > peak) peak = n;
-    cols.push({ n: n, label: fmt.format(d), today: i === 0 });
+    cols.push({
+      n: n,
+      label: shortNames[k],
+      full: longNames[k],
+      today: d.getTime() === today.getTime(),
+      future: d.getTime() > today.getTime(),
+    });
   }
   var bars = cols
     .map(function (c) {
       var h = c.n ? Math.max(Math.round((c.n / peak) * 100), 9) : 0;
       return (
-        '<span class="lisan-week-col' + (c.today ? " is-today" : "") + '">' +
+        '<span class="lisan-week-col' +
+        (c.today ? " is-today" : "") +
+        (c.future ? " is-future" : "") +
+        '" title="' +
+        e(c.full) +
+        '">' +
         '<span class="lisan-week-track"><span class="lisan-week-bar" style="--h:' + h + '%"></span></span>' +
         "<small>" + e(c.label) + "</small></span>"
       );
@@ -3449,14 +3469,17 @@ function lisanWeekPanel() {
     t("نشاطك هذا الأسبوع", "Активность за неделю") +
     '</b><span class="note muted">' +
     (total && lessonTotal
-      ? t(total + " إجابة صحيحة · " + lessonPhrase(lessonTotal), total + " верных ответов · " + lessonPhrase(lessonTotal, true))
+      ? t(
+          intl(total) + " إجابة صحيحة · " + lessonPhrase(lessonTotal),
+          total + " верных ответов · " + lessonPhrase(lessonTotal, true),
+        )
       : total
-        ? t(total + " إجابة صحيحة", total + " верных ответов")
+        ? t(intl(total) + " إجابة صحيحة", total + " верных ответов")
         : lessonTotal
           ? t(lessonDonePhrase(lessonTotal), lessonDonePhrase(lessonTotal, true))
           : t("لا نشاط بعد", "Пока нет активности")) +
     '</span></div><div class="lisan-week-bars" role="img" aria-label="' +
-    t("عدد التمارين في كل يوم من آخر سبعة أيام", "Число упражнений за каждый из последних семи дней") +
+    t("عدد التمارين في كل يوم من أيام الأسبوع", "Число упражнений по дням недели") +
     '">' +
     bars +
     "</div></div>"
@@ -3468,7 +3491,7 @@ function officialProgress() {
   const first = a1.units.some((u) =>
     u.tracks[target].lessons.some((l) => l.dialogue.length >= 2 && a1lessonDone(l.id)),
   );
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${total}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${officialAction(t("المزامنة وإدارة الحساب", "Синхронизация и профиль"), "a1account", "sync")}</section>`;
+  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${officialAction(t("المزامنة وإدارة الحساب", "Синхронизация и профиль"), "a1account", "sync")}</section>`;
 }
 function officialReview() {
   const due = a1Due(false).length,
