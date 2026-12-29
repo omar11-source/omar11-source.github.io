@@ -7012,7 +7012,13 @@ const gTitle = () => t("خلّينا نفهم القاعدة", "Разберём
 /* A1 numbers its rules by unit; A2 and B1 home a rule by the lesson it is
    taught in, because those levels renumber lessons as units grow. */
 const gUnitsOf = (level) =>
-  level === "A2" ? a2.units : level === "B1" ? b1Units() : null;
+  level === "A2"
+    ? a2.units
+    : level === "B1"
+      ? b1Units()
+      : level === "B2"
+        ? b2Content.tracks[target].units
+        : null;
 const gHome = (level, u) => {
   const units = gUnitsOf(level),
     /* a level has one rule set per course: Russian grammar for the Russian
@@ -7043,6 +7049,7 @@ const gA2UnitOf = (r) =>
 const gUnitName = (r) => {
   if (r.level === "A1") return a1Title(r.unit);
   if (r.level === "B1") return b1Units()[(gUnitOf(r) || r.unit) - 1].title;
+  if (r.level === "B2") return b2Units()[(gUnitOf(r) || r.unit) - 1].title;
   return a2Ui(a2.units[(gUnitOf(r) || r.unit) - 1].title);
 };
 const gText = (r) => r.tracks[target];
@@ -7055,6 +7062,8 @@ const gAvailable = (r) => {
     const l = b1Units().flatMap((u) => u.lessons).find((x) => String(x.id) === String(r.anchor));
     return (l ? b1Done(l) : false) || b1ExamPassed();
   }
+  if (r.level === "B2")
+    return b2State().lessons?.[r.anchor]?.complete === true || b2State().best?.passed === true;
   return (
     examPassed() ||
     (r.unit !== 2
@@ -7088,6 +7097,7 @@ const gLevelRoutes = {
   A1: { hub: "a1-unit", inside: () => a1u === FINAL_UNIT, exam: () => a1Act("a1final48") },
   A2: { hub: "a2-unit", inside: () => a2u === A2_FINAL, exam: () => a2Action("a2final-exam") },
   B1: { hub: "b1-unit", inside: () => b1u === 15, exam: () => b1Action("b1-exam-start") },
+  B2: { hub: "b2-unit", inside: () => b2UnitId === b2Units().length, exam: () => b2Go("b2-exam") },
 };
 function grammarUp() {
   return stage === "grammar-book"
@@ -7210,6 +7220,7 @@ function gBookSourceLevel() {
   if (stage === "a1-map" || stage === "a1-unit" || stage === "u2-home") return "A1";
   if (stage === "a2-map" || stage === "a2-unit") return "A2";
   if (stage === "b1-map" || stage === "b1-unit") return "B1";
+  if (stage === "b2-map" || stage === "b2-unit") return "B2";
   if (stage === "grammar-rule" && gOrigin !== "grammar-book" && !gTrail.length) return gRule?.level;
   return null;
 }
@@ -7272,12 +7283,14 @@ function grammarAction(action) {
       (r.level === "A1" &&
         ((stage === "u2-home" && r.unit === 2) || (stage === "a1-unit" && r.unit === a1u))) ||
       (r.level === "A2" && stage === "a2-unit" && r.unit === a2u) ||
-      (r.level === "B1" && stage === "b1-unit" && gUnitOf(r) === b1u);
+      (r.level === "B1" && stage === "b1-unit" && gUnitOf(r) === b1u) ||
+      (r.level === "B2" && stage === "b2-unit" && gUnitOf(r) === b2UnitId);
     const validLesson =
       (r.level === "A1" &&
         ((stage === "u2-lesson" && r.unit === 2) || (stage === "a1-model" && r.unit === a1u))) ||
       (r.level === "A2" && stage === "a2-lesson" && r.unit === a2u) ||
-      (r.level === "B1" && stage === "b1-lesson" && gUnitOf(r) === b1u);
+      (r.level === "B1" && stage === "b1-lesson" && gUnitOf(r) === b1u) ||
+      (r.level === "B2" && stage === "b2-lesson" && gUnitOf(r) === b2UnitId);
     const validPointer =
       r.level === "A1" && stage === "a1-task" && A1_RULE_HOME[a1TaskLessonId()] === r.id;
     if (!(validBook || validUnit || validLesson || validPointer)) return;
@@ -7405,6 +7418,26 @@ for (const b1Track of Object.keys(b1.tracks)) {
     })
     .filter(Boolean);
   if (items.length) groups.push({ grammar: true, title: b1Track === "ru" ? "القواعد" : "Грамматика", items });
+}
+/* The B2 exam is one flat list scored by kind, so its grammar items join the
+   "use" part: one item per B2 rule, taken from that rule's first drill
+   question, appended once per course track. */
+for (const b2Key of Object.keys(b2Content.tracks)) {
+  const ex = b2Content.tracks[b2Key].exam;
+  if (!ex || !Array.isArray(ex.items) || ex.grammar) continue;
+  const items = curriculum.grammar
+    .filter((r) => r.level === "B2")
+    .map((r) => {
+      const q = r.tracks[b2Key]?.qs?.[0];
+      return q
+        ? { kind: "use", prompt: q.prompt, options: q.options, answerIndex: q.correct, grammar: true }
+        : null;
+    })
+    .filter(Boolean);
+  if (items.length) {
+    ex.items = [...ex.items, ...items];
+    ex.grammar = true;
+  }
 }
 let b1u = 1,
   b1i = 0,
