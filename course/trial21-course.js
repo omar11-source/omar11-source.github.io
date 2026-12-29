@@ -4379,7 +4379,7 @@ function a2LessonExercises(l, lang = target) {
         x.options.map((o, i) => ({ text: o[lang], correct: i === x.correct })),
         (offset + tasks.length) % x.options.length,
       ),
-      why: x.why[lang],
+      why: x.why?.[lang],
       beat: x.beat,
     });
   }
