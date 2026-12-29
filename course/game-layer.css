@@ -127,3 +127,18 @@
   #app .a1-page .game-bar { gap: 5px !important; padding: 8px 10px !important; }
   #app .a1-page .game-bar .game-heart { font-size: .88rem; }
 }
+
+/* Hearts and the streak stay together as one block at the bar's edge. */
+#app .a1-page .game-bar .game-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (max-width: 380px) {
+  #app .a1-page .game-bar .game-side { gap: 7px; }
+}
