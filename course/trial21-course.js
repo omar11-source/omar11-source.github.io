@@ -7653,7 +7653,7 @@ function b1TestPanel(u) {
   const done = u.lessons.every((l) => b1Done(l)),
     last = (a1state[target].b1UnitTestsV1 || {})[u.id],
     open = openLessonsTrial() || done;
-  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.", "Десять заданий по урокам модуля. Для зачёта нужна половина: 10 из 20.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(markOf(last.correct, last.total, MARK_TEST))} من ${intl(MARK_TEST)}`, `${intl(markOf(last.correct, last.total, MARK_TEST))} из ${intl(MARK_TEST)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
+  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.", "Двадцать заданий по урокам модуля. Для зачёта нужна половина: 10 из 20.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
 }
 function b1Vocab() {
   return b1Wrap(
@@ -7852,47 +7852,196 @@ function b1WritingInput(ev) {
 }
 mount.addEventListener("input", b1WritingInput);
 mount.addEventListener("compositionend", b1WritingInput);
+/* B1 lessons: exactly ten questions, one mark each. Seven are answered by
+   choosing and three by writing, so written production outweighs recognition
+   at this level. Each question works on a different piece of the lesson's own
+   material - a word, a line of the dialogue, one of its comprehension checks,
+   the unit's rule - so no two questions ask the same thing, and each one
+   carries its own clue in the learner's language. The lesson opens on its
+   guided beat. */
+const b1Clue = (l, key) => (l.hints && l.hints[key]) || "";
+function b1CluePanel(q) {
+  if (!q || !q.why) return "";
+  const first = q.beat === "guided";
+  return `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`;
+}
+/* Three meanings from the same lesson, the asked-about one first: every
+   distractor is the lesson's own material, never an invented word. */
+function b1MeaningOptions(rows, row) {
+  const out = row && row.hint ? [row.hint] : [];
+  for (const x of rows) {
+    if (out.length === 3) break;
+    if (!x || x === row || !x.hint || out.includes(x.hint)) continue;
+    out.push(x.hint);
+  }
+  return out;
+}
+function b1TargetOptions(rows, row) {
+  const out = row && row.text ? [row.text] : [];
+  for (const x of rows) {
+    if (out.length === 3) break;
+    if (!x || x === row || !x.text || out.includes(x.text)) continue;
+    out.push(x.text);
+  }
+  return out;
+}
+const b1WhichMeans = (meaning) =>
+  t(`أيّ كلمة تعني «${meaning}»؟`, `Какое слово значит «${meaning}»?`);
 const b1PracticeItems = (l) => {
-  const audio = (row, set, prompt) => ({
+  const u = b1At(),
+    words = l.words || [],
+    lines = l.dialogue || [],
+    checks = l.checks || [],
+    rule = (u.rule && u.rule.items && u.rule.items[b1i]) || null,
+    items = [],
+    asked = new Set(),
+    add = (q) => {
+      const key = [q.kind, q.prompt, q.text, q.clip || "", (q.answers || []).join("~")].join("|");
+      if (!q.prompt || (!q.options && !q.answers) || asked.has(key)) return;
+      asked.add(key);
+      items.push(q);
+    },
+    word = (i) => words[i] || {},
+    line = (i) => lines[i] || {},
+    /* The recognition question takes a word the written question does not
+       already ask for, so no lesson asks about the same word twice. */
+    recog =
+      words.find((x, i) => i > 0 && x.text !== ((l.writeWord && l.writeWord.answer) || "")) ||
+      word(1);
+  /* 1 · listening, and the lesson's guided beat: hear a word, know its meaning. */
+  add({
     kind: "listen",
-    clip: row.clip,
-    prompt,
-    options: [row, ...set.filter((x) => x !== row)].slice(0, 3).map((x) => x.hint),
-  });
-  const word = (l.words || [])[(b1u + b1i) % 4] || {},
-    turn = (l.dialogue || [])[(b1u + 2 * b1i) % 4] || {};
-  const reads = (l.checks || []).map((x) => ({ ...x, kind: "choice" }));
-  const heardWord = audio(
-    word,
-    l.words,
-    t(
-      "استمع إلى الكلمة أو العبارة. أيّ معنى سمعت؟",
-      "Послушайте слово или выражение. Какое значение вы услышали?",
+    clip: word(0).clip,
+    prompt: t(
+      "استمع إلى الكلمة. أيّ معنى سمعت؟",
+      "Послушайте слово. Какое значение вы услышали?",
     ),
-  );
-  const heardTurn = audio(
-    turn,
-    l.dialogue,
-    t("استمع إلى العبارة. ماذا قال المتحدّث؟", "Послушайте реплику. Что сказал собеседник?"),
-  );
-  const writeWord = { kind: "word", ...l.writeWord };
-  const writeSentence = { kind: "sentence", ...l.writeSentence };
-  /* The pilot beats: the guided items walk the rule through once, the fresh
-     ones hand the same move to the learner with no scaffolding. They are
-     lesson data, not generator picks, so the guided item is the one where the
-     rule is the point. */
-  const pilot = (l.tasks || []).map((x) => ({
+    options: b1MeaningOptions(words, word(0)),
+    answerIndex: 0,
+    why: b1Clue(l, "w0"),
+    beat: "guided",
+  });
+  /* 2 · the dialogue's own first comprehension question. */
+  if (checks[0])
+    add({
+      kind: "choice",
+      prompt: checks[0].prompt,
+      options: checks[0].options,
+      answerIndex: checks[0].answerIndex ?? 0,
+      why: b1Clue(l, "c0"),
+    });
+  /* 3 · recognition: the meaning is given, the learner finds the word. */
+  add({
     kind: "choice",
-    prompt: x.prompt,
-    options: x.options,
-    answerIndex: x.answerIndex ?? 0,
-    why: x.why,
-    beat: x.beat,
-  }));
-  const base = (b1u + b1i) % 2
-    ? [heardWord, reads[0], reads[1], heardTurn, reads[2], writeWord, writeSentence]
-    : [reads[0], heardTurn, reads[1], heardWord, reads[2], writeWord, writeSentence];
-  return pilot.length ? [...pilot, ...base] : base;
+    prompt: b1WhichMeans(recog.hint),
+    options: b1TargetOptions(words, recog),
+    answerIndex: 0,
+    why: b1Clue(l, "w1"),
+  });
+  /* 4 · reading: one line of the dialogue, read for meaning. */
+  add({
+    kind: "choice",
+    text: line(0).text,
+    prompt: t("ماذا تعني هذه العبارة؟", "Что значит эта фраза?"),
+    options: b1MeaningOptions(lines, line(0)),
+    answerIndex: 0,
+    why: b1Clue(l, "d0"),
+  });
+  /* 5 · the dialogue's second comprehension question. */
+  if (checks[1])
+    add({
+      kind: "choice",
+      prompt: checks[1].prompt,
+      options: checks[1].options,
+      answerIndex: checks[1].answerIndex ?? 0,
+      why: b1Clue(l, "c1"),
+    });
+  /* 6 · listening to a line of the dialogue. */
+  add({
+    kind: "listen",
+    clip: line(2).clip,
+    prompt: t(
+      "استمع إلى العبارة. ماذا قال المتحدّث؟",
+      "Послушайте реплику. Что сказал собеседник?",
+    ),
+    options: b1MeaningOptions(lines, line(2)),
+    answerIndex: 0,
+    why: b1Clue(l, "d2"),
+  });
+  /* 7 · the unit's rule, applied to one fresh sentence. */
+  if (rule)
+    add({
+      kind: "choice",
+      prompt: rule.prompt,
+      options: rule.options,
+      answerIndex: rule.answerIndex ?? 0,
+      why: rule.why,
+    });
+  /* 8 · written production: the word for a meaning. */
+  if (l.writeWord)
+    add({
+      kind: "word",
+      prompt: l.writeWord.prompt,
+      answers: [l.writeWord.answer],
+      why: b1Clue(l, "w2"),
+    });
+  /* 9 · written production from listening: write the line you hear. */
+  add({
+    kind: "sentence",
+    clip: line(1).clip,
+    prompt: t(
+      "استمع إلى العبارة واكتبها كما سمعتها.",
+      "Послушайте реплику и напишите её так, как услышали.",
+    ),
+    answers: [line(1).text],
+    why: b1Clue(l, "d1"),
+  });
+  /* 10 · written production: build the sentence the lesson practised. */
+  if (l.writeSentence)
+    add({
+      kind: "sentence",
+      prompt: l.writeSentence.prompt,
+      answers: l.writeSentence.answers || [l.writeSentence.answer],
+      why: b1Clue(l, "s"),
+    });
+  /* A lesson missing one of those pieces still has to give ten answers: the
+     rest of its own words, lines and checks fill the gap, each with its own
+     clue, and never a repeated question. */
+  const spares = [
+    ...words
+      .slice(3)
+      .map((x) => () => ({
+        kind: "choice",
+        prompt: b1WhichMeans(x.hint),
+        options: b1TargetOptions(words, x),
+        answerIndex: 0,
+        why: b1Clue(l, "w3"),
+      })),
+    ...lines
+      .slice(3)
+      .map((x) => () => ({
+        kind: "choice",
+        text: x.text,
+        prompt: t("ماذا تعني هذه العبارة؟", "Что значит эта фраза?"),
+        options: b1MeaningOptions(lines, x),
+        answerIndex: 0,
+        why: b1Clue(l, "d3"),
+      })),
+    ...checks
+      .slice(2)
+      .map((x) => () => ({
+        kind: "choice",
+        prompt: x.prompt,
+        options: x.options,
+        answerIndex: x.answerIndex ?? 0,
+        why: b1Clue(l, "c2"),
+      })),
+  ];
+  for (const make of spares) {
+    if (items.length >= 10) break;
+    add(make());
+  }
+  return items.slice(0, 10);
 };
 const b1RunTitle = (mode) =>
   mode === "exam"
@@ -7909,45 +8058,88 @@ const b1Silent = (mode) => mode === "exam" || mode === "test";
    rotating which four are left out so a retake is not the same paper, then
    two rule items that ask which sentence follows this unit's rule. The
    distractors are other units' own examples, so no sentence is invented. */
+/* Twenty questions for a unit test: the unit's twelve comprehension checks,
+   two words recognised, two written, two heard and two rule items. Every one
+   comes from the unit's own lessons, so the test asks nothing the unit did not
+   teach, and the rotation changes which words and clips appear, so a retake is
+   not the same paper. */
 function b1TestItems(u) {
-  const checks = u.lessons.flatMap((l) => l.checks || []);
-  const start = checks.length ? (u.id * 3) % checks.length : 0;
-  const skip = new Set([start, (start + 1) % Math.max(checks.length, 1), (start + 2) % Math.max(checks.length, 1), (start + 3) % Math.max(checks.length, 1)]);
-  const items = checks
-    .filter((_, i) => !skip.has(i))
-    .slice(0, 8)
-    .map((x, i) => {
-      const n = (u.id + i) % Math.max(x.options.length, 1);
+  const lessons = u.lessons || [],
+    checks = lessons.flatMap((l) => l.checks || []),
+    words = lessons.flatMap((l) => l.words || []),
+    lines = lessons.flatMap((l) => l.dialogue || []),
+    items = [],
+    seen = new Set(),
+    add = (q) => {
+      const key = [q.kind, q.prompt, q.clip || "", (q.answers || []).join("~")].join("|");
+      if (!q.prompt || (!q.options && !q.answers) || seen.has(key)) return;
+      seen.add(key);
+      items.push(q);
+    },
+    rotate = (x, n) => {
+      const k = (n + u.id) % Math.max(x.options.length, 1);
       return {
         kind: "choice",
         prompt: x.prompt,
-        options: x.options.slice(n).concat(x.options.slice(0, n)),
-        answerIndex: (x.options.length + (x.answerIndex ?? 0) - n) % x.options.length,
+        options: x.options.slice(k).concat(x.options.slice(0, k)),
+        answerIndex: (x.options.length + (x.answerIndex ?? 0) - k) % x.options.length,
         group: u.title,
       };
-    });
-  const others = b1Units().filter((v) => v.id !== u.id && v.rule?.example);
-  const ruleItems = [0, 1]
-    .map((k) => {
-      const pool = [u.rule.example];
-      for (let j = 0; j < others.length && pool.length < 3; j++) {
-        const ex = others[(u.id * 2 + k + j) % others.length].rule.example;
-        if (!pool.includes(ex)) pool.push(ex);
-      }
-      const n = (u.id + k) % pool.length;
-      return {
+    };
+  checks.forEach((x) => add(rotate(x, items.length)));
+  const pick = (pool, i) => (pool.length ? pool[(u.id * 3 + i) % pool.length] : null);
+  [0, 1].forEach((i) => {
+    const w = pick(words, i);
+    if (w)
+      add({
         kind: "choice",
+        prompt: b1WhichMeans(w.hint),
+        options: b1TargetOptions(words, w),
+        answerIndex: 0,
+        group: u.title,
+      });
+  });
+  [2, 3].forEach((i) => {
+    const w = pick(words, i);
+    if (w)
+      add({
+        kind: "word",
         prompt: t(
-          `أيّ جملة تُطبّق القاعدة: ${u.rule.title}؟`,
-          `Какая фраза следует правилу: ${u.rule.title}?`,
+          `اكتب الكلمة التي تعني «${w.hint}».`,
+          `Напишите слово, которое значит «${w.hint}».`,
         ),
-        options: pool.slice(n).concat(pool.slice(0, n)),
-        answerIndex: (pool.length - n) % pool.length,
-        group: t("القواعد", "Правила"),
-      };
-    })
-    .filter((q) => q.options.length >= 2);
-  return [...items, ...ruleItems];
+        answers: [w.text],
+        group: t("الكتابة", "Письмо"),
+      });
+  });
+  [0, 1].forEach((i) => {
+    const row = pick(lines, i + 1);
+    if (row)
+      add({
+        kind: "listen",
+        clip: row.clip,
+        prompt: t(
+          "استمع إلى العبارة. أيّ معنى سمعت؟",
+          "Послушайте реплику. Какое значение вы услышали?",
+        ),
+        options: b1MeaningOptions(lines, row),
+        answerIndex: 0,
+        group: t("الاستماع", "Аудирование"),
+      });
+  });
+  if (u.rule) {
+    [u.rule.check, u.rule.review].forEach((x) => {
+      if (x)
+        add({
+          kind: "choice",
+          prompt: x.prompt,
+          options: x.options,
+          answerIndex: x.answerIndex ?? 0,
+          group: t("القواعد", "Правила"),
+        });
+    });
+  }
+  return items.slice(0, 20);
 }
 function b1FinishTest() {
   const r = b1Run,
@@ -7968,7 +8160,7 @@ function b1TestResult() {
   const x = b1Run?.result || {},
     u = b1At();
   return b1Wrap(
-    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(markOf(x.correct ?? 0, x.total ?? 10, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваша оценка: ${intl(markOf(x.correct ?? 0, x.total ?? 10, MARK_TEST))} из ${intl(MARK_TEST)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.", "Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${t("عشر إجابات من عشرين تكفي للنجاح.", "Для зачёта достаточно десяти из двадцати.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
     "b1-test",
   );
 }
@@ -8049,7 +8241,6 @@ const b1Check = (q, s) => {
   return keyboardResult.ok ? keyboardResult : result;
 };
 function b1TaskView() {
-  if (b1Run.mode === "lesson") return b1PracticeView();
   const r = b1Run,
     q = r.items[r.i],
     current = r.records[r.i] || {},
@@ -8057,7 +8248,7 @@ function b1TaskView() {
     feedback = !exam && current.checked,
     seed = r.i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
   return b1Wrap(
-    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip)}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
+    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip)}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
   );
 }
 function b1TaskFeedback(q, r) {
@@ -8089,12 +8280,16 @@ function b1RecordCheck() {
     return false;
   }
   if (b1Type(q)) {
-    const x = b1Check(q, value);
+    const x = b1Check(q, value),
+      /* A written answer in a test or an exam is one whole question: a half
+         mark inside a question would break one question = one mark. */
+      pts = b1Silent(r.mode) ? Number(!!x.ok) : x.points;
     r.records[r.i] = {
       text: value,
       checked: true,
       ...x,
-      first: old.first ?? x.points,
+      points: pts,
+      first: old.first ?? pts,
       retried: !!old.retried,
     };
   } else {
@@ -8112,10 +8307,6 @@ function b1RecordCheck() {
 function b1TaskNext() {
   const r = b1Run;
   if (!r.records[r.i]?.checked) return false;
-  if (r.mode === "lesson" && r.i + 1 === b1LessonCount(r)) {
-    stage = "b1-lesson-write";
-    return true;
-  }
   if (r.i + 1 < r.items.length) {
     r.i++;
     return true;
@@ -8165,7 +8356,7 @@ function b1ExamHome() {
   const groups = b1Data().exam,
     missing = groups.some((s) => s.items.some((q) => q.clip && !a1.audio[q.clip]));
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}</ul><p>${t(`للنجاح: ${intl(Math.ceil((b1ExamMax() * 5) / 6))} من ${intl(b1ExamMax())} على الأقل، ونصف علامة كلّ قسم على الأقل.`, `Для сдачи нужно не менее ${Math.ceil((b1ExamMax() * 5) / 6)} из ${b1ExamMax()} баллов и не менее половины баллов в каждом разделе.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", missing)}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
+    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1ExamMax() / 2))} من ${intl(b1ExamMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1ExamMax() / 2)} из ${b1ExamMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", missing)}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
     "exam",
   );
 }
