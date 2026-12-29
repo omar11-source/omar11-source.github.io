@@ -69,17 +69,29 @@
     state.log = state.log.slice(-200);
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
-  function locked() { return Date.now() < state.lockedUntil; }
-  /* The approved rule: when the 5-minute lock runs out, the hearts refill to 5.
-     Settled on load and on every repaint so it survives a closed tab. */
+  /* The approved rule: each heart comes back on its own, five minutes apart.
+     One timer, so a lost heart is restored five minutes after it was lost and
+     the next one five minutes after that, not all five at once. Settled on load
+     and on every repaint so it survives a closed tab. */
   function settle() {
-    if (state.hearts > 0 || !state.lockedUntil) return;
-    if (Date.now() < state.lockedUntil) return;
-    state.hearts = MAX_HEARTS;
-    state.lockedUntil = 0;
-    save();
+    var now = Date.now(), changed = false;
+    if (state.hearts >= MAX_HEARTS) {
+      if (state.lockedUntil) { state.lockedUntil = 0; changed = true; }
+    } else {
+      if (!state.lockedUntil) { state.lockedUntil = now + LOCK_MS; changed = true; }
+      while (state.hearts < MAX_HEARTS && now >= state.lockedUntil) {
+        state.hearts++;
+        state.lockedUntil = state.hearts >= MAX_HEARTS ? 0 : state.lockedUntil + LOCK_MS;
+        changed = true;
+      }
+    }
+    if (changed) save();
   }
-  function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
+  function locked() { return state.hearts <= 0; }
+  function lockLeft() {
+    if (state.hearts > 0) return 0;
+    return Math.max(0, (state.lockedUntil || 0) - Date.now());
+  }
   /* Numerals follow the interface language, exactly as the course text does:
      Arabic-Indic digits under the Arabic UI, Latin digits under the Russian one.
      documentElement.lang is what the course sets when the track changes. */
@@ -110,7 +122,8 @@
   }
   function onWrong() {
     state.hearts = Math.max(0, state.hearts - 1);
-    if (state.hearts === 0) state.lockedUntil = Date.now() + LOCK_MS;
+    /* The first heart lost starts the clock; later losses ride the same timer. */
+    if (!state.lockedUntil) state.lockedUntil = Date.now() + LOCK_MS;
     markDay(false); save(); paint();
   }
   function onRight() {
@@ -154,6 +167,13 @@
     var btn = target && target.closest ? target.closest('[data-game-hint]') : null;
     if (!btn) return;
     event.preventDefault();
+    /* The button stays tappable without enough gems so the learner is told why
+       it does nothing, instead of tapping a dead control. */
+    var hint = hintEl();
+    if (state.gems < HINT_COST && hint && !hintUsed(hint)) {
+      toast('لا يوجد لديك جواهر كافية');
+      return;
+    }
     revealHint();
   }, true);
 
@@ -175,7 +195,7 @@
         '" data-game-hint="1" aria-label="' + (state.gems >= HINT_COST || hintUsed(hint)
           ? 'التلميح (٥ جواهر)'
           : 'التلميح غير متاح: تحتاج ٥ جواهر') + '"' +
-        (state.gems < HINT_COST && !hintUsed(hint) ? ' disabled' : '') + '>' +
+        (state.gems < HINT_COST && !hintUsed(hint) ? ' aria-disabled="true"' : '') + '>' +
         BULB + '<span class="game-hint-cost">' + dn(HINT_COST) + '</span></button>'
       : '';
     /* Spread across the bar: hearts at one edge, the streak at the far edge,
