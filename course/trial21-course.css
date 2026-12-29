@@ -4143,15 +4143,23 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
    viewport, so a short result never reads as a half-empty page. */
 #app .a1-page.stack:has(.a1-score),
 #app .a1-page:has(.exam-total) {
-  /* Grid: align-content is the vertical axis, and the rows must stay at their
-     own height or the spare space reappears as gaps between blocks. */
-  align-content: center;
-  justify-content: stretch;
-  grid-auto-rows: max-content;
+  /* The bar stays pinned at the very top where it always is; only the result
+     below it is centred, so a short result sits in the middle of the screen
+     instead of floating with a hole above and below. */
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   gap: 10px;
   padding-block: 12px 24px;
   box-sizing: border-box;
+}
+#app .a1-page:has(.a1-score) > *:nth-child(2),
+#app .a1-page:has(.exam-total) > *:nth-child(2) {
+  margin-top: auto;
+}
+#app .a1-page:has(.a1-score) > *:last-child,
+#app .a1-page:has(.exam-total) > *:last-child {
+  margin-bottom: auto;
 }
 #app .a1-page .a1-score {
   gap: 4px;
