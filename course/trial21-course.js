@@ -7014,13 +7014,17 @@ const gTitle = () => t("خلّينا نفهم القاعدة", "Разберём
 const gUnitsOf = (level) =>
   level === "A2" ? a2.units : level === "B1" ? b1Units() : null;
 const gHome = (level, u) => {
-  const units = gUnitsOf(level);
-  if (!units) return curriculum.grammar.filter((r) => r.level === level && r.unit === u);
+  const units = gUnitsOf(level),
+    /* a level has one rule set per course: Russian grammar for the Russian
+       course, Arabic grammar for the Arabic course */
+    mine = (r) => !!r.tracks[target];
+  if (!units) return curriculum.grammar.filter((r) => r.level === level && r.unit === u && mine(r));
   /* B1 lesson ids carry the level prefix ("b1-01.2") while a rule's anchor is
      the bare lesson key ("01.2"), so a match is either form. */
   return curriculum.grammar.filter(
     (r) =>
       r.level === level &&
+      mine(r) &&
       (units[u - 1]?.lessons || []).some(
         (l) =>
           String(l.id) === String(r.anchor) ||
@@ -7214,6 +7218,7 @@ function gBookRows() {
     items = curriculum.grammar.filter(
       (r) =>
         r.level === gBookLevel &&
+        !!r.tracks[target] &&
         gAvailable(r) &&
         (!needle ||
           vocabSearchKey(
@@ -7233,7 +7238,7 @@ function grammarBookView() {
   return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد القواعد التي فتحتها في هذا المستوى فقط.", "Здесь только открытые правила этого уровня.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div><div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
 }
 function grammarReviewView() {
-  const rows = curriculum.grammar.filter((r) => r.level === gReviewLevel);
+  const rows = curriculum.grammar.filter((r) => r.level === gReviewLevel && !!r.tracks[target]);
   return `<section class="a1-page stack grammar-page">${a1head(levelCaption(gReviewLevel), gReviewTitle(), t("قواعد هذا المستوى في مكان واحد. افتح أي بطاقة للشرح والتدريب.", "Все правила этого уровня. Откройте любую карточку, чтобы повторить правило и выполнить задания."))}${rows.map((r) => `<details class="panel g-review-card" data-review-rule="${e(r.id)}"><summary>${e(gText(r).title)}<small>${e(gUnitName(r))}</small></summary><div class="stack">${gRuleSections(r)}</div></details>`).join("")}${gReviewLevel === "A1" ? `<details class="panel"><summary>${t("تدريب مختلط إضافي", "Дополнительная смешанная практика")}</summary>${button(t("ابدأ التدريب المختلط", "Начать смешанную практику"), "g-legacy-review", "outline")}</details>` : ""}${button(t("تابع إلى الاختبار", "Перейти к экзамену"), "g-review-exam", "primary")}${a2Status()}</section>`;
 }
 function grammarReturnFromLegacy() {
