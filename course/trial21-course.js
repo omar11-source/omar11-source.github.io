@@ -6417,9 +6417,7 @@ function examAction(action) {
       rows.reduce((n, q, j) => n + Number(r.answers[examStartOf(i) + j] === q.answer), 0),
     );
     const total = scores.reduce((a, b) => a + b, 0);
-    const passed =
-      total >= Math.ceil(examTotalN() / 2) &&
-      scores.every((n, i) => n >= Math.ceil(examLens()[i] / 2));
+    const passed = total >= Math.ceil(examTotalN() / 2);
     examAttempt = { scores, total, passed, date: examDate() };
     if (passed) {
       a1state[target].examA1V1 = examAttempt;
@@ -7561,13 +7559,7 @@ const b1ExamGroupMax = (s) => s.items.reduce((n, q) => n + 1, 0);
 const b1ExamRule = (scores, total) =>
   Array.isArray(scores) &&
   scores.length === b1Data().exam.length &&
-  scores.every(
-    (x, i) =>
-      Number.isFinite(x) &&
-      x >= Math.ceil(b1ExamGroupMax(b1Data().exam[i]) / 2) &&
-      x <= b1ExamGroupMax(b1Data().exam[i]) &&
-      Number.isInteger(x * 2),
-  ) &&
+  scores.every((x) => Number.isFinite(x) && x >= 0) &&
   total === scores.reduce((a, b) => a + b, 0) &&
   total >= Math.ceil(b1ExamMax() / 2);
 const b1ExamPassed = () => {
@@ -7625,7 +7617,7 @@ function b1TestPanel(u) {
   const done = u.lessons.every((l) => b1Done(l)),
     last = (a1state[target].b1UnitTestsV1 || {})[u.id],
     open = openLessonsTrial() || done;
-  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. تحتاج إلى ثمانية إجابات صحيحة.", "Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
+  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.", "Десять заданий по урокам модуля. Для зачёта нужна половина: 10 из 20.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(markOf(last.correct, last.total, MARK_TEST))} من ${intl(MARK_TEST)}`, `${intl(markOf(last.correct, last.total, MARK_TEST))} из ${intl(MARK_TEST)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
 }
 function b1Vocab() {
   return b1Wrap(
@@ -7926,7 +7918,7 @@ function b1FinishTest() {
     u = b1At(),
     correct = r.records.reduce((n, x) => n + (x?.first ?? 0), 0),
     total = r.items.length,
-    passed = correct >= 8;
+    passed = markPassed(correct, total);
   r.finished = true;
   r.result = { correct, total, passed, date: examDate() };
   const all = a1state[target].b1UnitTestsV1 || {},
@@ -7940,7 +7932,7 @@ function b1TestResult() {
   const x = b1Run?.result || {},
     u = b1At();
   return b1Wrap(
-    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.correct ?? 0)} من ${intl(x.total ?? 10)}.`, `Верных ответов: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 10)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.", "Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(markOf(x.correct ?? 0, x.total ?? 10, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваша оценка: ${intl(markOf(x.correct ?? 0, x.total ?? 10, MARK_TEST))} из ${intl(MARK_TEST)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.", "Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
     "b1-test",
   );
 }
