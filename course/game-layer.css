@@ -106,3 +106,23 @@
 #app .a1-page .game-bar .game-hint[disabled] { color: rgba(242, 247, 245, .38) !important; cursor: default; }
 /* A clue stays hidden until it is bought, whatever the panel styles say. */
 #app [data-hint][hidden] { display: none !important; }
+
+/* One row, always: gems, hint, hearts and the streak share a single line, and
+   the row tightens as the phone narrows instead of dropping an element under. */
+#app .a1-page .game-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#app .a1-page .game-bar > * { flex: 0 0 auto !important; min-width: 0; }
+#app .a1-page .game-bar .game-streak { margin-inline-start: 0 !important; }
+@media (max-width: 380px) {
+  #app .a1-page .game-bar { gap: 6px !important; padding: 9px 11px !important; }
+  #app .a1-page .game-bar .game-heart { font-size: .95rem; }
+  #app .a1-page .game-bar .game-hint { height: 24px !important; padding: 2px 6px !important; }
+}
+@media (max-width: 340px) {
+  #app .a1-page .game-bar { gap: 5px !important; padding: 8px 10px !important; }
+  #app .a1-page .game-bar .game-heart { font-size: .88rem; }
+}
