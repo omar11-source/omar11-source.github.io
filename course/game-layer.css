@@ -146,7 +146,8 @@
 #app .a1-page .game-bar .game-flame {
   width: 15px;
   height: 15px;
+  display: inline-block;
   vertical-align: -3px;
-  filter: drop-shadow(0 0 4px rgba(255, 138, 61, .45));
+  filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45));
 }
 #app .a1-page .game-bar .game-streak { color: #ffb066; }

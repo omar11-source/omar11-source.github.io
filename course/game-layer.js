@@ -10,9 +10,15 @@
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   /* Drawn inline so the flame is the same on every device: an emoji would fall
      back to a missing-glyph box on some Android builds and in headless Chrome. */
-  var FLAME = '<svg class="game-flame" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">' +
-    '<path d="M13.5.7c.5 2.2.8 3.6.8 5 0 2.1-1.4 3.7-3.4 3.7S7.3 7.8 7.3 5.7l.1-.5C5.2 7.6 4 10.7 4 14c0 4.4 3.6 8 8 8s8-3.6 8-8c0-5.4-2.6-10.2-6.5-13.3z" fill="#ff7a2f"/>' +
-    '<path d="M12 19.7c-1.6 0-2.8-1.2-2.8-2.7 0-1.4 1-2.4 2.5-2.7 1.4-.3 2.7-1 3.5-2.1.3 1 .5 2.1.5 3.2 0 2.4-1.7 4.3-3.7 4.3z" fill="#ffd170"/>' +
+  /* The streak flame. Drawn rather than typed as an emoji character: a font
+     emoji shows as a missing-glyph box on a device without an emoji font.
+     The shape and colours are the standard fire emoji, from Twemoji
+     (https://github.com/jdecked/twemoji, graphics CC-BY 4.0). Flat fills only:
+     a gradient referenced by url(#id) does not paint reliably on a page with a
+     <base> element, and it came out dark in the bar. */
+  var FLAME = '<svg class="game-flame" viewBox="0 0 36 36" width="15" height="15" aria-hidden="true" focusable="false">' +
+    '<path fill="#f4900c" d="M35 19c0-2.062-.367-4.039-1.04-5.868-.46 5.389-3.333 8.157-6.335 6.868-2.812-1.208-.917-5.917-.777-8.164.236-3.809-.012-8.169-6.931-11.794 2.875 5.5.333 8.917-2.333 9.125-2.958.231-5.667-2.542-4.667-7.042-3.238 2.386-3.332 6.402-2.333 9 1.042 2.708-.042 4.958-2.583 5.208-2.84.28-4.418-3.041-2.963-8.333C2.52 10.965 1 14.805 1 19c0 9.389 7.611 17 17 17s17-7.611 17-17z"/>' +
+    '<path fill="#ffcc4d" d="M28.394 23.999c.148 3.084-2.561 4.293-4.019 3.709-2.106-.843-1.541-2.291-2.083-5.291s-2.625-5.083-5.708-6c2.25 6.333-1.247 8.667-3.08 9.084-1.872.426-3.753-.001-3.968-4.007C7.352 23.668 6 26.676 6 30c0 .368.023.73.055 1.09C9.125 34.124 13.342 36 18 36s8.875-1.876 11.945-4.91c.032-.36.055-.722.055-1.09 0-2.187-.584-4.236-1.606-6.001z"/>' +
     '</svg>';
   var RIGHT = ['إجابة صحيحة', 'Верный ответ', 'Правильно'];
   var HINT_COST = 5;
