@@ -4122,3 +4122,8 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
   border-color: rgba(255, 255, 255, .16) !important;
   color: #eef2fb !important;
 }
+
+/* The guide clue is one sentence in the learner's own language. Inside an RTL
+   page a Russian clue would otherwise take the page's direction and push its
+   final full stop to the front of the line, so the paragraph follows the text. */
+.a1-guide p { unicode-bidi: plaintext; }

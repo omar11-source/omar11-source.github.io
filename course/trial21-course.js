@@ -3813,7 +3813,7 @@ function a2Words() {
     for (const u of a2.units)
       for (const l of u.lessons)
         for (const x of a2NewWords(l)) {
-          const id = x.clip[target];
+          const id = x.clip?.[target];
           if (!rows.has(id))
             rows.set(id, { id, word: x[target], means: new Set(), units: new Set(), first: u.id });
           const r = rows.get(id);
@@ -4373,10 +4373,10 @@ function a2LessonExercises(l, lang = target) {
   for (const x of l.tasks || []) {
     tasks.push({
       kind: "recognition",
-      prompt: x.prompt[lang],
+      prompt: x.prompt?.[lang],
       optionLang: lang,
       options: a1rotate(
-        x.options.map((o, i) => ({ text: o[lang], correct: i === x.correct })),
+        (x.options || []).map((o, i) => ({ text: o?.[lang], correct: i === x.correct })),
         (offset + tasks.length) % x.options.length,
       ),
       why: x.why?.[lang],
@@ -4397,7 +4397,7 @@ function a2LessonExercises(l, lang = target) {
         !picked.includes(w) &&
         !picked.some((v) => promptKey(v) === promptKey(w)) &&
         ordered.filter((v) => promptKey(v) === promptKey(w)).length === 1 &&
-        (kind !== "listening" || a1.audio[w.clip[lang]]),
+        (kind !== "listening" || a1.audio[w.clip?.[lang]]),
     );
     if (!relevant) throw new Error(`Incomplete A2 question source ${l.id}/${lang}/${kind}`);
     picked.push(relevant);
@@ -4425,7 +4425,7 @@ function a2LessonExercises(l, lang = target) {
       leadLang: lead,
       optionLang: out,
       display: kind === "listening" ? "" : relevant[lead],
-      audio: kind === "listening" ? relevant.clip[lang] : null,
+      audio: kind === "listening" ? relevant.clip?.[lang] : null,
       options,
     });
   }
@@ -5249,7 +5249,7 @@ function a2RoleAction(action) {
   if (
     action === "a2role-open" &&
     stage === "a2-dialogue" &&
-    a2LessonNow().lesson?.dialogue.every((v) => a1.audio[v.clip[target]])
+    (a2LessonNow().lesson?.dialogue || []).every((v) => a1.audio[v.clip?.[target]])
   ) {
     a2MicReset();
     a2RoleDone = false;
@@ -5420,7 +5420,7 @@ function a2LessonModel() {
 function a2DialoguePage() {
   const l = a2LessonNow(),
     d = l.lesson,
-    has = d.dialogue.every((x) => a1.audio[x.clip[target]]);
+    has = (d.dialogue || []).every((x) => a1.audio[x.clip?.[target]]);
   return `<section class="a1-page stack">${a1head(t("نموذج حوار", "ОБРАЗЕЦ ДИАЛОГА"), a2Ui(l.title), a2Ui(d.listen))}<div class="a1-dialogue">${d.dialogue.map((v, i) => `<article class="panel stack a1-bubble ${i ? "speaker-b" : "speaker-a"}">${a1tag(t(`الطرف ${intl(i + 1)}`, `Собеседник ${i + 1}`))}${a2ShowText || !has ? `<p class="a2-spoken" dir="${studyDir()}">${targetText(v[target])}</p>` : ""}${a1listen(v.clip[target], true)}</article>`).join("")}</div>${has ? button(a2ShowText ? t("أخفِ النص", "Скрыть текст") : t("أظهر النص", "Показать текст"), "a2transcript", "outline", `aria-expanded="${a2ShowText}"`) : ""}${a2Status()}${has ? officialAction(t("تدرّب على الحوار", "Разыграть диалог"), "a2role-open", "mic") : ""}${button(t("ابدأ التمارين", "Начать упражнения"), "a2practice")}</section>`;
 }
 const a2CurrentExercise = () => a2PracticeTasks[a2PracticeStep];
@@ -5984,7 +5984,7 @@ function a2UnitTestTasks(u) {
     if (ex.length) out.push(ex[0]);
   });
   a2GrammarTasks(u).forEach((g) => {
-    const options = g.options.map((text) => ({
+    const options = (g.options || []).map((text) => ({
       text,
       lang: target,
       correct: text === g.correct,
@@ -7783,9 +7783,9 @@ const b1PracticeItems = (l) => {
     prompt,
     options: [row, ...set.filter((x) => x !== row)].slice(0, 3).map((x) => x.hint),
   });
-  const word = l.words[(b1u + b1i) % 4],
-    turn = l.dialogue[(b1u + 2 * b1i) % 4];
-  const reads = l.checks.map((x) => ({ ...x, kind: "choice" }));
+  const word = (l.words || [])[(b1u + b1i) % 4] || {},
+    turn = (l.dialogue || [])[(b1u + 2 * b1i) % 4] || {};
+  const reads = (l.checks || []).map((x) => ({ ...x, kind: "choice" }));
   const heardWord = audio(
     word,
     l.words,
