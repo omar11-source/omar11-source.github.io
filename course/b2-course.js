@@ -7,7 +7,7 @@ let b2LessonId = "";
 let b2ListeningText = false;
 let b2Run = null;
 let b2Restart = false;
-let b2RulePick = null;
+let b2RulePick = {};
 let b2Mic = null;
 let b2MicURL = "";
 let b2MicOwner = 0;
@@ -85,19 +85,33 @@ function b2Progress() {
   const max=b2Units().length*4;
   return b2Wrap(`${a2Top(b2Label(),t("تقدّمك", "Ваш прогресс"),b2DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${b2Score(n,max)}</p><p>${b2State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${b2State().best?b2Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
 }
-/* The unit's rule, in the same card B1 shows at the top of its first lesson:
-   example, gloss, the rule in plain words, the trap, then one check. */
-function b2RuleCard() {
-  const u=b2Unit(), r=u.rule;
+/* A unit's rules, each shown in the lesson that teaches it, in the same card B1
+   uses: example, gloss, the rule in plain words, the trap, then one check. */
+const b2RuleList = () => {
+  const u=b2Unit();
+  if(Array.isArray(u.rules))return u.rules;
+  return u.rule?[{...u.rule,anchor:u.lessons[0]?.id}]:[];
+};
+function b2RuleCards(l) {
+  return b2RuleList()
+    .map((r,i)=>({r,i}))
+    .filter(({r})=>String(r.anchor||"")===String(l.id))
+    .map(({r,i})=>b2RuleCard(r,i))
+    .join("");
+}
+function b2RuleCard(r,i) {
   if(!r||!r.example)return "";
-  const seed=u.id+1,
+  const u=b2Unit(),
+    seed=u.id+i+1,
     opts=b1Options(r.check,seed),
-    correct=b1Correct(r.check,seed);
-  return `<article class="panel stack b1-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في بداية الوحدة، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале модуля посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage" dir="${studyDir()}" lang="${target}">${e(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p><div class="stack b1-choices">${opts.map((s,i)=>`<button type="button" class="outline b1-choice" data-action="b2-rulepick-${i}" aria-pressed="${b2RulePick===i}">${b1Phrase(s)}</button>`).join("")}</div>${b2RulePick===null?"":`<p class="note" role="status">${b2RulePick===correct?t("صحيح.", "Верно."):t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}</article>`;
+    correct=b1Correct(r.check,seed),
+    key=`${u.id}:${i}`,
+    pick=(b2RulePick||{})[key];
+  return `<article class="panel stack b1-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في الدرس الذي يحتاجها، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В уроке, где это нужно, посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage" dir="${studyDir()}" lang="${target}">${e(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p><div class="stack b1-choices">${opts.map((s,j)=>`<button type="button" class="outline b1-choice" data-action="b2-rulepick-${i}-${j}" aria-pressed="${pick===j}">${b1Phrase(s)}</button>`).join("")}</div>${pick==null?"":`<p class="note" role="status">${pick===correct?t("صحيح.", "Верно."):t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}</article>`;
 }
 function b2LessonView() {
   const l=b2Lesson();
-  const rule=b2Unit().lessons[0]?.id===l.id?b2RuleCard():"";
+  const rule=b2RuleCards(l);
   return b2Wrap(`${rule}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${grammarLessonLink("B2", b2UnitId, l.id)}${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function b2Dialogue() {
@@ -280,7 +294,7 @@ function b2OpenLesson(l) {
   b2UnitId=l.unit;
   b2LessonId=l.id;
   b2ListeningText=false;
-  b2RulePick=null;
+  b2RulePick={};
   b2Run=null;
   b2Go("lesson");
 }
@@ -328,7 +342,7 @@ function b2Action(action) {
   if(m){
     const i=Number(m[2]);
     if(m[1]==="unit"&&b2Units()[i-1]?.lessons.length){b2UnitId=i;return b2Go("unit");}
-    if(m[1]==="rulepick"&&stage==="b2-lesson"&&i<3){b2RulePick=i;return render();}
+    if(m[1]==="rulepick"&&stage==="b2-lesson"&&m[3]!=null){b2RulePick={...(b2RulePick||{}),[`${b2UnitId}:${i}`]:Number(m[3])};return render();}
     if(m[1]==="lesson"&&b2Unit().lessons[i])return b2OpenLesson(b2Unit().lessons[i]);
     if(m[1]==="book"&&b2Units()[i-1]?.lessons[Number(m[3])])return b2OpenLesson(b2Units()[i-1].lessons[Number(m[3])]);
     if(m[1]==="pick"&&stage==="b2-practice"&&i<3&&!r.records[r.i]?.checked){r.records[r.i]={pick:i,checked:false};b2RunSave();
