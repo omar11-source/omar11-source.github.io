@@ -3513,16 +3513,16 @@ function a1Challenge() {
     paid = !!today.challengePaid,
     due = a1Due(false).length;
   return `<section class="a1-page stack">
- <div class="official-top"><p class="u2-kicker">${levelCaption("A1")}</p>${heading(t("تحدّي اليوم", "Задание дня"))}<p class="note muted">${t("ثلاثة دروس اليوم بدون ولا غلط، وتربح عشر جواهر.", "Три урока сегодня без единой ошибки — и вы получаете десять кристаллов.")}</p></div>
+ <div class="official-top"><p class="u2-kicker">${levelCaption("A1")}</p>${heading(t("تحدّي اليوم", "Задание дня"))}<p class="note muted">${t("ثلاثة دروس اليوم بدون أي خطأ، وتربح عشر جواهر.", "Три урока сегодня без единой ошибки — и вы получаете десять кристаллов.")}</p></div>
  <article class="home-card home-challenge${paid ? " paid" : ""}">
   <span class="home-trophy">${officialIcon("badge")}</span>
   <span class="home-challenge-text"><b>${paid ? t("استلمت جواهر اليوم", "Награда за сегодня получена") : t("تقدّمك في التحدّي", "Ваш прогресс")}</b><small>${t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
   <span class="home-pill ${paid ? "home-pill-done" : "home-pill-gems"}">${paid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
  </article>
  ${segs(perfectToday, 3)}
- <div class="panel stack"><b>${t("شو بحسَب درس بدون غلط؟", "Что считается уроком без ошибок?")}</b><p class="note muted">${t("الدرس ينحسب لما تجاوب كل تمارينه صح من أول محاولة. أي غلط بسيط بيرجّع العدّاد لهاد الدرس، وبتبلّش من جديد بكرا.", "Урок засчитывается, когда все его задания решены верно с первой попытки. Одна ошибка — и этот урок не считается; новая попытка будет завтра.")}</p></div>
- ${paid ? `<div class="panel stack"><b>${t("جواهر اليوم بمحفظتك", "Кристаллы уже у вас")}</b><p class="note muted">${t("بكرا بيوصلك تحدّي جديد.", "Завтра будет новое задание.")}</p></div>` : ""}
- ${next ? button(t(`كمّل الدرس ${cgNum(idx + 1)}`, `Продолжить урок ${cgNum(idx + 1)}`), `a1lesson-${idx}`, "home-go") : button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}
+ <div class="panel stack"><b>${t("ما الذي يُحسب درسًا بدون خطأ؟", "Что считается уроком без ошибок?")}</b><p class="note muted">${t("يُحسب الدرس عندما تُجيب عن جميع تمارينه إجابة صحيحة من المحاولة الأولى. أي خطأ بسيط يعيد العدّاد إلى هذا الدرس، وتبدأ من جديد غدًا.", "Урок засчитывается, когда все его задания решены верно с первой попытки. Одна ошибка — и этот урок не считается; новая попытка будет завтра.")}</p></div>
+ ${paid ? `<div class="panel stack"><b>${t("جواهر اليوم في محفظتك", "Кристаллы уже у вас")}</b><p class="note muted">${t("غدًا يصلك تحدٍّ جديد.", "Завтра будет новое задание.")}</p></div>` : ""}
+ ${next ? button(t(`أكمل الدرس ${cgNum(idx + 1)}`, `Продолжить урок ${cgNum(idx + 1)}`), `a1lesson-${idx}`, "home-go") : button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}
  ${button(t(`المراجعة${due ? ` · ${cgNum(due)} سؤال جاهز` : ""}`, `Повторение${due ? ` · ${cgNum(due)} задание` : ""}`), "a1reviewhub", "outline")}
 </section>`;
 }
@@ -6916,7 +6916,10 @@ function a1Act(action, b) {
     if (win) {
       if (a1r.attempt === 0) a1r.score++;
       a1r.feedback = { solved: true };
-      buzz("good");
+      /* The last item of a run leads straight to the completion page, which has
+         its own sound. Playing the correct-answer marimba there makes the two
+         overlap, so the completion moment keeps the floor. */
+      if (a1r.i < a1r.list.length - 1) buzz("good");
     } else {
       a1r.attempt++;
       a1r.select = null;
@@ -6995,7 +6998,6 @@ function a1Act(action, b) {
       if (Number.isInteger(k) && k >= 0 && k < total) a1card = k;
     }
   } else if (action === "a1celebrate") {
-    cgCheer();
     stage = "a1-celebrate";
   } else if (action === "a1next-lesson") {
     const ls = a1track(a1u)?.lessons || [],
@@ -8719,7 +8721,7 @@ function a1Home() {
  </article>
  <button type="button" class="home-card home-challenge${challengePaid ? " paid" : ""}" data-action="a1challenge">
   <span class="home-trophy">${officialIcon("badge")}</span>
-  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${challengePaid ? t("استلمت الجواهر · بكرا تحدّي جديد", "Награда получена · новое задание завтра") : t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
+  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${challengePaid ? t("استلمت الجواهر · غدًا تحدٍّ جديد", "Награда получена · новое задание завтра") : t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
   <span class="home-pill ${challengePaid ? "home-pill-done" : "home-pill-gems"}">${challengePaid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
  </button>
  <div class="home-units-head"><h2>${t(`وحدات المستوى ${levelCaption("A1")}`, `Модули уровня ${levelCaption("A1")}`)}</h2><button type="button" class="home-all" data-action="a1map">${t("عرض الكل", "Все")}</button></div>
