@@ -7,6 +7,7 @@ let b2LessonId = "";
 let b2ListeningText = false;
 let b2Run = null;
 let b2Restart = false;
+let b2RulePick = null;
 let b2Mic = null;
 let b2MicURL = "";
 let b2MicOwner = 0;
@@ -60,7 +61,14 @@ function b2Map() {
 const b2GrammarEntry = () => grammarBookEntry("B2");
 function b2UnitView() {
   const u=b2Unit();
-  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),4)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>`);
+  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),4)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>${b2TestPanel(u)}`);
+}
+/* The unit test sits on the unit page: twenty questions drawn from this unit's
+   own lessons, pass at half (ten of twenty), and the best score stays here. */
+function b2TestPanel(u) {
+  const done=u.lessons.every((l)=>b2State().lessons[l.id]?.complete),
+    last=(b2State().tests??{})[u.id];
+  return `<section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرون سؤالًا من دروس هذه الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠، ولا تظهر النتيجة قبل السؤال الأخير.","Двадцать заданий по урокам этого модуля. Для зачёта нужна половина: 10 из 20; результат виден только после последнего задания.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`,`${intl(last.correct)} из ${intl(last.total)}`)}</p>`:""}${b2Button(done?t("ابدأ اختبار الوحدة","Начать проверку модуля"):t("يتاح بعد دروس الوحدة","Откроется после уроков модуля"),"test","primary",!done)}</section>`;
 }
 function b2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${b2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${b2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
@@ -77,9 +85,20 @@ function b2Progress() {
   const max=b2Units().length*4;
   return b2Wrap(`${a2Top(b2Label(),t("تقدّمك", "Ваш прогресс"),b2DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${b2Score(n,max)}</p><p>${b2State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${b2State().best?b2Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
 }
+/* The unit's rule, in the same card B1 shows at the top of its first lesson:
+   example, gloss, the rule in plain words, the trap, then one check. */
+function b2RuleCard() {
+  const u=b2Unit(), r=u.rule;
+  if(!r||!r.example)return "";
+  const seed=u.id+1,
+    opts=b1Options(r.check,seed),
+    correct=b1Correct(r.check,seed);
+  return `<article class="panel stack b1-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في بداية الوحدة، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале модуля посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage" dir="${studyDir()}" lang="${target}">${e(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p><div class="stack b1-choices">${opts.map((s,i)=>`<button type="button" class="outline b1-choice" data-action="b2-rulepick-${i}" aria-pressed="${b2RulePick===i}">${b1Phrase(s)}</button>`).join("")}</div>${b2RulePick===null?"":`<p class="note" role="status">${b2RulePick===correct?t("صحيح.", "Верно."):t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}</article>`;
+}
 function b2LessonView() {
   const l=b2Lesson();
-  return b2Wrap(`${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${grammarLessonLink("B2", b2UnitId, l.id)}${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+  const rule=b2Unit().lessons[0]?.id===l.id?b2RuleCard():"";
+  return b2Wrap(`${rule}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${grammarLessonLink("B2", b2UnitId, l.id)}${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function b2Dialogue() {
   const l=b2Lesson();
@@ -90,7 +109,25 @@ function b2Shuffled(q,index) {
   const offset = [...q.prompt].reduce((sum,c)=>(sum+c.codePointAt(0))%6,0);
   return orders[(offset+index)%6];
 }
+/* The unit test: twenty questions from the unit's own lessons, stepping through
+   its forty items by a stride that shares no factor with forty, so a retake is
+   not the same paper and every lesson is reached. Silent until the end. */
+function b2TestItems(u) {
+  const pool=u.lessons.flatMap((l)=>[
+    ...(l.tasks||[]).map((q)=>({...q,kind:q.kind||"choice",clip:null})),
+    ...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`})),
+  ]).filter((q)=>q.kind!=="listen"||b2HasSound(q.clip));
+  const n=pool.length,
+    start=n?(u.id*7)%n:0,
+    step=u.id%2?3:7,
+    out=[];
+  for(let k=0;k<20&&k<n;k++)out.push(pool[(start+k*step)%n]);
+  return out;
+}
+/* The three reported bands of the level, so a unit test scores like the exam. */
+const b2Bucket = (kind) => (kind==="read"||kind==="listen"||kind==="use"?kind:"use");
 function b2RunQuestions(mode) {
+  if(mode==="test") return b2TestItems(b2Unit());
   if(mode==="lesson") {
     const l=b2Lesson();
     /* The pilot beats are lesson data, not generator picks: the guided items
@@ -111,7 +148,7 @@ function b2Fresh(mode, restore=false) {
 }
 function b2RunSave() {
   const r=b2Run;
-  if(!r||r.mode==="review")return;
+  if(!r||r.mode==="review"||r.mode==="test")return;
   const val={size:r.questions.length,i:r.i,records:r.records,heard:[...r.heard]};
   if(r.mode==="exam") b2State().examDraft=val;
   else b2LessonState().quiz=val;
@@ -119,12 +156,17 @@ function b2RunSave() {
 }
 function b2PracticeView() {
   const r=b2Run,q=r.questions[r.i],old=r.records[r.i] ?? {};
-  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const silent=r.mode==="exam"||r.mode==="test";
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
   const blocked=q.kind==="listen"&&(!b2HasSound(q.clip)||!r.heard.has(r.i));
   const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
-  const feedback=verified&&r.mode!=="exam"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${q.beat==="guided"&&q.why?`<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p>${a2BiText(q.why)}</p></div>`:""}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  /* The clue belongs to the question and the gem bar offers it on demand. It is
+     the guided beat's scaffold at the one item where the rule is the point, and
+     a plain hint everywhere else. Tests and the exam stay silent. */
+  const clue=!silent&&q.why?`<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`:"";
+  const feedback=verified&&!silent?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
+  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${clue}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(silent?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function b2Production(mode) {
   const l = mode==="lesson" ? b2Lesson() : b2Track().exam;
@@ -145,13 +187,17 @@ function b2Final() {
 }
 function b2Exam() {
   const missing=!b2Track().exam || b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip));
-  return b2Wrap(`${a2Top(b2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ١٥ من ١٨. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.", "Для выполнения автоматической части нужно не менее 15 из 18. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${b2Button(b2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${b2Draft()?(b2Restart?b2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+b2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):b2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  return b2Wrap(`${a2Top(b2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ٢٠ من ٤٠. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.", "Для выполнения автоматической части нужно не менее 20 из 40. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${b2Button(b2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${b2Draft()?(b2Restart?b2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+b2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):b2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function b2Confirm() {
   const r=b2Run;
   return b2Wrap(`${a2Top(b2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>b2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${b2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${b2Button(t("أرسل الاختبار", "Отправить ответы"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!b2ExamPending().text.trim()||!b2ExamPending().oral)}`);
 }
 function b2ScoreView() {
+  if(b2Run?.mode==="test"){
+    const x=b2Run.result,u=b2Unit();
+    return b2Wrap(`${a2Top(b2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта нужна половина: 10 из 20.")}</p></article><div class="b1-links">${b2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${b2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+  }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
   return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
@@ -160,10 +206,17 @@ function b2FinishRun() {
   const r=b2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0};
-  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[q.kind]++;});
+  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[b2Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:r.mode==="exam"&&window.LISAN_MARKS.markPassed(total,r.max)};
+  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.max)};
   if(r.mode==="review")b2State().review=true;
+  else if(r.mode==="test"){
+    const all=b2State().tests??{},
+      old=all[b2Unit().id],
+      now={correct:total,total:r.questions.length,passed:r.result.passed,date:new Date().toISOString().slice(0,10)};
+    if(!old||(now.passed&&!old.passed)||(old.passed===now.passed&&now.correct>=old.correct))b2State().tests={...all,[b2Unit().id]:now};
+    a1save(); return b2Go("score");
+  }
   else {
     const prior=b2State().best;
     if(!prior||(r.result.passed&&!prior.passed)||(r.result.passed===prior.passed&&r.result.total>=prior.total))b2State().best=r.result;
@@ -227,15 +280,17 @@ function b2OpenLesson(l) {
   b2UnitId=l.unit;
   b2LessonId=l.id;
   b2ListeningText=false;
+  b2RulePick=null;
   b2Run=null;
   b2Go("lesson");
 }
 function b2Up() {
-  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score"})[stage]??null;
+  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score"})[stage]??null;
 }
 function b2UpLabel(dest) {
   if(dest==="b2-map")return t("العودة إلى قائمة الوحدات", "Ко всем модулям");
   if(dest==="b2-dialogue")return t("العودة إلى الاستماع والقراءة", "К аудированию и чтению");
+  if(dest==="b2-unit")return t("العودة إلى الوحدة", "К модулю");
   if(dest==="b2-lesson")return t("العودة إلى الدرس", "К уроку");
   if(dest==="b2-practice")return t("العودة إلى الأسئلة", "К заданиям");
   if(dest==="b2-exam")return t("العودة إلى الاختبار", "К экзамену");
@@ -269,10 +324,11 @@ function b2Action(action) {
       announcer.textContent=t("تعذّر تشغيل التسجيل.", "Не удалось воспроизвести запись.");
     });
   }
-  const m=/^(unit|lesson|book|pick|edit)-(\d+)(?:-(\d+))?$/.exec(a);
+  const m=/^(unit|lesson|book|pick|edit|rulepick)-(\d+)(?:-(\d+))?$/.exec(a);
   if(m){
     const i=Number(m[2]);
     if(m[1]==="unit"&&b2Units()[i-1]?.lessons.length){b2UnitId=i;return b2Go("unit");}
+    if(m[1]==="rulepick"&&stage==="b2-lesson"&&i<3){b2RulePick=i;return render();}
     if(m[1]==="lesson"&&b2Unit().lessons[i])return b2OpenLesson(b2Unit().lessons[i]);
     if(m[1]==="book"&&b2Units()[i-1]?.lessons[Number(m[3])])return b2OpenLesson(b2Units()[i-1].lessons[Number(m[3])]);
     if(m[1]==="pick"&&stage==="b2-practice"&&i<3&&!r.records[r.i]?.checked){r.records[r.i]={pick:i,checked:false};b2RunSave();
@@ -288,6 +344,9 @@ function b2Action(action) {
   if(a==="dialogue"&&stage==="b2-lesson")return b2Go("dialogue");
   if(a==="transcript"&&stage==="b2-dialogue"){b2ListeningText=!b2ListeningText;return render();}
   if(a==="practice"&&stage==="b2-dialogue"){b2Fresh("lesson",true);return b2Go("practice");}
+  if(a==="test"&&stage==="b2-unit"&&b2Unit().lessons.every((l)=>b2State().lessons[l.id]?.complete)){b2Fresh("test");return b2Go("practice");}
+  if(a==="test-retry"&&b2Run?.mode==="test"){b2Fresh("test");return b2Go("practice");}
+  if(a==="test-back"&&stage==="b2-score"){b2Run=null;return b2Go("unit");}
   if(a==="review"&&b2RunQuestions("review").length>0){b2Fresh("review");return b2Go("practice");}
   if(a==="exam"&&b2State().review&&b2Track().exam){b2Restart=false;return b2Go("exam");}
   if(a==="exam-start"&&stage==="b2-exam"&&b2Track().exam&&!b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip))){b2Fresh("exam",true);return b2Go("practice");}
@@ -304,7 +363,7 @@ function b2Action(action) {
     if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return b2Go("confirm");}
     if(r.i<r.questions.length-1){r.i++;b2RunSave();return b2Go("practice");}
     if(r.mode==="exam")return b2Go("exam-production");
-    if(r.mode==="review")return b2FinishRun();
+    if(r.mode==="review"||r.mode==="test")return b2FinishRun();
     return b2Go("write");
   }
   if(a==="submit"&&stage==="b2-confirm"&&r?.mode==="exam"&&b2ExamPending().text.trim()&&b2ExamPending().oral)return b2FinishRun();
