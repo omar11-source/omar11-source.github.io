@@ -3247,6 +3247,9 @@ const a1slot = (l, n) => ({
   correct: l.tasks[n].correct,
   /* Carried through, or the «ليش؟» card can never open: the render reads it. */
   why: l.tasks[n].why,
+  /* And the beat, or the guided first attempt loses its scaffolding: the task
+     view only shows the guide when the item says it is the guided one. */
+  beat: l.tasks[n].beat,
 });
 const a1pool = () =>
   a1.units.flatMap((u) =>
@@ -6086,7 +6089,7 @@ function a1task() {
     q.beat === "guided" && q.why
       ? `<div class="panel a1-guide"><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p>${a2BiText(q.why)}</p></div>`
       : "";
-  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
+  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
