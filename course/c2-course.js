@@ -11,6 +11,9 @@ let c2Mic = null;
 let c2MicURL = "";
 let c2MicOwner = 0;
 let c2MicTimer = null;
+let c2RuleUnit = 1;
+let c2RuleBack = "c2-unit";
+let c2RulePick = null;
 
 const c2Track = () => c2Content.tracks[target];
 const c2Units = () => c2Track().units;
@@ -62,7 +65,26 @@ function c2Map() {
 function c2UnitView() {
   const u=c2Unit();
   const last=(c2State().tests??{})[u.id];
-  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.","Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Двадцать заданий по урокам модуля. Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+}
+const c2RuleOptions = (q, seed) => {
+  const n = seed % q.options.length;
+  return q.options.slice(n).concat(q.options.slice(0, n));
+};
+const c2RuleCorrect = (q, seed) => (q.options.length + (q.answerIndex ?? 0) - (seed % q.options.length)) % q.options.length;
+function c2RuleChoices(q, seed) {
+  const opts = c2RuleOptions(q, seed), correct = c2RuleCorrect(q, seed);
+  return `<div class="stack b1-choices">${opts.map((s, i) => `<button type="button" class="outline b1-choice" data-action="c2-rulepick-${i}" aria-pressed="${c2RulePick === i}">${b1Phrase(s)}</button>`).join("")}</div>${c2RulePick === null ? "" : `<p class="note" role="status">${c2RulePick === correct ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}`;
+}
+function c2RuleCard(u) {
+  const r = u.rule;
+  if (!r) return "";
+  return `<article class="panel stack b1-rule-card c2-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${c2Text(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p>${c2RuleChoices(r.check, u.id + 1)}</article>`;
+}
+function c2RuleView() {
+  const u = c2Units()[c2RuleUnit - 1], r = u.rule;
+  if (!r) return c2Map();
+  return c2Wrap(`${a2Top(t("القاعدة", "Правило"), r.title, u.title)}<article class="panel stack"><h2>${t("لاحظ المثال", "Посмотрите на пример")}</h2><p class="b1-passage">${c2Text(r.example)}</p><p>${e(r.gloss)}</p></article><article class="panel stack"><h2>${t("القاعدة ببساطة", "Простое правило")}</h2><p>${e(r.rule)}</p></article><article class="panel stack"><h2>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h2><p>${e(r.trap)}</p></article><article class="panel stack"><h2>${t("جرّب الآن", "Попробуйте")}</h2><p>${e(r.check.prompt)}</p>${c2RuleChoices(r.check, u.id + 1)}</article>`);
 }
 function c2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${c2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${c2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
@@ -72,7 +94,7 @@ function c2Vocab() {
   return c2Wrap(`${a2Top(c2Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في C2.", "Здесь только новые слова и выражения C2."))}${sections.join("")}`);
 }
 function c2Book() {
-  return c2Wrap(`${a2Top(c2Label(),t("دفتر الشرح", "Книга объяснений"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.lessons.map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+  return c2Wrap(`${a2Top(c2Label(),t("دفتر الشرح", "Книга объяснений"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}${u.lessons.map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
 }
 function c2Progress() {
   const n=c2Units().reduce((a,u)=>a+c2Count(u),0);
@@ -81,7 +103,10 @@ function c2Progress() {
 }
 function c2LessonView() {
   const l=c2Lesson();
-  return c2Wrap(`${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c2Text(l.explanation,"u2-phrase")}${c2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${c2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c2GlossaryRows(l)}</ul></details>${c2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+  const u=c2Unit();
+  const firstLesson=u.lessons[0]?.id===l.id;
+  if(firstLesson&&u.rule&&!c2State().rules?.[u.id]){c2State().rules={...(c2State().rules||{}),[u.id]:1};a1save();}
+  return c2Wrap(`${firstLesson?c2RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c2Text(l.explanation,"u2-phrase")}${c2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${c2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c2GlossaryRows(l)}</ul></details>${c2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function c2Dialogue() {
   const l=c2Lesson();
@@ -92,14 +117,22 @@ function c2Shuffled(q,index) {
   const offset = [...q.prompt].reduce((sum,c)=>(sum+c.codePointAt(0))%6,0);
   return orders[(offset+index)%6];
 }
-/* The unit test takes ten of the unit's own questions, rotating which ones by
-   unit so a retake is not the same paper. Silent like the final exam. */
+/* The unit test takes twenty of the unit's own questions in an order fixed per
+   unit, so a retake is not the same paper and no item appears twice. Silent
+   like the final exam: no feedback until the end. */
+function c2PoolOrder(size, seed) {
+  const order = [...Array(size).keys()];
+  let s = ((seed * 2654435761) % 2147483647) || 7;
+  for (let i = size - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    const j = s % (i + 1);
+    const swap = order[i]; order[i] = order[j]; order[j] = swap;
+  }
+  return order;
+}
 function c2TestItems(u) {
   const pool = u.lessons.flatMap((l) => l.q.map((q) => ({ ...q, reading: l.reading, clip: `${l.id}-l` })));
-  const start = pool.length ? (u.id * 5) % pool.length : 0;
-  const out = [];
-  for (let k = 0; k < pool.length && out.length < 10; k++) out.push(pool[(start + k * 2) % pool.length]);
-  return out;
+  return c2PoolOrder(pool.length, u.id).slice(0, Math.min(20, pool.length)).map((i) => pool[i]);
 }
 function c2RunQuestions(mode) {
   if (mode === "test") return c2TestItems(c2Unit());
@@ -110,7 +143,9 @@ function c2RunQuestions(mode) {
     const pilot=(l.tasks||[]).map((x)=>({kind:"choice",prompt:x.prompt,options:x.options,answerIndex:x.correct,why:x.why,beat:x.beat,reading:l.reading}));
     return [...pilot, ...l.q.map((q)=>({...q,reading:l.reading,clip:`${c2LessonId}-l`}))];
   }
-  if(mode==="review") return c2Units().map((u,i)=>{const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
+  /* Review: one item per unit, taken from that unit's rule, so the review asks
+     for the rule itself instead of repeating a lesson question. */
+  if(mode==="review") return c2Units().map((u,i)=>{if(u.rule?.review)return {...u.rule.review,kind:"use"};const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
   return c2Track().exam?.items ?? [];
 }
 function c2Fresh(mode, restore=false) {
@@ -135,7 +170,7 @@ function c2PracticeView() {
   const blocked=q.kind==="listen"&&(!c2HasSound(q.clip)||!r.heard.has(r.i));
   const choices=c2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="c2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${q.beat==="guided"&&q.why?`<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:""}<h2>${e(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?c2AudioView(q.clip,c2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${q.why?`<div class="panel a1-guide c2-clue" data-hint><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:""}<h2>${e(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?(c2HasSound(q.clip)?c2AudioView(q.clip,c2Badge("listen")):c2Text(q.listening||q.reading||"","a2-spoken")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function c2Production(mode) {
   const l = mode==="lesson" ? c2Lesson() : c2Track().exam;
@@ -148,15 +183,16 @@ function c2Production(mode) {
 function c2LessonResult() {
   const l=c2Lesson(), p=c2LessonState(l);
   const next=c2Unit().lessons.findIndex((x)=>x.id===l.id)+1;
-  return c2Wrap(`${a2Top(c2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c2ObjectiveLabel()}</h2><p>${c2Score(p.score??0,5)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${c2Button(next<c2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c2Unit().lessons.length?`lesson-${next}`:`unit-${c2UnitId}`)}`);
+  return c2Wrap(`${a2Top(c2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c2ObjectiveLabel()}</h2><p>${c2Score(p.score??0,p.max??10)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${c2Button(next<c2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c2Unit().lessons.length?`lesson-${next}`:`unit-${c2UnitId}`)}`);
 }
 function c2Final() {
   const ready=c2Units().every((u)=>u.lessons.length>0);
   return c2Wrap(`${a2Top(c2Label(),c2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c2State().review||!c2Track().exam)}${c2State().best?c2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function c2Exam() {
-  const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&!c2HasSound(q.clip));
-  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ١٥ من ١٨. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.", "Для выполнения автоматической части нужно не менее 15 из 18. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(c2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&q.clip&&!c2HasSound(q.clip));
+  const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_EXAM), full=window.LISAN_MARKS.MARK_EXAM;
+  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t(`في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ${intl(half)} من ${intl(full)}. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.`, `Для выполнения автоматической части нужно не менее ${intl(half)} из ${intl(full)}. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.`)}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(c2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function c2Confirm() {
   const r=c2Run;
@@ -165,11 +201,12 @@ function c2Confirm() {
 function c2ScoreView() {
   if(c2Run?.mode==="test"){
     const x=c2Run.result, u=c2Unit();
-    return c2Wrap(`${a2Top(c2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${c2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+    return c2Wrap(`${a2Top(c2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p></article><div class="b1-links">${c2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
   }
   const result=c2Run?.result??c2State().best;
   const review=c2Run?.mode==="review";
-  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c2ObjectiveLabel()}</h2><p>${c2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,6)}</li>`).join("")}</ul>`}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c2State().lastProduction?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  const maxima=c2Run?.questions?.reduce((m,q)=>{const k=c2Bucket(q.kind);m[k]=(m[k]??0)+1;return m;},{})??{read:0,listen:0,use:result.max};
+  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c2ObjectiveLabel()}</h2><p>${c2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,maxima[k])}</li>`).join("")}</ul>`}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c2State().lastProduction?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c2FinishRun() {
   const r=c2Run;
@@ -249,11 +286,13 @@ function c2OpenLesson(l) {
   c2UnitId=l.unit;
   c2LessonId=l.id;
   c2ListeningText=false;
+  c2RuleUnit=l.unit;
+  c2RulePick=null;
   c2Run=null;
   c2Go("lesson");
 }
 function c2Up() {
-  return ({"c2-map":"course-levels","c2-unit":"c2-map","c2-vocab":"c2-map","c2-book":"c2-map","c2-progress":"c2-map","c2-lesson":"c2-unit","c2-dialogue":"c2-lesson","c2-practice":c2Run?.mode==="exam"?"c2-exam":c2Run?.mode==="review"?"c2-final":"c2-dialogue","c2-write":"c2-practice","c2-result":"c2-unit","c2-final":"c2-map","c2-exam":"c2-final","c2-confirm":"c2-practice","c2-score":"c2-final","c2-exam-production":"c2-practice","c2-exam-readback":"c2-score"})[stage]??null;
+  return ({"c2-map":"course-levels","c2-unit":"c2-map","c2-vocab":"c2-map","c2-book":"c2-map","c2-progress":"c2-map","c2-lesson":"c2-unit","c2-dialogue":"c2-lesson","c2-practice":c2Run?.mode==="exam"?"c2-exam":c2Run?.mode==="review"?"c2-final":"c2-dialogue","c2-write":"c2-practice","c2-result":"c2-unit","c2-final":"c2-map","c2-exam":"c2-final","c2-confirm":"c2-practice","c2-score":"c2-final","c2-exam-production":"c2-practice","c2-exam-readback":"c2-score","c2-rule":c2RuleBack})[stage]??null;
 }
 function c2UpLabel(dest) {
   if(dest==="c2-map")return t("العودة إلى قائمة الوحدات", "Ко всем модулям");
@@ -263,6 +302,8 @@ function c2UpLabel(dest) {
   if(dest==="c2-exam")return t("العودة إلى الاختبار", "К экзамену");
   if(dest==="c2-final")return t("العودة إلى المراجعة والاختبار", "К повторению и экзамену");
   if(dest==="c2-score")return t("العودة إلى النتيجة", "К результатам");
+  if(dest==="c2-rule")return t("العودة إلى القاعدة", "К правилу");
+  if(dest==="c2-unit")return t("العودة إلى الوحدة", "К модулю");
   return null;
 }
 function c2Back() {
@@ -291,6 +332,22 @@ function c2Action(action) {
       announcer.textContent=t("تعذّر تشغيل التسجيل.", "Не удалось воспроизвести запись.");
     });
   }
+  const rl=/^rule-(\d+)$/.exec(a);
+  if(rl&&["c2-unit","c2-book"].includes(stage)){
+    const u=c2Units()[Number(rl[1])-1];
+    if(!u?.rule)return;
+    if(stage==="c2-unit"&&u.id!==c2UnitId)return;
+    if(!c2State().rules?.[u.id]){c2State().rules={...(c2State().rules||{}),[u.id]:1};a1save();}
+    c2RuleUnit=u.id;c2RuleBack=stage;c2RulePick=null;return c2Go("rule");
+  }
+  const rp=/^rulepick-([0-2])$/.exec(a);
+  if(rp&&["c2-rule","c2-lesson"].includes(stage)){
+    const u=c2Units()[c2RuleUnit-1];
+    if(!u?.rule)return;
+    c2RulePick=Number(rp[1]);
+    if(c2RulePick===c2RuleCorrect(u.rule.check,u.id+1)){c2State().rules={...(c2State().rules||{}),[u.id]:1};a1save();}
+    return render({focus:a});
+  }
   const m=/^(unit|lesson|book|pick|edit)-(\d+)(?:-(\d+))?$/.exec(a);
   if(m){
     const i=Number(m[2]);
@@ -315,7 +372,7 @@ function c2Action(action) {
   if(a==="test-back"&&stage==="c2-score")return c2Go("unit");
   if(a==="review"&&c2RunQuestions("review").length>0){c2Fresh("review");return c2Go("practice");}
   if(a==="exam"&&c2State().review&&c2Track().exam){c2Restart=false;return c2Go("exam");}
-  if(a==="exam-start"&&stage==="c2-exam"&&c2Track().exam&&!c2Track().exam.items.some((q)=>q.kind==="listen"&&!c2HasSound(q.clip))){c2Fresh("exam",true);return c2Go("practice");}
+  if(a==="exam-start"&&stage==="c2-exam"&&c2Track().exam){c2Fresh("exam",true);return c2Go("practice");}
   if(stage==="c2-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
     if(a==="exam-clear"&&c2Restart){c2NewAttempt(); a1save();}
     c2Restart=a==="exam-restart";return render();
@@ -345,7 +402,7 @@ function c2Action(action) {
     if(a==="record")return c2Record();
     if(a==="stop"&&c2Mic?.state==="recording")return c2Mic.stop();
     if(a==="finish"&&!exam&&p.text.trim()&&p.oral&&r?.mode==="lesson"&&r.questions.every((_,i)=>r.records[i]?.checked)){
-      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.complete=true;delete p.quiz;a1save();return c2Go("result");
+      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.max=r.questions.length;p.complete=true;delete p.quiz;a1save();return c2Go("result");
     }
   }
 }
@@ -386,4 +443,4 @@ function c2Events() {
   });
   window.addEventListener("pagehide",c2StopMedia);
 }
-const c2Views={"c2-map":c2Map,"c2-unit":c2UnitView,"c2-vocab":c2Vocab,"c2-book":c2Book,"c2-progress":c2Progress,"c2-lesson":c2LessonView,"c2-dialogue":c2Dialogue,"c2-practice":c2PracticeView,"c2-write":()=>c2Production("lesson"),"c2-result":c2LessonResult,"c2-final":c2Final,"c2-exam":c2Exam,"c2-confirm":c2Confirm,"c2-score":c2ScoreView,"c2-exam-production":()=>c2Production("exam"),"c2-exam-readback":()=>c2Production("exam-readback")};
+const c2Views={"c2-map":c2Map,"c2-unit":c2UnitView,"c2-vocab":c2Vocab,"c2-book":c2Book,"c2-progress":c2Progress,"c2-lesson":c2LessonView,"c2-dialogue":c2Dialogue,"c2-practice":c2PracticeView,"c2-write":()=>c2Production("lesson"),"c2-result":c2LessonResult,"c2-final":c2Final,"c2-exam":c2Exam,"c2-confirm":c2Confirm,"c2-score":c2ScoreView,"c2-exam-production":()=>c2Production("exam"),"c2-exam-readback":()=>c2Production("exam-readback"),"c2-rule":c2RuleView};
