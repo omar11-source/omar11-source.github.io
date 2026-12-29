@@ -3499,6 +3499,33 @@ function officialReview() {
     phrases = mistakesFor(true).length;
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">A1</p>${heading(t("المراجعة", "Повторение"))}<p class="note muted">${t("راجع الأسئلة التي تحتاج إلى مزيد من التدريب.", "Вернитесь к заданиям, которые стоит повторить.")}</p></div><div class="panel stack"><b>${t("مراجعة الدروس", "Повторение уроков")}</b><p class="note muted">${due ? t("توجد أسئلة جاهزة للمراجعة.", "Есть задания для повторения.") : t("لا توجد أسئلة حان وقت مراجعتها الآن.", "Сейчас нет заданий для повторения.")}</p>${officialAction(t("ابدأ المراجعة", "Начать повторение"), "a1due", "review", "primary", !due)}</div><div class="panel stack"><b>${t("أخطاء الحروف والعبارات", "Ошибки в буквах и фразах")}</b>${officialAction(t(`أخطاء الحروف (${intl(alphabet)})`, `Буквы: ошибки (${intl(alphabet)})`), "a1alphabetmistakes", "alphabet", "outline", !alphabet)}${officialAction(t(`أخطاء العبارات (${intl(phrases)})`, `Фразы: ошибки (${intl(phrases)})`), "a1phrasemistakes", "chat", "outline", !phrases)}</div></section>`;
 }
+/* «تحدّي اليوم» is a goal, not a question set: three lessons today with no
+   mistake earns ten gems, once a day. Tapping the card used to drop the learner
+   on the review screen, which says there is nothing to review — so the card
+   gets its own screen that says what the challenge is and how far along it is. */
+function a1Challenge() {
+  const ls = a1track(a1u)?.lessons || [],
+    idx = ls.findIndex((l) => !a1lessonDone(l.id)),
+    next = idx >= 0 ? ls[idx] : null,
+    s = cgStore(),
+    today = s.days[cgDay()] || {},
+    perfectToday = Math.min(3, today.perfect || 0),
+    paid = !!today.challengePaid,
+    due = a1Due(false).length;
+  return `<section class="a1-page stack">
+ <div class="official-top"><p class="u2-kicker">${levelCaption("A1")}</p>${heading(t("تحدّي اليوم", "Задание дня"))}<p class="note muted">${t("ثلاثة دروس اليوم بدون ولا غلط، وتربح عشر جواهر.", "Три урока сегодня без единой ошибки — и вы получаете десять кристаллов.")}</p></div>
+ <article class="home-card home-challenge${paid ? " paid" : ""}">
+  <span class="home-trophy">${officialIcon("badge")}</span>
+  <span class="home-challenge-text"><b>${paid ? t("استلمت جواهر اليوم", "Награда за сегодня получена") : t("تقدّمك في التحدّي", "Ваш прогресс")}</b><small>${t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
+  <span class="home-pill ${paid ? "home-pill-done" : "home-pill-gems"}">${paid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
+ </article>
+ ${segs(perfectToday, 3)}
+ <div class="panel stack"><b>${t("شو بحسَب درس بدون غلط؟", "Что считается уроком без ошибок?")}</b><p class="note muted">${t("الدرس ينحسب لما تجاوب كل تمارينه صح من أول محاولة. أي غلط بسيط بيرجّع العدّاد لهاد الدرس، وبتبلّش من جديد بكرا.", "Урок засчитывается, когда все его задания решены верно с первой попытки. Одна ошибка — и этот урок не считается; новая попытка будет завтра.")}</p></div>
+ ${paid ? `<div class="panel stack"><b>${t("جواهر اليوم بمحفظتك", "Кристаллы уже у вас")}</b><p class="note muted">${t("بكرا بيوصلك تحدّي جديد.", "Завтра будет новое задание.")}</p></div>` : ""}
+ ${next ? button(t(`كمّل الدرس ${cgNum(idx + 1)}`, `Продолжить урок ${cgNum(idx + 1)}`), `a1lesson-${idx}`, "home-go") : button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}
+ ${button(t(`المراجعة${due ? ` · ${cgNum(due)} سؤال جاهز` : ""}`, `Повторение${due ? ` · ${cgNum(due)} задание` : ""}`), "a1reviewhub", "outline")}
+</section>`;
+}
 function officialMicView() {
   const l = a1lesson(),
     m = l.items[a1card];
@@ -6052,7 +6079,14 @@ function a1task() {
   const head = q.grammar
     ? t("قواعد الوحدة", "Грамматика модуля")
     : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ");
-  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
+  /* A guided first attempt shows the reasoning before the learner answers, so
+     the move is walked through once. A fresh item gets no scaffolding and no
+     label: it is where the learner carries the rule to a new sentence. */
+  const guide =
+    q.beat === "guided" && q.why
+      ? `<div class="panel a1-guide"><small class="a1-tag">${t("الخطوة الأولى", "Первый шаг")}</small><p>${a2BiText(q.why)}</p></div>`
+      : "";
+  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted" dir="ltr">${a1r.i + 1} / ${a1r.list.length}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
@@ -6791,6 +6825,7 @@ function a1Act(action, b) {
     return;
   } else if (action === "a1progress") stage = "a1-progress";
   else if (action === "a1reviewhub") stage = "a1-reviewhub";
+  else if (action === "a1challenge") stage = "a1-challenge";
   else if (action === "a1alphabetmistakes" || action === "a1phrasemistakes")
     mistakesRound(action === "a1phrasemistakes");
   else if (action === "a1resume") {
@@ -8255,6 +8290,7 @@ const views = {
   "a1-gram-result": gramResult,
   "a1-progress": officialProgress,
   "a1-reviewhub": officialReview,
+  "a1-challenge": a1Challenge,
   "a1-mic": officialMicView,
   "a1-map": a1Map,
   "a1-vocab": levelVocabulary,
@@ -8681,7 +8717,7 @@ function a1Home() {
   </div>`
     : `<div class="home-next"><img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"><div class="home-next-text"><b>${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</b><small>${t("راجع ما تعلّمته قبل الاختبار.", "Повторите пройденное перед экзаменом.")}</small></div>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</div>`}
  </article>
- <button type="button" class="home-card home-challenge${challengePaid ? " paid" : ""}" data-action="a1reviewhub">
+ <button type="button" class="home-card home-challenge${challengePaid ? " paid" : ""}" data-action="a1challenge">
   <span class="home-trophy">${officialIcon("badge")}</span>
   <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${challengePaid ? t("استلمت الجواهر · بكرا تحدّي جديد", "Награда получена · новое задание завтра") : t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
   <span class="home-pill ${challengePaid ? "home-pill-done" : "home-pill-gems"}">${challengePaid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
