@@ -4373,7 +4373,9 @@ function a2LessonExercises(l, lang = target) {
   const openHint = l.hints && l.hints["*first*"];
   if (openHint) {
     const first = tasks[tasks.length - 1];
-    first.why = openHint;
+    /* A lesson-level clue belongs to the learner's own language, so it may be
+       given per track; a plain string still works for older lessons. */
+    first.why = typeof openHint === "string" ? openHint : openHint[lang];
     first.beat = "guided";
   }
   /* Pilot beats for this lesson: explicit items, so the guided one is the item
@@ -4433,9 +4435,12 @@ function a2LessonExercises(l, lang = target) {
     const options = distractors.map((w) => ({ text: w[out], correct: false }));
     options.splice(correctAt, 0, { text: relevant[out], correct: true });
     /* A2 items are generated from the lesson's words, so the clue lives on the
-       word: l.hints maps the answer word to one scaffold. The first hinted item
+       word. The scaffold should describe the word the learner has to work with,
+       which is always the target-language one: the prompt on reading and
+       listening items, the answer on recognition items. The first hinted item
        of a lesson is the guided beat, exactly as the authored levels do it. */
-    const hint = l.hints && l.hints[relevant[out]];
+    const hintWord = kind === "reading" || kind === "listening" ? relevant[lead] : relevant[out];
+    const hint = l.hints && l.hints[hintWord];
     const guided = !!hint && !tasks.some((t) => t.beat === "guided");
     tasks.push({
       kind,
@@ -4455,7 +4460,8 @@ function a2LessonExercises(l, lang = target) {
        opens on that one. */
     const ruleHint = l.hints && l.hints["*grammar*"];
     const ruleItem = tasks[tasks.length - 1];
-    if (ruleHint && ruleItem.kind === "grammar") ruleItem.why = ruleHint;
+    if (ruleHint && ruleItem.kind === "grammar")
+      ruleItem.why = typeof ruleHint === "string" ? ruleHint : ruleHint[lang];
   }
   return tasks;
 }

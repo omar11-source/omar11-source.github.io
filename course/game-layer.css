@@ -106,11 +106,12 @@
   display: inline-block;
   width: 13px;
   height: 13px;
-  color: #ffd170;
+  /* Deep amber: the bulb reads as lit without turning the pill gold. */
+  color: #d99a12;
   vertical-align: -2px;
 }
 #app .a1-page .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
-#app .a1-page .game-bar .game-hint.used .game-bulb { color: rgba(255, 209, 112, .5); }
+#app .a1-page .game-bar .game-hint.used .game-bulb { color: rgba(217, 154, 18, .5); }
 #app .a1-page .game-bar .game-hint[disabled] {
   color: rgba(242, 247, 245, .34) !important;
   border-color: rgba(242, 247, 245, .14) !important;
