@@ -4134,5 +4134,7 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 
 /* A short B1 result page: the page grid was handing every block a share of the
    empty screen, which stretched the hero and spread the cards apart. Keep the
-   blocks their own height and let the space sit at the bottom. */
-#app .a1-page.b1-page.b1-test { align-content: start; }
+   blocks their own height and centre them, so a short result reads balanced
+   instead of sitting at the top over a void. */
+#app .a1-page.b1-page.b1-test,
+#app .a1-page.b1-page.b1-result { align-content: center; }

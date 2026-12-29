@@ -8079,6 +8079,7 @@ function b1ResultView(isReview) {
     retry = !isReview ? r.items.findIndex((q, i) => q.kind === "word" && !r.records[i].ok) : -1;
   return b1Wrap(
     `${b1Top(b1Label(), isReview ? t("أكملت المراجعة", "Повторение завершено") : t("أكملت الدرس", "Урок пройден"), isReview ? "" : b1Lesson().title)}<article class="panel stack"><h2>${t("نتيجة المحاولة الأولى", "Результат с первой попытки")}</h2><p>${b1Score(m, max)}</p></article>${retry < 0 ? "" : `<article class="panel stack"><h2>${t("أعد كتابة الكلمة أو العبارة التي أخطأت فيها", "Повторите слово или выражение, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p><label for="b1-retry">${e(r.items[retry].prompt)}</label><input id="b1-retry" dir="${studyDir()}" lang="${target}" maxlength="100" autocomplete="off" spellcheck="false">${b1Btn(t("تحقّق", "Проверить"), "retry-word", "outline")}<p id="b1-retry-status" class="note" role="status"></p></article>`}${isReview ? b1Btn(t("انتقل إلى الاختبار", "К итоговому экзамену"), "exam-home") : b1Lesson() && b1i + 1 < b1At().lessons.length ? b1Btn(t("الدرس التالي", "Следующий урок"), "next-lesson") : b1Btn(t("العودة إلى الوحدة", "К модулю"), "unit-" + b1u)}`,
+    "b1-result",
   );
 }
 function b1Final() {
@@ -8133,7 +8134,7 @@ function b1ExamResult() {
       .join(
         "",
       )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
-    "exam",
+    "exam b1-result",
   );
 }
 function b1Up() {
