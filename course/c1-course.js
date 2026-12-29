@@ -45,7 +45,7 @@ const c1AudioView = (id, label, compact = false) => c1HasSound(id)
     : `<audio class="c1-audio" controls preload="metadata" src="${e(c1Audio[id])}" data-c1-id="${e(id)}" aria-label="${e(label)}"></audio>`
   : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
 const c1Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
-const c1Score = (n,d) => `<bdi dir="${uiDir()}">${t(`${intl(n)} من ${intl(d)}`,`${intl(n)} из ${intl(d)}`)}</bdi>`;
+const c1Score = (n,d,out) => `<bdi dir="${uiDir()}">${t(`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} من ${intl(out||d)}`,`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} из ${intl(out||d)}`)}</bdi>`;
 
 function c1LevelCard() {
   return c1Row(c1Label(), t("افتح وحدات C1", "Открыть модули C1"), "map", !!a1state[target].c1StudyV1?.best?.passed);
@@ -144,7 +144,7 @@ function c1Confirm() {
 function c1ScoreView() {
   const result=c1Run?.result??c1State().best;
   const review=c1Run?.mode==="review";
-  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c1ObjectiveLabel()}</h2><p>${c1Score(result.total,result.max)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,6)}</li>`).join("")}</ul>`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c1ObjectiveLabel()}</h2><p>${c1Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,6)}</li>`).join("")}</ul>`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c1FinishRun() {
   const r=c1Run;
@@ -156,7 +156,7 @@ function c1FinishRun() {
   const c1Bucket = (k) => (k === "listen" ? "listen" : k === "read" ? "read" : "use");
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c1Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=15};
+  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:r.mode==="exam"&&window.LISAN_MARKS.markPassed(total,r.max)};
   if(r.mode==="review")c1State().review=true;
   else {
     const prior=c1State().best;

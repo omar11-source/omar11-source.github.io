@@ -49,7 +49,7 @@ const c2Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("ا�
    buckets, so lang is scored as the language-in-context bucket; without this
    the total came out as NaN and the result screen printed "ليس رقمًا". */
 const c2Bucket = (k) => (k === "listen" ? "listen" : k === "read" ? "read" : "use");
-const c2Score = (n,d) => `<bdi dir="${uiDir()}">${t(`${intl(n)} من ${intl(d)}`,`${intl(n)} из ${intl(d)}`)}</bdi>`;
+const c2Score = (n,d,out) => `<bdi dir="${uiDir()}">${t(`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} من ${intl(out||d)}`,`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} из ${intl(out||d)}`)}</bdi>`;
 
 function c2LevelCard() {
   return c2Row(c2Label(), t("افتح وحدات C2", "Открыть модули C2"), "map", !!a1state[target].c2StudyV1?.best?.passed);
@@ -62,7 +62,7 @@ function c2Map() {
 function c2UnitView() {
   const u=c2Unit();
   const last=(c2State().tests??{})[u.id];
-  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. تحتاج إلى ثمانية إجابات صحيحة.","Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرة أسئلة من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.","Десять заданий по урокам модуля. Для зачёта нужно восемь верных ответов.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
 }
 function c2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${c2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${c2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
@@ -165,11 +165,11 @@ function c2Confirm() {
 function c2ScoreView() {
   if(c2Run?.mode==="test"){
     const x=c2Run.result, u=c2Unit();
-    return c2Wrap(`${a2Top(c2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("ثمانية من عشرة تكفي للنجاح.","Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${c2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+    return c2Wrap(`${a2Top(c2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта достаточно восьми из десяти.")}</p></article><div class="b1-links">${c2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
   }
   const result=c2Run?.result??c2State().best;
   const review=c2Run?.mode==="review";
-  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c2ObjectiveLabel()}</h2><p>${c2Score(result.total,result.max)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,6)}</li>`).join("")}</ul>`}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c2State().lastProduction?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c2ObjectiveLabel()}</h2><p>${c2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,6)}</li>`).join("")}</ul>`}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c2State().lastProduction?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c2FinishRun() {
   const r=c2Run;
@@ -177,7 +177,7 @@ function c2FinishRun() {
   const scores={read:0,listen:0,use:0};
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c2Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"?total>=15:r.mode==="test"?total>=8:false};
+  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:r.mode==="exam"||r.mode==="test"?window.LISAN_MARKS.markPassed(total,r.max):false};
   if(r.mode==="review")c2State().review=true;
   else if(r.mode==="test"){
     const all=c2State().tests??{};

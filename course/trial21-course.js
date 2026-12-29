@@ -768,7 +768,7 @@ function home() {
    .join("")}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
  ${button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
- <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر في المحاولة الأولى.", "Для зачёта нужно 8 из 10 с первой попытки.")}</p>
+ <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")}</p>
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
 function lessonView() {
@@ -927,8 +927,8 @@ function result() {
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
   return `<section class="panel stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
-  <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(pending)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>
-  <div class="result-callout"><p class="note">${round.review ? (passed ? t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر في المحاولة الأولى.", "Для зачёта нужно 8 из 10 с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
+  <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${intl(markOf(round.score, round.originalCount, MARK_EXERCISE))} / ${intl(MARK_EXERCISE)}</bdi><span>${t(`إجابات صحيحة من المحاولة الأولى (${intl(round.score)} من ${intl(round.originalCount)})`, `Верно с первой попытки (${intl(round.score)} из ${intl(round.originalCount)})`)}</span></div><div><bdi>${intl(pending)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>
+  <div class="result-callout"><p class="note">${round.review ? (passed ? t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.") : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
 }
 function sentenceCredits() {
@@ -5113,12 +5113,8 @@ const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 const a2MeetsRule = (scores) =>
   Array.isArray(scores) &&
   scores.length === 5 &&
-  scores.every(
-    (n, i) =>
-      Number.isInteger(n * (i === 4 ? 2 : 1)) &&
-      n >= Math.ceil(a2ExamSectTotal(i) / 2) &&
-      n <= a2ExamSectTotal(i),
-  ) &&
+  scores.every((n) => Number.isInteger(n * 2) && n >= 0) &&
+  a2Total(scores) >= markHalf(a2ExamTotalMax()) &&
   a2Total(scores) >= Math.ceil(a2ExamTotalMax() / 2);
 const a2ExamSaved = () => a1state[target]?.examA2V1;
 const a2ExamPassed = () => {
@@ -5153,7 +5149,7 @@ function a2Grade() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax(), MARK_EXAM)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -5546,7 +5542,7 @@ function a2LayoutAction(action) {
       a2TestChoice = null;
       a2TestFeedback = null;
     } else {
-      if (a2TestScore >= 8) a2MarkTest(a2UnitNow().id);
+      if (markPassed(a2TestScore, a2TestTasks.length)) a2MarkTest(a2UnitNow().id);
       a2TestStep = a2TestTasks.length;
     }
   } else if (action === "a2test-again" && stage === "a2-test") {
@@ -5645,7 +5641,7 @@ function gramExercise() {
 }
 function gramResult() {
   const r = gramRun,
-    passed = r.score >= r.tasks.length - 1;
+    passed = markPassed(r.score, r.tasks.length);
   const desc = passed
     ? r.review
       ? t("اجتزت مراجعة القواعد.", "Повторение зачтено.")
@@ -5759,7 +5755,7 @@ function a1unit() {
      return `<button type="button" class="outline row path-row${a1lessonDone(l.id) ? " complete" : ""}${i === idx ? " current" : ""}" data-action="a1lesson-${i}" ${locked ? "disabled" : ""}><bdi class="path-node">${officialIcon(a1lessonDone(l.id) ? "check" : i === idx ? "play" : l.dialogue.length ? "chat" : officialKind(a1u))}</bdi><span class="path-text fill">${e(l.title)}<small>${t("الدرس", "Урок")} ${lessonNum(l.id)} · ${a1lessonDone(l.id) ? t("مكتمل", "Пройден") : i === idx ? t("التالي", "Следующий") : t("متاح", "Доступен")}</small></span>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
- <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("أجب عن ثمانية أسئلة من أصل عشرة إجابة صحيحة من المحاولة الأولى، ثم أكمل مهمة تطبيقية قصيرة. لا حدّ زمنيًّا.", "8 из 10 с первой попытки и короткое практическое задание. Без таймера.")}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}</div>
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("أجب عن عشرة أسئلة، والنجاح من نصف العلامة (١٠ من ٢٠)، ثم أكمل مهمة تطبيقية قصيرة. لا حدّ زمنيًّا.", "8 из 10 с первой попытки и короткое практическое задание. Без таймера.")}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}</div>
  ${button(t(`راجع أخطاء الوحدة (${intl(due)})`, `Разобрать ошибки (${intl(due)})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
 }
 function a1listen(id, rate = false, say = "") {
@@ -6000,12 +5996,12 @@ function a2TestPage() {
   const u = a2UnitNow(),
     n = a2TestTasks.length;
   if (a2TestStep >= n) {
-    const pass = a2TestScore >= 8;
-    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(a2TestScore)} من ${intl(n)}.`, `Ваш результат: ${intl(a2TestScore)} из ${intl(n)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("تحتاج إلى ثماني إجابات صحيحة من أصل عشر.", "Для зачёта нужно восемь верных ответов из десяти.")}</b></div>${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
+    const pass = markPassed(a2TestScore, n);
+    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(markOf(a2TestScore, n, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваш результат: ${intl(markOf(a2TestScore, n, MARK_TEST))} из ${intl(MARK_TEST)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("للنجاح نصف العلامة: عشر من عشرين.", "Для зачёта нужна половина: десять из двадцати.яти.")}</b></div>${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
   }
   const q = a2TestTasks[a2TestStep],
     options = q.options || [];
-  return `<section class="a1-page stack">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t("عشر أسئلة. تحتاج إلى ثماني إجابات صحيحة.", "Десять заданий. Для зачёта нужно восемь верных."))}${bar(a2TestStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2TestStep + 1)} من ${intl(n)}`, `Вопрос ${intl(a2TestStep + 1)} из ${intl(n)}`)}</p><p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p><div class="a1-options">${options.map((o, i) => `<button class="outline ${a2TestChoice === i ? "picked" : ""}" type="button" data-action="a2test-choice-${i}" aria-pressed="${a2TestChoice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2TestFeedback !== null ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2TestFeedback !== null ? `<div id="a2test-feedback" tabindex="-1" class="panel a1-feedback ${a2TestFeedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2TestFeedback ? "check" : "review")}</span><div><b>${a2TestFeedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("الإجابة الصحيحة هي:", "Правильный ответ:")}</b>${a2TestFeedback ? "" : `<p>${options.filter((o) => o.correct).map((o) => a2ExerciseView(o.text, q.optionLang)).join(" · ")}</p>`}</div></div>` : ""}${a2TestFeedback !== null ? button(a2TestStep + 1 === n ? t("اعرض النتيجة", "Показать результат") : t("تابع", "Далее"), "a2test-next") : button(t("تحقّق", "Проверить"), "a2test-check", "primary", a2TestChoice === null ? "disabled" : "")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t("عشر أسئلة. النجاح من نصف العلامة: عشر من عشرين.", "Десять заданий. Для зачёта нужна половина: десять из двадцати. верных."))}${bar(a2TestStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2TestStep + 1)} من ${intl(n)}`, `Вопрос ${intl(a2TestStep + 1)} из ${intl(n)}`)}</p><p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p><div class="a1-options">${options.map((o, i) => `<button class="outline ${a2TestChoice === i ? "picked" : ""}" type="button" data-action="a2test-choice-${i}" aria-pressed="${a2TestChoice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2TestFeedback !== null ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2TestFeedback !== null ? `<div id="a2test-feedback" tabindex="-1" class="panel a1-feedback ${a2TestFeedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2TestFeedback ? "check" : "review")}</span><div><b>${a2TestFeedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("الإجابة الصحيحة هي:", "Правильный ответ:")}</b>${a2TestFeedback ? "" : `<p>${options.filter((o) => o.correct).map((o) => a2ExerciseView(o.text, q.optionLang)).join(" · ")}</p>`}</div></div>` : ""}${a2TestFeedback !== null ? button(a2TestStep + 1 === n ? t("اعرض النتيجة", "Показать результат") : t("تابع", "Далее"), "a2test-next") : button(t("تحقّق", "Проверить"), "a2test-check", "primary", a2TestChoice === null ? "disabled" : "")}</section>`;
 }
 /* The A2 unit test asks the same shape of question as the A1 one: the unit's
    own lessons first, then the rules the unit teaches, capped at ten items.
@@ -6177,7 +6173,7 @@ function a1Result() {
     r.mode === "final48"
       ? r.passed
       : (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(markOf(r.score, r.list.length, test ? MARK_TEST : MARK_EXERCISE))} / ${intl(test ? MARK_TEST : MARK_EXERCISE)}</bdi><p>${t(`إجابات صحيحة من أول مرة (${intl(r.score)} من ${intl(r.list.length)})`, `Верных ответов с первой попытки (${intl(r.score)} из ${intl(r.list.length)})`)}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
       (x) =>
@@ -6229,10 +6225,21 @@ const examAt = (i) => {
   }
   return { sec: 0, q: rows[0][0], start: i };
 };
-const examScore = (n, total) =>
+/* Every level reports the same three marks: the lesson's exercises out of 10,
+   the unit test out of 20 and the level exam out of 40. The raw item counts stay
+   as they are; the mark shown is the raw score scaled onto its total, and half
+   of each total is the pass mark. */
+const MARK_EXERCISE = 10,
+  MARK_TEST = 20,
+  MARK_EXAM = 40;
+const markOf = (n, total, out) => (total > 0 ? Math.round((n / total) * out) : 0);
+const markPassed = (n, total) => total > 0 && n / total >= 0.5;
+const markHalf = (out) => Math.ceil(out / 2);
+const examScore = (n, total, out) =>
   ar()
-    ? `${examN(n)} من ${examN(total)}`
-    : `<bdi class="numeric-counter">${examN(n)} / ${examN(total)}</bdi>`;
+    ? `${examN(out ? markOf(n, total, out) : n)} من ${examN(out || total)}`
+    : `<bdi class="numeric-counter">${examN(out ? markOf(n, total, out) : n)} / ${examN(out || total)}</bdi>`;
+window.LISAN_MARKS = { MARK_EXERCISE, MARK_TEST, MARK_EXAM, markOf, markPassed, markHalf };
 const examSaved = () => a1state[target]?.examA1V1;
 const examPassed = () => {
   const x = examSaved();
@@ -6333,7 +6340,7 @@ function examConfirm() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / 30)}<div class="panel stack"><p class="exam-total">${examScore(r.total, 30)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / examTotalN())}<div class="panel stack"><p class="exam-total">${examScore(r.total, examTotalN(), MARK_EXAM)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
@@ -8938,9 +8945,11 @@ function a1Cards() {
 }
 
 /* Praise rises with the score, the way a teacher would say it. */
+/* Grade bands, as Omar set them: 95-100% متميز, 85-94% ممتاز, 75-84% جيد جدًا,
+   50-74% جيد, below half is not a pass. */
 function cgPraise(ratio) {
-  if (ratio >= 0.999) return t("أحسنت", "Отлично");
-  if (ratio >= 0.9) return t("ممتاز", "Превосходно");
+  if (ratio >= 0.95) return t("متميز", "Блестяще");
+  if (ratio >= 0.85) return t("ممتاز", "Превосходно");
   if (ratio >= 0.75) return t("جيد جدًا", "Очень хорошо");
   if (ratio >= 0.5) return t("جيد", "Хорошо");
   return t("قربت", "Почти");
