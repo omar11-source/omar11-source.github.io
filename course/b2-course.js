@@ -97,7 +97,7 @@ function b2RunQuestions(mode) {
        walk the reasoning through once, the fresh ones hand the same move to
        the learner with no scaffolding. */
     const pilot=(l.tasks||[]).map((q)=>({...q,kind:q.kind||"choice",clip:null}));
-    return [...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`})), ...pilot];
+    return [...pilot, ...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`}))];
   }
   if(mode==="review") return b2Units().map((u,i)=>{const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
   return b2Track().exam?.items ?? [];
