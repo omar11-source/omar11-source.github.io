@@ -78,7 +78,7 @@
 #app .a1-page.home-page .home-steps li.home-step.now { background: #fff; border: 0; color: #0c3b40; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
 
 /* the lesson to continue */
-.home-next { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .09); }
+.home-next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .09); }
 .home-avatar {
   width: 42px;
   height: 42px;
@@ -87,11 +87,13 @@
   background: rgba(86, 237, 186, .12);
   object-fit: contain;
 }
-.home-next-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.home-next-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: auto; }
 .home-next-text b { font-size: 14px; font-weight: 800; color: #fff; }
 .home-next-text small { font-size: 11.5px; color: rgba(242, 247, 245, .55); }
+.home-next-text b, .home-next-text small { overflow-wrap: break-word; }
 #app .a1-page.home-page .home-card .home-go {
   flex: 0 0 auto;
+  margin-left: auto;
   min-height: 44px;
   padding: 0 20px;
   border: 0;
