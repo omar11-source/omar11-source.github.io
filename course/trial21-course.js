@@ -4388,7 +4388,9 @@ function a2LessonExercises(l, lang = target) {
         (offset + tasks.length) % x.options.length,
       ),
       why: x.why?.[lang],
-      beat: x.beat,
+      /* One guided beat per lesson: when the lesson opens on its own clue, the
+         opening item is the guided one and authored items keep only their clue. */
+      beat: l.hints && l.hints["*first*"] ? undefined : x.beat,
     });
   }
   const spec = [
