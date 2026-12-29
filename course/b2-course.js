@@ -162,7 +162,7 @@ function b2FinishRun() {
   const scores={read:0,listen:0,use:0};
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[q.kind]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=Math.ceil(r.questions.length/2)};
+  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=15};
   if(r.mode==="review")b2State().review=true;
   else {
     const prior=b2State().best;

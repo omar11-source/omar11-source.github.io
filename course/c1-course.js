@@ -150,9 +150,13 @@ function c1FinishRun() {
   const r=c1Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0};
-  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[q.kind]++;});
+  /* C1 items are tagged read, listen, use and lang; the score has three
+     buckets, so lang is scored with the language bucket. Counting it as its
+     own key made the total NaN and the result screen print "ليس رقمًا". */
+  const c1Bucket = (k) => (k === "listen" ? "listen" : k === "read" ? "read" : "use");
+  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c1Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=Math.ceil(r.questions.length/2)};
+  r.result={scores,total,max:r.questions.length,passed:r.mode==="exam"&&total>=15};
   if(r.mode==="review")c1State().review=true;
   else {
     const prior=c1State().best;
