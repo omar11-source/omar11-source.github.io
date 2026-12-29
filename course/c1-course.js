@@ -23,6 +23,9 @@ let c1RulePick = null;
 let c1RuleUnit = 1;
 let c1RuleBack = "c1-unit";
 let c1RulePick = null;
+let c1RuleUnit = 1;
+let c1RuleBack = "c1-unit";
+let c1RulePick = null;
 
 const c1Track = () => c1Content.tracks[target];
 const c1Units = () => c1Track().units;
@@ -72,6 +75,25 @@ function c1UnitView() {
   const last=(c1State().tests??{})[u.id];
   const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST);
   return c1Wrap(`${a2Top(`${c1Label()} · ${intl(u.id)}`,u.title)}${bar(c1Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c1Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c1State().lessons[l.id]?.complete)).join("")}${u.rule?c1Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c1State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(half)} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Двадцать заданий по урокам модуля. Для зачёта нужна половина: ${intl(half)} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c1Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+}
+const c1RuleOptions = (q, seed) => {
+  const n = seed % q.options.length;
+  return q.options.slice(n).concat(q.options.slice(0, n));
+};
+const c1RuleCorrect = (q, seed) => (q.options.length + (q.answerIndex ?? 0) - (seed % q.options.length)) % q.options.length;
+function c1RuleChoices(q, seed) {
+  const opts = c1RuleOptions(q, seed), correct = c1RuleCorrect(q, seed);
+  return `<div class="stack b1-choices">${opts.map((s, i) => `<button type="button" class="outline b1-choice" data-action="c1-rulepick-${i}" aria-pressed="${c1RulePick === i}">${b1Phrase(s)}</button>`).join("")}</div>${c1RulePick === null ? "" : `<p class="note" role="status">${c1RulePick === correct ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}`;
+}
+function c1RuleCard(u) {
+  const r = u.rule;
+  if (!r) return "";
+  return `<article class="panel stack b1-rule-card c1-rule-card"><h2>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</h2><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${c1Text(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p>${c1RuleChoices(r.check, u.id + 1)}</article>`;
+}
+function c1RuleView() {
+  const u = c1Units()[c1RuleUnit - 1], r = u.rule;
+  if (!r) return c1Map();
+  return c1Wrap(`${a2Top(t("القاعدة", "Правило"), r.title, u.title)}<article class="panel stack"><h2>${t("لاحظ المثال", "Посмотрите на пример")}</h2><p class="b1-passage">${c1Text(r.example)}</p><p>${e(r.gloss)}</p></article><article class="panel stack"><h2>${t("القاعدة ببساطة", "Простое правило")}</h2><p>${e(r.rule)}</p></article><article class="panel stack"><h2>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h2><p>${e(r.trap)}</p></article><article class="panel stack"><h2>${t("جرّب الآن", "Попробуйте")}</h2><p>${e(r.check.prompt)}</p>${c1RuleChoices(r.check, u.id + 1)}</article>`);
 }
 const c1RuleOptions = (q, seed) => {
   const n = seed % q.options.length;
@@ -376,6 +398,8 @@ function c1UpLabel(dest) {
   if(dest==="c1-unit")return t("العودة إلى الوحدة", "К модулю");
   if(dest==="c1-rule")return t("العودة إلى القاعدة", "К правилу");
   if(dest==="c1-unit")return t("العودة إلى الوحدة", "К модулю");
+  if(dest==="c1-rule")return t("العودة إلى القاعدة", "К правилу");
+  if(dest==="c1-unit")return t("العودة إلى الوحدة", "К модулю");
   return null;
 }
 function c1Back() {
@@ -468,6 +492,22 @@ function c1Action(action) {
     if(c1RulePick===c1RuleCorrect(u.rule.check,u.id+1)){c1State().rules={...(c1State().rules||{}),[u.id]:1};a1save();}
     return render({focus:a});
   }
+  const rl=/^rule-(\d+)$/.exec(a);
+  if(rl&&["c1-unit","c1-book"].includes(stage)){
+    const u=c1Units()[Number(rl[1])-1];
+    if(!u?.rule)return;
+    if(stage==="c1-unit"&&u.id!==c1UnitId)return;
+    if(!c1State().rules?.[u.id]){c1State().rules={...(c1State().rules||{}),[u.id]:1};a1save();}
+    c1RuleUnit=u.id;c1RuleBack=stage;c1RulePick=null;return c1Go("rule");
+  }
+  const rp=/^rulepick-([0-2])$/.exec(a);
+  if(rp&&["c1-rule","c1-lesson"].includes(stage)){
+    const u=c1Units()[c1RuleUnit-1];
+    if(!u?.rule)return;
+    c1RulePick=Number(rp[1]);
+    if(c1RulePick===c1RuleCorrect(u.rule.check,u.id+1)){c1State().rules={...(c1State().rules||{}),[u.id]:1};a1save();}
+    return render({focus:a});
+  }
   const m=/^(unit|lesson|book|pick|edit)-(\d+)(?:-(\d+))?$/.exec(a);
   if(m){
     const i=Number(m[2]);
@@ -482,6 +522,9 @@ function c1Action(action) {
     if(m[1]==="edit"&&stage==="c1-confirm"&&r.mode==="exam"&&r.questions[i]){r.i=i;r.returnConfirm=true;r.records[i]={pick:r.records[i]?.pick,checked:false};c1RunSave();return c1Go("practice");}
     return;
   }
+  if(a==="test"&&stage==="c1-unit"){c1Fresh("test");return c1Go("practice");}
+  if(a==="test-retry"&&stage==="c1-score"){c1Fresh("test");return c1Go("practice");}
+  if(a==="test-back"&&stage==="c1-score")return c1Go("unit");
   if(a==="test"&&stage==="c1-unit"){c1Fresh("test");return c1Go("practice");}
   if(a==="test-retry"&&stage==="c1-score"){c1Fresh("test");return c1Go("practice");}
   if(a==="test-back"&&stage==="c1-score")return c1Go("unit");
