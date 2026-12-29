@@ -75,3 +75,10 @@
 /* The app already shows «تقدّمك في الدروس متزامن مع حسابك» at the top, so the
    level page does not repeat it. */
 .c2-page .c2-local-notice { display: none !important; }
+/* The clue sits above the question: one quiet line in the learner's language.
+   It is visible by default, because a clue nobody can open is not a clue. */
+.c2-page .c2-clue{padding:.6rem .8rem;border-inline-start:3px solid #cfb3da;border-radius:.5rem}
+.c2-page .c2-clue .a1-tag{color:#cfb3da}
+.c2-page .c2-clue p{margin:.25rem 0 0;font-size:.95rem;line-height:1.55;text-align:start}
+.c2-page .c2-rule-card{border:1px solid rgba(255,255,255,.16)}
+.c2-page .c2-rule-card h3{font-size:.95rem;margin:.6rem 0 .2rem;color:#cfb3da}
