@@ -3420,6 +3420,7 @@ html[data-course-level="B1"] {
   border-inline-start: 3px solid #384E89;
   border-radius: 6px;
   background: #E8EDFA;
+  color: #213251;
   padding: 12px;
   white-space: pre-line;
 }
