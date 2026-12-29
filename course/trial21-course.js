@@ -5840,33 +5840,7 @@ const a1Pictures = {
   "water":
     "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMjIwIDIwMCI+PGVsbGlwc2UgY3g9IjExMCIgY3k9IjE2OCIgcng9IjcwIiByeT0iMTIiIGZpbGw9IiMzNzZmNzIiIG9wYWNpdHk9Ii4xMyIvPjxnIHN0cm9rZT0iIzM1NTU1NyIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTcwIDYzbDExIDg0cTIgMTQgMTMgMTdoMzJxMTItMiAxNC0xNmwxMC04NVoiIGZpbGw9IiNmNWZmZmYiLz48cGF0aCBkPSJNNzYgOTdxMTkgNiAzNCAwdDM0LTRsLTggNTVxLTEgMTAtMTEgMTJIOTVxLTktMy0xMC0xMloiIGZpbGw9IiM5NGM5ZDYiIHN0cm9rZT0ibm9uZSIvPjxwYXRoIGQ9Ik04MSAxMDdxMTcgNSAyOS0xIDE2LTYgMzItNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmYmZjIiBzdHJva2Utd2lkdGg9IjMiLz48ZWxsaXBzZSBjeD0iMTEwIiBjeT0iNjMiIHJ4PSI0MCIgcnk9IjEwIiBmaWxsPSIjZTZmMWVmIi8+PHBhdGggZD0iTTg4IDExNWw0IDI2IiBzdHJva2U9IiNlOGZjZmIiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=",
 };
-const a1PictureWords = {
-  "28": {
-    "table": ["طَاوِلَةٌ", "стол"],
-    "chair": ["كُرْسِيٌّ", "стул"],
-    "bed": ["سَرِيرٌ", "крова́ть"],
-    "book": ["كِتَابٌ", "кни́га"],
-    "phone": ["هَاتِفٌ", "телефо́н"],
-    "bag": ["حَقِيبَةٌ", "су́мка"],
-  },
-  "39": {
-    "bread": ["خُبْزٌ", "хлеб"],
-    "apple": ["تُفَّاحٌ", "я́блоко"],
-    "soup": ["حَسَاءٌ", "суп"],
-    "water": ["مَاءٌ", "вода́"],
-    "tea": ["شَايٌ", "чай"],
-    "coffee": ["قَهْوَةٌ", "ко́фе"],
-    "milk": ["حَلِيبٌ", "молоко́"],
-    "rice": ["أَرُزٌّ", "рис"],
-    "salad": ["سَلَطَةٌ", "сала́т"],
-  },
-  "47": {
-    "bus": ["حَافِلَةٌ", "авто́бус"],
-    "subway": ["مِتْرُو", "метро́"],
-    "taxi": ["سَيَّارَةُ أُجْرَةٍ", "такси́"],
-    "ticket": ["تَذْكِرَةٌ", "биле́т"],
-  },
-};
+const a1PictureWords = {"28": {"table": ["طَاوِلَةٌ", "стол"], "chair": ["كُرْسِيٌّ", "стул"], "bed": ["سَرِيرٌ", "крова́ть"], "book": ["كِتَابٌ", "кни́га"], "phone": ["هَاتِفٌ", "телефо́н"], "bag": ["حَقِيبَةٌ", "су́мка"]}, "39": {"apple": ["تُفَّاحٌ", "я́блоко"], "soup": ["حَسَاءٌ", "суп"], "rice": ["أَرُزٌّ", "рис"], "salad": ["سَلَطَةٌ", "сала́т"]}, "47": {"bus": ["حَافِلَةٌ", "авто́бус"], "subway": ["مِتْرُو", "метро́"], "taxi": ["سَيَّارَةُ أُجْرَةٍ", "такси́"], "ticket": ["تَذْكِرَةٌ", "биле́т"]}};
 const a1PictureAsset = (id) => (target === "ar" && id === "apple" ? "apple-group" : id);
 const a1PictureSrc = (id) => `data:image/svg+xml;base64,${a1Pictures[a1PictureAsset(id)]}`;
 const a1PictureEntries = (l) =>
