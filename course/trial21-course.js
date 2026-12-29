@@ -5106,8 +5106,8 @@ const A2_PASS_TOTAL = 12,
   A2_PASS_SECTION = 3;
 const a2PassRule = () =>
   t(
-    `للنجاح: نصف العلامة الكاملة (${intl(a2ExamTotalMax())})، ونصف كل قسم على الأقل.`,
-    `Для сдачи нужна половина общего балла (${a2ExamTotalMax()}) и не менее половины в каждом разделе.`,
+    `للنجاح: نصف العلامة الكاملة (${intl(markHalf(MARK_EXAM))} من ${intl(MARK_EXAM)}).`,
+    `Для сдачи нужна половина балла (${markHalf(MARK_EXAM)} из ${MARK_EXAM}).`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 const a2MeetsRule = (scores) =>
@@ -6293,8 +6293,8 @@ function a1EnterExam(restart = false) {
 
 const examPassMark = () =>
   t(
-    "للنجاح: نصف العلامة الكاملة، ونصف كل قسم على الأقل.",
-    "Для зачёта нужна половина общего балла и не менее половины в каждом разделе.",
+    `للنجاح: نصف العلامة الكاملة (${intl(markHalf(MARK_EXAM))} من ${intl(MARK_EXAM)}).`,
+    `Для зачёта нужна половина балла (${markHalf(MARK_EXAM)} из ${MARK_EXAM}).`,
   );
 const examHelp = () =>
   t(
