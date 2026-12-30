@@ -3124,6 +3124,15 @@ Object.assign(a1.audio, {
 });
 /* The reason card is per question: it closes when the learner moves on. */
 let a1WhyOpen = false;
+/* A post-answer explanation card that opens without a dispatcher branch, so the
+   same markup can sit in the B1, C1 and C2 players too. The text is the authored
+   `why`; it is never used as a pre-answer clue. */
+const whyText = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
+function whyCard(q) {
+  const text = whyText(q && q.why);
+  if (!text) return "";
+  return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
+}
 let a1u = 4,
   a1l = 0,
   a1card = 0,
@@ -7892,11 +7901,11 @@ function b1PracticeView() {
     cur = r.records[r.i] || {},
     seed = r.i + (q.ordinal || 0) + b1u + b1i,
     guide =
-      q.why
+      q.hint || q.why
         ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`
         : "";
   return b1Wrap(
-    `${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.kind === "listen" ? t("الاستماع", "Аудирование") : t("تحقّق من الفهم", "Проверьте понимание"))}${bar(r.i + 1, n)}<p class="small muted a2-question-count">${t(`السؤال ${intl(r.i + 1)} من ${intl(n)}`, `Вопрос ${r.i + 1} из ${n}`)}</p><div class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${guide}${q.clip ? `<div class="stack a2-exercise-listen">${a1listen(q.clip, true)}${a2Status()}</div>` : ""}${b1Choices(b1Options(q, seed), cur.pick ?? null, !!cur.checked, "pick", true)}${cur.checked ? b1TaskFeedback(q, cur) : ""}<p id="b1-answer-status" class="note" role="status"></p></div>${cur.checked ? b1Btn(r.i === n - 1 ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "task-next") : b1Btn(t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}`,
+    `${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.kind === "listen" ? t("الاستماع", "Аудирование") : t("تحقّق من الفهم", "Проверьте понимание"))}${bar(r.i + 1, n)}<p class="small muted a2-question-count">${t(`السؤال ${intl(r.i + 1)} من ${intl(n)}`, `Вопрос ${r.i + 1} из ${n}`)}</p><div class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${guide}${q.clip ? `<div class="stack a2-exercise-listen">${a1listen(q.clip, true)}${a2Status()}</div>` : ""}${b1Choices(b1Options(q, seed), cur.pick ?? null, !!cur.checked, "pick", true)}${cur.checked ? b1TaskFeedback(q, cur) : ""}${cur.checked ? whyCard(q) : ""}<p id="b1-answer-status" class="note" role="status"></p></div>${cur.checked ? b1Btn(r.i === n - 1 ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "task-next") : b1Btn(t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}`,
     "b1-lesson-flow",
   );
 }
@@ -8375,7 +8384,7 @@ function b1TaskView() {
     feedback = !exam && current.checked,
     seed = r.i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
   return b1Wrap(
-    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip, "", q.text || "")}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
+    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip, "", q.text || "")}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}${feedback ? whyCard(q) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
   );
 }
 function b1TaskFeedback(q, r) {
