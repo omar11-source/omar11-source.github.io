@@ -19,7 +19,10 @@
        overlay paints a few lines further down, and anything the browser shows
        before it is what the learner reads as a broken white page. -->
   <style>
-    html { background: #0c3a38; color-scheme: dark; }
+    /* The page is RTL, but the platform-view iframe that hosts the app is
+       positioned by the browser from the left edge; inheriting rtl shifted it
+       off-screen on desktop. The boot overlay keeps its own direction. */
+    html { background: #0c3a38; color-scheme: dark; direction: ltr; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -58,6 +61,7 @@
   </div>
   <style>
     #lisan-boot {
+      direction: rtl;
       position: fixed;
       inset: 0;
       z-index: 9;
