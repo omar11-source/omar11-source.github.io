@@ -8208,13 +8208,18 @@ const b1PracticeItems = (l) => {
       })),
     ...checks
       .slice(2)
-      .map((x) => () => ({
-        kind: "choice",
-        prompt: x.prompt,
-        options: x.options,
-        answerIndex: x.answerIndex ?? 0,
-        hint: b1Clue(l, "c2"), why: b1Why(l, "c2"),
-      })),
+      /* Each spare check keeps its own key, so a fourth check can never show
+         the third check's explanation. */
+      .map((x, i) => () => {
+        const key = "c" + (i + 2);
+        return {
+          kind: "choice",
+          prompt: x.prompt,
+          options: x.options,
+          answerIndex: x.answerIndex ?? 0,
+          hint: b1Clue(l, key), why: b1Why(l, key),
+        };
+      }),
   ];
   for (const make of spares) {
     if (items.length >= 10) break;
