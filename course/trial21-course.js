@@ -3253,6 +3253,9 @@ const a1slot = (l, n) => ({
   /* And the beat, or the guided first attempt loses its scaffolding: the task
      view only shows the guide when the item says it is the guided one. */
   beat: l.tasks[n].beat,
+  /* The pre-answer clue the bulb reveals. Kept apart from `why`, which is the
+     explanation the «ليش؟» card shows once the answer is in. */
+  hint: l.tasks[n].hint,
 });
 const a1pool = () =>
   a1.units.flatMap((u) =>
@@ -5950,6 +5953,7 @@ function a1lessonTasks(l) {
       correct: authored.correct,
       options: authored.options,
       why: authored.why,
+      hint: authored.hint,
       meaning: authored.meaning,
       beat: "transfer",
     };
@@ -6206,8 +6210,8 @@ function a1task() {
      the move is walked through once. A fresh item gets no scaffolding and no
      label: it is where the learner carries the rule to a new sentence. */
   const guide =
-    q.why
-      ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`
+    q.hint || q.why
+      ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint || q.why)}</p></div>`
       : "";
   return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
