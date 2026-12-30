@@ -4496,3 +4496,17 @@ html {
   color: rgba(242, 247, 245, .78);
   line-height: 1.6;
 }
+
+/* Disabled states on the dark page. The paper-sheet rule painted a disabled
+   button cream with dark text, and on the dark course pages a variant that
+   sets its own white text ended up white on cream: invisible. A disabled
+   control now stays legible and reads as unavailable, and an answer option
+   that is already marked keeps its own colour. */
+#app button:disabled:not(.picked),
+#app .a1-page button:disabled:not(.picked) {
+  color: rgba(242, 247, 245, .45) !important;
+  background: rgba(255, 255, 255, .06) !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}

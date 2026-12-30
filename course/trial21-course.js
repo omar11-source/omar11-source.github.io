@@ -7137,7 +7137,7 @@ function a1Act(action, b) {
     /* Sync is automatic on sign-in, so the card keeps no manual sync button:
        its action is the way out of the account, and it really ends it. */
     try { notifyShell({ type: "sign-out" }); } catch (_) {}
-    shellAccount = { seen: false, at: 0, state: "idle" };
+    shellAccount = { seen: false, at: 0, state: "idle", email: "" };
     try { render(); } catch (_) {}
   }
   else if (action === "a1accountsignin") {
@@ -9069,7 +9069,7 @@ function b1Action(a) {
    learns that an account exists by seeing the shell sync study data with it.
    That is the one honest signal available here, so the card reports exactly
    that and never invents a name or an email it was not given. */
-let shellAccount = { seen: false, at: 0, state: "idle" };
+let shellAccount = { seen: false, at: 0, state: "idle", email: "" };
 function shellSyncLabel() {
   if (!shellAccount.seen) return t("تحتاج المزامنة تسجيل الدخول أوّلًا.", "Для синхронизации нужно сначала войти.");
   if (shellAccount.state === "sending") return t("جارٍ الإرسال…", "Отправляем…");
@@ -9101,7 +9101,14 @@ function a1AccountSync() {
 function a1AccountView() {
   /* Sync is automatic, so the card says nothing about it: a linked account and
      a way out, or a way in. */
-  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row">${shellAccount.seen ? officialAction(t("تسجيل الخروج", "Выйти"), "a1accountsignout", "route", "outline") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div></div>`;
+  /* The row names the account the learner is signed in as. No sync section:
+     the address and a way out are the whole card. */
+  const who = shellAccount.email
+    ? `<bdi dir="ltr" lang="en">${e(shellAccount.email)}</bdi>`
+    : shellAccount.seen
+      ? t("الحساب مرتبط", "Аккаунт подключён")
+      : t("لم تسجّل الدخول", "Вы не вошли");
+  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${who}</b>${shellAccount.seen ? "" : `<small>${t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small>`}</div></div><div class="a1-account-row">${shellAccount.seen ? officialAction(t("تسجيل الخروج", "Выйти"), "a1accountsignout", "route", "outline") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div></div>`;
 }
 let accountOpen = false;
 const views = {
@@ -10266,6 +10273,7 @@ window.addEventListener("message", (event) => {
      arriving, which only happens when there is something to pull. */
   if (typeof m.signedIn === "boolean") {
     shellAccount.seen = m.signedIn;
+    shellAccount.email = typeof m.email === "string" ? m.email : "";
     if (m.signedIn) {
       shellAccount.at = Date.now();
       shellAccount.state = "done";
