@@ -7003,6 +7003,12 @@ function a1Act(action, b) {
   } else if (action === "a1accountback") accountOpen = false;
   else if (action === "a1accountsync") {
     a1AccountSync();
+  } else if (action === "a1accountsignout") {
+    /* Sync is automatic on sign-in, so the card keeps no manual sync button:
+       its action is the way out of the account, and it really ends it. */
+    try { notifyShell({ type: "sign-out" }); } catch (_) {}
+    shellAccount = { seen: false, at: 0, state: "idle" };
+    try { render(); } catch (_) {}
   }
   else if (action === "a1accountsignin") {
     /* Sign-in itself still lives in the shell; this screen owns the account
@@ -8924,7 +8930,7 @@ function a1AccountSync() {
    for now, so the sync row says plainly that it needs a sign-in instead of
    pretending to sync. */
 function a1AccountView() {
-  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${shellSyncLabel()}</small></div>${shellAccount.seen ? officialAction(t("مزامنة الآن", "Синхронизировать"), "a1accountsync", "sync", "primary", shellAccount.state === "sending") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
+  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${shellSyncLabel()}</small></div>${shellAccount.seen ? officialAction(t("تسجيل الخروج", "Выйти"), "a1accountsignout", "route", "outline") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
 }
 let accountOpen = false;
 const views = {
