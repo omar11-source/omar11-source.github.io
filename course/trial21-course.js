@@ -8259,10 +8259,13 @@ const b1PracticeItems = (l) => {
   /* An authored transfer item closes the lesson: it takes the place of the
      last generated question, so the generated part stays at ten marks. */
   const run = items.slice(0, 10);
-  for (const x of l.tasks || []) {
-    if (x.beat !== "transfer" || !run.length) continue;
-    run[run.length - 1] = { kind: "choice", prompt: x.prompt, options: x.options, answerIndex: x.answerIndex ?? 0, why: x.why, beat: "transfer" };
-  }
+  (l.tasks || []).forEach((x, ti) => {
+    if (x.beat !== "transfer" || !run.length) return;
+    /* The authored explanation for this task wins; the lesson's own text is
+       the fallback. */
+    const why = b1Why(l, "t" + ti) || x.why;
+    run[run.length - 1] = { kind: "choice", prompt: x.prompt, options: x.options, answerIndex: x.answerIndex ?? 0, why, beat: "transfer" };
+  });
   /* The lesson's own written sentence is the eleventh item: it comes after the
      transfer item so it is never the question the transfer replaces, and the
      ten generated marks keep their shape. */
