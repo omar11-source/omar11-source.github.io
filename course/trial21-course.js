@@ -745,10 +745,12 @@ function lessonView() {
         item.example.normalize("NFD").replace(/\p{M}/gu, ""),
     );
   const formNames = ar() ? ["كبير", "صغير"] : ["Отдельно", "В конце", "В середине", "В начале"];
-  return `<section class="stack">${heading(lesson.title)}<p class="muted">${e(lesson.goal)}</p><p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), true)}
+  /* The lesson wore the first layout: a bare head and muted copy. It takes the
+     same frame as the lesson pages on the other levels. */
+  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), lesson.title, lesson.goal)}<p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), true)}
    <div class="letters" dir="${studyDir()}">${lesson.cards.map((c, i) => `<button type="button" class="chip" data-action="card-${i}" aria-pressed="${i === card}">${targetText(c.glyph)}</button>`).join("")}</div>
    <article class="panel stack"><div class="row"><div class="letter-headline"><h2>${targetText(item.glyph, "target")}</h2>${letterControl(item.glyph)}</div><bdi dir="ltr" class="muted small numeric-counter">${intl(card + 1)} / ${intl(lesson.cards.length)}</bdi></div><p class="note" id="letter-play-status" role="status" hidden></p>
-   <div class="marks">${item.forms.map((form, i) => (form == null ? "" : `<div class="mark"><strong>${targetText(form)}</strong><span>${e(formNames[i])}</span></div>`)).join("")}</div><p class="note">${e(item.note)}</p>${wordIsCore ? `<p class="words">${targetText(item.example, "target")} <span class="muted note">${e(item.gloss)}</span></p>${a1ListenAlphabet(item.glyph)}` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
+   <div class="marks">${item.forms.map((form, i) => (form == null ? "" : `<div class="mark"><strong>${targetText(form)}</strong><span>${e(formNames[i])}</span></div>`)).join("")}</div><p class="note">${e(item.note)}</p>${wordIsCore ? `<p class="words">${targetText(item.example, "target")} <span class="note">${e(item.gloss)}</span></p>${a1ListenAlphabet(item.glyph)}` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
    ${lesson.cards.length > 1 ? `<div class="row navrow">${button(t("الحرف السابق", "Предыдущая"), "previous", "text", card === 0 ? "disabled" : "")}${button(t("الحرف التالي", "Следующая"), "following", "text", card === lesson.cards.length - 1 ? "disabled" : "")}</div>` : ""}
    ${lesson.marks.length ? `<article class="panel stack"><h2>${t("علامات إضافية", "Дополнительные знаки")}</h2>${lesson.marks.map((pair) => `<p class="words">${targetText(pair[0], "target")} <span class="note">${e(pair[1])}</span></p>`).join("")}</article>` : ""}
    ${button(t("ابدأ التمارين", "Начать упражнения"), "start")}
