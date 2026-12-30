@@ -3549,7 +3549,7 @@ function a1VocabClip(v) {
 }
 function studyVocab(k, open = false) {
   const rows = vocabData[k]?.[target] ?? [];
-  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}" ${open ? "open" : ""}><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
+  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}" open><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
 }
 function gramExtra(n) {
   return `<section class="panel stack gram-extra"><h2>${e(n.title)}</h2><p class="note">${gramInline(n.note)}</p><table><thead><tr>${n.cols.map((c) => `<th scope="col">${e(c)}</th>`).join("")}</tr></thead><tbody>${n.rows.map(([tag, sense, gloss]) => `<tr><th scope="row">${gramInline(tag)}</th><td>${targetText(sense)}</td><td>${e(gloss)}</td></tr>`).join("")}</tbody></table></section>`;
@@ -5441,7 +5441,7 @@ function a2UnitPage() {
     )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
 function a2StudyVocab(l) {
-  return `<details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${a2NewWords(
+  return `<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${a2NewWords(
     l,
   )
     .map(
@@ -5912,18 +5912,23 @@ function a1PictureTask(q, answer) {
 }
 
 function a1Model() {
+  /* One lesson page, the same shape as C2: head, a short explanation, every
+     model at once with its audio, the lesson words in a collapsed list, then a
+     single way forward. The samples used to be a card-by-card carousel. */
   const l = a1lesson(),
     samples = lessonSamples(l),
-    m = samples[a1card],
     total = samples.length;
-  const number = m.meaning.match(/^\d+$/)?.[0];
-  const illustration = a1PictureFor(l, m);
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${grammarLessonLink("A1", a1u, l.id)}${segs(a1seen + 1, total)}${studyVocab(String(l.id))}
- <article class="panel a1-card stack${illustration ? " a1-picture-word" : ""}"><div class="row"><span class="a1-tag">${t("نموذج", "ОБРАЗЕЦ")}</span><bdi class="muted small numeric-counter">${intl(a1card + 1)} / ${intl(total)}</bdi></div>${illustration}${number ? `<div class="a1-number" dir="ltr">${e(number)}</div>` : ""}<p class="u2-phrase" dir="${studyDir()}">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${a1listen(a1VocabClip(m) || m.audio, true)}${a1.audio[m.audio]?.preposition ? `<p class="note muted">${t("استمع إلى صوت حرف الجر منفردًا. ستسمعه أيضًا في جملة «Телефо́н в ко́мнате.» في هذا الدرس.", "Здесь звучит только согласный предлога. В этом уроке также есть целая фраза «Телефо́н в ко́мнате.»")}</p>` : ""}${m.template ? `<p class="note muted">${t("ضع كلمة مناسبة مكان النقاط.", "В шаблоне добавьте подходящее слово вместо многоточия.")}</p>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
+  if (a1seen < total - 1) a1seen = total - 1;
+  const extra = l.items.length > total ? l.items.slice(total) : [];
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${grammarLessonLink("A1", a1u, l.id)}
+ <article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2><p class="u2-phrase" dir="${studyDir()}">${e(l.goal)}</p>${l.tip ? `<details><summary>${t("توضيح إضافي", "Дополнительное пояснение")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}</article>
+ <article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="b1-vocab">${samples.map((m) => {
+   const pic = a1PictureFor(l, m), num = m.meaning.match(/^\d+$/)?.[0];
+   return `<li>${pic ? `<span class="a1-model-pic">${pic}</span>` : ""}${num ? `<bdi class="a1-number" dir="ltr">${e(num)}</bdi>` : ""}${targetText(m.text, "study-word")}<span class="note muted">${e(m.meaning)}</span>${a1listen(a1VocabClip(m) || m.audio)}</li>`;
+ }).join("")}</ul>${extra.length ? `<details><summary>${t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="b1-vocab">${extra.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
+ ${studyVocab(String(l.id))}
  <button type="button" class="outline official-action official-mic" data-action="a1mic">${officialIcon("mic")}<span><b>${t("كرّر بصوتك", "Повторите вслух")}</b><small>${t("تدريب بدون تقييم النطق", "Практика без оценки произношения")}</small></span></button>
- <div class="a1-nav">${button(t("السابق", "Назад"), "a1prev", "outline", a1card ? "" : "disabled")}${button(t("التالي", "Далее"), "a1next", "primary", a1card < total - 1 ? "" : "disabled")}</div>
- ${l.items.length > total ? `<details class="panel lesson-vocab"><summary>${l.id === 18 ? t("مرجع الأعداد", "Справочник по числам") : t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="vocab-grid">${(l.id === 18 ? l.items : l.items.slice(total)).map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>` : ""}${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
- ${a1seen >= total - 1 ? button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice") : `<p class="note muted">${t("راجع جميع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}</section>`;
+ ${button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice")}</section>`;
 }
 function a1Dialogue() {
   const l = a1lesson();

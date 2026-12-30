@@ -112,7 +112,7 @@ function b2RuleCard(r,i) {
 function b2LessonView() {
   const l=b2Lesson();
   const rule=b2RuleCards(l);
-  return b2Wrap(`${rule}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab"><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${grammarLessonLink("B2", b2UnitId, l.id)}${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+  return b2Wrap(`${rule}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2>${b2Text(l.explanation,"u2-phrase")}${b2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${b2Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${b2GlossaryRows(l)}</ul></details>${grammarLessonLink("B2", b2UnitId, l.id)}${b2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function b2Dialogue() {
   const l=b2Lesson();
