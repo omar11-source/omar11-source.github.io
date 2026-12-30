@@ -7678,11 +7678,14 @@ const b1UnitLabel = (id) =>
 const b1Score = (n, d) => `<bdi dir="ltr">${intl(n)} / ${intl(d)}</bdi>`;
 const b1RuleLabel = () => t("لنفهم القاعدة", "Разберёмся с правилом");
 const b1BookLabel = () => t("دفتر قواعد B1", "Тетрадь по грамматике B1");
-const b1Listen = (id, label) =>
+/* `say` is the text the player falls back to when a clip will not play. It was
+   referenced but never passed, which threw a ReferenceError on every B1 screen
+   that draws a listen button - the task screen then fell back to the level map. */
+const b1Listen = (id, label, say = "") =>
   a1.audio[id]
     ? `<button type="button" class="outline b1-audio" data-action="a1play" data-id="${e(id)}" data-say="${e(say)}" aria-pressed="false"${label ? ` aria-label="${e(label)}"` : ""}>${officialIcon("speaker")}${t("اسمع", "Слушать")}</button>`
     : "";
-const b1ListenLine = (x) => b1Listen(x.clip, t(`استمع: ${x.text}`, `Прослушать: ${x.text}`));
+const b1ListenLine = (x) => b1Listen(x.clip, t(`استمع: ${x.text}`, `Прослушать: ${x.text}`), x.text);
 const b1Top = (k, h, d = "") => a2Top(k, h, d);
 const b1Path = (label, detail, action, done, ic = "book") =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b1-${e(action)}"><span class="path-node">${officialIcon(done ? "check" : ic)}</span><span class="path-text fill">${e(label)}<small>${e(detail)}</small></span>${officialArrow()}</button>`;
@@ -8306,7 +8309,7 @@ function b1TaskView() {
     feedback = !exam && current.checked,
     seed = r.i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
   return b1Wrap(
-    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip)}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
+    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip, "", q.text || "")}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true)}`}${feedback ? b1TaskFeedback(q, current) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
   );
 }
 function b1TaskFeedback(q, r) {
