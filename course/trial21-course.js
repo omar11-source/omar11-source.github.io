@@ -264,9 +264,9 @@ function u2Lesson() {
   const m = lesson.models[u2Card],
     n = lesson.models.length,
     ready = u2Seen >= n - 1;
-  return `<section class="stack u2-page"><div><p class="u2-kicker">${t("الدرس", "УРОК")} ${intl(alphaSize() + Number(lesson.id.split("-").at(-1)) - 6)} · ${t("تعرّف على العبارات", "ЗНАКОМСТВО С ФРАЗАМИ")}</p>${heading(lesson.title)}<p class="note muted">${e(lesson.goal)}</p></div>${bar(u2Seen + 1, n)}${studyVocab("P" + (Number(lesson.id.split("-").at(-1)) - 7))}
+  return `<section class="stack u2-page"><div><p class="u2-kicker">${t("الدرس", "УРОК")} ${intl(alphaSize() + Number(lesson.id.split("-").at(-1)) - 6)} · ${t("تعرّف على العبارات", "ЗНАКОМСТВО С ФРАЗАМИ")}</p>${heading(lesson.title)}<p class="note muted">${e(lesson.goal)}</p></div>${grammarLessonLink("A1", 2, lesson.id)}${bar(u2Seen + 1, n)}${studyVocab("P" + (Number(lesson.id.split("-").at(-1)) - 7))}
  <article class="panel stack u2-model"><div class="row"><span class="small bold">${t("اقرأ وافهم", "ПРОЧИТАЙТЕ И ПОЙМИТЕ")}</span><bdi class="small muted numeric-counter">${intl(u2Card + 1)} / ${intl(n)}</bdi></div><p class="u2-phrase">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${u2Listen(m.audio)}${m.note ? `<p class="note muted u2-model-tip">${e(m.note)}</p>` : ""}</article>
- <div class="row navrow">${button(t("السابق", "Назад"), "u2-prev", "outline", u2Card === 0 ? "disabled" : "")}${u2Card < n - 1 ? button(t("التالي", "Далее"), "u2-next") : ""}</div>${button(t("ابدأ التمارين", "Попробовать упражнения"), "u2-start", ready ? "primary" : "outline", ready ? "" : "disabled")}${ready ? "" : `<p class="note muted">${t("راجع جميع الكلمات والعبارات قبل بدء التمارين.", "Посмотрите все слова и фразы, прежде чем перейти к заданиям.")}</p>`}${grammarLessonLink("A1", 2, lesson.id)}</section>`;
+ <div class="row navrow">${button(t("السابق", "Назад"), "u2-prev", "outline", u2Card === 0 ? "disabled" : "")}${u2Card < n - 1 ? button(t("التالي", "Далее"), "u2-next") : ""}</div>${button(t("ابدأ التمارين", "Попробовать упражнения"), "u2-start", ready ? "primary" : "outline", ready ? "" : "disabled")}${ready ? "" : `<p class="note muted">${t("راجع جميع الكلمات والعبارات قبل بدء التمارين.", "Посмотрите все слова и фразы, прежде чем перейти к заданиям.")}</p>`}</section>`;
 }
 function u2Speak() {
   const m = round.model;
@@ -9132,8 +9132,8 @@ function a1Home() {
  <header class="home-top">
   <div class="home-pills">
    <span class="home-hearts" aria-label="${t("القلوب", "Сердца")}">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.hearts ? "on" : ""}"></i>`).join("")}</span>
-   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
    <span class="home-pill home-pill-gems">${cgNum(s.gems)}${CG_GEM}</span>
+   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
   </div>
   <div class="home-greet">
    <h1 class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</h1>
