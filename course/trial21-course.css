@@ -4824,3 +4824,20 @@ details.b1-rule-card > summary {
   color: #ffecec !important;
   opacity: 1 !important;
 }
+
+/* The grammar exercise marked its rows with the old paper palette: pale cream
+   and pale green boxes on the dark page. Same marks as everywhere else now. */
+#app .a1-page .gram-option[data-check="correct"],
+#app .a1-page .gram-option[data-check="correct"]:disabled {
+  background: rgba(86, 237, 186, .26) !important;
+  border-color: #56edba !important;
+  color: #eafff6 !important;
+  opacity: 1 !important;
+}
+#app .a1-page .gram-option[data-check="wrong"],
+#app .a1-page .gram-option[data-check="wrong"]:disabled {
+  background: rgba(255, 122, 122, .34) !important;
+  border-color: #ff7a7a !important;
+  color: #ffecec !important;
+  opacity: 1 !important;
+}
