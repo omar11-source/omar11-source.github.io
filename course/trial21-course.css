@@ -4510,3 +4510,37 @@ html {
   box-shadow: none !important;
   opacity: 1 !important;
 }
+
+/* Vocabulary rows are cards, not table bands. With no side padding the term sat
+   flush against the row's edge and the row carried only a bottom hairline, so
+   the list read as clipped. Every vocabulary and dialogue list gets a real card
+   row with breathing room on all four sides. */
+.b1-page .b1-vocab li,
+.b1-page .b1-dialogue li,
+.a1-page .b1-vocab li,
+.a1-page .b1-dialogue li {
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 14px;
+}
+.b1-page .b1-vocab li:last-child,
+.b1-page .b1-dialogue li:last-child,
+.a1-page .b1-vocab li:last-child,
+.a1-page .b1-dialogue li:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, .16);
+}
+
+/* After «تحقّق» the answer rows say what happened: the right one turns green
+   and a wrong pick turns red, instead of every row fading to the same grey. */
+.a1-options button.right,
+.a1-options button.right:disabled {
+  background: rgba(86, 237, 186, .22) !important;
+  border-color: #56edba !important;
+  color: #eafff6 !important;
+}
+.a1-options button.wrong,
+.a1-options button.wrong:disabled {
+  background: rgba(255, 122, 122, .20) !important;
+  border-color: #ff7a7a !important;
+  color: #ffecec !important;
+}
