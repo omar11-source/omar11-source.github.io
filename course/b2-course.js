@@ -155,9 +155,18 @@ const b2WhyFor = (q) => {
   const table = B2_WHY[target === "ar" ? "ar" : "ru"] || {};
   return table[q.whyKey];
 };
+/* An authored «ليش؟» text belongs to one audience. The learner's language here
+   is Russian on the Arabic track and Arabic on the Russian track; a card written
+   in the other language is withheld rather than shown wrong. */
+const whyScriptOkB2 = (text) => {
+  const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
+    c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
+  if (!a && !c) return true;
+  return (a > c ? "ar" : "ru") === (target === "ar" ? "ru" : "ar");
+};
 const b2WhyCard = (q) => {
   const text = b2WhyFor(q);
-  if (!text) return "";
+  if (!text || !whyScriptOkB2(text)) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
 function b2RunQuestions(mode) {

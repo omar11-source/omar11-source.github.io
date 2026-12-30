@@ -40,10 +40,19 @@ const C2_WHY = (() => {
   }
 })();
 const c2WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
+/* An authored «ليش؟» text belongs to one audience. The learner's language here
+   is Russian on the Arabic track and Arabic on the Russian track; a card written
+   in the other language is withheld rather than shown wrong. */
+const whyScriptOkC2 = (text) => {
+  const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
+    c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
+  if (!a && !c) return true;
+  return (a > c ? "ar" : "ru") === (target === "ar" ? "ru" : "ar");
+};
 const c2WhyCardOf = (q) => {
   const authored = q && q.whyKey ? C2_WHY[q.whyKey] : "";
   const text = authored || c2WhyTextOf(q && q.why);
-  if (!text) return "";
+  if (!text || !whyScriptOkC2(text)) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
 const c2Row = (title, detail, action, done = false, locked = false) =>
