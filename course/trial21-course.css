@@ -807,6 +807,28 @@ html[dir="rtl"] .badge {
   font-weight: 650;
   color: #4b6154;
 }
+/* The two unit counters were painted for the light sheet, so on the dark
+   course page they showed up as two cream boxes beside the dark cards. */
+/* A text-kind control is a quiet link, not a call to action: the bare-button
+   rule was painting it as a full gold pill, so «مراجع الوحدة» and the level-map
+   link read as two more primary buttons under the page. */
+#app .a1-page button.text {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffc65a !important;
+  min-height: 40px;
+}
+#app .a1-page .unit-stats div {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .14);
+}
+#app .a1-page .unit-stats bdi {
+  color: #f2f7f5;
+}
+#app .a1-page .unit-stats span {
+  color: rgba(242, 247, 245, .84);
+}
 .audio-question {
   display: grid;
   justify-items: center;
@@ -4513,7 +4535,10 @@ html {
    that is already marked keeps its own colour. */
 #app button:disabled:not(.picked),
 #app .a1-page button:disabled:not(.picked) {
-  color: rgba(242, 247, 245, .45) !important;
+  /* Readable, not washed out: the old 45% white made a disabled row look like
+     a rendering fault on the phone. It still reads as unavailable through the
+     flat surface and the faint border. */
+  color: rgba(242, 247, 245, .78) !important;
   background: rgba(255, 255, 255, .06) !important;
   border-color: rgba(255, 255, 255, .12) !important;
   box-shadow: none !important;

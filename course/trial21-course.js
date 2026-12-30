@@ -223,7 +223,7 @@ function openU2Lesson(i) {
   stage = "u2-lesson";
 }
 function unit2Entry() {
-  return `<section class="panel stack u2-entry"><p class="u2-kicker">${t("التالي في التأسيس · الوحدة ٢", "СЛЕДУЮЩИЙ МОДУЛЬ · 2")}</p><h2>${t("عبارات التعلّم وطلب المساعدة", "Фразы для учёбы и просьбы о помощи")}</h2><p class="note muted">${t("٤ دروس: من «من فضلك» لطلب الإعادة والسؤال عن معنى كلمة.", "Четыре урока: от «пожалуйста» до просьбы повторить и вопроса о значении слова.")}</p>${button(t("افتح الوحدة الثانية", "Открыть модуль 2"), "unit2", "outline")}</section>`;
+  return `<section class="panel stack u2-entry"><p class="tag">${t("التالي في التأسيس · الوحدة ٢", "СЛЕДУЮЩИЙ МОДУЛЬ · 2")}</p><h2>${t("عبارات التعلّم وطلب المساعدة", "Фразы для учёбы и просьбы о помощи")}</h2><p class="note">${t("٤ دروس: من «من فضلك» لطلب الإعادة والسؤال عن معنى كلمة.", "Четыре урока: от «пожалуйста» до просьбы повторить и вопроса о значении слова.")}</p>${button(t("افتح الوحدة الثانية", "Открыть модуль 2"), "unit2", "outline")}</section>`;
 }
 function u2WriteKey(i) {
   return (
@@ -715,20 +715,26 @@ function home() {
   const label = reviewDone
     ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена")
     : t("الوحدة ١ · طريق الحروف", "МОДУЛЬ 1 · ПУТЬ ПО АЛФАВИТУ");
-  return `<section class="stack"><div class="hero stack"><p class="tag">${e(label)}</p>${heading(a1Title(1))}<p class="note">${t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`)}</p>${bar(n, lessons.length)}${unitStatistics()}</div>
- ${next >= 0 ? button(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("تابع من الدرس التالي", "Продолжить со следующего урока"), `lesson-${next}`) : button(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review")}
- 
- <h2>${t("مسار التعلّم", "Учебный путь")}</h2><div class="unit-path">${lessons
+  /* Same frame as every other unit page: the head, the next-step card, the
+     lesson rows and the test panel. This screen kept the first layout, so A1
+     was the one level that still looked older than the rest. */
+  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}${unitStatistics()}
+ ${
+   next >= 0
+     ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(1))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(next + 1)}</small></div><h2>${e(lessons[next].title)}</h2>${officialAction(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("أكمل الدرس", "Продолжить урок"), `lesson-${next}`, ar() ? "left" : "right")}</div>`
+     : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
+ }
+ <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(lessons.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ <div class="unit-path">${lessons
    .map((l, i) => {
      const complete = alphaDone(l.id),
        current = next === i,
        locked = !openLessonsTrial() && next >= 0 && i > next;
-     return `<button type="button" class="outline row path-row${current ? " current" : ""}${complete ? " complete" : ""}" data-action="lesson-${i}" ${locked ? "disabled" : ""} ${current ? 'aria-current="step"' : ""}><span class="path-node" aria-hidden="true">${complete ? svg("check") : intl(i + 1)}</span><span class="path-text fill">${e(l.title)}<small>${complete ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : current ? t("الدرس التالي", "Следующий урок") : locked ? t("بعد الدرس السابق", "После предыдущего урока") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${svg("arrow", "arrow")}</button>`;
+     return `<button type="button" class="outline row path-row${current ? " current" : ""}${complete ? " complete" : ""}" data-action="lesson-${i}" ${locked ? "disabled" : ""} ${current ? 'aria-current="step"' : ""}><bdi class="path-node">${officialIcon(complete ? "check" : current ? "play" : officialKind(1))}</bdi><span class="path-text fill">${e(l.title)}<small>${complete ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : current ? t("الدرس التالي", "Следующий урок") : locked ? t("بعد الدرس السابق", "После предыдущего урока") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note">${t("عشر أسئلة، والنجاح من نصفها: خمس من عشر في المحاولة الأولى.", "Десять заданий, для зачёта половина: пять из десяти с первой попытки.")}</p>${button(t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", next === -1 ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
- ${button(t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "review", "outline", next === -1 ? "" : "disabled")}
- <p class="asset-note">${next >= 0 && !openLessonsTrial() ? t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.") : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")}</p>
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
 function lessonView() {
