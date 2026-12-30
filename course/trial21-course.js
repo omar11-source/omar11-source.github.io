@@ -6176,6 +6176,12 @@ function a1begin(list, mode) {
     practical: false,
     results: [],
   };
+  /* The lesson's writing question is a counted question and it is the last one:
+     nine practised items, then the sentence the learner writes themselves. */
+  if (mode === "lesson") {
+    a1r.list = a1r.list.slice(0, 9);
+    a1r.list.push({ type: "write", id: "q-write-" + (a1lesson()?.id || "lesson") });
+  }
   stage = "a1-task";
 }
 /* One rule, one home. A lesson that teaches a rule points at it; the rule itself
@@ -6212,6 +6218,7 @@ function a1task() {
   const q = a1r.list[a1r.i],
     answer = a1r.feedback?.solved || a1r.feedback?.failed;
   const order = q.type === "order";
+  if (q.type === "write") return a1WriteTask(q, answer);
   if (q.type === "picture") return a1PictureTask(q, answer);
   const head = q.grammar
     ? t("قواعد الوحدة", "Грамматика модуля")
@@ -6235,6 +6242,19 @@ function a1task() {
 }
 function a1writing() {
   return a1TranslationView("a1lesson", "a1practicaldone");
+}
+/* The writing question inside a lesson run: the learner writes the sentence in
+   the target language, three tries, then it counts as wrong and the run moves
+   on. It is one of the ten questions, so it carries a mark. */
+function a1WriteTask(q, answer) {
+  const item = (a1r.writeItem ??= a1WriteItem()),
+    tries = a1r.writeTries || 0,
+    left = Math.max(0, 3 - tries);
+  return `<section class="a1-page stack">${a1head(t("الكتابة · السؤال الأخير", "ПИСЬМО · ПОСЛЕДНЕЕ ЗАДАНИЕ"), t("ترجم واكتب", "Переведите и напишите"), t("اكتب بلغة التعلّم ما يعنيه هذا النص.", "Напишите на изучаемом языке то, что означает этот текст."))}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
+ <div class="panel stack a1-write-task"><p class="u2-meaning" dir="${uiDir()}">${e(item.prompt)}</p><label class="note muted" for="a1-write-input">${item.kind === "word" ? t("كلمة واحدة", "Одно слово") : t("جملة كاملة", "Целое предложение")}</label><input id="a1-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="" ${answer ? "disabled" : ""} aria-describedby="a1-write-left"></div>
+ ${answer ? "" : `<p class="note muted" id="a1-write-left">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة وتُخصم علامتها.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным и теряет балл.`)}</p>`}
+ ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة.", "Верно.") : t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте написание и попробуйте ещё раз.")}</b>${a1r.feedback.solved ? "" : `<p class="note">${t(`الصواب: ${e(item.answers[0])}`, `Верно: ${e(item.answers[0])}`)}</p>`}</div></div>` : ""}
+ ${answer ? button(t("تابع", "Далее"), "a1advance") : button(t("تحقّق", "Проверить"), "a1writecheck2", "primary")}</section>`;
 }
 const a1norm = (x) =>
   x
@@ -7156,7 +7176,9 @@ function a1Act(action, b) {
       a1r.feedback = null;
       a1WhyOpen = false;
     } else if (a1r.mode === "lesson") {
-      stage = "a1-write";
+      /* the writing question is inside the run now, so the lesson is done */
+      a1r.practical = true;
+      stage = "a1-result";
     } else if (a1r.mode === "test" && a1r.score / a1r.list.length >= 0.5) {
       stage = "a1-practical";
     } else {
@@ -7165,6 +7187,34 @@ function a1Act(action, b) {
         a1save();
       }
       stage = "a1-result";
+    }
+  } else if (action === "a1writecheck2") {
+    const q = a1r.list[a1r.i];
+    if (!q || q.type !== "write" || a1r.feedback) return;
+    const item = (a1r.writeItem ??= a1WriteItem());
+    const box = document.querySelector("#a1-write-input");
+    const typed = box ? box.value : "";
+    const key = (x) => a2SpellingKey(String(x || ""), target, a2WritingMode());
+    const win = !!typed.trim() && item.answers.some((a) => key(a) === key(typed));
+    if (win) {
+      if ((a1r.writeTries || 0) === 0) a1r.score++;
+      a1r.feedback = { solved: true };
+      a1r.results.push({ ...q, clean: (a1r.writeTries || 0) === 0 });
+      if (a1r.i < a1r.list.length - 1) buzz("good");
+    } else {
+      a1r.writeTries = (a1r.writeTries || 0) + 1;
+      const spent = a1r.writeTries >= 3;
+      a1r.feedback = spent ? { failed: true } : null;
+      if (spent) {
+        a1r.results.push({ ...q, clean: false });
+        a1state[target][q.id] = { due: Date.now() + 10 * 60 * 1000, step: 0 };
+        a1save();
+      }
+      buzz("retry");
+      if (!spent) {
+        render({ move: true });
+        return;
+      }
     }
   } else if (action === "a1practical") stage = "a1-practical";
   else if (action === "a1writecheck") {
