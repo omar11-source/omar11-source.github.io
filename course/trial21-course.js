@@ -904,7 +904,7 @@ function result() {
     : isMistakes
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
-  return `<section class="panel stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
+  return `<section class="a1-page stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
   <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
   <div class="result-callout"><p class="note">${round.review ? (passed ? t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.") : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
@@ -914,7 +914,7 @@ function sentenceCredits() {
   return `<details class="panel stack"><summary>${t("مصادر تسجيلات الجمل", "Источники записей фраз")}</summary><ul>${clips.map((a) => `<li>${targetText(a.model)} · ${a.page ? `<a href="${e(a.page)}" target="_blank" rel="noopener noreferrer">${e(a.credit)}</a>` : e(a.credit)}${a.license && a.licenseName ? ` · <a href="${e(a.license)}" target="_blank" rel="noopener noreferrer">${e(a.licenseName)}</a>` : ""}${a.original ? ` · <a href="${e(a.original)}" target="_blank" rel="noopener noreferrer">${t("التسجيل الأصلي", "Оригинал")}</a>` : ""}${a.modification ? ` · ${e(a.modification)}` : ""}</li>`).join("")}</ul></details>`;
 }
 function refs() {
-  return `<section class="stack review">${heading(t("مراجع الوحدة", "Источники модуля"))}<p class="muted">${t("الشرح والتمارين مكتوبة خصيصًا للسان. مصادر التسجيلات وتراخيصها تحت.", "Пояснения и упражнения написаны для LISAN. Источники и лицензии записей указаны ниже.")}</p>${db.references.map((r) => `<article class="panel"><a href="${e(r.url)}" rel="noopener noreferrer" target="_blank"><bdi dir="ltr">${e(r.title)}</bdi></a><p class="note muted">${e(r[ar() ? "ar" : "ru"])}</p></article>`).join("")}${audioCredits()}${sentenceCredits()}</section>`;
+  return `<section class="a1-page stack review">${heading(t("مراجع الوحدة", "Источники модуля"))}<p class="muted">${t("الشرح والتمارين مكتوبة خصيصًا للسان. مصادر التسجيلات وتراخيصها تحت.", "Пояснения и упражнения написаны для LISAN. Источники и лицензии записей указаны ниже.")}</p>${db.references.map((r) => `<article class="panel"><a href="${e(r.url)}" rel="noopener noreferrer" target="_blank"><bdi dir="ltr">${e(r.title)}</bdi></a><p class="note muted">${e(r[ar() ? "ar" : "ru"])}</p></article>`).join("")}${audioCredits()}${sentenceCredits()}</section>`;
 }
 const a1marks = {
   18: "id",
