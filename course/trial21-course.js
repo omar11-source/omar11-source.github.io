@@ -9914,7 +9914,7 @@ function a1Cards() {
  </article>
  <div class="cards-chips-head"><h2>${t("كلمات الدرس", "Слова урока")}</h2><span>${t(`${cgNum(total)} كلمات`, `${cgNum(total)} слов`)}</span></div>
  <div class="cards-chips">${samples.map((x, k) => `<button type="button" class="cards-chip${k === i ? " on" : ""}" data-action="a1card-${k}" aria-pressed="${k === i}">${targetText(x.text)}</button>`).join("")}</div>
- ${ex ? `<article class="cards-quote"><p class="cards-quote-label">${t("مثال من الحوار", "Пример из диалога")}</p><p class="cards-quote-line">${targetText(ex.text)}</p><p class="cards-quote-meaning">${e(ex.meaning)}</p></article>` : ""}
+ <div class="cards-quote-slot">${ex ? `<article class="cards-quote"><p class="cards-quote-label">${t("مثال من الحوار", "Пример из диалога")}</p><p class="cards-quote-line">${targetText(ex.text)}</p><p class="cards-quote-meaning">${e(ex.meaning)}</p></article>` : ""}</div>
  <div class="cards-actions">${button(t("فهمتها", "Понятно"), "a1card-know", "cards-know")}</div>
 </section>`;
 }

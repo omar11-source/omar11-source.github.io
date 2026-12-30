@@ -97,6 +97,12 @@
 .cards-quote-meaning { margin: 4px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .72); }
 
 /* the two actions */
+/* Only some words carry an example from the dialogue, so «فهمتها» jumped 51px
+   between cards — measured 626, 575, 626. A repeated tap then landed on the word
+   chip that had moved under the finger, which reads as the card stepping back.
+   The slot keeps its height whether or not there is an example in it. */
+.cards-quote-slot { min-height: 96px; display: flex; align-items: stretch; }
+.cards-quote-slot > * { flex: 1; }
 .cards-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
 #app .a1-page.cards-page .cards-actions button {
   min-height: 54px;
