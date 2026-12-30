@@ -3481,11 +3481,21 @@ function officialProgress() {
   );
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${a1AccountView()}</section>`;
 }
+let a1ReviewEmpty = false;
 function officialReview() {
   const due = a1Due(false).length,
     alphabet = mistakesFor(false).length,
     phrases = mistakesFor(true).length;
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">A1</p>${heading(t("المراجعة", "Повторение"))}<p class="note muted">${t("راجع الأسئلة التي تحتاج إلى مزيد من التدريب.", "Вернитесь к заданиям, которые стоит повторить.")}</p></div><div class="panel stack"><b>${t("مراجعة الدروس", "Повторение уроков")}</b><p class="note muted">${due ? t("توجد أسئلة جاهزة للمراجعة.", "Есть задания для повторения.") : t("لا توجد أسئلة حان وقت مراجعتها الآن.", "Сейчас нет заданий для повторения.")}</p>${officialAction(t("ابدأ المراجعة", "Начать повторение"), "a1due", "review", "primary", !due)}</div><div class="panel stack"><b>${t("أخطاء الحروف والعبارات", "Ошибки в буквах и фразах")}</b>${officialAction(t(`أخطاء الحروف (${intl(alphabet)})`, `Буквы: ошибки (${intl(alphabet)})`), "a1alphabetmistakes", "alphabet", "outline", !alphabet)}${officialAction(t(`أخطاء العبارات (${intl(phrases)})`, `Фразы: ошибки (${intl(phrases)})`), "a1phrasemistakes", "chat", "outline", !phrases)}</div></section>`;
+  /* The count says how many are due; the round says whether one can actually
+     start. They can disagree, and the button used to stay enabled and then do
+     nothing at all, so it is gated on the round and the page says why. */
+  let ready = 0;
+  try {
+    ready = a1ReviewRound(false).length;
+  } catch (_) {
+    ready = 0;
+  }
+  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">A1</p>${heading(t("المراجعة", "Повторение"))}<p class="note muted">${t("راجع الأسئلة التي تحتاج إلى مزيد من التدريب.", "Вернитесь к заданиям, которые стоит повторить.")}</p></div><div class="panel stack"><b>${t("مراجعة الدروس", "Повторение уроков")}</b><p class="note muted">${ready && !a1ReviewEmpty ? t("توجد أسئلة جاهزة للمراجعة.", "Есть задания для повторения.") : t("لا شيء للمراجعة الآن: أنجز درسًا أو أخطئ في سؤال ليصل شيء إلى هنا.", "Повторять пока нечего: пройдите урок или ошибитесь в задании, чтобы здесь что-то появилось.")}</p>${officialAction(t("ابدأ المراجعة", "Начать повторение"), "a1due", "review", "primary", !ready || a1ReviewEmpty)}</div><div class="panel stack"><b>${t("أخطاء الحروف والعبارات", "Ошибки в буквах и фразах")}</b>${officialAction(t(`أخطاء الحروف (${intl(alphabet)})`, `Буквы: ошибки (${intl(alphabet)})`), "a1alphabetmistakes", "alphabet", "outline", !alphabet)}${officialAction(t(`أخطاء العبارات (${intl(phrases)})`, `Фразы: ошибки (${intl(phrases)})`), "a1phrasemistakes", "chat", "outline", !phrases)}</div></section>`;
 }
 /* «تحدّي اليوم» is a goal, not a question set: three lessons today with no
    mistake earns ten gems, once a day. Tapping the card used to drop the learner
@@ -5436,7 +5446,7 @@ function a2Route() {
     })
     .join(
       "",
-    )}</div>${grammarBookEntry("A2")}<button type="button" class="outline lisan-vocab-entry" data-action="a2vocab"><span class="official-node">${officialIcon("book")}</span><span><strong>${t("مفردات المستوى A2", "Слова уровня A2")}</strong><small>${t("كلمات A2 الجديدة ومعانيها", "Новые слова A2 и их значения")}</small></span>${officialArrow()}</button><p class="note muted">${t("يحفظ هذا المتصفّح تقدّم A2 لحسابك.", "Прогресс A2 хранится в этом браузере для вашей учётной записи.")}</p></section>`;
+    )}</div>${grammarBookEntry("A2")}${officialAction(t("تقدّمي في هذا المستوى", "Мой прогресс на уровне"), "a2progress", "badge", "outline")}<button type="button" class="outline lisan-vocab-entry" data-action="a2vocab"><span class="official-node">${officialIcon("book")}</span><span><strong>${t("مفردات المستوى A2", "Слова уровня A2")}</strong><small>${t("كلمات A2 الجديدة ومعانيها", "Новые слова A2 и их значения")}</small></span>${officialArrow()}</button><p class="note muted">${t("يحفظ هذا المتصفّح تقدّم A2 لحسابك.", "Прогресс A2 хранится в этом браузере для вашей учётной записи.")}</p></section>`;
 }
 const a2UnitHeader = (u) =>
   a1head(
@@ -5844,7 +5854,7 @@ function a1Map() {
      return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small><bdi class="numeric-counter">${intl(a1DoneCount(u))} / ${intl(num)}</bdi> · ${done ? t("مجتاز", "Зачтено") : locked ? t("بعد اختبار الوحدة السابقة", "После проверки прошлого модуля") : t("متاحة للتجربة", "Доступно для пробы")}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
- ${grammarBookEntry("A1")}${vocabEntryCard()}<p class="note muted">${t("نسخة التجربة: كل الوحدات والدروس مفتوحة بعد تسجيل الدخول. يتزامن تقدّم الدروس الأصلية مع حسابك. يُحفظ دفتر القواعد في هذا المتصفّح.", "Пробная версия: после входа открыты все модули и уроки. Пройденные уроки синхронизируются как обычно, а справочник и прогресс в дополнительных уроках чтения хранятся в этом браузере.")}</p>${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
+ ${grammarBookEntry("A1")}${vocabEntryCard()}${officialAction(t("تقدّمي في هذا المستوى", "Мой прогресс на уровне"), "a1progress", "badge", "outline")}<p class="note muted">${t("نسخة التجربة: كل الوحدات والدروس مفتوحة بعد تسجيل الدخول. يتزامن تقدّم الدروس الأصلية مع حسابك. يُحفظ دفتر القواعد في هذا المتصفّح.", "Пробная версия: после входа открыты все модули и уроки. Пройденные уроки синхронизируются как обычно, а справочник и прогресс в дополнительных уроках чтения хранятся в этом браузере.")}</p>${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
 }
 function a1unit() {
   if (a1u === FINAL_UNIT) return a1FinalHub();
@@ -7196,7 +7206,8 @@ function a1Act(action, b) {
        view and the single sync row so the learner never sees it twice. */
     notifyShell({ type: "account" });
     return;
-  } else if (action === "a1progress") stage = "a1-progress";
+  } else if (action === "a1progress") stage = stage.startsWith("a2-") ? "a2-progress" : "a1-progress";
+  else if (action === "a2progress") stage = "a2-progress";
   else if (action === "a1reviewhub") stage = "a1-reviewhub";
   else if (action === "a1challenge") stage = "a1-challenge";
   else if (action === "a1alphabetmistakes" || action === "a1phrasemistakes")
@@ -7261,7 +7272,13 @@ function a1Act(action, b) {
     /* A review only starts when something is due; the round itself is then
        topped up to REVIEW_MIN inside a1ReviewRound. */
     const only = action === "a1unitmistakes";
-    if (!a1Due(only).length) return;
+    /* Nothing due is not a dead button: the page says so and stays put. */
+    if (!a1Due(only).length) {
+      a1ReviewEmpty = true;
+      render();
+      return;
+    }
+    a1ReviewEmpty = false;
     a1begin(a1ReviewRound(only), "due");
   } else if (action.startsWith("a1opt-")) {
     const i = Number(action.slice(6));
@@ -8018,7 +8035,7 @@ function b1Map() {
       const count = b1DoneCount(u);
       const done = u.id === b1ReviewId() ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
-    }).join("")}</div>${grammarBookEntry("B1")}`,
+    }).join("")}</div>${grammarBookEntry("B1")}${gEntry(t("دفتر الشرح", "Книга объяснений"), t("كل شرح المستوى في مكان واحد", "Все объяснения уровня в одном месте"), "b1-book")}`,
   );
 }
 function b1UnitView() {
