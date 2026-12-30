@@ -4145,7 +4145,7 @@ const a2LessonWritingItem = () => {
   const l = a2LessonNow(),
     pair = l.lesson.dialogue[0],
     answers = [pair[target]];
-  if (target === "ar" && l.id === "05.4")
+  if (target === "ar" && l.id === "10.4")
     answers.push("هَلْ يُمْكِنُ أَنْ تُحْضِرَ لِي مِنْشَفَةً أُخْرَى؟", "هَلْ يُمْكِنُ أَنْ تُحْضِرِي لِي مِنْشَفَةً أُخْرَى؟");
   return { kind: "sentence", prompt: a2Ui(pair), answers };
 };
@@ -4503,10 +4503,10 @@ function a2LessonExercises(l, lang = target) {
   return tasks;
 }
 const a2LessonWordFallback = {
-  "03.3": { ar: "وَقْتٌ", ru: "вре́мя" },
-  "03.4": { ar: "غَدًا", ru: "за́втра" },
-  "10.2": { ar: "فِكْرَةٌ", ru: "иде́я" },
-  "10.3": { ar: "عُنْوَانٌ", ru: "а́дрес" },
+  "09.1": { ar: "وَقْتٌ", ru: "вре́мя" },
+  "08.1": { ar: "غَدًا", ru: "за́втра" },
+  "08.3": { ar: "فِكْرَةٌ", ru: "иде́я" },
+  "08.4": { ar: "عُنْوَانٌ", ru: "а́дрес" },
 };
 function a2LessonWordItem(l = a2LessonNow(), lang = target) {
   const other = lang === "ar" ? "ru" : "ar",
@@ -4523,7 +4523,7 @@ function a2LessonWordItem(l = a2LessonNow(), lang = target) {
   return {
     kind: "word",
     prompt: pair[other],
-    answers: lang === "ru" && l.id === "05.1" ? [pair[lang], "бронь"] : [pair[lang]],
+    answers: lang === "ru" && l.id === "10.1" ? [pair[lang], "бронь"] : [pair[lang]],
   };
 }
 const a2ExercisePrompt = (q) =>
@@ -4678,20 +4678,20 @@ function a2NumberName(n, lang) {
   return [a.thousands[k], a.hundreds[h], short].filter(Boolean).join(join);
 }
 const a2NumericPractice = {
-  "03.5": {
+  "03.1": {
     label: ["تركيب العدد", "Строим число"],
     list: [27, 42, 74, 98, ...Array.from({ length: 79 }, (_, i) => i + 21)],
   },
-  "03.6": {
+  "03.2": {
     label: ["مبلغ كبير", "Большая сумма"],
     list: [
       200, 300, 400, 500, 600, 700, 800, 900, 236, 482, 750, 999, 1000, 1250, 2000, 3000, 4000,
       5000,
     ],
   },
-  "04.2": { label: ["ثمن التذكرة", "Цена билета"], list: [64, 87, 96] },
-  "05.1": { label: ["تكلفة الإقامة", "Стоимость проживания"], list: [380, 640, 1250] },
-  "08.2": { label: ["ثمن القطعة", "Цена вещи"], list: [57, 76, 240] },
+  "09.3": { label: ["ثمن التذكرة", "Цена билета"], list: [64, 87, 96] },
+  "10.1": { label: ["تكلفة الإقامة", "Стоимость проживания"], list: [380, 640, 1250] },
+  "11.2": { label: ["ثمن القطعة", "Цена вещи"], list: [57, 76, 240] },
 };
 let a2NumberState = a2WriteValue(),
   a2NumberChosen = null;
@@ -5456,25 +5456,25 @@ function a2StudyVocab(l) {
     .join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
 }
 const a2ExpandedIds = new Set([
-  "02.4",
-  "02.5",
-  "02.6",
-  "03.5",
-  "03.6",
-  "04.4",
-  "05.4",
-  "05.5",
-  "06.4",
-  "07.4",
-  "08.4",
-  "08.5",
-  "08.6",
-  "09.4",
+  "04.1",
+  "02.2",
+  "04.2",
+  "03.1",
+  "03.2",
+  "13.1",
   "10.4",
-  "10.5",
+  "12.1",
+  "14.4",
+  "15.4",
+  "11.4",
+  "11.5",
+  "11.6",
+  "16.1",
+  "06.3",
+  "06.4",
 ]);
 const a2ModelCount = (l) =>
-  l.id === "08.4"
+  l.id === "11.4"
     ? 6
     : a2ExpandedIds.has(l.id)
       ? a2NewWords(l).length
