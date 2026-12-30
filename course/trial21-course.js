@@ -9610,7 +9610,19 @@ function cgElement(src) {
   el = document.createElement("audio");
   el.preload = "auto";
   el.setAttribute("playsinline", "");
-  el.src = src;
+  /* Each feedback clip ships as Ogg and as AAC: a browser that cannot decode
+     Ogg (some iOS versions) then still plays the sound instead of silence. */
+  const aac = src.replace(/\.ogg$/, ".m4a");
+  if (aac !== src) {
+    for (const [url, type] of [[src, "audio/ogg"], [aac, "audio/mp4"]]) {
+      const source = document.createElement("source");
+      source.src = url;
+      source.type = type;
+      el.appendChild(source);
+    }
+  } else {
+    el.src = src;
+  }
   cgAudio.set(src, el);
   return el;
 }
