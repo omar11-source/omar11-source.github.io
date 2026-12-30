@@ -4421,3 +4421,20 @@ html {
   font-size: 0.72rem;
   font-weight: 750;
 }
+
+/* On a phone the lesson column must use the whole screen: the 520/530px cap is
+   for a laptop, where a full-width column would be unreadable. */
+@media (max-width: 560px) {
+  main,
+  main.with-tabbar {
+    max-width: none;
+    width: 100%;
+    padding-inline: 12px;
+    margin-inline: 0;
+  }
+  .a1-page,
+  .a1-page.stack {
+    max-width: none;
+    width: 100%;
+  }
+}
