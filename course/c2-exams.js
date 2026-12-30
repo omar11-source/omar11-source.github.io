@@ -12,6 +12,7 @@
   let run = null;
   let timer = null;
   const t = (ar, ru) => (ui === "ar" ? ar : ru);
+  const normWord = (v) => String(v == null ? "" : v).trim().toLowerCase().replace(/\u0451/g, "\u0435").replace(/\s+/g, " ");
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -30,6 +31,7 @@
         time: s.time_min || sec.time_min || 0,
         points: s.points || 0,
         pass: s.pass || null,
+        items: (sec.items || s.items || []).map((x) => ({ ...x, kind: Array.isArray(x.options) ? "choice" : "typed" })),
         choices: (sec.items || s.items || []).filter((x) => Array.isArray(x.options)),
         parts: sec.parts || s.parts || [],
         tasks: [sec.tasks, sec.tasks_detail, s.tasks].find((x) => Array.isArray(x))?.filter((x) => x && (x.prompt || x.prompt_ar)) || [],
@@ -77,7 +79,7 @@
       .map(
         (u, i) =>
           `<div class="row"><div><b>${esc(unitTitle(u))}</b><small>${esc(
-            [u.time ? t(`${u.time} دقيقة`, `${u.time} мин`) : "", u.choices.length ? t(`${u.choices.length} سؤالًا`, `${u.choices.length} заданий`) : "", u.tasks.length ? t(`${u.tasks.length} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${u.points}` : ""]
+            [u.time ? t(`${u.time} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${(u.items || u.choices).length} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${u.tasks.length} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${u.points}` : ""]
               .filter(Boolean)
               .join(" · "),
           )}</small></div><button class="pill ghost" data-act="unit" data-i="${i}">${esc(t("ابدأ", "Начать"))}</button></div>`,
@@ -92,17 +94,18 @@
     const u = unit;
     const answers = run.answers;
     const blocks = [];
+    const all = u.items || u.choices;
     u.parts.forEach((part) => {
-      const items = u.choices.filter((c) => Number(c.part) === Number(part.part));
+      const items = all.filter((c) => Number(c.part) === Number(part.part));
       blocks.push(
         `<div class="card">${partInstr(part) ? `<p>${esc(partInstr(part))}</p>` : ""}${(part.texts || [])
           .map((x) => `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b><br>` : ""}${esc(x.body || x.text || "")}</div>`)
           .join("")}${(part.tasks || []).map((task) => `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>`).join("")}</div>`,
       );
-      items.forEach((q) => blocks.push(choiceBlock(q, answers)));
+      items.forEach((q) => blocks.push(itemBlock(q, answers)));
     });
-    const orphans = u.choices.filter((c) => !u.parts.some((p2) => Number(p2.part) === Number(c.part)));
-    orphans.forEach((q) => blocks.push(choiceBlock(q, answers)));
+    const orphans = all.filter((c) => !u.parts.some((p2) => Number(p2.part) === Number(c.part)));
+    orphans.forEach((q) => blocks.push(itemBlock(q, answers)));
     u.tasks.forEach((task) => {
       const key = `${u.key}:task:${task.n}`;
       blocks.push(
@@ -122,7 +125,11 @@
     )}</button></div>`;
   }
 
-  function choiceBlock(q, answers) {
+  function itemBlock(q, answers) {
+    if (q.kind === "typed") {
+      const v = answers.get(q.n);
+      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><input class="typed" dir="auto" data-act="type" data-q="${q.n}" value="${esc(v == null ? "" : v)}" placeholder="${esc(t("اكتب الكلمة", "Впишите слово"))}" autocomplete="off"></div>`;
+    }
     const key = q.n;
     const picked = answers.get(key);
     const opts = q.options
@@ -136,15 +143,23 @@
 
   function resultScreen() {
     const u = run.unit;
-    const total = u.choices.length;
+    const all = u.items || u.choices;
+    const total = all.length;
     let right = 0;
-    u.choices.forEach((q) => {
-      if (run.answers.get(q.n) === Number(q.answer)) right += 1;
+    all.forEach((q) => {
+      if (q.kind === "typed") {
+        if (normWord(run.answers.get(q.n)) && normWord(run.answers.get(q.n)) === normWord(q.answer)) right += 1;
+      } else if (run.answers.get(q.n) === Number(q.answer)) right += 1;
     });
     const pct = total ? Math.round((right / total) * 100) : 0;
     const passed = total ? pct >= 66 : null;
-    const review = u.choices
+    const review = all
       .map((q) => {
+        if (q.kind === "typed") {
+          const given = normWord(run.answers.get(q.n));
+          const ok = !!given && given === normWord(q.answer);
+          return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${q.n}. ${esc(q.prompt)}</b><small dir="auto">${esc(t(`إجابتك: ${given || "—"}`, `Ваш ответ: ${given || "—"}`))}${ok ? "" : ` · ${esc(t("الصحيح: ", "Верно: "))}${esc(q.answer)}`}</small></div>`;
+        }
         const picked = run.answers.get(q.n);
         const ok = picked === Number(q.answer);
         return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${q.n}. ${esc(q.prompt)}</b><small dir="auto">${esc(
@@ -232,7 +247,9 @@
 
   root.addEventListener("input", (ev) => {
     const el = ev.target;
-    if (el && el.dataset && el.dataset.act === "write" && run) run.answers.set(el.dataset.key, el.value);
+    if (!el || !el.dataset || !run) return;
+    if (el.dataset.act === "write") run.answers.set(el.dataset.key, el.value);
+    if (el.dataset.act === "type") run.answers.set(Number(el.dataset.q), el.value);
   });
 
   Promise.all(

@@ -45,3 +45,5 @@ body{text-align:start}
 .rev b{display:block;font-size:14.5px;line-height:1.5}
 .rev small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .rev .mark{position:absolute;inset-inline-end:0;top:12px;font-size:15px}
+
+.typed{width:100%;margin-top:8px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--mint);padding:11px 12px;font:inherit;font-size:15px}
