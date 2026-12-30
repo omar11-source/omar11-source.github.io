@@ -20,6 +20,52 @@
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* Answers and the section clock live on this device, so leaving a section or
+     reloading the page does not throw the work away. */
+  const STORE = "lisan.c2x.v1:";
+  const storeOK = (() => {
+    try {
+      localStorage.setItem(STORE + "probe", "1");
+      localStorage.removeItem(STORE + "probe");
+      return true;
+    } catch (err) {
+      return false;
+    }
+  })();
+  const storeKey = (p, u) => `${STORE}${p.id}:${u.key}`;
+  const storeRead = (p, u) => {
+    if (!storeOK) return null;
+    try {
+      return JSON.parse(localStorage.getItem(storeKey(p, u)) || "null");
+    } catch (err) {
+      return null;
+    }
+  };
+  const storeWrite = (p, u, state) => {
+    if (!storeOK) return;
+    try {
+      localStorage.setItem(storeKey(p, u), JSON.stringify(state));
+    } catch (err) {}
+  };
+  const storeDrop = (p, u) => {
+    if (!storeOK) return;
+    try {
+      localStorage.removeItem(storeKey(p, u));
+    } catch (err) {}
+  };
+
+  function score(unit, answers) {
+    const all = unit.items || unit.choices;
+    let right = 0;
+    all.forEach((q) => {
+      if (q.kind === "typed") {
+        const given = normWord(answers.get(q.n));
+        if (given && given === normWord(q.answer)) right += 1;
+      } else if (answers.get(q.n) === Number(q.answer)) right += 1;
+    });
+    return { right, total: all.length };
+  }
+
   /* Three subtests of the preparatory-year paper carry their name only in `key`,
      with no title in the JSON, so the name is kept here. */
   const KEY_TITLES = {
@@ -40,6 +86,8 @@
       title: x.title || "",
       mode: x.mode || "",
       body: x.body || x.text || x.script || "",
+      paras: x.paragraphs && typeof x.paragraphs === "object" ? Object.keys(x.paragraphs).map((k) => ({ label: k, body: x.paragraphs[k] })) : [],
+      note: { ru: x.note_ru || "", ar: x.note_ar || "" },
       clip: (CLIPS[pid] || {})[x.id] || "",
     }));
 
@@ -97,7 +145,9 @@
         label ? `<p class="note">${esc(label)}</p>` : ""
       }</div>`;
     }
-    return `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${esc(x.body)}</div>`;
+    const note = ui === "ar" ? x.note.ar || x.note.ru : x.note.ru;
+    const paras = x.paras.map((y) => `<div class="para"><span class="plabel">${esc(y.label)}</span><div dir="auto">${esc(y.body)}</div></div>`).join("");
+    return `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${paras || esc(x.body)}</div>`;
   }
 
   function header(backTo, heading, sub) {
@@ -120,14 +170,15 @@
 
   function paperScreen(p) {
     const rows = p.units
-      .map(
-        (u, i) =>
-          `<div class="row"><div><b>${esc(unitTitle(u))}</b><small>${esc(
-            [u.time ? t(`${u.time} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${(u.items || u.choices).length} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${u.tasks.length} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${u.points}` : ""]
-              .filter(Boolean)
-              .join(" · "),
-          )}</small></div><button class="pill ghost" data-act="unit" data-i="${i}">${esc(t("ابدأ", "Начать"))}</button></div>`,
-      )
+      .map((u, i) => {
+        const st = storeRead(p, u);
+        const state = st ? (st.done ? `${st.right} / ${st.total}` : t("قيد التقدّم", "в работе")) : "";
+        return `<div class="row"><div><b>${esc(unitTitle(u))}</b><small>${esc(
+          [u.time ? t(`${u.time} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${(u.items || u.choices).length} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${u.tasks.length} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${u.points}` : "", state]
+            .filter(Boolean)
+            .join(" · "),
+        )}</small></div><button class="pill ghost" data-act="unit" data-i="${i}">${esc(st ? (st.done ? t("النتيجة", "Результат") : t("تابع", "Продолжить")) : t("ابدأ", "Начать"))}</button></div>`;
+      })
       .join("");
     const label = p.levelLabel ? `<span class="label">${esc(ui === "ar" ? p.levelLabel.ar : p.levelLabel.ru)}</span>` : "";
     const rule = p.passRule.ru
@@ -169,7 +220,11 @@
     const head = u.time ? t(`القسم ${u.n} · ${u.time} دقيقة`, `Часть ${u.n} · ${u.time} мин`) : t(`القسم ${u.n}`, `Часть ${u.n}`);
     return `${header(true, unitTitle(u), head)}<div class="card row"><div><b>${esc(
       t("الوقت المتبقّي", "Осталось"),
-    )}</b><small>${esc(u.time ? t("يتوقّف القسم عند الصفر", "Часть закрывается на нуле") : t("بلا وقت محدَّد", "Без ограничения времени"))}</small></div><span class="clock" id="c2x-clock">--:--</span></div>${blocks.join(
+    )}</b><small>${esc(u.time ? t("يتوقّف القسم عند الصفر", "Часть закрывается на нуле") : t("بلا وقت محدَّد", "Без ограничения времени"))}</small></div><span class="clock" id="c2x-clock">--:--</span></div><p class="note">${esc(
+      storeOK
+        ? t("إجاباتك والوقت محفوظان على هذا الجهاز إن خرجت من القسم.", "Ответы и время сохраняются на этом устройстве, если выйти из части.")
+        : t("الحفظ التلقائي غير متاح في هذا المتصفح.", "Автосохранение в этом браузере недоступно."),
+    )}</p>${blocks.join(
       "",
     )}<div class="nav"><button class="pill ghost" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill" data-act="submit">${esc(
       t("أنهِ القسم", "Завершить часть"),
@@ -195,13 +250,9 @@
   function resultScreen() {
     const u = run.unit;
     const all = u.items || u.choices;
-    const total = all.length;
-    let right = 0;
-    all.forEach((q) => {
-      if (q.kind === "typed") {
-        if (normWord(run.answers.get(q.n)) && normWord(run.answers.get(q.n)) === normWord(q.answer)) right += 1;
-      } else if (run.answers.get(q.n) === Number(q.answer)) right += 1;
-    });
+    const tally = score(u, run.answers);
+    const right = tally.right;
+    const total = tally.total;
     const pct = total ? Math.round((right / total) * 100) : 0;
     const passed = total ? pct >= 66 : null;
     const review = all
@@ -220,7 +271,9 @@
       .join("");
     return `${header(true, t("نتيجة القسم", "Результат части"), unitTitle(u))}<div class="card"><div class="big ${passed === null ? "" : passed ? "pass" : "fail"}"><span dir="ltr">${right} / ${total} · ${pct}%</span></div><p>${
       passed === null ? esc(t("هذا القسم لا يدخل في علامة آليّة.", "Эта часть не входит в автоматический балл.")) : passed ? esc(t("فوق حدّ 66% لهذا القسم.", "Выше порога 66% для этой части.")) : esc(t("تحت حدّ 66% لهذا القسم.", "Ниже порога 66% для этой части."))
-    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div><div class="card">${review}</div><div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button></div>`;
+    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div><div class="card">${review}</div><div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill ghost" data-act="restart" data-i="${view.unitIndex}">${esc(
+      t("ابدأ القسم من جديد", "Начать часть заново"),
+    )}</button></div>`;
   }
 
   function paint() {
@@ -253,21 +306,41 @@
     }
   }
 
-  function startUnit(p, i) {
+  function startUnit(p, i, fresh) {
     const u = p.units[i];
-    run = { unit: u, answers: new Map(), endsAt: u.time ? Date.now() + u.time * 60000 : 0 };
-    view = { name: "unit", paper: p, unit: u, unitIndex: i };
-    paint();
+    if (fresh) storeDrop(p, u);
+    const saved = fresh ? null : storeRead(p, u);
+    const answers = new Map();
+    if (saved && saved.answers) {
+      Object.keys(saved.answers).forEach((k) => answers.set(/^\d+$/.test(k) ? Number(k) : k, saved.answers[k]));
+    }
+    const endsAt = saved && saved.endsAt ? saved.endsAt : u.time ? Date.now() + u.time * 60000 : 0;
+    run = { unit: u, answers, endsAt };
+    view = { name: saved && saved.done ? "result" : "unit", paper: p, unit: u, unitIndex: i };
     if (timer) clearInterval(timer);
-    timer = u.time ? setInterval(tick, 1000) : null;
+    timer = null;
+    paint();
+    if (view.name === "unit" && u.time) timer = setInterval(tick, 1000);
+    save();
+  }
+
+  function save() {
+    if (!run || !view.paper) return;
+    const a = {};
+    run.answers.forEach((v, k) => {
+      a[k] = v;
+    });
+    const tally = score(run.unit, run.answers);
+    storeWrite(view.paper, run.unit, { answers: a, endsAt: run.endsAt || 0, done: view.name === "result", right: tally.right, total: tally.total, at: Date.now() });
   }
 
   function submit() {
     if (!run) return;
     if (timer) clearInterval(timer);
     timer = null;
-    view = { name: "result", paper: view.paper };
+    view = { name: "result", paper: view.paper, unit: run.unit, unitIndex: view.unitIndex };
     paint();
+    save();
   }
 
   root.addEventListener("click", (ev) => {
@@ -280,17 +353,22 @@
       paint();
     } else if (act === "unit") {
       startUnit(view.paper, Number(el.dataset.i));
+    } else if (act === "restart") {
+      startUnit(view.paper, Number(el.dataset.i), true);
     } else if (act === "pick") {
       run.answers.set(Number(el.dataset.q), Number(el.dataset.k));
+      save();
       paint();
     } else if (act === "write") {
       run.answers.set(el.dataset.key, el.value);
+      save();
     } else if (act === "submit") {
       submit();
     } else if (act === "exit") {
       if (history.length > 1) history.back();
       else location.href = "a1.html";
     } else if (act === "back") {
+      save();
       if (timer) clearInterval(timer);
       timer = null;
       if (view.name === "result") view = { name: "paper", paper: view.paper };
@@ -305,6 +383,7 @@
     if (!el || !el.dataset || !run) return;
     if (el.dataset.act === "write") run.answers.set(el.dataset.key, el.value);
     if (el.dataset.act === "type") run.answers.set(Number(el.dataset.q), el.value);
+    save();
   });
 
   fetch("exams/c2-audio.json", { cache: "no-cache" })
