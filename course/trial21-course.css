@@ -1522,6 +1522,17 @@ h1[tabindex="-1"]:focus {
   background: #dcf5f8;
   color: #006d76;
 }
+/* The A2 map sits on the dark ground, but its row numbers, the "completed"
+   sub-labels and the muted notes were still using the ink meant for the light
+   cards: at 390px they read at roughly 1.4:1, which is the pale-on-pale case
+   the design forbids. The other levels already carry this treatment. */
+.a2-units .official-lesson-number,
+.a2-units .path-text small,
+.a2-level-inline small,
+.a2-level-inline .note,
+.a2-level-inline .note.muted {
+  color: rgba(233, 244, 250, .74);
+}
 
 /* Turquoise and Ice, selectable design 06 */
 :root {
