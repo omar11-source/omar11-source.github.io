@@ -5972,7 +5972,12 @@ function a1lessonTasks(l) {
   const scene = a1SceneQuestion(l);
   if (scene) out.push(scene);
   out.push(...a1PictureTasks(l));
-  return out;
+  /* Generated items carry their clue in the lesson data, keyed by item id:
+     listening, word order, scene and picture questions are built at runtime,
+     so their learner-language clue has to travel with the lesson. */
+  return out.map((x) =>
+    x.why || !l.itemWhy || !l.itemWhy[x.id] ? x : { ...x, why: l.itemWhy[x.id] },
+  );
 }
 /* The A2 unit check ends the same way the A1 one does: two blind items from
    the rule this unit teaches, and nothing from another unit. */
