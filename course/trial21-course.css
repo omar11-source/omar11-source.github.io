@@ -4544,3 +4544,51 @@ html {
   border-color: #ff7a7a !important;
   color: #ffecec !important;
 }
+
+/* A vocabulary row puts the speaker opposite the word, in the same row, the way
+   the «النماذج» rows do. It used to be a full-width pill on its own line under
+   the gloss, which pushed every row taller for no reason. */
+.vocab-grid li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+.vocab-grid li > .study-word,
+.vocab-grid li > p,
+.vocab-grid li > span {
+  grid-column: 1;
+}
+.vocab-grid li > .a1-audio,
+.vocab-grid li > .card-speaker,
+.vocab-grid li > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  align-self: center;
+}
+.vocab-grid .card-speaker {
+  width: auto;
+  min-width: 84px;
+  margin: 0;
+  padding: 6px 10px;
+}
+
+/* A closed rule card is a one-line summary, not a panel with a gap under it. */
+details.b1-rule-card:not([open]) {
+  padding-block: 10px;
+  gap: 0;
+}
+details.b1-rule-card > summary {
+  cursor: pointer;
+}
+
+/* A locked unit test says what it is waiting for, and the pass-rule line on a
+   dark page stops disappearing into the background. */
+.a1-page .unit-gate {
+  color: #ffd977;
+  font-weight: 700;
+}
+#app .a1-page .panel > .note.muted,
+#app .a1-page .note.muted {
+  color: rgba(242, 247, 245, .8);
+}
