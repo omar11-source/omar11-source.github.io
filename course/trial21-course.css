@@ -4286,3 +4286,26 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 .a1-account-row { flex-wrap: wrap; row-gap: 10px; }
 .a1-account-row > div { min-width: 0; flex: 1 1 60%; }
 .a1-account-row .official-action { flex: 0 0 auto; margin-inline-start: auto; }
+
+/* Pill/badge text centring: the kicker pills and level tags used to grow a
+   taller line box for Arabic glyphs, leaving the label stuck at the top of the
+   pill. Flex centring makes every badge sit evenly in its own box. */
+#app :is(.u2-kicker, .a1-tag),
+#a1-page :is(.u2-kicker, .a1-tag),
+#app .a1-page .u2-kicker,
+#app .official-top .u2-kicker,
+#app .a1-top .u2-kicker,
+#app .u2-page .u2-kicker,
+#app .grammar-page .hero .u2-kicker {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2 !important;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+}
+#app .grammar-page .hero .u2-kicker,
+#app .a1-page .hero .u2-kicker {
+  padding: 5px 12px !important;
+}

@@ -7359,7 +7359,7 @@ function gEntry(title, subtitle, action, icon = "book") {
 function grammarBookEntry(level) {
   return gEntry(
     gBookTitle(),
-    t(`القواعد التي فتحتها في ${level}`, `Открытые правила уровня ${level}`),
+    t(`كل قواعد مستوى ${level}`, `Все правила уровня ${level}`),
     "g-book-" + level,
   );
 }
@@ -7469,14 +7469,13 @@ function gBookRows() {
       (r) =>
         r.level === gBookLevel &&
         !!r.tracks[target] &&
-        gAvailable(r) &&
         (!needle ||
           vocabSearchKey(
             gText(r).title + " " + gUnitName(r) + " " + gText(r).rows.flat().join(" "),
           ).includes(needle)),
     );
   if (!items.length)
-    return `<p class="panel note muted" role="status">${e(needle ? t("لم نجد قاعدة بهذا البحث.", "По этому запросу ничего не найдено.") : t("افتح قاعدة في أحد دروس هذا المستوى لتجدها هنا.", "Откройте правило в одном из уроков этого уровня, и оно появится здесь."))}</p>`;
+    return `<p class="panel note muted" role="status">${e(needle ? t("لم نجد قاعدة بهذا البحث.", "По этому запросу ничего не найдено.") : t("لا توجد قواعد في هذا المستوى بعد.", "В этом уровне пока нет правил."))}</p>`;
   return items
     .map(
       (r) =>
@@ -7485,7 +7484,7 @@ function gBookRows() {
     .join("");
 }
 function grammarBookView() {
-  return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد القواعد التي فتحتها في هذا المستوى فقط.", "Здесь только открытые правила этого уровня.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div><div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
+  return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد كل قواعد هذا المستوى: ما فتحته وما لم تفتحه بعد.", "Здесь все правила уровня — и открытые, и ещё нет.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div><div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
 }
 function grammarReviewView() {
   const rows = curriculum.grammar.filter((r) => r.level === gReviewLevel && !!r.tracks[target]);
@@ -7517,7 +7516,7 @@ function grammarAction(action) {
   if (action.startsWith("g-open-")) {
     const r = gById.get(action.slice(7));
     if (!r) return;
-    const validBook = stage === "grammar-book" && r.level === gBookLevel && gAvailable(r);
+    const validBook = stage === "grammar-book" && r.level === gBookLevel;
     const validUnit =
       (r.level === "A1" &&
         ((stage === "u2-home" && r.unit === 2) || (stage === "a1-unit" && r.unit === a1u))) ||
@@ -7855,12 +7854,9 @@ function b1Progress() {
   );
 }
 function b1Book() {
-  const open = b1Read()?.opened || {},
-    rows = b1Units()
-      .slice(0, b1Units().length - 1)
-      .filter((u) => open[u.id] === 1);
+  const rows = b1Units().slice(0, b1Units().length - 1);
   return b1Wrap(
-    `${b1Top(b1Label(), b1BookLabel(), t("قواعد B1 التي فتحتها في هذا المسار.", "Правила B1, которые вы открыли в этом направлении."))}${rows.length ? `<div class="unit-path">${rows.map((u) => b1Path(u.rule.title, u.title, `rule-${u.id}`, !!b1Read()?.rules?.[u.id])).join("")}</div>` : `<p class="panel">${t("دفترك فارغ الآن. افتح «لنفهم القاعدة» في نهاية أيّ وحدة لتظهر القاعدة هنا.", "Пока тетрадь пуста. Откройте «Разберёмся с правилом» в конце любого модуля, и правило появится здесь.")}</p>`}`,
+    `${b1Top(b1Label(), b1BookLabel(), t("كل قواعد B1 في هذا المسار، مفتوحة أو لم تُفتح بعد.", "Все правила B1 этого направления — открытые и ещё нет."))}${rows.length ? `<div class="unit-path">${rows.map((u) => b1Path(u.rule.title, u.title, `rule-${u.id}`, !!b1Read()?.rules?.[u.id])).join("")}</div>` : `<p class="panel">${t("لا توجد قواعد في هذا المسار بعد.", "В этом направлении пока нет правил.")}</p>`}`,
   );
 }
 function b1RuleView() {
