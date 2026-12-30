@@ -8034,6 +8034,9 @@ const b1Bare = (s) => String(s || "").replace(/[\u0301]/g, "").toLowerCase();
 const b1WordHint = (l) => {
   const answer = String((l.writeWord && l.writeWord.answer) || "");
   if (!answer) return "";
+  /* An authored clue for this word wins over anything chosen by matching. */
+  const own = l.hints && l.hints.ww;
+  if (own) return own;
   const hints = l.hints || {};
   let best = "",
     bestScore = 0;
