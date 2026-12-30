@@ -3280,12 +3280,14 @@ const officialIcon = (k) =>
 const officialArrow = () => officialIcon(ar() ? "left" : "right");
 const officialAction = (label, act, icon, kind = "outline", disabled = false) =>
   `<button type="button" class="${kind} official-action" data-action="${act}"${disabled ? " disabled" : ""}>${officialIcon(icon)}<span>${e(label)}</span></button>`;
-function officialNav() {
+function officialNav(lessonsAction = "a1map") {
+  /* One nav for every level: the four tabs, with the lessons tab pointing at
+     the level the learner is in. */
   const current =
-    stage === "a1-home" ? "home" : stage === "a1-reviewhub" ? "practice" : stage === "a1-progress" ? "me" : "lessons";
+    stage === "a1-home" ? "home" : stage === "a1-reviewhub" ? "practice" : (stage === "a1-progress" || stage === "a2-progress") ? "me" : "lessons";
   return `<nav class="official-nav" aria-label="${t("التنقّل", "Навигация")}">${[
     ["home", "a1home", t("الرئيسية", "Главная")],
-    ["lessons", "a1map", t("الدروس", "Уроки")],
+    ["lessons", lessonsAction, t("الدروس", "Уроки")],
     ["practice", "a1reviewhub", t("التمارين", "Задания")],
     ["me", "a1progress", t("ملفي", "Профиль")],
   ]
@@ -3865,12 +3867,12 @@ function a2Action(action) {
     a2Assessment(action);
     return;
   }
-  if (/^a2unit-\d+$/.test(action) && stage === "a2-map") {
+  if (/^a2unit-\d+$/.test(action) && (stage === "a2-map" || stage === "course-levels")) {
     const n = Number(action.slice(7));
     if (!a2.units.some((u) => u.id === n)) return;
     a2u = n;
     stage = "a2-unit";
-  } else if (action === "a2vocab" && stage === "a2-map") {
+  } else if (action === "a2vocab" && (stage === "a2-map" || stage === "course-levels")) {
     a2Filter = { q: "", u: 0, n: 48 };
     stage = "a2-vocab";
   } else if (action === "a2more" && stage === "a2-vocab") {
@@ -5513,20 +5515,12 @@ function a2Progress() {
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A2"))}</p>${heading(t("التقدّم", "Прогресс"))}</div><div class="hero official-focus stack"><h2>${t("الدروس المكتملة", "Пройденные уроки")}</h2><p><bdi dir="ltr">${intl(a2.units.reduce((n, u) => n + a2DoneCount(u), 0))} / ${intl(a2PathTotal)}</bdi></p></div>${a2.units.map((u) => `<div class="panel stack"><b>${e(a2Ui(u.title))}</b>${bar(a2DoneCount(u), u.id === A2_FINAL ? 1 : u.lessons.length)}</div>`).join("")}</section>`;
 }
 function a2Nav() {
-  const current = stage === "a2-progress" ? "progress" : "map";
-  return `<nav class="official-nav" aria-label="${t("التنقّل", "Навигация")}">${[
-    ["map", "route", t("المسار", "Маршрут")],
-    ["progress", "progress", t("التقدّم", "Прогресс")],
-    ["account", "account", t("الحساب", "Профиль")],
-  ]
-    .map(
-      ([a, i, label]) =>
-        `<button class="${a === current ? "on" : ""}" type="button" data-action="${a === "account" ? "a1account" : "a2nav-" + a}"${a === current ? ' aria-current="page"' : ""}><span>${officialIcon(i)}</span><b>${label}</b></button>`,
-    )
-    .join("")}</nav>`;
+  return officialNav("a2map");
 }
 function a2LayoutAction(action) {
-  if (action === "a2resume" && stage === "a1-map") {
+  /* The A2 level page is its own stage (`a2-map`); it used to answer only on
+     `a1-map`, so its «تابع من هنا» button did nothing. */
+  if (action === "a2resume" && (stage === "a2-map" || stage === "a1-map" || stage === "course-levels")) {
     const f = a2RouteFocus();
     if (f) {
       a2u = f.u;
