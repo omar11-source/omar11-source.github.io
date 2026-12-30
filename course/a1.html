@@ -64,6 +64,24 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
 #app .official-nav button.on { color: var(--on-gold); }
 #app .path-node { color: #06231f; }
 
+/* ---------- the alphabet lesson screens use the app's card and button shapes ----------
+   They were the only flow left on the pre-mock geometry: 22px cards where every
+   other screen uses 26px, and 10-14px button corners where the app uses pills. */
+#app .u2-page .panel,
+#app .u2-page .u2-model,
+#app .u2-page .u2-hero,
+#app .u2-page .u2-callout {
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+}
+#app .u2-page button.outline,
+#app .u2-page .path-row,
+#app .u2-page .u2-listen button,
+#app .u2-page .official-action {
+  border-radius: 999px !important;
+}
+
 /* ---------- the small type floor and two table/example inks ----------
    Nothing in the app should read below 12px: the kickers, tags, captions,
    counters and tab labels sat at 10.5-11.5px and were the "small, pale" text
