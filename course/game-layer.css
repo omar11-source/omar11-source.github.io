@@ -50,10 +50,10 @@
 
 /* The course page styles bare spans inside .a1-page (tag pills), so the bar sets
    its own children explicitly or the hearts and counters inherit that chrome. */
-#app .a1-page .game-bar .game-group,
-#app .a1-page .game-bar .game-heart,
-#app .a1-page .game-bar .game-lock,
-#app .a1-page .game-bar .game-flame {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-group,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-lock,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame {
   padding: 0;
   margin: 0;
   border: 0;
@@ -63,17 +63,17 @@
   letter-spacing: 0;
   border-radius: 0;
 }
-#app .a1-page .game-bar .game-group { gap: 3px; }
-#app .a1-page .game-bar .game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; }
-#app .a1-page .game-bar .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
-#app .a1-page .game-bar .game-gems { color: #ffd170; }
-#app .a1-page .game-bar .game-streak { color: #56edba; }
-#app .a1-page .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
-#app .a1-page .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
-#app .a1-page .game-bar .game-heart { font-size: 1.05rem; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-group { gap: 3px; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gems { color: #ffd170; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-streak { color: #56edba; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart { font-size: 1.05rem; }
 /* the bar drew the hearts a shade wider than the home row: same advance, same row */
-#app .a1-page .game-bar .game-group[aria-label="hearts"] .game-heart { width: 15px; text-align: center; }
-#app .a1-page .game-bar .game-lock {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-group[aria-label="hearts"] .game-heart { width: 15px; text-align: center; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-lock {
   margin-inline-start: auto;
   padding: 4px 10px;
   border-radius: 999px;
@@ -84,7 +84,7 @@
 
 /* The hint is a quiet tonal pill in the bar's own language: the bulb carries
    the gold, the frame stays a thin tint, and the number is the bar's text. */
-#app .a1-page .game-bar .game-hint {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,7 +106,7 @@
   letter-spacing: 0;
   cursor: pointer;
 }
-#app .a1-page .game-bar .game-hint .game-bulb {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint .game-bulb {
   display: inline-block;
   width: 13px;
   height: 13px;
@@ -114,58 +114,58 @@
   color: #d99a12;
   vertical-align: -2px;
 }
-#app .a1-page .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
-#app .a1-page .game-bar .game-hint.used .game-bulb { color: rgba(217, 154, 18, .5); }
-#app .a1-page .game-bar .game-hint[disabled] {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint.used .game-bulb { color: rgba(217, 154, 18, .5); }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint[disabled] {
   color: rgba(242, 247, 245, .34) !important;
   border-color: rgba(242, 247, 245, .14) !important;
   background: rgba(242, 247, 245, .05) !important;
   cursor: default;
 }
-#app .a1-page .game-bar .game-hint[disabled] .game-bulb { color: rgba(242, 247, 245, .34); }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint[disabled] .game-bulb { color: rgba(242, 247, 245, .34); }
 /* A clue stays hidden until it is bought, whatever the panel styles say. */
 #app [data-hint][hidden] { display: none !important; }
 
 /* One row, spread across the bar: hearts at one edge, the streak at the far
    edge, the hint and the gems between them. The row tightens as the phone
    narrows instead of dropping an element under. */
-#app .a1-page .game-bar {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
 }
-#app .a1-page .game-bar > * { flex: 0 0 auto !important; min-width: 0; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar > * { flex: 0 0 auto !important; min-width: 0; }
 @media (max-width: 380px) {
-  #app .a1-page .game-bar { gap: 6px !important; padding: 9px 11px !important; }
-  #app .a1-page .game-bar .game-heart { font-size: .95rem; }
-  #app .a1-page .game-bar .game-hint { height: 23px !important; padding: 0 6px !important; }
+  #app :is(.a1-page, .u2-page, .practice-page) .game-bar { gap: 6px !important; padding: 9px 11px !important; }
+  #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart { font-size: .95rem; }
+  #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint { height: 23px !important; padding: 0 6px !important; }
 }
 @media (max-width: 340px) {
-  #app .a1-page .game-bar { gap: 5px !important; padding: 8px 10px !important; }
-  #app .a1-page .game-bar .game-heart { font-size: .88rem; }
+  #app :is(.a1-page, .u2-page, .practice-page) .game-bar { gap: 5px !important; padding: 8px 10px !important; }
+  #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart { font-size: .88rem; }
 }
 
 /* The streak reads as a lit flame: warm body, bright core, sized to the bar. */
-#app .a1-page .game-bar .game-flame {
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame {
   width: 15px;
   height: 15px;
   display: inline-block;
   vertical-align: -3px;
   filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45));
 }
-#app .a1-page .game-bar .game-streak { color: #ffb066; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-streak { color: #ffb066; }
 
 /* ---------- one set of counters everywhere ----------
    The heart is the ♥ glyph with its rose glow, the same in every bar; the gems
    and the flame take the home screen's sizes so nothing reads as a second
    design. */
-#app .a1-page .game-bar .game-gems,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gems,
 .game-bar .game-gems { color: #ffd170; }
-#app .a1-page .game-bar .game-gem,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gem,
 .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
-#app .a1-page .game-bar .game-streak,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-streak,
 .game-bar .game-streak { color: #ffb066; }
-#app .a1-page .game-bar .game-flame,
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame,
 .game-bar .game-flame { color: #ff6a1a; filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45)); }

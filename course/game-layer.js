@@ -149,7 +149,7 @@
     for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].remove();
   }
   function ensureBar() {
-    var page = document.querySelector('#app .a1-page');
+    var page = document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page');
     if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
     /* Lesson screens swap actions as they advance: a1next on the model cards,
        a1check while answering, a1advance on the feedback card. The bar must
@@ -159,7 +159,7 @@
        on the unit map and the level list, and the bar must not be inserted there:
        the map is a flex column of path rows, and putting the bar at its top made
        the page re-lay-out against the observer without settling. */
-    var isLesson = !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"]');
+    var isLesson = page.matches('.practice-page, .u2-page') || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
