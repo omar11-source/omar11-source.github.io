@@ -120,6 +120,9 @@
     });
     return {
       id: pid,
+      /* A paper states its own version; a saved paper from another version is
+         carried over through the item mapping instead of being read blindly. */
+      paperVersion: Number(d.paperVersion) || 1,
       titleRu: d.title_ru,
       titleAr: d.title_ar,
       levelLabel: d.level_label || null,
@@ -318,10 +321,47 @@
     }
   }
 
+  /* A paper can be restructured between versions. Answers are stored by the
+     question's number, so a saved paper is carried over only through the
+     mapping the paper itself declares (`old_n` on a moved question). A saved
+     answer with no mapping is never guessed into a new slot: it is kept, as it
+     was, under orphanAnswers. An old result stays tied to the version it was
+     earned on and does not count as a result on the new paper. */
+  function migratePaper(p, u, saved) {
+    if (!saved) return saved;
+    const from = Number(saved.paperVersion || 1),
+      to = Number(p.paperVersion || 1);
+    if (from === to) return saved;
+    const map = new Map();
+    (u.items || u.choices || []).forEach((q) => {
+      if (q && q.old_n != null && q.n != null) map.set(Number(q.old_n), Number(q.n));
+    });
+    const answers = {},
+      orphans = {};
+    Object.keys(saved.answers || {}).forEach((k) => {
+      const v = saved.answers[k],
+        n = Number(k);
+      if (k !== "" && Number.isFinite(n) && map.has(n)) answers[map.get(n)] = v;
+      else orphans[k] = v;
+    });
+    const out = Object.assign({}, saved, { answers, paperVersion: to });
+    if (Object.keys(orphans).length)
+      out.orphanAnswers = Object.assign({}, saved.orphanAnswers || {}, orphans);
+    if (saved.done)
+      out.legacyResult = { right: saved.right, total: saved.total, paperVersion: from };
+    delete out.done;
+    delete out.right;
+    delete out.total;
+    delete out.endsAt;
+    return out;
+  }
+
   function startUnit(p, i, fresh) {
     const u = p.units[i];
     if (fresh) storeDrop(p, u);
-    const saved = fresh ? null : storeRead(p, u);
+    const rawSaved = fresh ? null : storeRead(p, u);
+    const saved = migratePaper(p, u, rawSaved);
+    if (saved && saved !== rawSaved) storeWrite(p, u, saved);
     const answers = new Map();
     if (saved && saved.answers) {
       Object.keys(saved.answers).forEach((k) => answers.set(/^\d+$/.test(k) ? Number(k) : k, saved.answers[k]));
@@ -343,7 +383,18 @@
       a[k] = v;
     });
     const tally = score(run.unit, run.answers);
-    storeWrite(view.paper, run.unit, { answers: a, endsAt: run.endsAt || 0, done: view.name === "result", right: tally.right, total: tally.total, at: Date.now() });
+    const kept = storeRead(view.paper, run.unit) || {};
+    storeWrite(view.paper, run.unit, {
+      answers: a,
+      endsAt: run.endsAt || 0,
+      done: view.name === "result",
+      right: tally.right,
+      total: tally.total,
+      at: Date.now(),
+      paperVersion: view.paper.paperVersion || 1,
+      ...(kept.orphanAnswers ? { orphanAnswers: kept.orphanAnswers } : {}),
+      ...(kept.legacyResult ? { legacyResult: kept.legacyResult } : {}),
+    });
   }
 
   function submit() {
