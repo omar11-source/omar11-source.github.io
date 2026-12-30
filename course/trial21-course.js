@@ -45,7 +45,12 @@ const icons = {
 };
 const svg = (id, cls = "") =>
   `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${icons[id]}</svg>`;
-const heading = (label) => `<h1 id="screen-title" tabindex="-1">${e(label)}</h1>`;
+/* A title that mixes Arabic and Russian in one line reverses badly in RTL, so
+   the mixed case is isolated: the screen title keeps its own direction and the
+   rest of the line stays readable. */
+const mixedScript = (v) => /[\u0600-\u06FF]/.test(v) && /[\u0400-\u04FF]/.test(v);
+const heading = (label) =>
+  `<h1 id="screen-title" tabindex="-1">${mixedScript(String(label || "")) ? `<bdi dir="auto">${e(label)}</bdi>` : e(label)}</h1>`;
 const button = (text, act, cls = "primary", attrs = "") =>
   `<button type="button" class="${cls}" data-action="${e(act)}" ${attrs}>${e(text)}</button>`;
 const bar = (num, den) =>
@@ -7848,7 +7853,7 @@ function b1TestPanel(u) {
 function b1Vocab() {
   return b1Wrap(
     `${b1Top(b1Label(), t("مفردات المستوى", "Словарь уровня"), t("هنا الكلمات والعبارات الجديدة في B1. ستصادف الكلمات المألوفة في الحوارات والتمارين.", "Здесь только новые слова и выражения B1. Знакомые слова встречаются в диалогах и заданиях."))}${a2Status()}${b1Units()
-      .slice(0, 14)
+      .slice(0, b1Units().length - 1)
       .map(
         (u) =>
           `<details class="panel stack"><summary>${e(`${intl(u.id)} · ${u.title}`)}</summary><ul class="b1-vocab">${u.lessons
@@ -7864,11 +7869,11 @@ function b1Vocab() {
 }
 function b1Progress() {
   const lessons = b1Units()
-    .slice(0, 14)
+    .slice(0, b1Units().length - 1)
     .flatMap((u) => u.lessons);
   return b1Wrap(
     `${b1Top(b1Label(), t("التقدّم", "Прогресс"), t("يُحفظ هذا التقدّم على هذا الجهاز لهذا الحساب والمسار.", "Прогресс сохраняется на этом устройстве для этого аккаунта и направления."))}<section class="panel stack"><h2>${t("الدروس المكتملة", "Пройденные уроки")}</h2><p>${b1Score(lessons.filter(b1Done).length, lessons.length)}</p>${bar(lessons.filter(b1Done).length, lessons.length)}</section>${b1Units()
-      .slice(0, 14)
+      .slice(0, b1Units().length - 1)
       .map(
         (u) =>
           `<section class="panel stack"><h2>${e(u.title)}</h2>${bar(b1DoneCount(u), u.lessons.length)}</section>`,
@@ -7879,7 +7884,7 @@ function b1Progress() {
 function b1Book() {
   const open = b1Read()?.opened || {},
     rows = b1Units()
-      .slice(0, 14)
+      .slice(0, b1Units().length - 1)
       .filter((u) => open[u.id] === 1);
   return b1Wrap(
     `${b1Top(b1Label(), b1BookLabel(), t("قواعد B1 التي فتحتها في هذا المسار.", "Правила B1, которые вы открыли в этом направлении."))}${rows.length ? `<div class="unit-path">${rows.map((u) => b1Path(u.rule.title, u.title, `rule-${u.id}`, !!b1Read()?.rules?.[u.id])).join("")}</div>` : `<p class="panel">${t("دفترك فارغ الآن. افتح «لنفهم القاعدة» في نهاية أيّ وحدة لتظهر القاعدة هنا.", "Пока тетрадь пуста. Откройте «Разберёмся с правилом» в конце любого модуля, и правило появится здесь.")}</p>`}`,
