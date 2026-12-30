@@ -5909,7 +5909,17 @@ function a1unit() {
      return `<button type="button" class="outline row path-row${a1lessonDone(l.id) ? " complete" : ""}${i === idx ? " current" : ""}" data-action="a1lesson-${i}" ${locked ? "disabled" : ""}><bdi class="path-node">${officialIcon(a1lessonDone(l.id) ? "check" : i === idx ? "play" : l.dialogue.length ? "chat" : officialKind(a1u))}</bdi><span class="path-text fill">${e(l.title)}<small>${t("الدرس", "Урок")} ${lessonNum(l.id)} · ${a1lessonDone(l.id) ? t("مكتمل", "Пройден") : i === idx ? t("التالي", "Следующий") : t("متاح", "Доступен")}</small></span>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
- <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشر أسئلة، والنجاح من نصفها: خمس من عشر، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.", "Десять заданий, для зачёта половина: пять из десяти, затем короткое практическое задание. Без таймера.")}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}${openLessonsTrial() || idx < 0 ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${(() => {
+        let n = 0;
+        try {
+          n = a1TestTasks(a1u).length;
+        } catch (_) {
+          n = 0;
+        }
+        return n
+          ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}, затем короткое практическое задание. Без таймера.`)
+          : t("عشر أسئلة، والنجاح من نصفها: خمس من عشر، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.", "Десять заданий, для зачёта половина: пять из десяти, затем короткое практическое задание. Без таймера.");
+      })()}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}${openLessonsTrial() || idx < 0 ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>
  ${button(t(`راجع أخطاء الوحدة (${intl(due)})`, `Разобрать ошибки (${intl(due)})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
 }
 function a1listen(id, rate = false, say = "") {
@@ -6350,9 +6360,15 @@ function a1task() {
   const order = q.type === "order";
   if (q.type === "write") return a1WriteTask(q, answer);
   if (q.type === "picture") return a1PictureTask(q, answer);
-  const head = q.grammar
-    ? t("قواعد الوحدة", "Грамматика модуля")
-    : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ");
+  /* A graded run says so: the unit test was opening under the practice kicker,
+     with the lesson's rule card on top, so a learner could not tell a test from
+     a practice set — and the test handed him the rule. */
+  const head =
+    a1r.mode === "test"
+      ? t("اختبار الوحدة", "Проверка модуля")
+      : q.grammar
+        ? t("قواعد الوحدة", "Грамматика модуля")
+        : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ");
   /* A guided first attempt shows the reasoning before the learner answers, so
      the move is walked through once. A fresh item gets no scaffolding and no
      label: it is where the learner carries the rule to a new sentence. */
@@ -6362,7 +6378,7 @@ function a1task() {
     q.hint
       ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
       : "";
-  return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
+  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.indexOf(q.correct)) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
