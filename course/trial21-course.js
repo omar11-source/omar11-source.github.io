@@ -900,7 +900,7 @@ function result() {
       ? u2Round()
         ? t("اجتزت اختبار الوحدة الثانية", "Проверка модуля 2 пройдена")
         : t("اجتزت اختبار الحروف", "Проверка пройдена")
-      : t("راجع وجرّب مرة ثانية", "Повторите и попробуйте ещё раз")
+      : t("راجع ثم حاول مرة أخرى", "Повторите и попробуйте ещё раз")
     : isMistakes
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
@@ -6366,7 +6366,7 @@ function a1task() {
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.indexOf(q.correct)) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
- ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : answer ? t("هذه هي الإجابة الصحيحة. سيظهر السؤال مرة أخرى في المراجعة.", "Вот ответ. Задание вернётся в повторении.") : t("قرّبت. جرّب مرة ثانية.", "Почти. Попробуйте ещё раз.")}</b>${answer ? `<p>${q.type === "listen" ? e(q.correct) : targetText(q.correct)}</p>` : ""}</div></div>` : ""}
+ ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : answer ? t("هذه هي الإجابة الصحيحة. سيظهر السؤال مرة أخرى في المراجعة.", "Вот ответ. Задание вернётся в повторении.") : t("قريب. حاول مرة أخرى.", "Почти. Попробуйте ещё раз.")}</b>${answer ? `<p>${q.type === "listen" ? e(q.correct) : targetText(q.correct)}</p>` : ""}</div></div>` : ""}
  ${a1r.feedback && q.why ? `<div class="a1-why">${button(t("ليش؟", "Почему?"), "a1why", "outline", `aria-expanded="${a1WhyOpen ? "true" : "false"}"`)}${a1WhyOpen ? `<div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${e(q.why)}</p></div>` : ""}</div>` : ""}
  ${answer ? button(t("تابع", "Далее"), "a1advance") : button(t("تحقّق", "Проверить"), "a1check", "primary", (order ? a1r.order.length !== q.options.length : a1r.select === null) ? "disabled" : "")}${order && !answer && a1r.order.length ? button(t("امسح ترتيب الكلمات", "Очистить порядок"), "a1clear", "text") : ""}</section>`;
 }
@@ -7384,8 +7384,16 @@ function a1Act(action, b) {
       a1r.feedback = null;
       a1WhyOpen = false;
     } else if (a1r.mode === "lesson") {
-      /* the writing question is inside the run now, so the lesson is done */
+      /* the writing question is inside the run now, so the lesson is done.
+         It has to be written here, at the moment the results screen opens: it
+         used to be committed only by «الدرس التالي», so a learner who finished
+         a lesson and went back to the unit still saw «٠ / ٤ مكتمل» and started
+         the lesson again from the first card. */
       a1r.practical = true;
+      if (a1lesson()) {
+        memory[target].add(a1key(a1lesson().id));
+        a1save();
+      }
       stage = "a1-result";
     } else if (a1r.mode === "test" && a1r.score / a1r.list.length >= 0.5) {
       stage = "a1-practical";
@@ -9919,7 +9927,7 @@ function cgPraise(ratio) {
   if (ratio >= 0.85) return t("ممتاز", "Превосходно");
   if (ratio >= 0.75) return t("جيد جدًا", "Очень хорошо");
   if (ratio >= 0.5) return t("جيد", "Хорошо");
-  return t("قربت", "Почти");
+  return t("قريب جدًا", "Почти");
 }
 /* A level exam ends on one line: the grade he earned, or the reason to try
    again. No per-question answer is ever shown during the exam itself. */
@@ -9959,9 +9967,9 @@ function a1Celebrate() {
       `<div class="celebrate-tile"><span class="celebrate-icon">${icon}</span><bdi class="celebrate-value">${cgNum(value)}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
   return `<section class="a1-page celebrate-page">
  <p class="celebrate-kicker">${cgPraise(total ? score / total : 0)}</p>
- <h1 class="celebrate-title">${t("خلصت الدرس!", "Урок пройден!")}</h1>
+ <h1 class="celebrate-title">${t("أتممت الدرس!", "Урок пройден!")}</h1>
  <p class="celebrate-sub">${e(l.title)}${total ? ` · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi> ${t("من أول محاولة", "с первой попытки")}` : ""}</p>
- ${cgPerfect() ? `<p class="celebrate-perfect">${t("ولا غلطة!", "Ни одной ошибки!")}</p>` : ""}
+ ${cgPerfect() ? `<p class="celebrate-perfect">${t("دون أي خطأ!", "Ни одной ошибки!")}</p>` : ""}
  <div class="celebrate-stage"><img class="celebrate-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"></div>
  <div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, s.gems, t("جواهر", "Кристаллы"))}${tile(CG_STAR, score * 10, t("نقاط", "Очки"))}</div>
  <p class="celebrate-streak">${CG_FLAME}${cgStreak(s.streak.count)}</p>
