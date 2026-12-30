@@ -7752,8 +7752,36 @@ function gBookRows() {
     return `<p class="panel note muted" role="status">${e(needle ? t("لم نجد قاعدة بهذا البحث.", "По этому запросу ничего не найдено.") : t("لا توجد قواعد في هذا المستوى بعد.", "В этом уровне пока нет правил."))}</p>`;
   return `${pointRows}${unitRows ? `<h2 class="g-book-sub">${e(t("شرح قواعد الوحدات", "Объяснения правил модулей"))}</h2>${unitRows}` : ""}`;
 }
+/* B2, C1 and C2 keep a per-unit explanation page of their own. It used to have
+   a second button on the level page, next to the grammar book; the level page
+   keeps one book and this row is the way into the other one. */
+function gLegacyBookRow() {
+  const a = { B2: "b2-book", C1: "c1-book", C2: "c2-book" }[gBookLevel];
+  return a
+    ? gEntry(
+        t("كل شروح المستوى", "Все объяснения уровня"),
+        t("كل وحدة وشرحها في صفحة واحدة", "Каждый модуль с объяснением на одной странице"),
+        a,
+      )
+    : "";
+}
+/* One book per level page. A level whose rules all live in the per-unit
+   explanation page shows that page under the same button, because the shared
+   grammar book has nothing in it for that level and track. */
+function levelBookEntry(level) {
+  const hasRows = curriculum.grammar.some((r) => r.level === level && !!r.tracks[target]);
+  if (hasRows) return grammarBookEntry(level);
+  const legacy = { B2: "b2-book", C1: "c1-book", C2: "c2-book" }[level];
+  return legacy
+    ? gEntry(
+        gBookTitle(),
+        t(`كل قواعد مستوى ${level}`, `Все правила уровня ${level}`),
+        legacy,
+      )
+    : grammarBookEntry(level);
+}
 function grammarBookView() {
-  return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد كل قواعد هذا المستوى: ما فتحته وما لم تفتحه بعد.", "Здесь все правила уровня — и открытые, и ещё нет.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div><div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
+  return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد كل قواعد هذا المستوى: ما فتحته وما لم تفتحه بعد.", "Здесь все правила уровня — и открытые, и ещё нет.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div>${gLegacyBookRow()}<div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
 }
 function grammarReviewView() {
   const rows = curriculum.grammar.filter((r) => r.level === gReviewLevel && !!r.tracks[target]);
@@ -8070,7 +8098,7 @@ function b1Map() {
     .flatMap((u) => u.lessons.map((l, i) => ({ u, l, i })))
     .find((x) => !b1Done(x.l));
   return b1Wrap(
-    `${b1Top(b1Label(), t("وحدات الانطلاق", "Модули уровня «Самостоятельность»"), t("تدرّب على التصرّف في المواقف اليومية بالكلام والاستماع والكتابة.", "Учитесь справляться с повседневными ситуациями: говорить, слушать и писать."))}<div class="b1-links">${b1Btn(t("مفردات المستوى", "Словарь уровня"), "vocab", "outline")}${b1Btn(b1BookLabel(), "book", "outline")}${b1Btn(t("التقدّم", "Прогресс"), "progress", "outline")}</div>${first ? b1Btn(t("تابع التعلّم", "Продолжить обучение"), "resume") : ""}<div class="unit-path b1-flat-units">${b1Units().map((u) => {
+    `${b1Top(b1Label(), t("وحدات الانطلاق", "Модули уровня «Самостоятельность»"), t("تدرّب على التصرّف في المواقف اليومية بالكلام والاستماع والكتابة.", "Учитесь справляться с повседневными ситуациями: говорить, слушать и писать."))}<div class="b1-links">${b1Btn(t("مفردات المستوى", "Словарь уровня"), "vocab", "outline")}${b1Btn(t("التقدّم", "Прогресс"), "progress", "outline")}</div>${first ? b1Btn(t("تابع التعلّم", "Продолжить обучение"), "resume") : ""}<div class="unit-path b1-flat-units">${b1Units().map((u) => {
       const count = b1DoneCount(u);
       const done = u.id === b1ReviewId() ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
