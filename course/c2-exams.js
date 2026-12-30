@@ -220,7 +220,7 @@
       blocks.push(
         `<div class="card"><p dir="auto">${esc(taskPrompt(task))}</p>${task.words ? `<p class="note">${esc(t(`الكلمات: ${task.words}`, `Слов: ${task.words}`))}</p>` : ""}${
           task.time_min ? `<p class="note">${esc(t(`الزمن: ${task.time_min} دقيقة`, `Время: ${task.time_min} мин`))}</p>` : ""
-        }<textarea dir="auto" data-act="write" data-key="${esc(key)}">${esc(answers.get(key) || "")}</textarea>${(task.criteria || [])
+        }<textarea dir="auto" data-act="write" data-key="${esc(key)}">${esc(answers.get(key) || "")}</textarea>${criteriaList(task.criteria)
           .map((c) => `<p class="note">• ${esc(c)}</p>`)
           .join("")}</div>`,
       );
@@ -246,6 +246,15 @@
     return `<button type="button" class="skip${skipped ? " on" : ""}" data-act="skip" data-q="${q.n}">${esc(
       skipped ? t("أعِد المحاولة", "Вернуться к вопросу") : t("تخطَّ (تُحسب خاطئة)", "Пропустить (считается ошибкой)"),
     )}</button>`;
+  }
+
+  /* The ТРКИ paper writes its criteria as one semicolon-separated line, the
+     Arabic paper as a list. Read both, or the writing section throws and the
+     section never opens. */
+  function criteriaList(v) {
+    if (Array.isArray(v)) return v.filter(Boolean);
+    if (typeof v === "string" && v.trim()) return v.split(/\s*;\s*/).map((x) => x.trim()).filter(Boolean);
+    return [];
   }
 
   function itemBlock(q, answers) {
