@@ -6,45 +6,77 @@
     { id: "alarabiyya", file: "exams/c2-alarabiyya.json" },
   ];
   const root = document.getElementById("c2x");
+  const qs = new URLSearchParams(location.search);
   let papers = null;
-  let ui = "ar";
+  /* The player speaks the learner's language. It comes from the entry link
+     (?ui=ar|ru) and stays put; it never follows whichever paper was opened last. */
+  let ui = qs.get("ui") === "ru" ? "ru" : "ar";
   let view = { name: "home" };
   let run = null;
   let timer = null;
+  const CLIPS = {};
   const t = (ar, ru) => (ui === "ar" ? ar : ru);
   const normWord = (v) => String(v == null ? "" : v).trim().toLowerCase().replace(/\u0451/g, "\u0435").replace(/\s+/g, " ");
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* Three subtests of the preparatory-year paper carry their name only in `key`,
+     with no title in the JSON, so the name is kept here. */
+  const KEY_TITLES = {
+    reading: { ru: "Чтение", ar: "القراءة" },
+    writing: { ru: "Письмо", ar: "الكتابة" },
+    grammar_lexis: { ru: "Грамматика и лексика", ar: "القواعد والمفردات" },
+    listening: { ru: "Аудирование", ar: "الاستماع" },
+    speaking: { ru: "Говорение", ar: "المحادثة" },
+    language_of_speciality: { ru: "Язык специальности", ar: "لغة التخصّص" },
+  };
+
   /* One shape for three papers: ТРКИ-4 and the preparatory-year paper carry
      subtests[], the AL-ARABIYYA paper carries sections[]. The player only ever
-     sees {title, time, pass, choices, parts, tasks}. */
-  function norm(d) {
+     sees {title, time, pass, choices, parts, tasks, texts}. */
+  const textsOf = (o, pid) =>
+    (o.texts || o.audio || []).map((x) => ({
+      id: x.id || "",
+      title: x.title || "",
+      mode: x.mode || "",
+      body: x.body || x.text || x.script || "",
+      clip: (CLIPS[pid] || {})[x.id] || "",
+    }));
+
+  function norm(d, pid) {
     const isSections = Array.isArray(d.sections);
     const units = (isSections ? d.sections : d.subtests).map((s, i) => {
       const sec = s.section || s;
+      const key = s.key || s.skill || sec.subtest || "";
+      const named = KEY_TITLES[key] || { ru: "", ar: "" };
+      const noteRu = sec.note_ru || s.note_ru || "";
+      const noteAr = sec.note_ar || s.note_ar || "";
+      const items = (sec.items || s.items || []).map((x) => ({ ...x, kind: Array.isArray(x.options) ? "choice" : "typed" }));
+      const own = textsOf(sec, pid);
       return {
-        key: s.key || s.skill,
+        key,
         n: s.n || i + 1,
-        titleRu: sec.title_ru || s.title_ru || s.key || s.skill,
-        titleAr: sec.title_ar || s.title_ar || s.skill,
+        titleRu: sec.title_ru || s.title_ru || named.ru || key,
+        titleAr: sec.title_ar || s.title_ar || named.ar || named.ru || key,
         time: s.time_min || sec.time_min || 0,
         points: s.points || 0,
         pass: s.pass || null,
-        items: (sec.items || s.items || []).map((x) => ({ ...x, kind: Array.isArray(x.options) ? "choice" : "typed" })),
-        choices: (sec.items || s.items || []).filter((x) => Array.isArray(x.options)),
-        parts: sec.parts || s.parts || [],
+        items,
+        choices: items.filter((x) => x.kind === "choice"),
+        parts: (sec.parts || s.parts || []).map((pt) => ({ ...pt, texts: textsOf(pt, pid) })),
+        texts: own.length ? own : textsOf(s, pid),
         tasks: [sec.tasks, sec.tasks_detail, s.tasks].find((x) => Array.isArray(x))?.filter((x) => x && (x.prompt || x.prompt_ar)) || [],
-        note: sec.note_ru ? { ru: sec.note_ru, ar: sec.note_ar } : null,
+        note: noteRu || noteAr ? { ru: noteRu, ar: noteAr } : null,
         scored: sec.scored || "",
       };
     });
     return {
+      id: pid,
       titleRu: d.title_ru,
       titleAr: d.title_ar,
       levelLabel: d.level_label || null,
       learner: d.learner_language || "ar",
-      passRule: d.pass_rule || "",
+      passRule: { ru: d.pass_rule || "", ar: d.pass_rule_ar || "" },
       limits: d.limits || null,
       scoring: d.scoring || null,
       units,
@@ -55,6 +87,18 @@
   const unitTitle = (u) => (ui === "ar" ? u.titleAr : u.titleRu);
   const taskPrompt = (task) => (ui === "ar" ? task.prompt_learner || task.prompt_ar || task.prompt : task.prompt_ru || task.prompt || task.prompt_learner);
   const partInstr = (part) => (ui === "ar" ? part.instruction_learner || part.instruction : part.instruction);
+
+  /* A recorded text plays; a text with no recording yet is shown as its transcript,
+     which is what the papers themselves say while the recordings are missing. */
+  function textHTML(x) {
+    const label = [x.title, x.mode].filter(Boolean).join(" · ");
+    if (x.clip) {
+      return `<div class="clip"><audio controls preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "Запись"))}"></audio>${
+        label ? `<p class="note">${esc(label)}</p>` : ""
+      }</div>`;
+    }
+    return `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${esc(x.body)}</div>`;
+  }
 
   function header(backTo, heading, sub) {
     return `<div class="top">${backTo ? `<button class="back" data-act="back" aria-label="${esc(t("رجوع", "Назад"))}">${ui === "ar" ? "→" : "←"}</button>` : ""}<h1>${esc(heading)}${sub ? `<small>${esc(sub)}</small>` : ""}</h1></div>`;
@@ -86,8 +130,12 @@
       )
       .join("");
     const label = p.levelLabel ? `<span class="label">${esc(ui === "ar" ? p.levelLabel.ar : p.levelLabel.ru)}</span>` : "";
-    const rule = p.passRule ? `<p class="note">${esc(p.passRule)}</p>` : p.scoring && p.scoring.note_ru ? `<p class="note">${esc(ui === "ar" ? p.scoring.note_ar : p.scoring.note_ru)}</p>` : "";
-    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label ? `<div class="card">${label}${rule}</div>` : ""}<div class="card">${rows}</div>`;
+    const rule = p.passRule.ru
+      ? `<p class="note">${esc(ui === "ar" ? p.passRule.ar || p.passRule.ru : p.passRule.ru)}</p>`
+      : p.scoring && p.scoring.note_ru
+        ? `<p class="note">${esc(ui === "ar" ? p.scoring.note_ar : p.scoring.note_ru)}</p>`
+        : "";
+    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule ? `<div class="card">${label}${rule}</div>` : ""}<div class="card">${rows}</div>`;
   }
 
   function unitScreen(p, ui2, unit, i) {
@@ -95,11 +143,13 @@
     const answers = run.answers;
     const blocks = [];
     const all = u.items || u.choices;
+    if (u.note) blocks.push(`<div class="card"><p class="note" dir="auto">${esc(ui === "ar" ? u.note.ar || u.note.ru : u.note.ru)}</p></div>`);
+    if (u.texts.length) blocks.push(`<div class="card">${u.texts.map(textHTML).join("")}</div>`);
     u.parts.forEach((part) => {
       const items = all.filter((c) => Number(c.part) === Number(part.part));
       blocks.push(
         `<div class="card">${partInstr(part) ? `<p>${esc(partInstr(part))}</p>` : ""}${(part.texts || [])
-          .map((x) => `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b><br>` : ""}${esc(x.body || x.text || "")}</div>`)
+          .map(textHTML)
           .join("")}${(part.tasks || []).map((task) => `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>`).join("")}</div>`,
       );
       items.forEach((q) => blocks.push(itemBlock(q, answers)));
@@ -116,9 +166,10 @@
           .join("")}</div>`,
       );
     });
-    return `${header(true, unitTitle(u), t(`القسم ${u.n} · ${u.time} دقيقة`, `Часть ${u.n} · ${u.time} мин`))}<div class="card row"><div><b>${esc(
+    const head = u.time ? t(`القسم ${u.n} · ${u.time} دقيقة`, `Часть ${u.n} · ${u.time} мин`) : t(`القسم ${u.n}`, `Часть ${u.n}`);
+    return `${header(true, unitTitle(u), head)}<div class="card row"><div><b>${esc(
       t("الوقت المتبقّي", "Осталось"),
-    )}</b><small>${esc(t("يتوقّف القسم عند الصفر", "Часть закрывается на нуле"))}</small></div><span class="clock" id="c2x-clock">--:--</span></div>${blocks.join(
+    )}</b><small>${esc(u.time ? t("يتوقّف القسم عند الصفر", "Часть закрывается на нуле") : t("بلا وقت محدَّد", "Без ограничения времени"))}</small></div><span class="clock" id="c2x-clock">--:--</span></div>${blocks.join(
       "",
     )}<div class="nav"><button class="pill ghost" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill" data-act="submit">${esc(
       t("أنهِ القسم", "Завершить часть"),
@@ -186,6 +237,11 @@
   function tick() {
     const el = document.getElementById("c2x-clock");
     if (!el || !run) return;
+    if (!run.endsAt) {
+      el.textContent = "—";
+      el.classList.remove("low");
+      return;
+    }
     const left = Math.max(0, run.endsAt - Date.now());
     const s = Math.floor(left / 1000);
     el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -199,7 +255,7 @@
 
   function startUnit(p, i) {
     const u = p.units[i];
-    run = { unit: u, answers: new Map(), endsAt: Date.now() + (u.time || 0) * 60000 };
+    run = { unit: u, answers: new Map(), endsAt: u.time ? Date.now() + u.time * 60000 : 0 };
     view = { name: "unit", paper: p, unit: u, unitIndex: i };
     paint();
     if (timer) clearInterval(timer);
@@ -220,7 +276,6 @@
     const act = el.dataset.act;
     if (act === "paper") {
       const p = papers[Number(el.dataset.i)];
-      ui = p.learner === "ru" ? "ru" : "ar";
       view = { name: "paper", paper: p };
       paint();
     } else if (act === "unit") {
@@ -252,20 +307,26 @@
     if (el.dataset.act === "type") run.answers.set(Number(el.dataset.q), el.value);
   });
 
-  Promise.all(
-    PAPERS.map((p) =>
-      fetch(p.file, { cache: "no-cache" })
-        .then((r) => r.json())
-        .then((d) => norm(d))
-        .catch(() => null),
-    ),
-  ).then((list) => {
-    papers = list.filter(Boolean);
-    if (!papers.length) {
-      root.innerHTML = `<div class="card">${esc(t("تعذّر تحميل النماذج.", "Не удалось загрузить варианты."))}</div>`;
-      return;
-    }
-    ui = papers[0].learner === "ru" ? "ru" : "ar";
-    paint();
-  });
+  fetch("exams/c2-audio.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((m) => Object.assign(CLIPS, m || {}))
+    .catch(() => {})
+    .then(() =>
+      Promise.all(
+        PAPERS.map((p) =>
+          fetch(p.file, { cache: "no-cache" })
+            .then((r) => r.json())
+            .then((d) => norm(d, p.id))
+            .catch(() => null),
+        ),
+      ),
+    )
+    .then((list) => {
+      papers = list.filter(Boolean);
+      if (!papers.length) {
+        root.innerHTML = `<div class="card">${esc(t("تعذّر تحميل النماذج.", "Не удалось загрузить варианты."))}</div>`;
+        return;
+      }
+      paint();
+    });
 })();
