@@ -3,9 +3,15 @@
 /* LISAN PWA service worker.
    Shell is precached so the app opens offline; the course page and the audio
    are cached the first time they are used. Range requests are passed straight
-   through so audio seeking keeps working. */
+   through so audio seeking keeps working.
+   The precache holds only what the app cannot refetch cheaply later: the fonts,
+   the icons, the catalogues and the small startup audio. The engine, main.dart.js
+   and the sound engine are fetched by the app itself on the first load and land
+   in the runtime cache there, so precaching them as well made the install race
+   the boot for the same ~12 MB. The licence text, the unused chromium canvaskit
+   copy and the iOS launch images rode along for nothing and are gone too. */
 
-const VERSION = 'lisan-pwa-20261230041708';
+const VERSION = 'lisan-pwa-20261230042202';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -15,7 +21,6 @@ const SHELL = [
   "assets/AssetManifest.bin",
   "assets/AssetManifest.bin.json",
   "assets/FontManifest.json",
-  "assets/NOTICES",
   "assets/assets/a1-catalog.json",
   "assets/assets/alphabet.json",
   "assets/assets/audio/ar/alphabet.ogg",
@@ -64,17 +69,10 @@ const SHELL = [
   "assets/assets/licenses/audio-provenance.json",
   "assets/fonts/MaterialIcons-Regular.otf",
   "assets/fonts/fallback/Roboto-Regular.ttf",
-  "assets/packages/flutter_soloud/web/init_module.dart.js",
   "assets/packages/flutter_soloud/web/libflutter_soloud_plugin.js",
-  "assets/packages/flutter_soloud/web/libflutter_soloud_plugin.wasm",
-  "assets/packages/flutter_soloud/web/worker.dart.js",
   "assets/packages/material_ui/shaders/ink_sparkle.frag",
   "assets/shaders/ink_sparkle.frag",
   "assets/shaders/stretch_effect.frag",
-  "canvaskit/canvaskit.js",
-  "canvaskit/canvaskit.wasm",
-  "canvaskit/chromium/canvaskit.js",
-  "canvaskit/chromium/canvaskit.wasm",
   "favicon.png",
   "flutter.js",
   "flutter_bootstrap.js",
@@ -85,17 +83,7 @@ const SHELL = [
   "icons/apple-touch-icon-180.png",
   "index.html",
   "lisan-pilot-config.json",
-  "main.dart.js",
   "manifest.json",
-  "splash/1080x2340.png",
-  "splash/1125x2436.png",
-  "splash/1170x2532.png",
-  "splash/1179x2556.png",
-  "splash/1242x2688.png",
-  "splash/1284x2778.png",
-  "splash/1290x2796.png",
-  "splash/750x1334.png",
-  "splash/828x1792.png",
   "version.json"
 ];
 

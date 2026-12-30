@@ -15,6 +15,19 @@
   <meta name="apple-mobile-web-app-title" content="لسان">
   <meta name="application-name" content="لسان">
   <meta name="theme-color" content="#0c3a38">
+  <!-- The very first paint must already be the app's dark ground. The boot
+       overlay paints a few lines further down, and anything the browser shows
+       before it is what the learner reads as a broken white page. -->
+  <style>
+    html { background: #0c3a38; color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(120% 90% at 70% 10%, #14524c 0%, #0c3a38 55%, #08312f 100%);
+      background-attachment: fixed;
+    }
+  </style>
   <meta name="format-detection" content="telephone=no">
 
   <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">

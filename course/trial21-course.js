@@ -9305,7 +9305,34 @@ function render(opts = {}) {
     } catch (_) {}
   }
 }
+/* What the learner is looking at, as opposed to which step of it. A new screen
+   starts at the top; an update inside the same screen (the next question, the
+   feedback, a picked answer) must leave the page where it is, so answering a
+   question no longer throws the viewport back to the top. */
+let shownScreen = null;
+function screenKey() {
+  try {
+    switch (stage) {
+      case "a1-cards":
+      case "a1-model":
+        return `${stage}:${a1u}:${a1l}:${a1card}`;
+      case "a2-lesson":
+        return `${stage}:${a2u}:${a2l}:${a2card}`;
+      case "b1-model":
+        return `${stage}:${b1u}:${b1l}:${b1ModelCard}`;
+      case "grammar-rule":
+        return `${stage}:${gRule?.id || ""}`;
+      default:
+        return stage;
+    }
+  } catch (_) {
+    return stage;
+  }
+}
 function renderInner({ move = false, focus } = {}) {
+  const screen = screenKey(),
+    /* the screen this render replaces, read before the mount updates it */
+    wasScreen = shownScreen;
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (stage === "a1-celebrate") cgCelebrateMoment();
   if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
@@ -9378,6 +9405,7 @@ function renderInner({ move = false, focus } = {}) {
     ? `<div class="official-breadcrumb">${officialAction(upLabel, "a1up", ar() ? "right" : "left", "text")}</div>`
     : "";
   mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav()) : ""}`;
+  shownScreen = screen;
   announcer.setAttribute("lang", ar() ? "ar" : "ru");
   if (
     stage === "a1-exam-certificate" ||
@@ -9388,7 +9416,7 @@ function renderInner({ move = false, focus } = {}) {
 
   if (move) {
     announcer.textContent = "";
-    window.scrollTo(0, 0);
+    if (screen !== wasScreen) window.scrollTo(0, 0);
     document.querySelector("#screen-title")?.focus({ preventScroll: true });
   } else if (focus) {
     document.querySelector(`[data-action="${focus}"]`)?.focus({ preventScroll: true });
