@@ -4375,7 +4375,9 @@ const A2_WHY = (() => {
 const a2WhyKey = (s) =>
   String(s || "")
     .normalize("NFC")
-    .replace(/\u0301/g, "")
+    /* Stress marks and Arabic vowel marks are decoration: the same prompt can
+       arrive with or without them, so they never take part in the match. */
+    .replace(/[\u0301\u064b-\u0652\u0670\u06d6-\u06ed]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 /* The authored explanation for a lesson prompt, in the learner's language. */
