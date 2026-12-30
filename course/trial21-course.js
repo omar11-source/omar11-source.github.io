@@ -6519,7 +6519,7 @@ function runReviewBlock(questions, records, whyOf) {
   });
   if (!rows.length)
     return `<div class="panel stack a1-review"><h2>${t("كل الإجابات صحيحة.", "Все ответы верны.")}</h2></div>`;
-  return `<div class="panel stack a1-review"><h2>${t(`راجع ${intl(rows.length)} من الإجابات الخاطئة`, `Разбор ошибок: ${intl(rows.length)}`)}</h2><ul class="a1-review-list">${rows.join("")}</ul></div>`;
+  return `<div class="panel stack a1-review"><h2>${t(`راجع الإجابات الخاطئة (${intl(rows.length)})`, `Разбор ошибок (${intl(rows.length)})`)}</h2><ul class="a1-review-list">${rows.join("")}</ul></div>`;
 }
 window.LISAN_RUN_REVIEW = runReviewBlock;
 const markPassed = (n, total) => total > 0 && n / total >= 0.5;

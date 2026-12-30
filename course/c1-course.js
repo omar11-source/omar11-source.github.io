@@ -237,7 +237,7 @@ function c1PracticeView() {
   const r=c1Run;
   if(r.questions[r.i]?.kind==="write")return c1WriteView();
   const q=r.questions[r.i],old=r.records[r.i] ?? {};
-  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
   const blocked=q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)&&!old.checked;
   const choices=c1Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&r.mode!=="exam"&&r.mode!=="test"?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):""}" data-action="c1-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
