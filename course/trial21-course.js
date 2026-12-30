@@ -6865,14 +6865,21 @@ function a1back() {
   else if (stage === "a1-dialogue") stage = "a1-model";
   else stage = "a1-unit";
 }
-function a1Due(only) {
-  const lessonFilter = only ? new Set(a1track(a1u).lessons.map((x) => x.id)) : null;
-  const all = new Map(
+/* Every A1 task the learner can be asked, keyed by question id. */
+function a1AllTasks() {
+  return new Map(
     a1.units.flatMap((u) =>
       u.tracks[target].lessons.flatMap((l) => a1lessonTasks(l).map((q) => [q.id, q])),
     ),
   );
-  const due = a1reva()
+}
+/* The questions that are actually due. This stays the honest count: the review
+   page and the daily challenge print it, and "nothing to review" has to keep
+   meaning nothing is due. */
+function a1Due(only) {
+  const lessonFilter = only ? new Set(a1track(a1u).lessons.map((x) => x.id)) : null;
+  const all = a1AllTasks();
+  return a1reva()
     .filter(
       ([k, v]) => all.has(k) && (only ? lessonFilter.has(all.get(k).lesson) : v.due <= Date.now()),
     )
@@ -6881,13 +6888,18 @@ function a1Due(only) {
       const x = all.get(k);
       return { ...x, options: a1rotate(x.options, i + 1) };
     });
-  /* A review round is never a single question. When fewer mistakes are due than
-     REVIEW_MIN, the round is topped up from the lessons those mistakes came
-     from, then from the rest of the unit, and only then by repeating what is
-     already in it. */
+}
+/* A review round is never a single question. When fewer mistakes are due than
+   REVIEW_MIN, the round is topped up from the lessons those mistakes came from,
+   then from the rest of the unit, then from anywhere, and only then by repeating
+   what is already in it. */
+function a1ReviewRound(only) {
+  const due = a1Due(only);
   if (due.length >= REVIEW_MIN) return due;
-  const seen = new Set(due.map((q) => q.id)),
-    fromLessons = new Set(due.map((q) => all.get(q.id)?.lesson).filter(Boolean)),
+  const all = a1AllTasks(),
+    seen = new Set(due.map((q) => q.id)),
+    lessons = new Set(due.map((q) => all.get(q.id)?.lesson).filter((x) => x !== undefined)),
+    here = new Set(a1track(a1u).lessons.map((l) => l.id)),
     pool = [];
   const take = (pred) =>
     all.forEach((q, k) => {
@@ -6896,7 +6908,8 @@ function a1Due(only) {
         pool.push(q);
       }
     });
-  take((q) => fromLessons.has(q.lesson));
+  take((q) => lessons.has(q.lesson));
+  if (due.length + pool.length < REVIEW_MIN) take((q) => here.has(q.lesson));
   if (due.length + pool.length < REVIEW_MIN) take(() => true);
   const out = [...due];
   for (let i = 0; out.length < REVIEW_MIN && (pool.length || due.length); i++) {
@@ -7006,9 +7019,11 @@ function a1Act(action, b) {
       stage = "a1-exam-home";
     }
   } else if (action === "a1due" || action === "a1unitmistakes") {
-    const list = a1Due(action === "a1unitmistakes");
-    if (!list.length) return;
-    a1begin(list, "due");
+    /* A review only starts when something is due; the round itself is then
+       topped up to REVIEW_MIN inside a1ReviewRound. */
+    const only = action === "a1unitmistakes";
+    if (!a1Due(only).length) return;
+    a1begin(a1ReviewRound(only), "due");
   } else if (action.startsWith("a1opt-")) {
     const i = Number(action.slice(6));
     if (a1r.list[a1r.i].type === "order") a1r.order.push(i);
