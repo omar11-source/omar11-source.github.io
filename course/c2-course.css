@@ -85,3 +85,8 @@
 .c2-page{align-content:start}
 .c2-page .a2-hero,.c2-page .official-action,.c2-page .panel{align-self:start}
 .c2-page .b1-passage{background:rgba(255,255,255,.10);color:#f2f7f3;border-radius:.6rem;padding:.7rem .8rem}
+
+/* Link to the C2 real-format exam player. */
+a.c2x-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 11px 18px; border-radius: 999px; background: linear-gradient(180deg,#ffd977,#f0b93f); color: #2a2109; font-weight: 800; font-size: 14.5px; text-decoration: none; }
+
+#a1-page a.c2x-open, #app a.c2x-open { color: #2a2109 !important; }
