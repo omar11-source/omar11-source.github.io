@@ -4592,3 +4592,33 @@ details.b1-rule-card > summary {
 #app .a1-page .note.muted {
   color: rgba(242, 247, 245, .8);
 }
+
+/* The rule notice at the top of a unit page: gold, one line, always visible
+   without scrolling, and the whole row opens the rule. */
+.rule-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 217, 119, .55) !important;
+  background: rgba(255, 217, 119, .14) !important;
+  color: #ffe6a8 !important;
+  text-align: start;
+}
+.rule-notice strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.rule-notice small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: rgba(255, 240, 200, .82);
+}
+.rule-notice .official-node {
+  background: rgba(255, 217, 119, .22) !important;
+  color: #ffd977 !important;
+}
