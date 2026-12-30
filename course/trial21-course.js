@@ -5929,7 +5929,13 @@ function a1Dialogue() {
 }
 const a1rotate = (a, n) => [...a.slice(n % a.length), ...a.slice(0, n % a.length)];
 function a1lessonTasks(l) {
-  const out = l.tasks.map((_, i) => a1slot(l, i));
+  /* The authored transfer task is not a question of its own: it takes the place
+     of the last generated one, so a lesson stays at ten questions and ten marks. */
+  const baseIdx = l.tasks
+    .map((t, i) => ({ t: Array.isArray(t) ? t[0] : t, i }))
+    .filter((x) => !(x.t && x.t.beat === "transfer"))
+    .map((x) => x.i);
+  const out = baseIdx.map((i) => a1slot(l, i));
   /* A lesson may author one transfer item: a fresh example of the rule in place
      of the last question generated from the word list. It is written as a task
      with beat "transfer", so the count of questions, and the mark, stay the same. */
