@@ -5500,7 +5500,7 @@ function a2LessonModel() {
     rows = a2NewWords(l).slice(0, a2ModelCount(l)),
     total = rows.length;
   if (a2Seen < total - 1) a2Seen = total - 1;
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${intl(a2LessonSeq(a2u, a2l))} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${grammarLessonLink("A2", a2u, l.id)}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${rows.map((m) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(m[target], "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(a2Ui(m))}</span></span>${a2WordAudio(m.clip[target], m[target])}</li>`).join("")}</ul>${a2Status()}</article>${a2StudyVocab(l)}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}${button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue")}</section>`;
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${intl(a2LessonSeq(a2u, a2l))} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${lessonRuleCard(l.id)}${grammarLessonLink("A2", a2u, l.id)}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${rows.map((m) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(m[target], "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(a2Ui(m))}</span></span>${a2WordAudio(m.clip[target], m[target])}</li>`).join("")}</ul>${a2Status()}</article>${a2StudyVocab(l)}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}${button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue")}</section>`;
 }
 function a2DialoguePage() {
   const l = a2LessonNow(),
@@ -5974,6 +5974,17 @@ function a1PictureTask(q, answer) {
  ${answer ? button(t("تابع", "Далее"), "a1advance") : button(t("تحقّق", "Проверить"), "a1check", "primary", selected === null ? "disabled" : "")}</section>`;
 }
 
+/* The lesson's own rule, folded into a card under the title, the same shape the
+   B1/B2/C1/C2 lessons use. It used to be a link to another page, so a learner
+   had to leave the lesson to read the rule it was about. */
+function lessonRuleCard(lessonId) {
+  const id = A1_RULE_HOME[lessonId];
+  const r = id && gById.get(id);
+  const g = r && gText(r);
+  if (!g) return "";
+  const rules = (Array.isArray(g.rule) ? g.rule : [g.rule]).filter(Boolean);
+  return `<details class="panel stack b1-rule-card"><summary>${t("قاعدة هذا الدرس", "Правило этого урока")} · ${e(g.title)}</summary>${g.example ? `<p class="b1-passage" dir="${studyDir()}" lang="${target}">${targetText(g.example)}</p>` : ""}<h3>${t("القاعدة ببساطة", "Простое правило")}</h3>${rules.map((x) => `<p>${e(x)}</p>`).join("")}${g.trap ? `<h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(g.trap)}</p>` : ""}</details>`;
+}
 function a1Model() {
   /* One lesson page, the same shape as C2: head, every model at once with its
      audio, the lesson words in an open list, then a single way forward. The
@@ -5988,7 +5999,7 @@ function a1Model() {
     const pic = a1PictureFor(l, m), num = m.meaning.match(/^\d+$/)?.[0];
     return `<li class="a1-model-row">${pic ? `<span class="a1-model-pic">${pic}</span>` : ""}<span class="a1-model-text">${num ? `<bdi class="a1-number" dir="ltr">${e(num)}</bdi>` : ""}${targetText(m.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}" lang="${ar() ? "ar" : "ru"}">${e(m.meaning)}</span></span>${a1listen(a1VocabClip(m) || m.audio)}</li>`;
   };
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${grammarLessonLink("A1", a1u, l.id)}
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${lessonRuleCard(l.id)}${grammarLessonLink("A1", a1u, l.id)}
  <article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${samples.map(row).join("")}</ul>${extra.length ? `<details><summary>${t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="a1-model-list">${extra.map((v) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(v.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(v.meaning)}</span></span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul></details>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
  ${studyVocab(String(l.id))}
  ${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
