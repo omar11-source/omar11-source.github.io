@@ -812,6 +812,14 @@ html[dir="rtl"] .badge {
 /* A text-kind control is a quiet link, not a call to action: the bare-button
    rule was painting it as a full gold pill, so «مراجع الوحدة» and the level-map
    link read as two more primary buttons under the page. */
+/* Quiet copy stays quiet, but readable: the muted note colour was close enough
+   to the card that a line like the pass rule or the review hint looked faded
+   out on a phone. */
+#app .a1-page .note.muted,
+#app .a1-page .muted.note,
+#app .a1-page p.muted {
+  color: rgba(242, 247, 245, .84) !important;
+}
 #app .a1-page button.text {
   background: transparent !important;
   border: 0 !important;
