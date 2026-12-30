@@ -3294,6 +3294,15 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 .g-feedback:empty {
   display: none;
 }
+/* The unit explanations sit under the level's grammar points in the same book,
+   so the second half needs its own heading or the list reads as one set. */
+.g-book-sub {
+  margin: 22px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold, #e8c98a);
+  letter-spacing: 0.01em;
+}
 .g-book-row {
   display: flex;
   align-items: center;

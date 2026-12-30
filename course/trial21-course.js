@@ -7729,14 +7729,28 @@ function gBookRows() {
             gText(r).title + " " + gUnitName(r) + " " + gText(r).rows.flat().join(" "),
           ).includes(needle)),
     );
-  if (!items.length)
+  const row = (action, title, unit) =>
+    `<button type="button" class="outline g-book-row" data-action="${e(action)}"><span><strong>${e(title)}</strong><small>${e(unit)}</small></span>${officialArrow()}</button>`;
+  /* B1's unit explanations used to sit behind a second button on the level page
+     («دفتر الشرح»), one rule per unit, which is the same subject as the grammar
+     points above. They are listed in this one book now and the second button is
+     gone, so a rule is never two taps down two different doors. */
+  const units =
+    gBookLevel === "B1"
+      ? b1Units()
+          .slice(0, b1Units().length - 1)
+          .map((u, i) => ({ u, n: i + 1 }))
+          .filter(({ u }) => !!u.rule)
+          .filter(
+            ({ u }) =>
+              !needle || vocabSearchKey(`${u.rule.title} ${u.title}`).includes(needle),
+          )
+      : [];
+  const pointRows = items.map((r) => row("g-open-" + r.id, gText(r).title, gUnitName(r))).join("");
+  const unitRows = units.map(({ u, n }) => row("b1-rule-" + n, u.rule.title, u.title)).join("");
+  if (!pointRows && !unitRows)
     return `<p class="panel note muted" role="status">${e(needle ? t("لم نجد قاعدة بهذا البحث.", "По этому запросу ничего не найдено.") : t("لا توجد قواعد في هذا المستوى بعد.", "В этом уровне пока нет правил."))}</p>`;
-  return items
-    .map(
-      (r) =>
-        `<button type="button" class="outline g-book-row" data-action="g-open-${r.id}"><span><strong>${e(gText(r).title)}</strong><small>${e(gUnitName(r))}</small></span>${officialArrow()}</button>`,
-    )
-    .join("");
+  return `${pointRows}${unitRows ? `<h2 class="g-book-sub">${e(t("شرح قواعد الوحدات", "Объяснения правил модулей"))}</h2>${unitRows}` : ""}`;
 }
 function grammarBookView() {
   return `<section class="a1-page stack grammar-page g-level-book" data-level="${e(gBookLevel)}"><div class="hero official-focus stack"><p class="u2-kicker">${e(levelCaption(gBookLevel))}</p><h1 id="screen-title" tabindex="-1">${e(gBookTitle())}</h1><p>${t("هنا تجد كل قواعد هذا المستوى: ما فتحته وما لم تفتحه بعد.", "Здесь все правила уровня — и открытые, и ещё нет.")}</p></div><div class="lisan-vocab-search">${officialIcon("search")}<input id="g-search" type="search" value="${e(gBookQuery)}" placeholder="${e(t("ابحث عن قاعدة", "Найти правило"))}" aria-label="${e(t("ابحث عن قاعدة", "Найти правило"))}" maxlength="120" autocomplete="off" dir="auto"></div><div id="g-book-results" class="stack">${gBookRows()}</div></section>`;
@@ -8060,7 +8074,7 @@ function b1Map() {
       const count = b1DoneCount(u);
       const done = u.id === b1ReviewId() ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
-    }).join("")}</div>${grammarBookEntry("B1")}${gEntry(t("دفتر الشرح", "Книга объяснений"), t("كل شرح المستوى في مكان واحد", "Все объяснения уровня в одном месте"), "b1-book")}`,
+    }).join("")}</div>${grammarBookEntry("B1")}`,
   );
 }
 /* A unit that carries a rule says so at the top of the page, not only in a row
@@ -9015,6 +9029,16 @@ const b1View = {
   "b1-certificate": examCert,
 };
 function b1Action(a) {
+  if (stage === "grammar-book" && /^b1-rule-\d+$/.test(a)) {
+    const n = Number(a.slice(8));
+    if (!b1Units()[n - 1]?.rule || b1Read()?.opened?.[n] !== 1) return;
+    b1RuleUnit = n;
+    b1RuleBack = "grammar-book";
+    b1RulePick = null;
+    stage = "b1-rule";
+    render({ move: true });
+    return;
+  }
   if (a === "b1-map" && stage === "course-levels") {
     stage = "b1-map";
     render({ move: true });
@@ -9444,6 +9468,7 @@ window.addEventListener("popstate", () => {
 })();
 
 function courseGoUp(fromShell = false) {
+  scrollBack = true;
   if (stage.startsWith("c1-")) return c1Back(fromShell);
   if (stage.startsWith("c2-")) return c2Back(fromShell);
   if (stage.startsWith("b2-")) return b2Back(fromShell);
@@ -9962,6 +9987,10 @@ function render(opts = {}) {
    feedback, a picked answer) must leave the page where it is, so answering a
    question no longer throws the viewport back to the top. */
 let shownScreen = null;
+/* Where the learner was on each screen. A back move returns them to the row
+   they tapped instead of the top of the list. */
+const scrollMemo = new Map();
+let scrollBack = false;
 function screenKey() {
   try {
     switch (stage) {
@@ -9985,6 +10014,11 @@ function renderInner({ move = false, focus } = {}) {
   const screen = screenKey(),
     /* the screen this render replaces, read before the mount updates it */
     wasScreen = shownScreen;
+  if (wasScreen && wasScreen !== screen) {
+    try {
+      scrollMemo.set(wasScreen, window.scrollY || 0);
+    } catch (_) {}
+  }
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   /* A finished set ends on the finish sound, the same one the exam plays; a
      perfect set gets its own celebration above instead. */
@@ -10082,13 +10116,24 @@ function renderInner({ move = false, focus } = {}) {
 
   if (move) {
     announcer.textContent = "";
-    if (screen !== wasScreen) window.scrollTo(0, 0);
+    if (screen !== wasScreen) {
+      const wanted = scrollBack ? scrollMemo.get(screen) : 0;
+      scrollBack = false;
+      window.scrollTo(0, 0);
+      if (wanted)
+        requestAnimationFrame(() => {
+          const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo(0, Math.min(wanted, max));
+        });
+    }
     document.querySelector("#screen-title")?.focus({ preventScroll: true });
   } else if (focus) {
     document.querySelector(`[data-action="${focus}"]`)?.focus({ preventScroll: true });
   }
+  scrollBack = false;
 }
 function back() {
+  scrollBack = true;
   if (stage.startsWith("a1-")) {
     a1back();
     return;
