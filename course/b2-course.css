@@ -17,50 +17,50 @@
 .b2-page .b2-fixture-marker{border:1px solid currentColor;border-radius:.45rem;padding:.38rem .55rem;font-size:.8rem;font-weight:700}
 .b2-page .b2-local-notice{margin:0;padding:.48rem .7rem;border-inline-start:3px solid currentColor;border-radius:.3rem;color:var(--pine);font-size:.86rem;line-height:1.45;font-weight:600;text-align:start;overflow-wrap:anywhere}
 
-/* Palette D, Сланцево-синий: B2's own identity, scoped to B2 only. */
-.b2-level-card,.b2-page{--pine:#2f5066;--deep:#1d3546;--mint:#e7eef3;--gold:#e8c27a;--ice:#d5e3ea}
+/* One accent app-wide: the app's gold, on the app's teal. */
+.b2-level-card,.b2-page{--pine:#0b3d47;--deep:#0f4d4a;--mint:#e7eef3;--gold:#ffd170;--ice:#d5e3ea}
 .b2-level-card .path-node{background:var(--gold)!important;color:var(--deep)!important}
 .b2-level-card.path-row.current{background:var(--ice)!important;border-color:var(--pine)!important}
 .b2-page .official-focus .official-action{background:var(--gold)!important;color:var(--deep)!important}
 .b2-page .path-row.current{background:var(--ice)!important;border-color:var(--pine)!important}
 .b2-page .official-section-title .a1-tag{background:var(--mint)!important;color:var(--deep)!important}
 .b2-page .official-node{background:var(--mint)!important;color:var(--pine)!important}
-.b2-page .hero{background:linear-gradient(143deg,#2f5066,#1d3546)}
-.b2-page .u2-kicker{color:#2f5066}
-.b2-page .primary{background:#2f5066;color:#fff!important}
-.b2-page .path-node{background:#e7eef3;color:#2f5066}
+.b2-page .hero{background:linear-gradient(143deg,#0b3d47,#0f4d4a)}
+.b2-page .u2-kicker{color:#0b3d47}
+.b2-page .primary{background:linear-gradient(180deg,#ffd970,#f0b93c);color:#3d2c05!important}
+.b2-page .path-node{background:#e7eef3;color:#0b3d47}
 
-.b2-page .a2-hero{background:linear-gradient(143deg,#2f5066,#1d3546)!important;color:#e7eef3!important;border-color:#2f5066!important}
-.b2-page .a2-hero .a1-tag,.b2-page .a2-hero .u2-kicker{color:#e8c27a!important;background:transparent!important}
+.b2-page .a2-hero{background:linear-gradient(143deg,#0b3d47,#0f4d4a)!important;color:#e7eef3!important;border-color:#0b3d47!important}
+.b2-page .a2-hero .a1-tag,.b2-page .a2-hero .u2-kicker{color:#ffd170!important;background:transparent!important}
 .b2-page .a2-hero h1,.b2-page .a2-hero h2,.b2-page .a2-hero p,.b2-page .a2-hero span{color:#e7eef3!important}
-.b2-page .official-action.primary{background:#e8c27a!important;color:#1d3546!important;border-color:#e8c27a!important}
+.b2-page .official-action.primary{background:linear-gradient(180deg,#ffd970,#f0b93c)!important;color:#3d2c05!important;border-color:#ffd170!important}
 
 /* --- b2-page in the app's design system ---------------------------------------
    Keeps this level's palette. Fixes the parts that were set for a light page:
    the page kicker, the local-notice line and the plain primary button. */
-.b2-page .u2-kicker { color: #f6d698 !important; }
-.b2-page .official-section-title h2 { color: #e8c27a !important; }
+.b2-page .u2-kicker { color: #ffd170 !important; }
+.b2-page .official-section-title h2 { color: #ffd170 !important; }
 .b2-page .note.muted,
 .b2-page .muted { color: rgba(231,238,243,.74) !important; }
 .b2-page .b2-local-notice {
   color: #e7eef3 !important;
-  border-inline-start-color: #e8c27a !important;
+  border-inline-start-color: #ffd170 !important;
   background: rgba(255, 255, 255, .05);
 }
 .b2-page .primary,
 .b2-page .official-action.primary {
-  background: #e8c27a !important;
-  color: #1d3546 !important;
-  border-color: #e8c27a !important;
+  background: #ffd170 !important;
+  color: #3d2c05 !important;
+  border-color: #ffd170 !important;
 }
 .b2-page .a2-hero {
-  background: linear-gradient(150deg, #2f5066, #1d3546) !important;
+  background: linear-gradient(143deg,#0b3d47,#0f4d4a) !important;
   border-color: rgba(255, 255, 255, .16) !important;
   color: #e7eef3 !important;
   box-shadow: 0 18px 44px rgba(6, 16, 38, .34);
 }
 .b2-page .a2-hero h1, .b2-page .a2-hero h2, .b2-page .a2-hero p, .b2-page .a2-hero span { color: #e7eef3 !important; }
-.b2-page .a2-hero .u2-kicker, .b2-page .a2-hero .a1-tag { color: #e8c27a !important; background: rgba(255,255,255,.10) !important; }
+.b2-page .a2-hero .u2-kicker, .b2-page .a2-hero .a1-tag { color: #ffd170 !important; background: rgba(255,255,255,.10) !important; }
 .b2-page .panel, .b2-page .path-row { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .14) !important; color: #e7eef3 !important; }
 .b2-page .path-row small { color: rgba(255, 255, 255, .68) !important; }
 .b2-page button.outline, .b2-page .b1-links .outline { background: rgba(255, 255, 255, .05) !important; border-color: rgba(255, 255, 255, .16) !important; color: #e7eef3 !important; }

@@ -1328,6 +1328,23 @@ body {
 #app .a1-page .lisan-vocab-search input::placeholder { color: rgba(242, 247, 245, .82) !important; }
 
 #app .grammar-page .hero .u2-kicker { background: rgba(11, 61, 71, .62) !important; }
+/* Alphabet answers use the shape every other level uses: one full-width pill
+   per answer, stacked, inside the question card. The small square tiles are
+   retired. */
+#app .practice-page .tiles:not(.selected-box) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+#app .practice-page .tiles:not(.selected-box) .tile {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 999px;
+  font-size: 1.12rem;
+  text-align: center;
+}
 </style>
 <style id="lisan-exam-verdict">
 /* The one line a level exam ends on: the grade, or the reason to go again. */

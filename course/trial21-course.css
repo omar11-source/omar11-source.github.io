@@ -3082,35 +3082,35 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 /* A2 shares the current LISAN components. Keep A1 and the outer shell teal. */
 :root[data-course-level="A2"],
 .course-levels [data-action="a2map"]:not(:disabled) {
-  --pine: #205C7B;
+  --pine: #0B3D47;
   --mint: #E0EFF6;
   --line: #CDDDE7;
   --sand: #F3F8FB;
-  --gold: #C4E4F5;
+  --gold: #FFD170;
   --white: #FCFEFF;
   --ice: #E9F4FA;
   --deep: #153B53;
   --accentline: #7EACC4;
 }
 [data-course-level="A2"] :is(.hero, .a1-hero, .u2-page .u2-hero) {
-  background: linear-gradient(143deg, #2E7290, var(--pine) 51%, var(--deep));
+  background: linear-gradient(143deg, #0B3D47, #0F4D4A);
 }
 [data-course-level="A2"] .hero::after {
-  border-color: #C4E4F55C;
+  border-color: #FFD1705C;
   box-shadow:
-    0 0 0 13px #C4E4F512,
-    0 0 0 27px #C4E4F510,
-    0 0 0 41px #C4E4F50A;
+    0 0 0 13px #FFD17012,
+    0 0 0 27px #FFD17010,
+    0 0 0 41px #FFD1700A;
 }
 [data-course-level="A2"] .official-headrow .official-node {
-  background: #C4E4F530;
+  background: #FFD17030;
 }
 [data-course-level="A2"] .official-focus .official-action {
   background: var(--gold);
-  color: var(--deep);
+  color: #3D2C05;
 }
 [data-course-level="A2"] .official-focus .official-action:hover {
-  background: var(--ice);
+  background: #FFDF95;
 }
 [data-course-level="A2"] .a1-hero .bar {
   background: var(--deep);
@@ -4122,12 +4122,11 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 
 .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
 /* --- B1 in the app's design system ------------------------------------------
-   B1 keeps its indigo identity, on the app's deep ground: dark glass hero,
-   light text, indigo accent, indigo button with dark ink. The old pale card
-   left the white title unreadable. */
+   B1 uses the app's own language: teal hero, gold accent, gold button with
+   dark ink. The per-level indigo accent was retired: one accent app-wide. */
 .b1-page .a2-hero {
-  background: linear-gradient(150deg, #2b3a6b, #1b2647) !important;
-  border-color: rgba(138, 166, 255, .34) !important;
+  background: linear-gradient(143deg, #0b3d47, #0f4d4a) !important;
+  border-color: #17565a !important;
   color: #eef2fb !important;
   box-shadow: 0 18px 44px rgba(6, 16, 38, .34);
 }
@@ -4137,11 +4136,11 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 .b1-page .a2-hero span { color: #eef2fb !important; }
 .b1-page .a2-hero .u2-kicker,
 .b1-page .a2-hero .a1-tag {
-  color: #9db4ff !important;
-  background: rgba(157, 180, 255, .14) !important;
+  color: #ffd170 !important;
+  background: rgba(255, 255, 255, .10) !important;
 }
 .b1-page .u2-kicker,
-.b1-page .official-section-title h2 { color: #9db4ff !important; }
+.b1-page .official-section-title h2 { color: #ffd170 !important; }
 .b1-page .note.muted,
 .b1-page .muted { color: rgba(238, 242, 251, .74) !important; }
 .b1-page .panel,
@@ -4154,16 +4153,16 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 }
 .b1-page .path-row small { color: rgba(238, 242, 251, .68) !important; }
 .b1-page .path-node {
-  background: rgba(157, 180, 255, .16) !important;
-  color: #b9c9ff !important;
-  border: 1px solid rgba(157, 180, 255, .34);
+  background: rgba(255, 209, 112, .16) !important;
+  color: #ffd170 !important;
+  border: 1px solid rgba(255, 209, 112, .34);
 }
 .b1-page .primary,
 .b1-page .official-action.primary {
-  background: #8aa6ff !important;
-  color: #16233f !important;
-  border-color: #8aa6ff !important;
-  box-shadow: 0 14px 30px rgba(96, 128, 224, .34);
+  background: linear-gradient(180deg, #ffd970, #f0b93c) !important;
+  color: #3d2c05 !important;
+  border-color: #ffd170 !important;
+  box-shadow: 0 14px 30px rgba(255, 209, 112, .22);
 }
 .b1-page .b1-links .outline,
 .b1-page button.outline {
