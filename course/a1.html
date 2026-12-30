@@ -64,6 +64,54 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
 #app .official-nav button.on { color: var(--on-gold); }
 #app .path-node { color: #06231f; }
 
+/* ---------- the small type floor and two table/example inks ----------
+   Nothing in the app should read below 12px: the kickers, tags, captions,
+   counters and tab labels sat at 10.5-11.5px and were the "small, pale" text
+   Omar keeps pointing at. The grammar example highlight and the comparison
+   table header were also below 4.5:1. */
+#app .small,
+#app small,
+#app .a1-tag,
+#app .u2-kicker,
+#app .home-figure,
+#app .home-unit-badge,
+#app .journey-caption,
+#app .journey-chip,
+#app .official-lesson-number,
+#app .official-nav button,
+#app .official-nav button b,
+#app .official-nav button span {
+  font-size: max(12px, 0.75rem);
+}
+/* the labels that a more specific rule kept at 10.5-11.5px */
+#app small,
+#app .u2-kicker,
+#app .a1-tag,
+#app .journey-caption,
+#app .journey-chip,
+#app .home-unit-badge {
+  font-size: max(12px, 0.75rem) !important;
+}
+#app .g-examples mark,
+#app mark {
+  background: rgba(86, 237, 186, .26) !important;
+  color: #f4fffb !important;
+  border-radius: 4px;
+}
+#app .gram-table thead {
+  background: rgba(255, 255, 255, .08) !important;
+  color: var(--text) !important;
+}
+#app .gram-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, .04) !important;
+}
+#app .gram-table th,
+#app .gram-table thead th {
+  background: #0d3f45 !important;
+  color: #f2f7f5 !important;
+}
+#app .gram-table td { color: var(--text) !important; }
+
 /* ---------- A1 alphabet lessons: the app's system, not the old light cards ----------
    These screens still carried the pre-mock white cards and pale ink: a white
    block in the middle of a dark app, a gloss you cannot read under each word,
