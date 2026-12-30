@@ -52,12 +52,15 @@ const c1WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "objec
 const whyScriptOkC1 = (text) => {
   /* An explanation in one language often quotes the other, so only a text that
      is overwhelmingly the other language is withheld. */
-  const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
-    c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
+  /* Quoted Russian or Arabic inside an explanation is a citation, not the
+     language of the text, so quoted spans are left out of the count. */
+  const bare = String(text).replace(/«[^»]*»/g, " ").replace(/"[^"]*"/g, " ");
+  const a = (bare.match(/[\u0600-\u06FF]/g) || []).length,
+    c = (bare.match(/[\u0400-\u04FF]/g) || []).length;
   if (!a && !c) return true;
   const want = target === "ar" ? c : a,
     other = target === "ar" ? a : c;
-  return other <= want * 3;
+  return other <= want;
 };
 const c1WhyCardOf = (q) => {
   const authored = q && q.whyKey ? C1_WHY[q.whyKey] : "";

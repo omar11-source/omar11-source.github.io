@@ -161,12 +161,15 @@ const b2WhyFor = (q) => {
 const whyScriptOkB2 = (text) => {
   /* An explanation in one language often quotes the other, so only a text that
      is overwhelmingly the other language is withheld. */
-  const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
-    c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
+  /* Quoted Russian or Arabic inside an explanation is a citation, not the
+     language of the text, so quoted spans are left out of the count. */
+  const bare = String(text).replace(/«[^»]*»/g, " ").replace(/"[^"]*"/g, " ");
+  const a = (bare.match(/[\u0600-\u06FF]/g) || []).length,
+    c = (bare.match(/[\u0400-\u04FF]/g) || []).length;
   if (!a && !c) return true;
   const want = target === "ar" ? c : a,
     other = target === "ar" ? a : c;
-  return other <= want * 3;
+  return other <= want;
 };
 /* An item may carry its explanation inline instead of a table key (the
    authored transfer item does), so the card falls back to it. */
@@ -215,7 +218,8 @@ function b2PracticeView() {
   const silent=r.mode==="exam"||r.mode==="test";
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
-  const blocked=q.kind==="listen"&&(!b2HasSound(q.clip)||!r.heard.has(r.i));
+  /* A listening item with no recording yet must not stop the lesson. */
+  const blocked=q.kind==="listen"&&b2HasSound(q.clip)&&!r.heard.has(r.i);
   const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   /* The clue belongs to the question and the gem bar offers it on demand. It is
      the guided beat's scaffold at the one item where the rule is the point, and
@@ -390,7 +394,7 @@ function b2Action(action) {
     if(m[1]==="pick"&&stage==="b2-practice"&&i<3&&!r.records[r.i]?.checked){r.records[r.i]={pick:i,checked:false};b2RunSave();
       mount.querySelectorAll('[data-action^="b2-pick-"]').forEach((el)=>el.setAttribute("aria-pressed", String(el.dataset.action===action)));
       const go=mount.querySelector('[data-action="b2-task-check"]');
-      if(go)go.disabled=r.questions[r.i].kind==="listen"&&(!b2HasSound(r.questions[r.i].clip)||!r.heard.has(r.i));
+      if(go)go.disabled=r.questions[r.i].kind==="listen"&&b2HasSound(r.questions[r.i].clip)&&!r.heard.has(r.i);
       return;}
     if(m[1]==="edit"&&stage==="b2-confirm"&&r.mode==="exam"&&r.questions[i]){r.i=i;r.returnConfirm=true;r.records[i]={pick:r.records[i]?.pick,checked:false};b2RunSave();return b2Go("practice");}
     return;
