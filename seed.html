@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>seed</title><script>
+const q = new URLSearchParams(location.search);
+const v = q.get('v') || 'ar';
+const g = q.get('g') === '1';
+try {
+  localStorage.setItem('flutter.lisan.alphabet.v1.selected', JSON.stringify(v));
+  localStorage.setItem('flutter.lisan.alphabet.v1.' + v + '.guest', g ? 'true' : 'false');
+} catch (e) {}
+location.replace('/index.html');
+</script>
