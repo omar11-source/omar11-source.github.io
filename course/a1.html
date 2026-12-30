@@ -770,6 +770,14 @@ html { background: #0b3d47 !important; }
    muted ink (#48665c), which is near-invisible on that chip. The caption takes
    the page's own quiet text tone instead. */
 #app .mark span { color: rgba(242, 247, 245, .74) !important; }
+/* Same trap, everywhere: the sheet's muted ink (#48665c) and its teal kicker
+   are meant for light paper and disappear on the dark ground. Measured on the
+   A1 letter card at 390: every muted note sat at 1.3:1. */
+#app .muted,
+#app .note.muted,
+#app .muted.note,
+#app .small.muted { color: rgba(242, 247, 245, .72) !important; }
+#app .kicker { color: #e9cf8f !important; }
 
 
 /* LISAN journey map: the levels screen drawn as the approved path.
