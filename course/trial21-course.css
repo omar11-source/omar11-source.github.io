@@ -126,6 +126,37 @@ svg {
 .text:hover {
   background: var(--mint);
 }
+.official-breadcrumb .text {
+  background: rgba(242, 247, 245, 0.08);
+  color: #f2f7f5;
+  border: 1px solid rgba(242, 247, 245, 0.18);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+.official-breadcrumb .text:hover,
+.official-breadcrumb .text:active,
+.official-breadcrumb .text:focus-visible {
+  background: rgba(242, 247, 245, 0.16);
+  color: #f2f7f5;
+}
+/* iOS keeps :hover after a tap, which painted a mint pill over the mint text.
+   Hover styling only where a pointer can actually hover. */
+@media (hover: none) {
+  .icon-btn:hover {
+    background: transparent;
+  }
+  .text:hover {
+    background: transparent;
+  }
+  .outline:not(:disabled):hover,
+  .chip:not(:disabled):hover,
+  .tile:not(:disabled):hover {
+    background: #fff;
+  }
+  .official-breadcrumb .text:hover {
+    background: rgba(242, 247, 245, 0.08);
+  }
+}
 main {
   max-width: 710px;
   margin: auto;
