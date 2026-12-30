@@ -4378,6 +4378,12 @@ const a2WhyKey = (s) =>
     .replace(/\u0301/g, "")
     .replace(/\s+/g, " ")
     .trim();
+/* The authored explanation for a lesson prompt, in the learner's language. */
+const a2WhyFor = (lessonId, prompt) => {
+  const lang = target === "ar" ? "ru" : "ar";
+  const table = A2_WHY && A2_WHY[lang];
+  return (table && table[lessonId + "|" + a2WhyKey(prompt)]) || undefined;
+};
 function a2LessonExercises(l, lang = target) {
   const d = l.lesson,
     other = lang === "ar" ? "ru" : "ar",
@@ -5549,7 +5555,7 @@ function a2LessonResult() {
   const d = a2LessonNow().lesson,
     next = a2UnitNow().lessons[a2l + 1],
     score = (a2LessonWord.first ?? 0) + (a2LessonWriting.first ?? 0);
-  return `<section class="a1-page stack">${a1head(t("نتيجة الدرس", "РЕЗУЛЬТАТ УРОКА"), t("أكملت الدرس", "Урок пройден"), a2Ui(a2LessonNow().title))}<div class="panel stack"><h2>${t("علامة الكتابة في المحاولة الأولى", "Баллы за письмо с первой попытки")}</h2><p><bdi dir="ltr">${intl(score)} / ${intl(2)}</bdi></p></div>${a2LessonWordRetry ? `<section class="panel stack" id="a2-lesson-word-review"><h2>${t("أعد كتابة الكلمة التي أخطأت فيها", "Повторите слово, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p>${a2WritingCard(a2LessonWordItem(), a2LessonWordRetry, "lesson-word-retry", "a2write-lesson-word-retry", t("ترجم الكلمة مرة أخرى", "Переведите слово ещё раз"))}</section>` : ""}<details class="panel"><summary>${t("تدرّب على التعبير", "Практика устной речи")}</summary><p>${e(a2Ui(d.make))}</p><p>${targetText(d.model[target])}</p></details>${a2NumbersPanel()}${next ? button(t("الدرس التالي", "Следующий урок"), "a2nextlesson") : button(t("الوحدة التالية", "Следующий модуль"), "a2nextunit")}${button(t("العودة إلى الوحدة", "К модулю"), "a1up", "outline")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("نتيجة الدرس", "РЕЗУЛЬТАТ УРОКА"), t("أكملت الدرس", "Урок пройден"), a2Ui(a2LessonNow().title))}<div class="panel stack"><h2>${t("علامة الكتابة في المحاولة الأولى", "Баллы за письмо с первой попытки")}</h2><p><bdi dir="ltr">${intl(score)} / ${intl(2)}</bdi></p></div>${a2LessonWordRetry ? `<section class="panel stack" id="a2-lesson-word-review"><h2>${t("أعد كتابة الكلمة التي أخطأت فيها", "Повторите слово, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p>${a2WritingCard(a2LessonWordItem(), a2LessonWordRetry, "lesson-word-retry", "a2write-lesson-word-retry", t("ترجم الكلمة مرة أخرى", "Переведите слово ещё раз"))}</section>` : ""}<details class="panel"><summary>${t("تدرّب على التعبير", "Практика устной речи")}</summary><p>${e(a2Ui(d.make))}</p><p>${targetText(d.model[target])}</p>${whyCard({ why: a2WhyFor(a2LessonNow().id, d.make[target]) })}</details>${a2NumbersPanel()}${next ? button(t("الدرس التالي", "Следующий урок"), "a2nextlesson") : button(t("الوحدة التالية", "Следующий модуль"), "a2nextunit")}${button(t("العودة إلى الوحدة", "К модулю"), "a1up", "outline")}</section>`;
 }
 function a2FinalHub() {
   const u = a2UnitNow();
