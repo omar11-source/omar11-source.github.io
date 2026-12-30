@@ -3133,9 +3133,20 @@ let a1WhyOpen = false;
    same markup can sit in the B1, C1 and C2 players too. The text is the authored
    `why`; it is never used as a pre-answer clue. */
 const whyText = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
+/* A card is shown only when its text is in the learner's language for this
+   track; quoted spans are citations and do not count as the text's language. */
+const whyScriptFits = (text) => {
+  const bare = String(text).replace(/«[^»]*»/g, " ").replace(/"[^"]*"/g, " ");
+  const a = (bare.match(/[\u0600-\u06FF]/g) || []).length,
+    c = (bare.match(/[\u0400-\u04FF]/g) || []).length;
+  if (!a && !c) return true;
+  const want = target === "ar" ? c : a,
+    other = target === "ar" ? a : c;
+  return other <= want;
+};
 function whyCard(q) {
   const text = whyText(q && q.why);
-  if (!text) return "";
+  if (!text || !whyScriptFits(text)) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 }
 let a1u = 4,
