@@ -127,7 +127,7 @@
   align-items: center;
   gap: 11px;
   padding: 12px 14px;
-  border-radius: 20px;
+  border-radius: 26px;
   background: rgba(255, 255, 255, .05);
   border: 1px solid rgba(255, 255, 255, .11);
   color: #eef5f3;
@@ -169,9 +169,10 @@
   align-items: flex-start;
   gap: 7px;
   padding: 13px 13px 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, .11);
-  background: rgba(255, 255, 255, .045);
+  /* the same card shape as every other screen: 26px, glass, 1px edge */
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .07);
   color: #eef5f3;
   text-align: start;
   min-height: 118px;

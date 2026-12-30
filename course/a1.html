@@ -82,6 +82,22 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
   border-radius: 999px !important;
 }
 
+/* One card shape and one button shape everywhere: the home progress card was
+   24px, and the quiet text buttons carried 14-18px corners. */
+#app .home-page .home-card,
+#app .home-page .home-unit-card,
+#app .home-page button.home-card { border-radius: 26px !important; }
+#app .home-page .home-card,
+#app .home-page .home-unit-card { background: rgba(255, 255, 255, .07) !important; border-color: rgba(255, 255, 255, .12) !important; }
+#app button.text,
+#app .text { border-radius: 999px !important; }
+#app .official-nav button { border-radius: 999px !important; }
+
+/* The B1 unit page drew its lesson rows with the journey sheet's container-query
+   radius (21px and 28px at 390px wide) instead of the pill every other level
+   uses for the same row. */
+#app .path-row { border-radius: 999px !important; }
+
 /* ---------- the small type floor and two table/example inks ----------
    Nothing in the app should read below 12px: the kickers, tags, captions,
    counters and tab labels sat at 10.5-11.5px and were the "small, pale" text
@@ -107,7 +123,9 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
 #app .a1-tag,
 #app .journey-caption,
 #app .journey-chip,
-#app .home-unit-badge {
+#app .home-unit-badge,
+#app .official-nav button,
+#app .official-nav button b {
   font-size: max(12px, 0.75rem) !important;
 }
 #app .g-examples mark,
