@@ -4373,3 +4373,30 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
   padding: 6px 10px;
   margin: 0;
 }
+
+/* Desktop scrollbars: the browser default grey bar on a dark page reads as a
+   stray element. Slim, tinted, and still there to grab. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(47, 227, 192, .35) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(47, 227, 192, .3);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(47, 227, 192, .5);
+}
+/* The level-page link row wraps instead of dropping its last chip alone. */
+.b1-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

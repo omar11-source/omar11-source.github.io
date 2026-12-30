@@ -3739,13 +3739,21 @@ const a2MarkLesson = (id) => {
 
 
 const a2BiText = (s) =>
-  e(s).replace(/«([^«»]+)»/g, (all, inner) =>
-    /[а-яё]/i.test(inner) && !/[\u0600-\u06ff]/.test(inner)
-      ? `«<bdi class="a2-quote" dir="ltr" lang="ru">${inner}</bdi>»`
-      : /[\u0621-\u064A]/.test(inner) && !/[а-яё]/i.test(inner)
-        ? `«<bdi class="a2-quote" dir="rtl" lang="ar">${inner}</bdi>»`
+  e(s)
+    .replace(/«([^«»]+)»/g, (all, inner) =>
+      /[а-яё]/i.test(inner) && !/[\u0600-\u06ff]/.test(inner)
+        ? `«<bdi class="a2-quote" dir="ltr" lang="ru">${inner}</bdi>»`
+        : /[\u0621-\u064A]/.test(inner) && !/[а-яё]/i.test(inner)
+          ? `«<bdi class="a2-quote" dir="rtl" lang="ar">${inner}</bdi>»`
+          : all,
+    )
+    /* A Russian word in brackets inside an Arabic sentence moves its bracket to
+       the wrong side without isolation, so those runs are wrapped too. */
+    .replace(/\(([^()]+)\)/g, (all, inner) =>
+      /[а-яё]/i.test(inner) && !/[\u0600-\u06ff]/.test(inner)
+        ? `(<bdi class="a2-quote" dir="ltr" lang="ru">${inner}</bdi>)`
         : all,
-  );
+    );
 function a2Unlocked() {
   return !!target && (a2.trialLevelsOpen === true || examPassed());
 }
@@ -9315,6 +9323,8 @@ let cgPerfectRun = null;
 function cgPerfectMoment() {
   if (cgPerfectRun === a1r) return;
   cgPerfectRun = a1r;
+  cgStop(CG_MISS);
+  delete cgPlayed[CHEER_SRC];
   cgCheer();
   cgBurst();
 }
@@ -9342,9 +9352,30 @@ function cgWarm() {
   }
 }
 /* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
+const CG_FINISH = new Set([CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg"]);
+const CG_MISS = "wrong-answer.ogg";
+function cgStop(src) {
+  const el = cgAudio.get(src);
+  if (!el) return;
+  try {
+    el.pause();
+    el.currentTime = 0;
+  } catch (_) {}
+}
+function cgPlaying(src) {
+  const el = cgAudio.get(src);
+  return !!el && !el.paused && !el.ended && el.currentTime > 0;
+}
 function cgPlay(src) {
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
+    /* The finish sound and an answer sound must never overlap: a finished
+       lesson stops the last answer, and an answer never talks over a finish. */
+    if (CG_FINISH.has(src)) {
+      cgStop(CG_MISS);
+    } else if (CG_MISS === src) {
+      for (const other of CG_FINISH) if (cgPlaying(other)) return;
+    }
     /* The miss is a short tick: two misses in a row must both be heard, so it
        gets a much shorter guard than the celebrations. */
     if (Date.now() - (cgPlayed[src] || 0) < (src === "wrong-answer.ogg" ? 700 : 3000)) return;
@@ -9433,7 +9464,7 @@ function a1Home() {
    <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
   </div>
   <div class="home-greet">
-   <h1 class="home-hello">${t("أهلاً يا عمر", "Привет, Омар")}</h1>
+   <h1 class="home-hello">${t("أهلاً بك", "Здравствуйте")}</h1>
    <p class="home-line">${t("لنكمل من حيث توقفت", "Продолжим с того места, где вы остановились")}</p>
   </div>
  </header>
@@ -9533,6 +9564,9 @@ function cgCelebrateMoment() {
   const key = (a1lesson() || {}).id || "lesson";
   if (cgCelebratedFor === key) return;
   cgCelebratedFor = key;
+  /* the answer that just landed must not play over the finish */
+  cgStop(CG_MISS);
+  delete cgPlayed[CHEER_SRC];
   cgCheer();
   cgBurst();
   setTimeout(() => cgPlay("cheer-whoosh.ogg"), 240);
@@ -9639,7 +9673,11 @@ function renderInner({ move = false, focus } = {}) {
     wasScreen = shownScreen;
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (stage === "a1-celebrate") cgCelebrateMoment();
-  if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) cgFanfare();
+  if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) {
+    cgStop(CG_MISS);
+    delete cgPlayed[FANFARE_SRC];
+    cgFanfare();
+  }
   if (stage === "a1-exam-result" && examAttempt) cgExamMoment(examAttempt);
   if (stage === "a2-exam-open" && a2Attempt?.result) cgExamMoment(a2Attempt.result);
   if (stage === "b1-exam-result" && b1Run?.result) cgExamMoment(b1Run.result);
