@@ -6421,16 +6421,18 @@ function runReviewBlock(questions, records, whyOf) {
   const rows = [];
   (questions || []).forEach((q, i) => {
     const rec = (records || [])[i] || {};
-    const correct = q.kind === "write" ? 0 : Number.isInteger(q.answerIndex) ? q.answerIndex : 0;
-    const right = q.kind === "write" ? rec.ok === true : rec.pick === correct;
+    /* A written item is compared by its text, not by an option index. */
+    const written = ["write", "word", "sentence"].includes(q.kind);
+    const correct = written ? 0 : Number.isInteger(q.answerIndex) ? q.answerIndex : 0;
+    const right = rec.ok === true || (written ? false : rec.pick === correct);
     if (right) return;
     const given =
-      q.kind === "write"
+      written
         ? String(rec.text || "").trim()
         : Array.isArray(q.options) && Number.isInteger(rec.pick)
           ? String(q.options[rec.pick] || "")
           : "";
-    const answer = q.kind === "write" ? String((q.answers || [])[0] || "") : String((q.options || [])[correct] || "");
+    const answer = written ? String((q.answers || [])[0] || "") : String((q.options || [])[correct] || "");
     let why = "";
     try {
       why = whyOf ? String(whyOf(q) || "") : "";
@@ -8569,7 +8571,7 @@ function b1TestResult() {
   const x = b1Run?.result || {},
     u = b1At();
   return b1Wrap(
-    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${t("عشر إجابات من عشرين تكفي للنجاح.", "Для зачёта достаточно десяти из двадцати.")}</p></article><div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${t("عشر إجابات من عشرين تكفي للنجاح.", "Для зачёта достаточно десяти из двадцати.")}</p></article>${b1ReviewBlock()}<div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
     "b1-test",
   );
 }
@@ -8749,6 +8751,23 @@ function b1TaskNext() {
   }
   return true;
 }
+/* The misses of a B1 run, with the option text exactly as the run showed it:
+   the list is shuffled per item, so the correct index is mapped back through
+   the same seed before it is compared. */
+function b1ReviewBlock() {
+  const r = b1Run;
+  if (!r) return "";
+  const items = r.items.map((q, i) => {
+    const seed = i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
+    return Array.isArray(q.options) && q.options.length
+      ? { ...q, options: b1Options(q, seed), answerIndex: b1Correct(q, seed) }
+      : q;
+  });
+  return runReviewBlock(items, r.records, (q) => {
+    const w = q && q.why;
+    return typeof w === "string" ? w : (w && (w[target] || w.ar || w.ru)) || "";
+  });
+}
 function b1ResultView(isReview) {
   const r = b1Run,
     m = r.records.reduce((n, x) => n + x.first, 0),
@@ -8812,7 +8831,7 @@ function b1ExamResult() {
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`)
       .join(
         "",
-      )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
+      )}</ul></article>${b1ReviewBlock()}${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
     "exam b1-result",
   );
 }
