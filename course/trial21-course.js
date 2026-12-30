@@ -8277,6 +8277,23 @@ const b1PracticeItems = (l) => {
   /* The lesson's own written sentence is the eleventh item: it comes after the
      transfer item so it is never the question the transfer replaces, and the
      ten generated marks keep their shape. */
+  /* The lesson's own guided and fresh tasks: written for this lesson and never
+     shown before. They come last so the generated ten keep their shape, and
+     each carries its own clue and its authored explanation. */
+  (l.tasks || []).forEach((x, ti) => {
+    if (x.beat !== "guided" && x.beat !== "fresh") return;
+    if (!x.prompt || !Array.isArray(x.options) || !x.options.length) return;
+    if (run.some((q) => q.prompt === x.prompt)) return;
+    run.push({
+      kind: "choice",
+      prompt: x.prompt,
+      options: x.options,
+      answerIndex: x.answerIndex ?? 0,
+      hint: x.hint,
+      why: b1Why(l, "t" + ti) || x.why,
+      beat: x.beat,
+    });
+  });
   if (l.writeSentence && l.writeSentence.prompt && !run.some((x) => x.prompt === l.writeSentence.prompt))
     run.push({
       kind: "sentence",
