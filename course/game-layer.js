@@ -18,6 +18,8 @@
      (https://github.com/jdecked/twemoji, graphics CC-BY 4.0). Flat fills only:
      a gradient referenced by url(#id) does not paint reliably on a page with a
      <base> element, and it came out dark in the bar. */
+  /* the faceted gem the home screen draws, so the bar and the home match */
+  var GEM = '<svg class="game-gem" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.2 3h7.6l4.2 5.6L12 21 4 8.6z" fill="currentColor"/><path d="M4 8.6h16" stroke="rgba(6,42,40,.45)" stroke-width="1.1"/></svg>';
   var FLAME = '<svg class="game-flame" viewBox="0 0 36 36" width="15" height="15" aria-hidden="true" focusable="false">' +
     '<path fill="#f4900c" d="M35 19c0-2.062-.367-4.039-1.04-5.868-.46 5.389-3.333 8.157-6.335 6.868-2.812-1.208-.917-5.917-.777-8.164.236-3.809-.012-8.169-6.931-11.794 2.875 5.5.333 8.917-2.333 9.125-2.958.231-5.667-2.542-4.667-7.042-3.238 2.386-3.332 6.402-2.333 9 1.042 2.708-.042 4.958-2.583 5.208-2.84.28-4.418-3.041-2.963-8.333C2.52 10.965 1 14.805 1 19c0 9.389 7.611 17 17 17s17-7.611 17-17z"/>' +
     '<path fill="#ffcc4d" d="M28.394 23.999c.148 3.084-2.561 4.293-4.019 3.709-2.106-.843-1.541-2.291-2.083-5.291s-2.625-5.083-5.708-6c2.25 6.333-1.247 8.667-3.08 9.084-1.872.426-3.753-.001-3.968-4.007C7.352 23.668 6 26.676 6 30c0 .368.023.73.055 1.09C9.125 34.124 13.342 36 18 36s8.875-1.876 11.945-4.91c.032-.36.055-.722.055-1.09 0-2.187-.584-4.236-1.606-6.001z"/>' +
@@ -190,7 +192,8 @@
     if (!el) return;
     var hearts = '';
     for (var i = 0; i < MAX_HEARTS; i++) {
-      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
+      /* the same heart the home screen draws, so the bar and the home read alike */
+      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '"></span>';
     }
     var lock = locked()
       ? '<span class="game-lock">' + fmt(lockLeft()) + '</span>'
@@ -207,7 +210,7 @@
     var html =
       '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
       hintBtn +
-      '<span class="game-group game-gems" aria-label="gems">◆ ' + dn(state.gems) + '</span>' +
+      '<span class="game-group game-gems" aria-label="gems">' + GEM + dn(state.gems) + '</span>' +
       '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
       lock;
     /* Compare against what we last wrote, not against innerHTML: the browser

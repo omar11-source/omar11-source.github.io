@@ -152,3 +152,31 @@
   filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45));
 }
 #app .a1-page .game-bar .game-streak { color: #ffb066; }
+
+/* ---------- one set of counters everywhere ----------
+   The home screen draws the hearts as small rounded squares, the streak as an
+   orange flame and the crystals as a faceted gem; the in-lesson bar drew ♥ and
+   ◆ glyphs, so the same three counters looked like two different designs. */
+#app .a1-page .game-bar .game-heart,
+.game-bar .game-heart {
+  display: inline-block;
+  width: 11px !important;
+  height: 11px !important;
+  min-width: 0 !important;
+  border-radius: 3px 3px 5px 5px;
+  background: rgba(242, 247, 245, .22);
+  transform: rotate(-45deg);
+  font-size: 0 !important;
+  line-height: 0;
+  text-shadow: none;
+}
+#app .a1-page .game-bar .game-heart.on,
+.game-bar .game-heart.on { background: #ff8f9c; text-shadow: none; }
+#app .a1-page .game-bar .game-gems,
+.game-bar .game-gems { color: #ffd170; }
+#app .a1-page .game-bar .game-gem,
+.game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
+#app .a1-page .game-bar .game-streak,
+.game-bar .game-streak { color: #ffb066; }
+#app .a1-page .game-bar .game-flame,
+.game-bar .game-flame { color: #ff6a1a; filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45)); }

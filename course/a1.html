@@ -85,6 +85,16 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
   line-height: 1.45;
 }
 #app .u2-page .vocab-grid .study-word { color: var(--text); }
+/* the lesson kicker was dark teal ink on a teal pill: readable everywhere else,
+   unreadable here, so it takes the app's section-label gold. */
+#app .u2-page .u2-kicker {
+  display: inline-block;
+  color: var(--gold);
+  background: rgba(255, 209, 112, .14);
+  border: 1px solid rgba(255, 209, 112, .3);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
 #app .practice-page .tiles .tile,
 #app .practice-page .selected-box.tiles .tile {
   background: var(--glass-strong);
