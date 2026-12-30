@@ -37,9 +37,18 @@ const c1ClueText = (q) => {
   const pick = (v) => (typeof v === "string" ? v : v && typeof v === "object" ? v[target] || v.ar || v.ru || "" : "");
   return pick(q && q.hint) || pick(q && q.why);
 };
+/* Authored post-answer explanations, keyed by lesson and question index. */
+const C1_WHY = (() => {
+  try {
+    return JSON.parse(document.querySelector("#c1-why").textContent);
+  } catch (err) {
+    return {};
+  }
+})();
 const c1WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
 const c1WhyCardOf = (q) => {
-  const text = c1WhyTextOf(q && q.why);
+  const authored = q && q.whyKey ? C1_WHY[q.whyKey] : "";
+  const text = authored || c1WhyTextOf(q && q.why);
   if (!text) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
@@ -153,14 +162,17 @@ function c1RunQuestions(mode) {
        lesson's rule, in place of the final generated question, so the lesson
        still carries ten marks. */
     const l=c1Lesson();
-    const base=l.q.filter((q)=>q.beat!=="transfer").map((q)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`}));
-    const tr=(l.q||[]).find((q)=>q.beat==="transfer");
+    /* The authored key is the question's own index in the lesson, so it is
+       fixed before the transfer item takes the last slot. */
+    const keyed=(l.q||[]).map((q,i)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`,whyKey:`${l.id}|c${i}`}));
+    const base=keyed.filter((q)=>q.beat!=="transfer");
+    const tr=keyed.find((q)=>q.beat==="transfer");
     if(tr&&base.length) base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`};
     return base;
   }
   /* Review: one item per unit, taken from that unit's rule, so the review asks
      for the rule itself instead of repeating a lesson question. */
-  if(mode==="review") return c1Units().map((u,i)=>{if(u.rule?.review)return {...u.rule.review,kind:"use"};const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
+  if(mode==="review") return c1Units().map((u,i)=>{if(u.rule?.review)return {...u.rule.review,kind:"use",whyKey:`${target}-c1-${u.id}-rule|review`};const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
   return c1Track().exam?.items ?? [];
 }
 function c1Fresh(mode, restore=false) {
