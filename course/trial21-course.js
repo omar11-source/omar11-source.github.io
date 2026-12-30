@@ -5107,7 +5107,7 @@ function a2Prompt(k) {
     : "";
 }
 function a2Exam() {
-  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t("أربعة أقسام، لكل قسم ست نقاط.", "Четыре раздела по шесть баллов."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a2Sect()
+  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t("أقسام الاختبار خمسة: استماع، وقراءة، ولغة، وقواعد، وكتابة.", "Пять разделов: аудирование, чтение, лексика, грамматика и письмо."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a2Sect()
     .map((x) => `<li>${e(x)}</li>`)
     .join(
       "",
