@@ -6268,6 +6268,7 @@ function a1begin(list, mode) {
     i: 0,
     score: 0,
     select: null,
+    lastWrong: -1,
     order: [],
     attempt: 0,
     feedback: null,
@@ -6333,7 +6334,7 @@ function a1task() {
   return `<section class="a1-page stack">${a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
- <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order ? (i === (q.answer ?? q.answerIndex ?? 0) ? " right" : i === a1r.select ? " wrong" : "") : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
+ <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.indexOf(q.correct)) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
  ${a1r.feedback ? `<div class="panel a1-feedback ${a1r.feedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a1r.feedback.solved ? "check" : "review")}</span><div><b>${a1r.feedback.solved ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : answer ? t("هذه هي الإجابة الصحيحة. سيظهر السؤال مرة أخرى في المراجعة.", "Вот ответ. Задание вернётся в повторении.") : t("قرّبت. جرّب مرة ثانية.", "Почти. Попробуйте ещё раз.")}</b>${answer ? `<p>${q.type === "listen" ? e(q.correct) : targetText(q.correct)}</p>` : ""}</div></div>` : ""}
  ${a1r.feedback && q.why ? `<div class="a1-why">${button(t("ليش؟", "Почему?"), "a1why", "outline", `aria-expanded="${a1WhyOpen ? "true" : "false"}"`)}${a1WhyOpen ? `<div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${e(q.why)}</p></div>` : ""}</div>` : ""}
  ${answer ? button(t("تابع", "Далее"), "a1advance") : button(t("تحقّق", "Проверить"), "a1check", "primary", (order ? a1r.order.length !== q.options.length : a1r.select === null) ? "disabled" : "")}${order && !answer && a1r.order.length ? button(t("امسح ترتيب الكلمات", "Очистить порядок"), "a1clear", "text") : ""}</section>`;
@@ -7290,7 +7291,7 @@ function a1Act(action, b) {
   } else if (action.startsWith("a1opt-")) {
     const i = Number(action.slice(6));
     if (a1r.list[a1r.i].type === "order") a1r.order.push(i);
-    else a1r.select = i;
+    else { a1r.select = i; a1r.lastWrong = -1; }
   } else if (action === "a1clear") a1r.order = [];
   else if (action === "a1check") {
     const q = a1r.list[a1r.i],
@@ -7317,12 +7318,14 @@ function a1Act(action, b) {
     if (win) {
       if (a1r.attempt === 0) a1r.score++;
       a1r.feedback = { solved: true };
+      a1r.lastWrong = -1;
       /* The last item of a run leads straight to the completion page, which has
          its own sound. Playing the correct-answer marimba there makes the two
          overlap, so the completion moment keeps the floor. */
       if (a1r.i < a1r.list.length - 1) buzz("good");
     } else {
       a1r.attempt++;
+      a1r.lastWrong = a1r.select;
       a1r.select = null;
       a1r.order = [];
       a1r.feedback = { failed: a1r.mode !== "lesson" || a1r.attempt >= 3 };

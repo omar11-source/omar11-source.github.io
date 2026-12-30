@@ -68,8 +68,13 @@ const c1WhyCardOf = (q) => {
   if (!text || !whyScriptOkC1(text)) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
+/* A row label may carry <bdi> around a number so the digits keep their order
+   in the Arabic UI. Everything else is still escaped: only those two tags are
+   let through, and the row used to print them as literal text. */
+const c1RowText = (s) =>
+  e(String(s)).replace(/&lt;bdi&gt;/g, "<bdi>").replace(/&lt;\/bdi&gt;/g, "</bdi>");
 const c1Row = (title, detail, action, done = false, locked = false) =>
-  `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="c1-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
+  `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="c1-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${c1RowText(title)}<small>${c1RowText(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
 const c1Label = () => levelCaption("C1");
 /* The full rule book, reachable from the level page, exactly like A1/A2/B1/B2. */
 const c1GrammarEntry = () => grammarBookEntry("C1");
