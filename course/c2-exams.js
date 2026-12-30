@@ -239,11 +239,25 @@
     )}</button></div>`;
   }
 
+  /* The app's own convention: a question can be passed over, and the pass is
+     counted as an error. Same words as the graded runs, so the mock does not
+     invent a second way of saying it. The pass is reversible. */
+  function skipBtn(q, skipped) {
+    return `<button type="button" class="skip${skipped ? " on" : ""}" data-act="skip" data-q="${q.n}">${esc(
+      skipped ? t("أعِد المحاولة", "Вернуться к вопросу") : t("تخطَّ (تُحسب خاطئة)", "Пропустить (считается ошибкой)"),
+    )}</button>`;
+  }
+
   function itemBlock(q, answers) {
+    const skipped = run.skipped.has(q.n);
     if (q.kind === "typed") {
       const v = answers.get(q.n);
-      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><input class="typed" dir="auto" data-act="type" data-q="${q.n}" value="${esc(v == null ? "" : v)}" placeholder="${esc(t("اكتب الكلمة", "Впишите слово"))}" autocomplete="off"></div>`;
+      if (skipped)
+        return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
+      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><input class="typed" dir="auto" data-act="type" data-q="${q.n}" value="${esc(v == null ? "" : v)}" placeholder="${esc(t("اكتب الكلمة", "Впишите слово"))}" autocomplete="off">${skipBtn(q, false)}</div>`;
     }
+    if (skipped)
+      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
     const key = q.n;
     const picked = answers.get(key);
     /* Options are rotated per item so the answer is not always the first one.
@@ -257,7 +271,7 @@
         return `<button class="opt${picked === k ? " on" : ""}" data-act="pick" data-q="${q.n}" data-k="${k}"><span class="k">${letter}</span><span dir="auto">${esc(q.options[k])}</span></button>`;
       })
       .join("");
-    return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><div class="opts">${opts}</div></div>`;
+    return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><div class="opts">${opts}</div>${skipBtn(q, false)}</div>`;
   }
 
   function resultScreen() {
@@ -374,7 +388,9 @@
       Object.keys(saved.answers).forEach((k) => answers.set(/^\d+$/.test(k) ? Number(k) : k, saved.answers[k]));
     }
     const endsAt = saved && saved.endsAt ? saved.endsAt : u.time ? Date.now() + u.time * 60000 : 0;
-    run = { unit: u, answers, endsAt };
+    const skipped = new Set();
+    if (saved && Array.isArray(saved.skipped)) saved.skipped.forEach((n) => skipped.add(Number(n)));
+    run = { unit: u, answers, skipped, endsAt };
     view = { name: saved && saved.done ? "result" : "unit", paper: p, unit: u, unitIndex: i };
     if (timer) clearInterval(timer);
     timer = null;
@@ -393,6 +409,7 @@
     const kept = storeRead(view.paper, run.unit) || {};
     storeWrite(view.paper, run.unit, {
       answers: a,
+      skipped: [...run.skipped],
       endsAt: run.endsAt || 0,
       done: view.name === "result",
       right: tally.right,
@@ -427,6 +444,15 @@
       startUnit(view.paper, Number(el.dataset.i), true);
     } else if (act === "pick") {
       run.answers.set(Number(el.dataset.q), Number(el.dataset.k));
+      save();
+      paint();
+    } else if (act === "skip") {
+      const n = Number(el.dataset.q);
+      if (run.skipped.has(n)) run.skipped.delete(n);
+      else {
+        run.skipped.add(n);
+        run.answers.delete(n);
+      }
       save();
       paint();
     } else if (act === "write") {

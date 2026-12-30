@@ -54,3 +54,9 @@ body{text-align:start}
 .rev .mark{position:absolute;inset-inline-end:0;top:12px;font-size:15px}
 
 .typed{width:100%;margin-top:8px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--mint);padding:11px 12px;font:inherit;font-size:15px}
+
+/* «تخطَّ (تُحسب خاطئة)» — the same offer the graded runs make, so a learner can
+   pass over a question in the mock too. Quiet until it is used. */
+.skip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid var(--edge);background:transparent;color:var(--muted);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.skip:hover{color:var(--mint);border-color:rgba(255,255,255,.28)}
+.skip.on{color:var(--gold);border-color:rgba(237,204,125,.5)}
