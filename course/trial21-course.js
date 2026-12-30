@@ -4381,7 +4381,7 @@ function a2LessonExercises(l, lang = target) {
     const first = tasks[tasks.length - 1];
     /* A lesson-level clue belongs to the learner's own language, so it may be
        given per track; a plain string still works for older lessons. */
-    first.why = typeof openHint === "string" ? openHint : openHint[lang];
+    first.hint = typeof openHint === "string" ? openHint : openHint[lang];
     first.beat = "guided";
   }
   /* Pilot beats for this lesson: explicit items, so the guided one is the item
@@ -5351,6 +5351,7 @@ let a2Card = 0,
   a2Seen = 0,
   a2Last = null,
   a2Feedback = null,
+  a2WhyOpen = false,
   a2PracticeStep = 0,
   a2PracticeTasks = [],
   a2TestTasks = [],
@@ -5502,7 +5503,7 @@ function a2PracticePage() {
   const q = a2CurrentExercise(),
     n = a2PracticeTasks.length,
     options = a2PracticeOptions();
-  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p>${q.why ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>` : ""}<p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true, q.correct || "")}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p>${q.hint ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>` : ""}<p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true, q.correct || "")}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback !== null && q.why ? `<div class="a1-why">${button(t("ليش؟", "Почему?"), "a2why", "outline", `aria-expanded="${a2WhyOpen ? "true" : "false"}"`)}${a2WhyOpen ? `<div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(q.why)}</p></div>` : ""}</div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
 }
 function a2LessonWritePage() {
   return `<section class="a1-page stack">${a1head(t("تدريب الكتابة", "ПИСЬМЕННОЕ ЗАДАНИЕ"), t("ترجم واكتب", "Переведите и напишите"), t("اكتب كلمةً واحدةً ثم جملةً بلغة التعلّم.", "Напишите одно слово и одно предложение на изучаемом языке."))}<div class="panel stack">${a2WritingCard(a2LessonWordItem(), a2LessonWord, "lesson-word", "a2write-lesson-word", t("اكتب كلمةً من الدرس", "Напишите слово из урока"))}${a2LessonWritingPanel()}</div>${button(t("اعرض نتيجة الدرس", "К результатам урока"), "a2write-finish", "primary", a2LessonWritingDone() ? "" : "disabled")}</section>`;
@@ -5601,11 +5602,17 @@ function a2LayoutAction(action) {
     a2Choice = null;
     a2Feedback = null;
     a2PracticeStep = 0;
+    a2WhyOpen = false;
     a2PracticeTasks = a2LessonExercises(a2LessonNow());
     stage = "a2-practice";
+  } else if (action === "a2why" && stage === "a2-practice") {
+    a2WhyOpen = !a2WhyOpen;
+    render({ focus: "a2why" });
+    return true;
   } else if (/^a2choice-[012]$/.test(action) && stage === "a2-practice" && a2Feedback !== true) {
     a2Choice = Number(action.at(-1));
     a2Feedback = null;
+    a2WhyOpen = false;
     render({ focus: action });
     return true;
   } else if (
@@ -5615,6 +5622,7 @@ function a2LayoutAction(action) {
     a2Feedback !== true
   ) {
     a2Feedback = !!a2PracticeOptions(a2LessonNow().lesson)[a2Choice]?.correct;
+    a2WhyOpen = false;
     buzz(a2Feedback ? "good" : "retry");
     render();
     document.querySelector("#a2-feedback")?.focus();
