@@ -18,7 +18,11 @@ let c2RulePick = null;
 const c2Track = () => c2Content.tracks[target];
 const c2Units = () => c2Track().units;
 const c2Unit = () => c2Units()[c2UnitId - 1];
-const c2Lesson = () => c2Unit().lessons.find((item) => item.id === c2LessonId);
+/* Dialect content is not shown while its MSA replacement is authored: the id
+   stays, so saved progress and the lesson data are untouched. */
+const C2_HIDDEN = new Set(["ar-c2-14-1"]);
+const c2Lessons = (u) => u.lessons.filter((l) => !C2_HIDDEN.has(l.id));
+const c2Lesson = () => c2Lessons(c2Unit()).find((item) => item.id === c2LessonId);
 const c2State = () => (a1state[target].c2StudyV1 ??= { lessons: {}, review: false });
 const c2LessonState = (lesson = c2Lesson()) =>
   (c2State().lessons[lesson.id] ??= { complete: false, text: "", oral: false, turn: 0 });
@@ -99,7 +103,7 @@ function c2Map() {
 function c2UnitView() {
   const u=c2Unit();
   const last=(c2State().tests??{})[u.id];
-  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c2Row(`${intl(i+1)} · ${c2DotTrim(l.title)}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Двадцать заданий по урокам модуля. Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${c2Lessons(u).map((l,i)=>c2Row(`${intl(i+1)} · ${c2DotTrim(l.title)}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Двадцать заданий по урокам модуля. Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
 }
 const c2RuleOptions = (q, seed) => {
   const n = seed % q.options.length;
@@ -124,11 +128,11 @@ function c2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${c2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${c2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
 }
 function c2Vocab() {
-  const sections=c2Units().filter((u)=>u.lessons.some((l)=>l.v.length)).map((u)=>`<details class="panel stack"><summary>${e(`${intl(u.id)} · ${u.title}`)}</summary><ul class="b1-vocab">${u.lessons.map(c2GlossaryRows).join("")}</ul></details>`);
+  const sections=c2Units().filter((u)=>u.lessons.some((l)=>l.v.length)).map((u)=>`<details class="panel stack"><summary>${e(`${intl(u.id)} · ${u.title}`)}</summary><ul class="b1-vocab">${c2Lessons(u).map(c2GlossaryRows).join("")}</ul></details>`);
   return c2Wrap(`${a2Top(c2Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في C2.", "Здесь только новые слова и выражения C2."))}${sections.join("")}`);
 }
 function c2Book() {
-  return c2Wrap(`${a2Top(c2Label(),t("دفتر الشرح", "Книга объяснений"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}${u.lessons.map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+  return c2Wrap(`${a2Top(c2Label(),t("دفتر الشرح", "Книга объяснений"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}${c2Lessons(u).map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
 }
 function c2Progress() {
   const n=c2Units().reduce((a,u)=>a+c2Count(u),0);
