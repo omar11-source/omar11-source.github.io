@@ -765,6 +765,7 @@ function play(tasks, id, review = false, mode = "lesson") {
     solved: false,
     revealed: false,
     excluded: -1,
+    lastWrong: -1,
     repeatMisses: 0,
   };
   stage = "practice";
@@ -808,6 +809,12 @@ function practiceView() {
     all = order ? q.parts : q.options,
     filled = order ? round.order.length === all.length : round.selected !== null;
   const ended = round.solved || round.revealed;
+  /* The rows say what happened instead of every tile fading to the same grey:
+     the pick that was wrong goes red while he retries, and the answer goes
+     green only once it is settled (right, or the last try is used up), so the
+     mark never hands him the answer on the first two tries. */
+  const correctIdx = order ? -1 : all.findIndex((v) => v === q.answer);
+  const wrongIdx = typeof round.lastWrong === "number" ? round.lastWrong : -1;
   const positive = t("إجابة صحيحة", "Верный ответ");
   const retry = t("حاول مرة أخرى.", "Ничего страшного. Попробуйте ещё раз.");
   const firstHint = listen
@@ -871,7 +878,7 @@ function practiceView() {
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note muted">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${round.tries + 1} من 3`, `Попытка ${round.tries + 1} из 3`)}</p>`}
     ${order ? `<div class="panel selected-box tiles" dir="${studyDir()}">${round.order.length ? round.order.map((i) => `<button type="button" class="tile used" data-action="remove-${i}" ${ended ? "disabled" : ""} aria-label="${e(t("إزالة الجزء", "Удалить часть") + ": " + all[i])}">${targetText(all[i])}</button>`).join("") : `<span class="note muted" dir="${uiDir()}">${t("اختر الأجزاء من القائمة أدناه", "Выберите части снизу")}</span>`}</div>` : ""}
-    <div class="tiles">${all.map((value, i) => `<button type="button" class="tile${showHintTile && value === q.answer[0] ? " tile-hint" : ""}" data-action="option-${i}" ${order ? "" : `aria-pressed="${round.selected === i}"`} ${ended || (order && round.order.includes(i)) || i === round.excluded ? "disabled" : ""} ${showHintTile && value === q.answer[0] ? `aria-label="${e(value + " · " + t("أول جزء", "Первая часть"))}"` : ""}>${sentence ? `<bdi dir="${uiDir()}">${e(value)}</bdi>` : targetText(value)}</button>`).join("")}</div>
+    <div class="tiles">${all.map((value, i) => `<button type="button" class="tile${showHintTile && value === q.answer[0] ? " tile-hint" : ""}${i === correctIdx && ended ? " right" : ""}${i === wrongIdx && !ended ? " wrong" : ""}" data-action="option-${i}" ${order ? "" : `aria-pressed="${round.selected === i}"`} ${ended || (order && round.order.includes(i)) || i === round.excluded ? "disabled" : ""} ${showHintTile && value === q.answer[0] ? `aria-label="${e(value + " · " + t("أول جزء", "Первая часть"))}"` : ""}>${sentence ? `<bdi dir="${uiDir()}">${e(value)}</bdi>` : targetText(value)}</button>`).join("")}</div>
     <div id="feedback"${feedback ? "" : " hidden"} class="reaction ${round.solved ? "good" : "retry"}"><span class="react-icon">${svg(round.solved ? "check" : "light")}</span><div><p class="react-title">${e(feedback)}</p>${q.type === "u2-choice" && ended ? `<p class="react-answer">${targetText(q.answer)}<br><bdi dir="${uiDir()}">${e(q.meaning)}</bdi></p>` : sentence && ended ? `<p class="react-answer">${targetText(q.model)}<br><bdi dir="${uiDir()}">${e(q.answer)}</bdi></p>` : round.revealed ? `<p class="react-answer">${targetText(order ? q.model : q.answer)}</p>` : ""}<p class="react-detail">${e(supporting)}</p></div></div></article>
     ${button(ended ? t("تابع", "Далее") : t("تحقّق", "Проверить"), ended ? "next" : "check", "primary", !ended && !filled ? "disabled" : "")}
     </section>`;
@@ -3254,7 +3261,7 @@ const officialIcons = {
   "lessons": '<path d="M4 5h9a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-2a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h2z"/>',
   "practice": '<path d="M4 10a8 8 0 1 1 1 7m-1-7V5m0 5h5m0 2 2 2 4-4"/>',
   "me": '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>',
-  "alphabet": '<path d="M3 18l5-12 5 12M5 14h6m10-1a3 3 0 1 0 0 4m0-5v6"/>',
+  "alphabet": '<path d="M4 7h9M4 12h9M4 17h6"/><path d="M15 17l3-9 3 9M16.2 14.5h3.6"/>',
   "book":
     '<path d="M12 6v15M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 2-3-3-6-3-9-2zM6 9h2m-2 4h2m8-4h2m-2 4h2"/>',
   "speaker": '<path d="M3 10h4l4-4v12l-4-4H3zm12 0a3 3 0 0 1 0 4m3-7a7 7 0 0 1 0 10"/>',
@@ -9999,7 +10006,10 @@ function renderInner({ move = false, focus } = {}) {
     "u2-home",
     "a1-vocab",
   ].includes(stage);
-  const up = courseUpTarget();
+  /* The Home tab is a tab root, not a page under something: a breadcrumb there
+     read as a leftover «العودة إلى الوحدة» pill pointing at a place the learner
+     was not coming from. */
+  const up = stage === "a1-home" ? null : courseUpTarget();
   const upLabel =
     (stage.startsWith("c1-") && c1UpLabel(up)) ||
     (stage.startsWith("c2-") && c2UpLabel(up)) ||
@@ -10265,6 +10275,7 @@ mount.addEventListener("click", (ev) => {
       focus = `remove-${index}`;
     } else {
       round.selected = index;
+      round.lastWrong = -1;
       focus = action;
     }
     move = false;
@@ -10281,6 +10292,7 @@ mount.addEventListener("click", (ev) => {
         : q.options[round.selected] === q.answer;
     if (correct) {
       round.solved = true;
+      round.lastWrong = -1;
       round.score += round.failed || q.retryCopy ? 0 : 1;
       if (round.mode === "mistakes" && !round.failed && !q.retryCopy) {
         unitMistakes[target].delete(q.id);
@@ -10290,6 +10302,7 @@ mount.addEventListener("click", (ev) => {
       focus = "next";
     } else {
       const wasSelected = round.selected;
+      round.lastWrong = wasSelected;
       unitMistakes[target].add(q.id);
       saveMistakes();
       buzz("retry");
@@ -10327,6 +10340,7 @@ mount.addEventListener("click", (ev) => {
       round.revealed = false;
       round.selected = null;
       round.excluded = -1;
+      round.lastWrong = -1;
       round.order = [];
     }
   } else if (action === "finish") {
@@ -10351,6 +10365,18 @@ mount.addEventListener("click", (ev) => {
           .join(" ");
     });
     if (top) window.scrollTo({ top: 0, behavior: "instant" });
+    else {
+      /* On a long question the primary button sits below the fold and the
+         learner could not get to «تابع». Bring it into view, measured rather
+         than left to scrollIntoView, which did nothing here. */
+      const primary = document.querySelector('[data-action="next"], [data-action="check"]');
+      if (primary) {
+        const r = primary.getBoundingClientRect();
+        const under = r.bottom - window.innerHeight + 16;
+        if (under > 0) window.scrollBy({ top: under, behavior: "instant" });
+        else if (r.top < 0) window.scrollBy({ top: r.top - 16, behavior: "instant" });
+      }
+    }
   }
 });
 window.addEventListener("message", (event) => {

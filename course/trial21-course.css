@@ -4787,3 +4787,22 @@ details.b1-rule-card > summary {
   color: #ffecec !important;
   opacity: 1 !important;
 }
+
+/* The lesson and review question rows mark the answer the same way the practice
+   set does: the pick that was wrong in red while he retries, the answer in green
+   once it is settled. Nothing is marked green before that, so the mark never
+   gives the answer away. */
+#app .practice-page .tiles .tile.right,
+#app .practice-page .tiles .tile.right:disabled {
+  background: rgba(86, 237, 186, .26) !important;
+  border-color: #56edba !important;
+  color: #eafff6 !important;
+  opacity: 1 !important;
+}
+#app .practice-page .tiles .tile.wrong,
+#app .practice-page .tiles .tile.wrong:disabled {
+  background: rgba(255, 122, 122, .34) !important;
+  border-color: #ff7a7a !important;
+  color: #ffecec !important;
+  opacity: 1 !important;
+}
