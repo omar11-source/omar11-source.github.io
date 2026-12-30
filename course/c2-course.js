@@ -20,7 +20,7 @@ const c2Units = () => c2Track().units;
 const c2Unit = () => c2Units()[c2UnitId - 1];
 /* Dialect content is not shown while its MSA replacement is authored: the id
    stays, so saved progress and the lesson data are untouched. */
-const C2_HIDDEN = new Set(["ar-c2-14-1"]);
+const C2_HIDDEN = new Set();
 const c2Lessons = (u) => u.lessons.filter((l) => !C2_HIDDEN.has(l.id));
 const c2Lesson = () => c2Lessons(c2Unit()).find((item) => item.id === c2LessonId);
 const c2State = () => (a1state[target].c2StudyV1 ??= { lessons: {}, review: false });

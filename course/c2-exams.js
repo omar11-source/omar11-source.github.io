@@ -244,10 +244,15 @@
     }
     const key = q.n;
     const picked = answers.get(key);
-    const opts = q.options
-      .map((o, k) => {
-        const letter = ["А", "Б", "В", "Г", "Д"][k] || String(k + 1);
-        return `<button class="opt${picked === k ? " on" : ""}" data-act="pick" data-q="${q.n}" data-k="${k}"><span class="k">${letter}</span><span dir="auto">${esc(o)}</span></button>`;
+    /* Options are rotated per item so the answer is not always the first one.
+       data-k keeps the original index, so scoring against q.answer is unchanged. */
+    const order = q.options.map((_, k) => k);
+    const off = (q.n * 3 + 1) % order.length;
+    const view = order.slice(off).concat(order.slice(0, off));
+    const opts = view
+      .map((k, pos) => {
+        const letter = ["А", "Б", "В", "Г", "Д"][pos] || String(pos + 1);
+        return `<button class="opt${picked === k ? " on" : ""}" data-act="pick" data-q="${q.n}" data-k="${k}"><span class="k">${letter}</span><span dir="auto">${esc(q.options[k])}</span></button>`;
       })
       .join("");
     return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><div class="opts">${opts}</div></div>`;
