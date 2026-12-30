@@ -733,7 +733,17 @@ function home() {
      return `<button type="button" class="outline row path-row${current ? " current" : ""}${complete ? " complete" : ""}" data-action="lesson-${i}" ${locked ? "disabled" : ""} ${current ? 'aria-current="step"' : ""}><bdi class="path-node">${officialIcon(complete ? "check" : current ? "play" : officialKind(1))}</bdi><span class="path-text fill">${e(l.title)}<small>${complete ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : current ? t("الدرس التالي", "Следующий урок") : locked ? t("بعد الدرس السابق", "После предыдущего урока") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
- <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note">${t("عشر أسئلة، والنجاح من نصفها: خمس من عشر في المحاولة الأولى.", "Десять заданий, для зачёта половина: пять из десяти с первой попытки.")}</p>${button(t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", next === -1 ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note">${(() => {
+        let n = 0;
+        try {
+          n = a1TestTasks(1).length;
+        } catch (_) {
+          n = 0;
+        }
+        return n
+          ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)} في المحاولة الأولى.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n} с первой попытки.`)
+          : t("عشر أسئلة، والنجاح من نصفها: خمس من عشر في المحاولة الأولى.", "Десять заданий, для зачёта половина: пять из десяти с первой попытки.");
+      })()}</p>${button(t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", next === -1 ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
@@ -881,7 +891,7 @@ function practiceView() {
     order && !ended && !round.review && round.tries === 2 && round.order.length === 0;
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
-  return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
+  return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), bidiPrompt(q.prompt))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
     ${firstHint ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
@@ -6354,6 +6364,14 @@ function a1LessonRule() {
     "g-open-" + r.id,
   );
 }
+/* A question prompt is Arabic with a Russian term inside it. The term is
+   left-to-right, the sentence is right-to-left, and the guillemets around the
+   term are neutral: they landed on the wrong sides. Each Cyrillic run is
+   isolated so it reads in its own direction inside the Arabic line. */
+function bidiPrompt(text) {
+  const raw = String(text == null ? "" : text);
+  return raw.replace(/[\u0400-\u04FF][\u0400-\u04FF\s\u0300-\u036F\u2019'-]*/g, (m) => `<bdi dir="ltr">${e(m.trim())}</bdi>`);
+}
 function a1task() {
   const q = a1r.list[a1r.i],
     answer = a1r.feedback?.solved || a1r.feedback?.failed;
@@ -6378,7 +6396,7 @@ function a1task() {
     q.hint
       ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
       : "";
-  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
+  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, bidiPrompt(q.prompt))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.indexOf(q.correct)) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
