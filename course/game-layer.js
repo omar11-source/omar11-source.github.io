@@ -258,6 +258,10 @@
     var action = btn.getAttribute('data-action');
     if (action === 'a1check' && locked()) {
       ev.preventDefault(); ev.stopPropagation();
+      /* Repaint first, so the pill in the bar and the line in the toast are the
+         same reading. The pill is redrawn on a one-second timer, and a throttled
+         or late tick left the two numbers a few seconds apart on screen. */
+      paint();
       toast('انتهت القلوب · تعود بعد ' + fmt(lockLeft()));
       return;
     }
