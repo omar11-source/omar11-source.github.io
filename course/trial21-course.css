@@ -4761,3 +4761,29 @@ details.b1-rule-card > summary {
   font-weight: 800;
   color: #ffd977;
 }
+
+/* The answer rows say what happened, and they actually show it. The app sheet
+   inline in the page paints every outline button with an !important background
+   at #app specificity, so the .right/.wrong rules below lost and a marked row
+   looked exactly like an unmarked one. The picked row had the same problem:
+   tapping an option changed nothing on screen. */
+#app .a1-page .a1-options button.picked,
+#app .a1-page .a1-options button.picked:disabled {
+  background: rgba(86, 237, 186, .14) !important;
+  border-color: rgba(86, 237, 186, .5) !important;
+  color: #eafff6 !important;
+}
+#app .a1-page .a1-options button.right,
+#app .a1-page .a1-options button.right:disabled {
+  background: rgba(86, 237, 186, .26) !important;
+  border-color: #56edba !important;
+  color: #eafff6 !important;
+  opacity: 1 !important;
+}
+#app .a1-page .a1-options button.wrong,
+#app .a1-page .a1-options button.wrong:disabled {
+  background: rgba(255, 122, 122, .34) !important;
+  border-color: #ff7a7a !important;
+  color: #ffecec !important;
+  opacity: 1 !important;
+}
