@@ -7719,6 +7719,33 @@ const b1MigrateReview = () => {
     st.b1ReviewMigratedTo = to;
   }
 };
+/* Six units were added before the review unit, so their lesson ids no longer
+   matched the unit they sit in. The ids now follow the unit; progress saved
+   under the old id is copied to the new one and the old key stays as a backup. */
+const B1_LESSON_RENAMES = {"17.1": "15.1", "17.2": "15.2", "17.3": "15.3", "17.4": "15.4", "18.1": "17.1", "18.2": "17.2", "19.1": "18.1", "20.1": "19.1", "20.2": "19.2", "20.3": "19.3", "21.1": "20.1", "21.2": "20.2"};
+const b1MigrateLessonIds = () => {
+  for (const l of ["ar", "ru"]) {
+    const st = a1state[l]?.b1StudyV1;
+    if (!st || typeof st !== "object") continue;
+    if (st.b1LessonIdsV2 === 1) continue;
+    const done = st.lessons;
+    if (done && typeof done === "object")
+      for (const [from, to] of Object.entries(B1_LESSON_RENAMES)) {
+        const was = done["b1-" + from];
+        if (was == null) continue;
+        /* The old id may now belong to a different lesson, so the backup is
+           kept apart instead of in place, where it would read as progress on a
+           lesson the learner never opened. */
+        st.legacyLessons = st.legacyLessons || {};
+        if (st.legacyLessons["b1-" + from] == null) st.legacyLessons["b1-" + from] = was;
+        if (done["b1-" + to] == null) done["b1-" + to] = was;
+        delete done["b1-" + from];
+      }
+    st.b1LessonIdsV2 = 1;
+  }
+};
+b1MigrateLessonIds();
+
 b1MigrateReview();
 /* The B1 exam ends on grammar: one item per B1 rule, drawn from the first
    question of that rule's own drill, so the exam never asks about a rule the
