@@ -255,7 +255,7 @@ function c2PracticeView() {
   const blocked=q.kind==="listen"&&c2HasSound(q.clip)&&!r.heard.has(r.i);
   const choices=c2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice" data-action="c2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${q.why?`<div class="panel a1-guide c2-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:""}<h2>${e(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?(c2HasSound(q.clip)?c2AudioView(q.clip,c2Badge("listen")):c2Text(q.listening||q.reading||"","a2-spoken")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c2WhyCardOf(q):""}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${q.why?`<div class="panel a1-guide c2-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:""}<h2>${e(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?(c2HasSound(q.clip)?c2AudioView(q.clip,c2Badge("listen")):c2Text(q.listening||q.reading||"","a2-spoken")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c2WhyCardOf(q):""}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${blocked&&!verified?c2Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
 function c2Production(mode) {
   const l = mode==="lesson" ? c2Lesson() : c2Track().exam;
@@ -482,6 +482,13 @@ function c2Action(action) {
        for a miss. */
     buzz(item.pick===(q.answerIndex??0)?"good":"retry");
     item.checked=true;c2RunSave();return render({focus:"c2-task-next"});
+  }
+  /* A recording that will not play must not trap the learner on one question:
+     skipping leaves it unanswered and moves on. */
+  if(a==="task-skip"&&stage==="c2-practice"){
+    const q=r.questions[r.i],item=(r.records[r.i]??={});
+    if(!q||item.checked)return;
+    item.pick=-1;item.checked=true;c2RunSave();return render({focus:"c2-task-next"});
   }
   if(a==="write-check"&&stage==="c2-practice"){
     const q=r.questions[r.i],item=(r.records[r.i]??={});

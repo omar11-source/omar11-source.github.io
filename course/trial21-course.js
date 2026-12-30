@@ -6456,7 +6456,7 @@ function runReviewBlock(questions, records, whyOf) {
       why = "";
     }
     rows.push(
-      `<li class="a1-review-row"><span class="a1-review-mark">${t("خطأ", "Ошибка")}</span><p class="a1-review-q">${e(q.prompt || "")}</p>${given ? `<p class="note">${t("إجابتك:", "Ваш ответ:")} <bdi dir="auto">${e(given)}</bdi></p>` : ""}<p class="note a1-review-right">${t("الصواب:", "Верно:")} <bdi dir="auto">${e(answer)}</bdi></p>${why ? `<p class="note a1-review-why">${a2BiText(why)}</p>` : ""}</li>`,
+      `<li class="a1-review-row"><span class="a1-review-mark">${t("خطأ", "Ошибка")}</span><p class="a1-review-q">${e(q.prompt || "")}</p>${given ? `<p class="note">${t("إجابتك:", "Ваш ответ:")} <bdi dir="auto">${e(given)}</bdi></p>` : `<p class="note">${t("لم تُجب عن هذا السؤال.", "Вы не ответили на этот вопрос.")}</p>`}<p class="note a1-review-right">${t("الصواب:", "Верно:")} <bdi dir="auto">${e(answer)}</bdi></p>${why ? `<p class="note a1-review-why">${a2BiText(why)}</p>` : ""}</li>`,
     );
   });
   if (!rows.length)

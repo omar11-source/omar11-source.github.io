@@ -242,7 +242,7 @@ function c1PracticeView() {
   const clueText=c1ClueText(q);
   const clue=clueText?`<div class="panel a1-guide c1-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(clueText)}</p></div>`:"";
   const stimulus=q.kind==="read"?c1Text(q.reading,"u2-phrase"):q.kind==="listen"?(c1HasSound(q.clip)?c1AudioView(q.clip,c1Badge("listen")):c1Text(q.listening||q.reading||"","a2-spoken")):"";
-  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${blocked&&!verified?c1Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
 function c1Production(mode) {
   const l = mode==="lesson" ? c1Lesson() : c1Track().exam;
@@ -469,6 +469,13 @@ function c1Action(action) {
        for a miss. */
     buzz(item.pick===(q.answerIndex??0)?"good":"retry");
     item.checked=true;c1RunSave();return render({focus:"c1-task-next"});
+  }
+  /* A recording that will not play must not trap the learner on one question:
+     skipping leaves it unanswered and moves on. */
+  if(a==="task-skip"&&stage==="c1-practice"){
+    const q=r.questions[r.i],item=(r.records[r.i]??={});
+    if(!q||item.checked)return;
+    item.pick=-1;item.checked=true;c1RunSave();return render({focus:"c1-task-next"});
   }
   if(a==="write-check"&&stage==="c1-practice"){
     const q=r.questions[r.i],item=(r.records[r.i]??={});
