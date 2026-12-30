@@ -3497,7 +3497,7 @@ function officialProgress() {
   const first = a1.units.some((u) =>
     u.tracks[target].lessons.some((l) => l.dialogue.length >= 2 && a1lessonDone(l.id)),
   );
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${officialAction(t("المزامنة وإدارة الحساب", "Синхронизация и профиль"), "a1account", "sync")}</section>`;
+  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${accountOpen ? a1AccountView() : officialAction(t("المزامنة وإدارة الحساب", "Синхронизация и профиль"), "a1account", "sync")}</section>`;
 }
 function officialReview() {
   const due = a1Due(false).length,
@@ -6991,6 +6991,14 @@ function a1Act(action, b) {
       ?.focus({ preventScroll: true });
     return;
   } else if (action === "a1account") {
+    /* The account view opens inside the profile screen, so the learner keeps
+       the app's own navigation and never meets a second sync row. */
+    accountOpen = true;
+    stage = "a1-progress";
+  } else if (action === "a1accountback") accountOpen = false;
+  else if (action === "a1accountsignin") {
+    /* Sign-in itself still lives in the shell; this screen owns the account
+       view and the single sync row so the learner never sees it twice. */
     notifyShell({ type: "account" });
     return;
   } else if (action === "a1progress") stage = "a1-progress";
@@ -8746,6 +8754,15 @@ function b1Action(a) {
   render({ move, focus: !move && stage === "b1-task" ? "b1-task-next" : undefined });
 }
 
+
+/* Account and sync, in the course layer. One sync row, never two: the shell's
+   own account screen showed the same line twice. Sign-in stays in the shell
+   for now, so the sync row says plainly that it needs a sign-in instead of
+   pretending to sync. */
+function a1AccountView() {
+  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${t("تحتاج المزامنة تسجيل الدخول أوّلًا.", "Для синхронизации нужно сначала войти.")}</small></div>${officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
+}
+let accountOpen = false;
 const views = {
   ...b1View,
   ...b2Views,

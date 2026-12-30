@@ -4216,3 +4216,36 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 #app .a1-page:has(.exam-total) .panel {
   padding-block: 14px;
 }
+
+/* Account screen (course layer): one sync row, no duplicate. */
+.a1-account { gap: 0; }
+.a1-account-who { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.a1-account-avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #edcc7d; background: linear-gradient(160deg, #1d6a5f, #0e3f3a); border: 1px solid rgba(237,204,125,.45); flex: 0 0 auto; }
+.a1-account-who b { display: block; font-size: 16px; }
+.a1-account-who small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.a1-account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 2px; }
+.a1-account-row b { display: block; font-size: 15px; }
+.a1-account-row small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.a1-account-row .official-action { white-space: nowrap; }
+
+.a1-page > .a1-account { align-self: start; }
+.a1-account { display: flex; flex-direction: column; gap: 12px; }
+.a1-account-avatar svg { width: 24px; height: 24px; }
+
+.a1-account-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: var(--mint); font: inherit; font-size: 13.5px; }
+
+.a1-page.a1-account-page { align-content: start; }
+.a1-page.a1-account-page > button.a1-account-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; min-height: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: var(--mint); font-size: 13.5px; font-weight: 600; box-shadow: none; }
+
+#a1-page button.a1-account-back, #app button.a1-account-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; min-height: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--mint); font-size: 13.5px; font-weight: 600; box-shadow: none; }
+
+#a1-page button.a1-account-back { background-image: none !important; background-color: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.14) !important; color: var(--mint) !important; box-shadow: none !important; padding: 9px 15px !important; height: auto !important; }
+
+.a1-account { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 22px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.a1-account-who { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.09); }
+.a1-account-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #edcc7d; background: linear-gradient(160deg,#1d6a5f,#0e3f3a); border: 1px solid rgba(237,204,125,.45); flex: 0 0 auto; }
+.a1-account-avatar svg { width: 22px; height: 22px; }
+.a1-account-who b, .a1-account-row b { display: block; font-size: 15px; }
+.a1-account-who small, .a1-account-row small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.a1-account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.a1-account-actions { display: flex; justify-content: flex-start; }

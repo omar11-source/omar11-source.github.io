@@ -11,7 +11,7 @@
    the boot for the same ~12 MB. The licence text, the unused chromium canvaskit
    copy and the iOS launch images rode along for nothing and are gone too. */
 
-const VERSION = 'lisan-pwa-20261230160410';
+const VERSION = 'lisan-pwa-20261230160900';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
