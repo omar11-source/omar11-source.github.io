@@ -358,68 +358,7 @@ const u2Words = { ar: ["نَعَمْ", "أَعِدْ", "حَسَنًا", "كَل
 function u2WriteView() {
   return a1TranslationView("a1phrase", "u2-write-next");
 }
-function openInk() {
-  const c = document.querySelector("#u2-ink");
-  if (!c) return;
-  const ctx = c.getContext("2d"),
-    strokes = [];
-  if (!ctx) return;
-  let pen = null;
-  const paint = () => {
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = ctx.strokeStyle = "#184b3b";
-    ctx.lineWidth = 8;
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (const line of strokes) {
-      if (!line.length) continue;
-      ctx.beginPath();
-      ctx.arc(...line[0], 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(...line[0]);
-      for (const point of line.slice(1)) ctx.lineTo(...point);
-      ctx.stroke();
-    }
-    c.dataset.strokes = String(strokes.length);
-    for (const a of ["ink-undo", "ink-clear"])
-      document.querySelector(`[data-action=${a}]`).disabled = !strokes.length;
-  };
-  const point = (e) => {
-    const r = c.getBoundingClientRect(),
-      x = ((e.clientX - r.left) / r.width) * c.width,
-      y = ((e.clientY - r.top) / r.height) * c.height;
-    return [Math.max(3, Math.min(c.width - 3, x)), Math.max(3, Math.min(c.height - 3, y))];
-  };
-  const release = (e) => {
-    if (pen === e.pointerId) pen = null;
-  };
-  c.addEventListener("pointerdown", (e) => {
-    if (pen !== null || e.button !== 0) return;
-    e.preventDefault();
-    pen = e.pointerId;
-    strokes.push([point(e)]);
-    try {
-      c.setPointerCapture(pen);
-    } catch {}
-    paint();
-  });
-  c.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== pen) return;
-    e.preventDefault();
-    const samples = e.getCoalescedEvents?.();
-    for (const event of samples?.length ? samples : [e]) strokes.at(-1).push(point(event));
-    paint();
-  });
-  for (const kind of ["pointerup", "pointercancel", "lostpointercapture"])
-    c.addEventListener(kind, release);
-  c.inkCommand = (clear) => {
-    if (clear) strokes.length = 0;
-    else strokes.pop();
-    pen = null;
-    paint();
-  };
-  paint();
-}
+
 
 for (const [key, a] of Object.entries(u2.audio)) sentenceByKey.set(key, a);
 
@@ -3292,10 +3231,7 @@ const a1slot = (l, n) => ({
      explanation the «ليش؟» card shows once the answer is in. */
   hint: l.tasks[n].hint,
 });
-const a1pool = () =>
-  a1.units.flatMap((u) =>
-    u.tracks[target].lessons.flatMap((l) => l.tasks.map((_, i) => a1slot(l, i))),
-  );
+
 function a1DoneCount(u) {
   if (u === 1) return trackData().lessons.filter((x) => alphaDone(x.id)).length;
   if (u === 2) return u2Lessons().filter((x) => memory[target].has(x.id)).length;
@@ -3578,11 +3514,11 @@ function officialMicView() {
 
 const grammarData = JSON.parse(document.querySelector("#a1-grammar-data").textContent);
 const grammar = () => grammarData[target];
-const gramTitle = () => grammar().title;
+
 const gramState = () => a1state[target].grammar13 ?? {};
 const gramDone = (i) => gramState()["lesson" + i] === true;
-const gramPassed = () => gramState().review === true;
-const gramCount = () => grammar().lessons.filter((_, i) => gramDone(i)).length;
+
+
 const gramKey = () => t("قواعد التأسيس", "Основы грамматики");
 const gramLabel = () => t("تدريب إضافي", "Дополнительные упражнения");
 let gramIndex = 0,
@@ -3798,14 +3734,8 @@ const a2MarkLesson = (id) => {
     a2Store(x);
   }
 };
-const a2MarkUnit = (id) => {
-  const x = a2State();
-  if (!x.reviewed.includes(id)) {
-    x.reviewed.push(id);
-    a2Store(x);
-  }
-};
-const a2Str = (a, r) => t(a, r);
+
+
 const a2BiText = (s) =>
   e(s).replace(/«([^«»]+)»/g, (all, inner) =>
     /[а-яё]/i.test(inner) && !/[\u0600-\u06ff]/.test(inner)
@@ -3840,12 +3770,7 @@ function a2WordAudio(id, text) {
      free variable: this screen has no `say` parameter. */
   return `<button type="button" class="outline lisan-vocab-play" data-action="a1play" data-id="${e(id)}" data-say="${e(text)}" aria-pressed="false" aria-label="${e(t(`استمع: ${text}`, `Прослушать: ${text}`))}">${officialIcon("speaker")}</button>`;
 }
-function a2Forms(d) {
-  const g = d.grammar;
-  if (!g) return null;
-  const n = (a2l + 2) % g.choices.length;
-  return g.choices.slice(n).concat(g.choices.slice(0, n));
-}
+
 const a2WordIndex = new Map();
 const a2NewWords = (l) => l.words.filter((w) => !w.newFor || w.newFor.includes(target));
 function a2Words() {
@@ -3984,12 +3909,7 @@ function a2SpellingKey(value, lang, mode) {
       .normalize("NFC");
   return word;
 }
-function a2SpellingScore(inputs, references, lang, mode) {
-  return references.map((r, i) => {
-    const ref = a2SpellingKey(r.word, lang, mode);
-    return !!ref && ref === a2SpellingKey(inputs[i], lang, mode);
-  });
-}
+
 function a2WriteParts(value, lang, mode) {
   const raw = Array.from(
     new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(value),
@@ -7351,8 +7271,7 @@ const gUnitOf = (r) => {
   if (!units) return r.unit;
   return units.findIndex((u) => u.lessons.some((l) => String(l.id) === String(r.anchor))) + 1 || r.unit;
 };
-const gA2UnitOf = (r) =>
-  a2.units.findIndex((u) => u.lessons.some((l) => String(l.id) === String(r.anchor))) + 1;
+
 const gUnitName = (r) => {
   if (r.level === "A1") return a1Title(r.unit);
   if (r.level === "B1") return b1Units()[(gUnitOf(r) || r.unit) - 1].title;
@@ -7967,7 +7886,7 @@ let b1ModelCard = 0,
   b1ModelSeen = 0,
   b1Transcript = false,
   b1WritingDraft = { word: "", sentence: "" };
-const b1PageLabel = (a, ru) => t(a, ru);
+
 function b1OpenLesson(i) {
   b1i = i;
   b1ModelCard = 0;
@@ -8008,21 +7927,7 @@ function b1DialogueView() {
   );
 }
 const b1LessonCount = (r) => r.items.findIndex(b1Type);
-function b1PracticeView() {
-  const r = b1Run,
-    q = r.items[r.i],
-    n = b1LessonCount(r),
-    cur = r.records[r.i] || {},
-    seed = r.i + (q.ordinal || 0) + b1u + b1i,
-    guide =
-      q.hint || q.why
-        ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`
-        : "";
-  return b1Wrap(
-    `${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.kind === "listen" ? t("الاستماع", "Аудирование") : t("تحقّق من الفهم", "Проверьте понимание"))}${bar(r.i + 1, n)}<p class="small muted a2-question-count">${t(`السؤال ${intl(r.i + 1)} من ${intl(n)}`, `Вопрос ${r.i + 1} из ${n}`)}</p><div class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${guide}${q.clip ? `<div class="stack a2-exercise-listen">${a1listen(q.clip, true)}${a2Status()}</div>` : ""}${b1Choices(b1Options(q, seed), cur.pick ?? null, !!cur.checked, "pick", true)}${cur.checked ? b1TaskFeedback(q, cur) : ""}${cur.checked ? whyCard(q) : ""}<p id="b1-answer-status" class="note" role="status"></p></div>${cur.checked ? b1Btn(r.i === n - 1 ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "task-next") : b1Btn(t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}`,
-    "b1-lesson-flow",
-  );
-}
+
 function b1WritingItem(kind) {
   return b1Run.items.find((q) => q.kind === kind);
 }
