@@ -463,6 +463,9 @@ function c1Action(action) {
   if(a==="task-check"&&stage==="c1-practice"){
     const q=r.questions[r.i], item=r.records[r.i];
     if(!item||!Number.isInteger(item.pick)||item.checked||(q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)))return;
+    /* One sound rule for the whole app: the marimba for a hit, the low pair
+       for a miss. */
+    buzz(item.pick===(q.answerIndex??0)?"good":"retry");
     item.checked=true;c1RunSave();return render({focus:"c1-task-next"});
   }
   if(a==="write-check"&&stage==="c1-practice"){
@@ -471,7 +474,9 @@ function c1Action(action) {
     const val=(mount.querySelector("#c1-write-input")?.value||"").trim();
     if(!val)return;
     item.tries=(item.tries||0)+1;item.text=val;
-    if(writeAnswerOk(q.answers,val)){item.ok=true;item.checked=true;item.pick=0;}
+    const good=writeAnswerOk(q.answers,val);
+    buzz(good?"good":"retry");
+    if(good){item.ok=true;item.checked=true;item.pick=0;}
     else if(item.tries>=3){item.ok=false;item.checked=true;item.pick=-1;}
     c1RunSave();return render({focus:item.checked?"c1-task-next":"c1-write-input"});
   }
