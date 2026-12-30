@@ -2534,7 +2534,9 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 }
 .lisan-vocab-entry small {
   font-size: 0.84rem;
-  color: #3b626e;
+  /* This line sits on the dark map ground, not on a light card: the old ink
+     read at about 1.4:1 at 390px. */
+  color: rgba(233, 244, 250, .74);
   line-height: 1.45;
 }
 .lisan-vocab-page {
