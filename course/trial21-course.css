@@ -4826,6 +4826,15 @@ details.b1-rule-card > summary {
    set does: the pick that was wrong in red while he retries, the answer in green
    once it is settled. Nothing is marked green before that, so the mark never
    gives the answer away. */
+/* Answer tiles on the A1 practice sheet were the last gold pills on the course:
+   every other level shows a dark card with white text and marks it green or
+   red. Same surface here, and the marked states keep their own rules below. */
+#app .practice-page .tiles .tile:not(.right):not(.wrong):not(.tile-hint) {
+  background: rgba(255, 255, 255, .06) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  color: #f2f7f5 !important;
+  box-shadow: none !important;
+}
 #app .practice-page .tiles .tile.right,
 #app .practice-page .tiles .tile.right:disabled {
   background: rgba(86, 237, 186, .26) !important;
