@@ -4986,4 +4986,10 @@ details.b1-rule-card > summary {
   main {
     max-width: 560px;
   }
+  /* The practice card is a grid item that sized to its own content, which on a
+     wide column left it a 344 box in the middle of the page. It fills the
+     column on desktop; the phone keeps the content width it had. */
+  .b1-task {
+    width: 100%;
+  }
 }
