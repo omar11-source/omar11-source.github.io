@@ -4746,3 +4746,18 @@ details.b1-rule-card > summary {
   justify-self: end;
   align-self: center;
 }
+
+/* An empty heart must look empty: at full opacity five spent hearts read as
+   five full ones, which is how a learner reports "hearts never move". */
+.game-heart {
+  opacity: .28;
+  filter: grayscale(1);
+}
+.game-heart.on {
+  opacity: 1;
+  filter: none;
+}
+.game-lock {
+  font-weight: 800;
+  color: #ffd977;
+}

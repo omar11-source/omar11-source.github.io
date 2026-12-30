@@ -209,7 +209,7 @@
       hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
     }
     var lock = locked()
-      ? '<span class="game-lock">' + fmt(lockLeft()) + '</span>'
+      ? '<span class="game-lock" title="hearts refill">&#9203; ' + fmt(lockLeft()) + '</span>'
       : '';
     var hint = hintEl();
     var hintBtn = hint
