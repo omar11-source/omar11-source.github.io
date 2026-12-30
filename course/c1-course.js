@@ -113,7 +113,7 @@ const c1RuleOptions = (q, seed) => {
 const c1RuleCorrect = (q, seed) => (q.options.length + (q.answerIndex ?? 0) - (seed % q.options.length)) % q.options.length;
 function c1RuleChoices(q, seed) {
   const opts = c1RuleOptions(q, seed), correct = c1RuleCorrect(q, seed);
-  return `<div class="stack b1-choices">${opts.map((s, i) => `<button type="button" class="outline b1-choice" data-action="c1-rulepick-${i}" aria-pressed="${c1RulePick === i}">${b1Phrase(s)}</button>`).join("")}</div>${c1RulePick === null ? "" : `<p class="note" role="status">${c1RulePick === correct ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}`;
+  return `<div class="stack b1-choices">${opts.map((s, i) => `<button type="button" class="outline b1-choice" data-action="c1-rulepick-${i}" aria-pressed="${c1RulePick === i}">${b1Phrase(s)}</button>`).join("")}</div>${c1RulePick === null ? "" : `<div class="panel a1-feedback ${c1RulePick === correct ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(c1RulePick === correct ? "check" : "review")}</span><div><b>${c1RulePick === correct ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${c1RulePick === correct ? "" : `<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(opts[correct])}</p>`}</div></div>`}`;
 }
 function c1RuleCard(u) {
   const r = u.rule;
