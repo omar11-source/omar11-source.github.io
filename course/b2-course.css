@@ -38,7 +38,7 @@
 /* --- b2-page in the app's design system ---------------------------------------
    Keeps this level's palette. Fixes the parts that were set for a light page:
    the page kicker, the local-notice line and the plain primary button. */
-.b2-page .u2-kicker,
+.b2-page .u2-kicker { color: #f6d698 !important; }
 .b2-page .official-section-title h2 { color: #e8c27a !important; }
 .b2-page .note.muted,
 .b2-page .muted { color: rgba(231,238,243,.74) !important; }

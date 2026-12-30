@@ -45,7 +45,7 @@
 /* --- c2-page in the app's design system ---------------------------------------
    Keeps this level's palette. Fixes the parts that were set for a light page:
    the page kicker, the local-notice line and the plain primary button. */
-.c2-page .u2-kicker,
+.c2-page .u2-kicker { color: #e8d5f1 !important; }
 .c2-page .official-section-title h2 { color: #cfb3da !important; }
 .c2-page .note.muted,
 .c2-page .muted { color: rgba(242,247,243,.74) !important; }
@@ -78,10 +78,10 @@
 /* The clue sits above the question: one quiet line in the learner's language.
    It is visible by default, because a clue nobody can open is not a clue. */
 .c2-page .c2-clue{padding:.6rem .8rem;border-inline-start:3px solid #cfb3da;border-radius:.5rem}
-.c2-page .c2-clue .a1-tag{color:#cfb3da}
+.c2-page .c2-clue .a1-tag{color:#e8d5f1}
 .c2-page .c2-clue p{margin:.25rem 0 0;font-size:.95rem;line-height:1.55;text-align:start}
 .c2-page .c2-rule-card{border:1px solid rgba(255,255,255,.16)}
-.c2-page .c2-rule-card h3{font-size:.95rem;margin:.6rem 0 .2rem;color:#cfb3da}
+.c2-page .c2-rule-card h3{font-size:.95rem;margin:.6rem 0 .2rem;color:#e8d5f1}
 .c2-page{align-content:start}
 .c2-page .a2-hero,.c2-page .official-action,.c2-page .panel{align-self:start}
 .c2-page .b1-passage{background:rgba(255,255,255,.10);color:#f2f7f3;border-radius:.6rem;padding:.7rem .8rem}
