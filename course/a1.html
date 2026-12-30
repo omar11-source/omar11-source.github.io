@@ -82,6 +82,51 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
   border-radius: 999px !important;
 }
 
+/* ---------- the alphabet lesson result screen ----------
+   It was still the pre-mock card: two white stat tiles with dark ink, a white
+   callout whose text was white on white, and a dark teal action bar where the
+   app's primary action is gold. */
+#app .unit-result {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: var(--text) !important;
+}
+#app .unit-result .unit-stats > div {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: var(--text) !important;
+}
+#app .unit-result .unit-stats bdi { color: var(--mint) !important; }
+#app .unit-result .unit-stats span { color: var(--text-dim) !important; }
+#app .unit-result .result-callout {
+  background: rgba(255, 255, 255, .06) !important;
+  border: 1px solid rgba(255, 255, 255, .1) !important;
+}
+#app .unit-result .result-callout .note,
+#app .unit-result .result-callout p { color: var(--text-dim) !important; }
+#app .unit-result .tag {
+  display: block;
+  width: fit-content !important;
+  max-width: 100%;
+  align-self: center !important;
+  margin-inline: auto !important;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .14) !important;
+  color: var(--gold) !important;
+}
+#app .practice-page button.primary,
+#app .unit-result button:not(.outline):not(.text) {
+  background: var(--gold) !important;
+  color: var(--on-gold) !important;
+  border-radius: 999px !important;
+}
+#app .unit-result button.outline {
+  background: rgba(255, 255, 255, .07) !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  color: var(--text) !important;
+}
+
 /* One card shape and one button shape everywhere: the home progress card was
    24px, and the quiet text buttons carried 14-18px corners. */
 #app .home-page .home-card,
