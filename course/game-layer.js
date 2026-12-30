@@ -159,7 +159,7 @@
        on the unit map and the level list, and the bar must not be inserted there:
        the map is a flex column of path rows, and putting the bar at its top made
        the page re-lay-out against the observer without settling. */
-    var isLesson = !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"]');
+    var isLesson = !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"]');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
