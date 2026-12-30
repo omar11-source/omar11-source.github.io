@@ -1431,6 +1431,9 @@ body {
 /* Explanations quote the source inline: an inline-block quote would push the
    sentence's closing punctuation onto its own line. */
 #app .a1-page .a1-why-card .a2-quote { display: inline; white-space: normal; }
+/* The model answer is its own line, so a prompt in one script and an answer in
+   the other never read as one continuous sentence. */
+#app .a1-page .a2-model-answer { margin: 10px 0 0; padding-inline-start: 10px; border-inline-start: 3px solid rgba(237,204,125,.35); }
 
 </style>
 <style id="lisan-table-fix">
