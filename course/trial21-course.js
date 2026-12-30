@@ -9083,10 +9083,56 @@ function courseUpTarget() {
     case "a1-practical":
     case "a1-final-write":
       return "a1-unit";
+    case "a1-challenge":
+      return "a1-home";
     default:
+      /* No stage inside a level may be a dead end for the back arrow: if a new
+         screen is added without its own case, the level's home is the parent. */
+      if (stage.startsWith("a1-")) return "a1-home";
+      if (stage.startsWith("a2-")) return "a2-map";
       return null;
   }
 }
+/* One history entry per course screen, so the browser's own back button walks
+   the course instead of leaving the app. A popstate asks the same handler the
+   header arrow uses. */
+let stageDepth = 0;
+function courseHistoryPush() {
+  try {
+    stageDepth += 1;
+    history.pushState({ lisanStage: stage, depth: stageDepth }, "");
+  } catch (_) {}
+}
+function courseHistoryPop() {
+  if (stageDepth > 0) stageDepth -= 1;
+  courseGoUp(true);
+}
+window.addEventListener("popstate", () => {
+  if (stageDepth > 0) courseHistoryPop();
+});
+
+/* Edge swipe, the way an iPhone app goes back: a horizontal drag that starts
+   near either edge and is clearly horizontal. Either edge, because the course
+   runs right to left and the learner's thumb comes from both sides. */
+(() => {
+  let x0 = 0, y0 = 0, edge = false, id = null;
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { edge = false; return; }
+    const t = e.touches[0];
+    id = t.identifier;
+    x0 = t.clientX; y0 = t.clientY;
+    edge = x0 < 40 || x0 > window.innerWidth - 40;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!edge) return;
+    const t = [...e.changedTouches].find((c) => c.identifier === id);
+    edge = false;
+    if (!t) return;
+    const dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) courseGoUp(true);
+  }, { passive: true });
+})();
+
 function courseGoUp(fromShell = false) {
   if (stage.startsWith("c1-")) return c1Back(fromShell);
   if (stage.startsWith("c2-")) return c2Back(fromShell);
@@ -9531,8 +9577,15 @@ function warmClips() {
 
 /* Every screen goes through here. A screen that throws must never leave the
    learner with an empty page: fall back to the level list, then to a message. */
+let lastHistoryStage = null;
 function render(opts = {}) {
   try {
+    /* Every screen the learner reaches gets its own history entry, so the
+       browser's back button moves one course step instead of leaving the app. */
+    if (stage !== lastHistoryStage) {
+      lastHistoryStage = stage;
+      courseHistoryPush();
+    }
     const out = renderInner(opts);
     try {
       warmClips();
