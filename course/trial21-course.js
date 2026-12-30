@@ -444,6 +444,12 @@ function buzz(event) {
      the short low pair for a miss. Both are the sounds he picked. */
   if (event === "good") cgCheer();
   if (event === "retry") cgPlay("wrong-answer.ogg");
+  /* The hearts belong to the same moment as the sound: a miss costs one, a hit
+     gives one back, and the game layer paints the bar. */
+  try {
+    if (event === "good") window.LISANGame?.right?.();
+    if (event === "retry") window.LISANGame?.wrong?.();
+  } catch (_) {}
 }
 const MAX_RECORD = 8000;
 let mic = {
