@@ -4363,6 +4363,21 @@ function a1TranslationView(id, next) {
 // Reuse the words, dialect-neutral translations and reviewed audio of this lesson only.
 const a2ExerciseText = (pair, lang) => pair[lang];
 const a2ExerciseKey = (v, lang) => a2SpellingKey(v, lang, a2.exam.spellingMode[lang]);
+/* Authored A2 explanations, keyed by lesson and by the prompt the learner sees.
+   They are stored per language (the learner's own), not per track. */
+const A2_WHY = (() => {
+  try {
+    return JSON.parse(document.querySelector("#a2-why").textContent);
+  } catch (err) {
+    return null;
+  }
+})();
+const a2WhyKey = (s) =>
+  String(s || "")
+    .normalize("NFC")
+    .replace(/\u0301/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 function a2LessonExercises(l, lang = target) {
   const d = l.lesson,
     other = lang === "ar" ? "ru" : "ar",
@@ -4512,6 +4527,19 @@ function a2LessonExercises(l, lang = target) {
      after the practice, so it is pinned rather than left where it was authored. */
   const transferAt = tasks.findIndex((x) => x.beat === "transfer");
   if (transferAt >= 0 && transferAt !== tasks.length - 1) tasks.push(tasks.splice(transferAt, 1)[0]);
+  /* Explanations are attached last so a generated word item gets its card too:
+     the learner reads the prompt, so the prompt is the key. `other` is the
+     learner's own language, which is the language the explanations are in. */
+  const authoredWhy = A2_WHY && A2_WHY[other];
+  if (authoredWhy) {
+    for (const item of tasks) {
+      if (item.why) continue;
+      const prompt = item.prompt ?? item.display;
+      if (!prompt) continue;
+      const text = authoredWhy[l.id + "|" + a2WhyKey(prompt)];
+      if (text) item.why = text;
+    }
+  }
   return tasks;
 }
 const a2LessonWordFallback = {
