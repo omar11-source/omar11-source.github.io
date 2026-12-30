@@ -5478,7 +5478,7 @@ function a2LessonModel() {
     rows = a2NewWords(l).slice(0, a2ModelCount(l)),
     m = rows[a2Card],
     total = rows.length;
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${a2LessonSeq(a2u, a2l)} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${bar(a2Seen + 1, total)}${a2StudyVocab(l)}<article class="panel a1-card stack"><div class="row">${a1tag(t("نموذج", "ОБРАЗЕЦ"))}<bdi dir="ltr" class="muted small numeric-counter">${intl(a2Card + 1)} / ${intl(total)}</bdi></div><p class="u2-phrase" dir="${studyDir()}">${targetText(m[target])}</p><p class="u2-meaning">${e(a2Ui(m))}</p>${a1listen(m.clip[target], true)}${a2Status()}</article><div class="a1-nav">${button(t("السابق", "Назад"), "a2model-prev", "outline", a2Card > 0 ? "" : "disabled")}${button(t("التالي", "Далее"), "a2model-next", "primary", a2Card < total - 1 ? "" : "disabled")}</div>${grammarLessonLink("A2", a2u, l.id)}${a2Seen >= total - 1 ? button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue") : `<p class="note muted">${t("راجع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}</section>`;
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${a2LessonSeq(a2u, a2l)} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${bar(a2Seen + 1, total)}${grammarLessonLink("A2", a2u, l.id)}${a2StudyVocab(l)}<article class="panel a1-card stack"><div class="row">${a1tag(t("نموذج", "ОБРАЗЕЦ"))}<bdi dir="ltr" class="muted small numeric-counter">${intl(a2Card + 1)} / ${intl(total)}</bdi></div><p class="u2-phrase" dir="${studyDir()}">${targetText(m[target])}</p><p class="u2-meaning">${e(a2Ui(m))}</p>${a1listen(m.clip[target], true)}${a2Status()}</article><div class="a1-nav">${button(t("السابق", "Назад"), "a2model-prev", "outline", a2Card > 0 ? "" : "disabled")}${button(t("التالي", "Далее"), "a2model-next", "primary", a2Card < total - 1 ? "" : "disabled")}</div>${a2Seen >= total - 1 ? button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue") : `<p class="note muted">${t("راجع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}</section>`;
 }
 function a2DialoguePage() {
   const l = a2LessonNow(),
@@ -5909,12 +5909,12 @@ function a1Model() {
     total = samples.length;
   const number = m.meaning.match(/^\d+$/)?.[0];
   const illustration = a1PictureFor(l, m);
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${segs(a1seen + 1, total)}${studyVocab(String(l.id))}
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${grammarLessonLink("A1", a1u, l.id)}${segs(a1seen + 1, total)}${studyVocab(String(l.id))}
  <article class="panel a1-card stack${illustration ? " a1-picture-word" : ""}"><div class="row"><span class="a1-tag">${t("نموذج", "ОБРАЗЕЦ")}</span><bdi class="muted small numeric-counter">${intl(a1card + 1)} / ${intl(total)}</bdi></div>${illustration}${number ? `<div class="a1-number" dir="ltr">${e(number)}</div>` : ""}<p class="u2-phrase" dir="${studyDir()}">${targetText(m.text)}</p><p class="u2-meaning">${e(m.meaning)}</p>${a1listen(a1VocabClip(m) || m.audio, true)}${a1.audio[m.audio]?.preposition ? `<p class="note muted">${t("استمع إلى صوت حرف الجر منفردًا. ستسمعه أيضًا في جملة «Телефо́н в ко́мнате.» في هذا الدرس.", "Здесь звучит только согласный предлога. В этом уроке также есть целая фраза «Телефо́н в ко́мнате.»")}</p>` : ""}${m.template ? `<p class="note muted">${t("ضع كلمة مناسبة مكان النقاط.", "В шаблоне добавьте подходящее слово вместо многоточия.")}</p>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
  <button type="button" class="outline official-action official-mic" data-action="a1mic">${officialIcon("mic")}<span><b>${t("كرّر بصوتك", "Повторите вслух")}</b><small>${t("تدريب بدون تقييم النطق", "Практика без оценки произношения")}</small></span></button>
  <div class="a1-nav">${button(t("السابق", "Назад"), "a1prev", "outline", a1card ? "" : "disabled")}${button(t("التالي", "Далее"), "a1next", "primary", a1card < total - 1 ? "" : "disabled")}</div>
  ${l.items.length > total ? `<details class="panel lesson-vocab"><summary>${l.id === 18 ? t("مرجع الأعداد", "Справочник по числам") : t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="vocab-grid">${(l.id === 18 ? l.items : l.items.slice(total)).map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>` : ""}${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
- ${a1seen >= total - 1 ? button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice") : `<p class="note muted">${t("راجع جميع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}${grammarLessonLink("A1", a1u, l.id)}</section>`;
+ ${a1seen >= total - 1 ? button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice") : `<p class="note muted">${t("راجع جميع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}</section>`;
 }
 function a1Dialogue() {
   const l = a1lesson();
@@ -6213,7 +6213,7 @@ function a1Result() {
     r.mode === "final48"
       ? r.passed
       : (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(markOf(r.score, r.list.length, test ? MARK_TEST : MARK_EXERCISE))} / ${intl(test ? MARK_TEST : MARK_EXERCISE)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
       (x) =>
@@ -6271,7 +6271,9 @@ const examAt = (i) => {
    of each total is the pass mark. */
 const MARK_EXERCISE = 10,
   MARK_TEST = 20,
-  MARK_EXAM = 40;
+  MARK_EXAM = 40,
+  /* The fewest questions a review round may contain. */
+  REVIEW_MIN = 5;
 const markOf = (n, total, out) => (total > 0 ? Math.round((n / total) * out) : 0);
 const markPassed = (n, total) => total > 0 && n / total >= 0.5;
 const markHalf = (out) => Math.ceil(out / 2);
@@ -6870,7 +6872,7 @@ function a1Due(only) {
       u.tracks[target].lessons.flatMap((l) => a1lessonTasks(l).map((q) => [q.id, q])),
     ),
   );
-  return a1reva()
+  const due = a1reva()
     .filter(
       ([k, v]) => all.has(k) && (only ? lessonFilter.has(all.get(k).lesson) : v.due <= Date.now()),
     )
@@ -6879,6 +6881,29 @@ function a1Due(only) {
       const x = all.get(k);
       return { ...x, options: a1rotate(x.options, i + 1) };
     });
+  /* A review round is never a single question. When fewer mistakes are due than
+     REVIEW_MIN, the round is topped up from the lessons those mistakes came
+     from, then from the rest of the unit, and only then by repeating what is
+     already in it. */
+  if (due.length >= REVIEW_MIN) return due;
+  const seen = new Set(due.map((q) => q.id)),
+    fromLessons = new Set(due.map((q) => all.get(q.id)?.lesson).filter(Boolean)),
+    pool = [];
+  const take = (pred) =>
+    all.forEach((q, k) => {
+      if (!seen.has(k) && pred(q)) {
+        seen.add(k);
+        pool.push(q);
+      }
+    });
+  take((q) => fromLessons.has(q.lesson));
+  if (due.length + pool.length < REVIEW_MIN) take(() => true);
+  const out = [...due];
+  for (let i = 0; out.length < REVIEW_MIN && (pool.length || due.length); i++) {
+    const q = pool.length ? pool.shift() : due[i % due.length];
+    out.push({ ...q, options: a1rotate(q.options, out.length + 1) });
+  }
+  return out;
 }
 function a1Act(action, b) {
   if (action === "a1play") {
@@ -6955,6 +6980,8 @@ function a1Act(action, b) {
     a1l = i;
     a1card = 0;
     a1seen = 0;
+    /* opening a lesson ends any review round that was running before it */
+    a1r = null;
     stage = "a1-cards";
   } else if (action === "a1next" || action === "a1prev") {
     a1card = Math.min(
@@ -7287,14 +7314,21 @@ function grammarUnitEnd(level, u) {
 }
 function grammarLessonLink(level, u, id) {
   const k = String(id).split("-").at(-1),
+    /* A1 numbers a lesson by the number printed on the map, which is the raw
+       id plus the alphabet offset, while A2 and B1 anchor a rule on the lesson
+       key itself. So a rule matches either the raw id or the printed number. */
+    printed = /^\d+$/.test(k) ? String(Number(k) + lessonOffset()) : null,
     /* a rule's anchor is written either as the bare lesson key ("01.2") or as
        the full id ("b1-01.2"), so both forms match here */
-    same = (a) => String(a) === k || String(a).split("-").at(-1) === k,
+    same = (a) => {
+      const v = String(a).split("-").at(-1);
+      return v === k || (printed !== null && v === printed);
+    },
     r = gHome(level, u).find((x) => [x.anchor, ...(x.refs || [])].some(same));
   if (!r) return "";
   const a = gText(r);
   if (!same(r.anchor)) {
-    return gEntry(t("قاعدة من هذه الوحدة", "Правило из этого модуля"), a.title, "g-open-" + r.id);
+    return gEntry(a.title, t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — целиком с примерами"), "g-open-" + r.id);
   }
   return `<details class="panel g-lesson-tip"><summary>${e(a.title)}</summary><p>${a2BiText(a.rule[0])}</p>${button(t("أمثلة وتدريب قصير", "Примеры и короткая практика"), "g-open-" + r.id, "outline")}</details>`;
 }
@@ -8776,12 +8810,16 @@ function courseUpTarget() {
     case "a1-exam-question":
     case "a1-exam-confirm":
       return "a1-exam-home";
-    case "a1-celebrate":
-    case "a1-cards":
-    case "a1-home":
+    /* Only the running review itself goes back to the review page. A lesson
+       opened after a review keeps a stale a1r, and it used to send the learner
+       to the review page when they pressed back. */
     case "a1-task":
     case "a1-result":
       return a1r?.mode === "due" ? a1r.returnTo : "a1-unit";
+    case "a1-celebrate":
+    case "a1-cards":
+    case "a1-home":
+      return "a1-unit";
     case "grammar-rule":
     case "grammar-book":
     case "grammar-review":
