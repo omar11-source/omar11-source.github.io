@@ -7864,7 +7864,7 @@ function b1RuleView() {
   const u = b1Units()[b1RuleUnit - 1],
     r = u.rule;
   return b1Wrap(
-    `${b1Top(b1RuleLabel(), r.title, u.title)}<article class="panel stack"><h2>${t("لاحظ المثال", "Посмотрите на пример")}</h2><p>${targetText(r.example, "study-word")}</p><p>${e(r.gloss)}</p></article><article class="panel stack"><h2>${t("القاعدة ببساطة", "Простое правило")}</h2><p>${e(r.rule)}</p></article><article class="panel stack"><h2>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h2><p>${e(r.trap)}</p></article><article class="panel stack"><h2>${t("جرّب الآن", "Попробуйте")}</h2><p>${e(r.check.prompt)}</p>${b1Choices(b1Options(r.check, u.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<p class="note" role="status">${b1RulePick === b1Correct(r.check, u.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>`}</article>`,
+    `${b1Top(b1RuleLabel(), r.title, u.title)}<article class="panel stack"><h2>${t("لاحظ المثال", "Посмотрите на пример")}</h2><p>${targetText(r.example, "study-word")}</p><p>${e(r.gloss)}</p></article><article class="panel stack"><h2>${t("القاعدة ببساطة", "Простое правило")}</h2><p>${e(r.rule)}</p></article><article class="panel stack"><h2>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h2><p>${e(r.trap)}</p></article><article class="panel stack"><h2>${t("جرّب الآن", "Попробуйте")}</h2><p>${e(r.check.prompt)}</p>${b1Choices(b1Options(r.check, u.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<p class="note" role="status">${b1RulePick === b1Correct(r.check, u.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</p>${whyCard({ why: b1RuleWhy(u.id) })}`}</article>`,
   );
 }
 const b1Options = (q, s) => {
@@ -8069,6 +8069,11 @@ const b1Why = (l, key) => {
   const table = B1_WHY && B1_WHY[target === "ar" ? "ru" : "ar"];
   const text = table && table[String(l.id).replace(/^b1-/, "") + "|" + key];
   return text || undefined;
+};
+/* The unit rule card's own explanation, post-answer. */
+const b1RuleWhy = (unitId) => {
+  const table = B1_WHY && B1_WHY[target === "ar" ? "ru" : "ar"];
+  return (table && table["u" + unitId]) || undefined;
 };
 function b1CluePanel(q) {
   const clueText = q && (q.hint || q.why);
