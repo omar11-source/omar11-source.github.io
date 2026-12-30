@@ -4978,3 +4978,12 @@ details.b1-rule-card > summary {
   line-height: 1.6 !important;
   color: rgba(242, 247, 245, .95) !important;
 }
+
+/* Desktop: the course pages inside the app frame were still a 520 phone column
+   in the middle of a wide window. They now take the same 560 the shell caps
+   its exercise block at, and stay centred. Under 700 nothing changes. */
+@media (min-width: 700px) {
+  main {
+    max-width: 560px;
+  }
+}
