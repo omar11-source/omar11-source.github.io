@@ -258,6 +258,15 @@
     const total = tally.total;
     const pct = total ? Math.round((right / total) * 100) : 0;
     const passed = total ? pct >= 66 : null;
+    const clips = [...u.texts, ...u.parts.flatMap((pt) => pt.texts || [])].filter((x) => x.clip);
+    const script = clips.length
+      ? `<details class="scripts"><summary>${esc(t("النصّ", "Транскрипт"))}</summary>${clips
+          .map(
+            (x, k) =>
+              `<div class="texts" dir="auto"><b>${esc(x.title || x.mode || t(`المقطع ${k + 1}`, `Запись ${k + 1}`))}</b><br>${esc(x.body)}</div>`,
+          )
+          .join("")}</details>`
+      : "";
     const review = all
       .map((q) => {
         if (q.kind === "typed") {
@@ -274,7 +283,7 @@
       .join("");
     return `${header(true, t("نتيجة القسم", "Результат части"), unitTitle(u))}<div class="card"><div class="big ${passed === null ? "" : passed ? "pass" : "fail"}"><span dir="ltr">${right} / ${total} · ${pct}%</span></div><p>${
       passed === null ? esc(t("هذا القسم لا يدخل في علامة آليّة.", "Эта часть не входит в автоматический балл.")) : passed ? esc(t("فوق حدّ 66% لهذا القسم.", "Выше порога 66% для этой части.")) : esc(t("تحت حدّ 66% لهذا القسم.", "Ниже порога 66% для этой части."))
-    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div><div class="card">${review}</div><div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill ghost" data-act="restart" data-i="${view.unitIndex}">${esc(
+    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div><div class="card">${script}${review}</div><div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill ghost" data-act="restart" data-i="${view.unitIndex}">${esc(
       t("ابدأ القسم من جديد", "Начать часть заново"),
     )}</button></div>`;
   }

@@ -45,6 +45,8 @@ textarea{width:100%;min-height:120px;border-radius:18px;border:1px solid var(--e
 body{text-align:start}
 .q,.texts,.opt,.row > div,.card p,.card h2{text-align:start}
 
+.scripts{margin:0 0 6px}
+.scripts summary{cursor:pointer;color:var(--gold);font-size:13.5px;font-weight:600;padding:2px 0}
 .rev{position:relative;padding:12px 0;padding-inline-end:30px;border-top:1px solid rgba(255,255,255,.08);text-align:start}
 .rev:first-of-type{border-top:0}
 .rev b{display:block;font-size:14.5px;line-height:1.5}
