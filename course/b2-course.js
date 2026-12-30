@@ -294,7 +294,7 @@ function b2FinishRun() {
   const scores={read:0,listen:0,use:0};
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[b2Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.max)};
+  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.questions.length)};
   if(r.mode==="review")b2State().review=true;
   else if(r.mode==="test"){
     const all=b2State().tests??{},
