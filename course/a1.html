@@ -1320,6 +1320,13 @@ body {
 #app .a1-page.lisan-vocab-page .lisan-vocab-filter span { color: rgba(242, 247, 245, .8) !important; }
 #app .a1-page.lisan-vocab-page .lisan-vocab-filter select,
 #app .a1-page.lisan-vocab-page .lisan-vocab-search input { color: #f2f7f5 !important; }
+/* The grammar book reuses the vocab search box, but not the vocab page's ink:
+   its field was still painted for a light card, so the text and the placeholder
+   were dark on dark. The kicker in its hero sat on the decorative leaf, where
+   gold on light teal fell under 3:1. */
+#app .a1-page .lisan-vocab-search input { color: #f2f7f5 !important; }
+#app .a1-page .lisan-vocab-search input::placeholder { color: rgba(242, 247, 245, .72) !important; }
+#app .grammar-page .hero .u2-kicker { background: rgba(11, 61, 71, .62) !important; }
 </style>
 <style id="lisan-exam-verdict">
 /* The one line a level exam ends on: the grade, or the reason to go again. */
