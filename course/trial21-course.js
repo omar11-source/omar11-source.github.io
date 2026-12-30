@@ -9999,7 +9999,7 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-result" && !cgPerfect()) cgFanfare();
   if (stage === "a1-celebrate") cgCelebrateMoment();
   if (
-    ["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate", "b2-score", "c1-score", "c2-score"].includes(
+    ["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate", "b2-score", "c1-score", "c2-score", "a2-result", "b2-result", "c1-result", "c2-result"].includes(
       stage,
     )
   ) {
