@@ -1,1 +1,25 @@
-{}
+{
+ "prep": {
+  "pl1": "c2-exam-audio/c2-prep-pl1.ogg",
+  "pl2": "c2-exam-audio/c2-prep-pl2.ogg",
+  "pl3": "c2-exam-audio/c2-prep-pl3.ogg",
+  "pl4": "c2-exam-audio/c2-prep-pl4.ogg",
+  "pl5": "c2-exam-audio/c2-prep-pl5.ogg",
+  "pl6": "c2-exam-audio/c2-prep-pl6.ogg",
+  "pl7": "c2-exam-audio/c2-prep-pl7.ogg"
+ },
+ "trki4": {
+  "l1": "c2-exam-audio/c2-trki4-l1.ogg",
+  "l2": "c2-exam-audio/c2-trki4-l2.ogg",
+  "l3": "c2-exam-audio/c2-trki4-l3.ogg",
+  "l4": "c2-exam-audio/c2-trki4-l4.ogg",
+  "l5": "c2-exam-audio/c2-trki4-l5.ogg",
+  "l6": "c2-exam-audio/c2-trki4-l6.ogg",
+  "l7": "c2-exam-audio/c2-trki4-l7.ogg"
+ },
+ "alarabiyya": {
+  "al1": "c2-exam-audio/c2-arabiyya-al1.ogg",
+  "al2": "c2-exam-audio/c2-arabiyya-al2.ogg",
+  "al3": "c2-exam-audio/c2-arabiyya-al3.ogg"
+ }
+}

@@ -125,6 +125,7 @@
       levelLabel: d.level_label || null,
       learner: d.learner_language || "ar",
       passRule: { ru: d.pass_rule || "", ar: d.pass_rule_ar || "" },
+      audience: d.audience_note ? { ru: d.audience_note.ru || "", ar: d.audience_note.ar || "" } : null,
       limits: d.limits || null,
       scoring: d.scoring || null,
       units,
@@ -138,8 +139,8 @@
 
   /* A recorded text plays; a text with no recording yet is shown as its transcript,
      which is what the papers themselves say while the recordings are missing. */
-  function textHTML(x) {
-    const label = [x.title, x.mode].filter(Boolean).join(" · ");
+  function textHTML(x, n) {
+    const label = [x.title, x.mode].filter(Boolean).join(" · ") || (n ? t(`المقطع ${n}`, `Запись ${n}`) : "");
     if (x.clip) {
       return `<div class="clip"><audio controls preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "Запись"))}"></audio>${
         label ? `<p class="note">${esc(label)}</p>` : ""
@@ -158,9 +159,10 @@
     const cards = papers
       .map((p, i) => {
         const label = p.levelLabel ? (ui === "ar" ? p.levelLabel.ar : p.levelLabel.ru) : "";
+        const who = p.audience ? `<p class="note">${esc(ui === "ar" ? p.audience.ar || p.audience.ru : p.audience.ru)}</p>` : "";
         return `<div class="card"><h2>${esc(title(p))}</h2>${label ? `<span class="label">${esc(label)}</span>` : ""}<p>${esc(
           p.units.map((u) => unitTitle(u)).join(" · "),
-        )}</p><div class="nav"><button class="pill" data-act="paper" data-i="${i}">${esc(t("افتح النموذج", "Открыть вариант"))}</button></div></div>`;
+        )}</p>${who}<div class="nav"><button class="pill" data-act="paper" data-i="${i}">${esc(t("افتح النموذج", "Открыть вариант"))}</button></div></div>`;
       })
       .join("");
     return `${header(false, t("اختبارات C2", "Экзамены C2"), t("ثلاثة نماذج على صيغها الحقيقية", "Три варианта в их настоящих форматах"))}<div class="nav" style="margin:0 0 12px"><button class="pill ghost" data-act="exit">${esc(t("رجوع إلى الدورة", "Назад к курсу"))}</button></div>${cards}<p class="note">${esc(
@@ -186,7 +188,8 @@
       : p.scoring && p.scoring.note_ru
         ? `<p class="note">${esc(ui === "ar" ? p.scoring.note_ar : p.scoring.note_ru)}</p>`
         : "";
-    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule ? `<div class="card">${label}${rule}</div>` : ""}<div class="card">${rows}</div>`;
+    const who = p.audience ? `<p class="note">${esc(ui === "ar" ? p.audience.ar || p.audience.ru : p.audience.ru)}</p>` : "";
+    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule || who ? `<div class="card">${label}${who}${rule}</div>` : ""}<div class="card">${rows}</div>`;
   }
 
   function unitScreen(p, ui2, unit, i) {
@@ -195,12 +198,12 @@
     const blocks = [];
     const all = u.items || u.choices;
     if (u.note) blocks.push(`<div class="card"><p class="note" dir="auto">${esc(ui === "ar" ? u.note.ar || u.note.ru : u.note.ru)}</p></div>`);
-    if (u.texts.length) blocks.push(`<div class="card">${u.texts.map(textHTML).join("")}</div>`);
+    if (u.texts.length) blocks.push(`<div class="card">${u.texts.map((x, k) => textHTML(x, k + 1)).join("")}</div>`);
     u.parts.forEach((part) => {
       const items = all.filter((c) => Number(c.part) === Number(part.part));
       blocks.push(
         `<div class="card">${partInstr(part) ? `<p>${esc(partInstr(part))}</p>` : ""}${(part.texts || [])
-          .map(textHTML)
+          .map((x, k) => textHTML(x, k + 1))
           .join("")}${(part.tasks || []).map((task) => `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>`).join("")}</div>`,
       );
       items.forEach((q) => blocks.push(itemBlock(q, answers)));
