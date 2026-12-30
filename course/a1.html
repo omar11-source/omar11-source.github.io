@@ -1506,10 +1506,14 @@ body {
   flex: 1 1 auto;
   /* no bottom bar on these screens, so the 104px it reserves is wasted space */
   padding-bottom: 28px;
-  justify-content: center;
+  /* The page is a grid: content sits down the block axis, so the centring that
+     fills a short screen belongs on align-content. justify-content here centred
+     the horizontal track instead, which shrank every card to its own text and
+     left it floating in the middle of the screen. */
+  align-content: center;
 }
-@supports (justify-content: safe center) {
-  #app > main:not(.with-tabbar) > .a1-page { justify-content: safe center; }
+@supports (align-content: safe center) {
+  #app > main:not(.with-tabbar) > .a1-page { align-content: safe center; }
 }
 /* The paper sheets still hand some cards and every form field a white ground.
    One rule set for the app's inputs and the search cards, both tracks. */

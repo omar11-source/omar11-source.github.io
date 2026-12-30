@@ -6395,6 +6395,24 @@ const MARK_EXERCISE = 10,
   /* The fewest questions a review round may contain. */
   REVIEW_MIN = 5;
 const markOf = (n, total, out) => (total > 0 ? Math.round((n / total) * out) : 0);
+/* A written answer is compared the way a learner types it: case, stress marks,
+   Arabic short vowels, punctuation and extra spaces never decide the mark, and
+   ё and е are the same letter for this check. */
+function writeAnswerOk(answers, value) {
+  const norm = (s) =>
+    String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f\u0483-\u0489\u064b-\u0655]/g, "")
+      .replace(/ё/g, "е")
+      .replace(/[.,!?;:،؛؟«»"'()\-–—]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const v = norm(value);
+  if (!v) return false;
+  return (answers || []).some((a) => norm(a) === v);
+}
+window.LISAN_WRITE_OK = writeAnswerOk;
 const markPassed = (n, total) => total > 0 && n / total >= 0.5;
 const markHalf = (out) => Math.ceil(out / 2);
 const examScore = (n, total, out) =>

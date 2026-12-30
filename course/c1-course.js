@@ -184,6 +184,9 @@ function c1RunQuestions(mode) {
     const base=keyed.filter((q)=>q.beat!=="transfer");
     const tr=keyed.find((q)=>q.beat==="transfer");
     if(tr&&base.length) base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`};
+    /* The lesson's own sentence, written by the learner: it counts like any
+       other question, so the lesson's writing is marked, not just collected. */
+    if(l.writeSentence&&l.writeSentence.prompt) base.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
     return base;
   }
   /* Review: one item per unit, taken from that unit's rule, so the review asks
@@ -206,8 +209,23 @@ function c1RunSave() {
   else c1LessonState().quiz=val;
   a1save();
 }
+
+/* The lesson's own sentence, translated and written by the learner. It is the
+   last question of the lesson and it counts like the others: three tries, the
+   first correct answer scores, and a spent third try scores zero. */
+function c1WriteView(){
+  const r=c1Run,q=r.questions[r.i],old=r.records[r.i]??{};
+  const tries=old.tries||0,left=Math.max(0,3-tries),done=!!old.checked,ok=!!old.ok;
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const feedback=!done?"":ok
+    ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
+    :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`;
+  return c1Wrap(`${a1head(title,t("الكتابة", "Письмо"))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2><div class="panel stack a1-write-task"><label class="note muted" for="c1-write-input">${t("جملة كاملة", "Целое предложение")}</label><input id="c1-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(old.text||"")}"${done?" disabled":""}></div>${done?"":`<p class="note muted">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным.`)}</p>`}${feedback}</article>${done?c1Button(t("تابع", "Далее"),"task-next"):c1Button(t("تحقّق", "Проверить"),"write-check","primary")}`);
+}
 function c1PracticeView() {
-  const r=c1Run,q=r.questions[r.i],old=r.records[r.i] ?? {};
+  const r=c1Run;
+  if(r.questions[r.i]?.kind==="write")return c1WriteView();
+  const q=r.questions[r.i],old=r.records[r.i] ?? {};
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
   const blocked=q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i);
@@ -231,7 +249,7 @@ function c1Production(mode) {
 function c1LessonResult() {
   const l=c1Lesson(), p=c1LessonState(l);
   const next=c1Unit().lessons.findIndex((x)=>x.id===l.id)+1;
-  return c1Wrap(`${a2Top(c1Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c1ObjectiveLabel()}</h2><p>${c1Score(p.score??0,p.max??10)}</p><p>${t("الكتابة والمحادثة: ممارسة راجعتها بنفسك، بلا علامة آلية.", "Письмо и устная речь: самопроверка без автоматической оценки.")}</p></article>${c1Button(next<c1Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c1Unit().lessons.length?`lesson-${next}`:`unit-${c1UnitId}`)}`);
+  return c1Wrap(`${a2Top(c1Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c1ObjectiveLabel()}</h2><p>${c1Score(p.score??0,p.max??10)}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${c1Button(next<c1Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c1Unit().lessons.length?`lesson-${next}`:`unit-${c1UnitId}`)}`);
 }
 function c1Final() {
   const ready=c1Units().every((u)=>u.lessons.length>0);
@@ -434,6 +452,16 @@ function c1Action(action) {
     const q=r.questions[r.i], item=r.records[r.i];
     if(!item||!Number.isInteger(item.pick)||item.checked||(q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)))return;
     item.checked=true;c1RunSave();return render({focus:"c1-task-next"});
+  }
+  if(a==="write-check"&&stage==="c1-practice"){
+    const q=r.questions[r.i],item=(r.records[r.i]??={});
+    if(!q||q.kind!=="write"||item.checked)return;
+    const val=(mount.querySelector("#c1-write-input")?.value||"").trim();
+    if(!val)return;
+    item.tries=(item.tries||0)+1;item.text=val;
+    if(writeAnswerOk(q.answers,val)){item.ok=true;item.checked=true;item.pick=0;}
+    else if(item.tries>=3){item.ok=false;item.checked=true;item.pick=-1;}
+    c1RunSave();return render({focus:item.checked?"c1-task-next":"c1-write-input"});
   }
   if(a==="task-next"&&stage==="c1-practice"&&r.records[r.i]?.checked){
     if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return c1Go("confirm");}
