@@ -4806,3 +4806,21 @@ details.b1-rule-card > summary {
   color: #ffecec !important;
   opacity: 1 !important;
 }
+
+/* B2, C1 and C2 rows mark the answer the same way: the wrong pick in red while
+   he retries, the answer in green once it is settled. A test or an exam shows
+   nothing until the end, so its rows carry neither mark. */
+#app .b1-choices .b1-choice.right,
+#app .b1-choices .b1-choice.right:disabled {
+  background: rgba(86, 237, 186, .26) !important;
+  border-color: #56edba !important;
+  color: #eafff6 !important;
+  opacity: 1 !important;
+}
+#app .b1-choices .b1-choice.wrong,
+#app .b1-choices .b1-choice.wrong:disabled {
+  background: rgba(255, 122, 122, .34) !important;
+  border-color: #ff7a7a !important;
+  color: #ffecec !important;
+  opacity: 1 !important;
+}
