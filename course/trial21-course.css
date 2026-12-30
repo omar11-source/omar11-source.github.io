@@ -2649,6 +2649,29 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 .lisan-vocab-row + .lisan-vocab-row {
   border-top: 1px solid #e0eef0;
 }
+/* The A2 vocabulary page draws its hero and word groups as light cards on the
+   dark ground. The page-level ink rules paint headings and target words white,
+   which on those cards measured about 1:1 at 390px: titles and every word were
+   invisible. Scoped to A2 so the dark-card vocab pages keep their light ink. */
+#app .a2-page .lisan-vocab-hero :is(h1, h2, p, span),
+#app .a2-page .lisan-vocab-group h2,
+#app .a2-page .lisan-vocab-hero bdi {
+  color: #123c47;
+}
+#app .a2-page .lisan-vocab-hero .note {
+  color: #17606d;
+}
+#app .a2-page .lisan-vocab-word {
+  color: #153842;
+}
+#app .a2-page .lisan-vocab-meaning {
+  color: #3d5e68;
+}
+#app .a2-page .lisan-vocab-row .outline,
+#app .a2-page .lisan-vocab-row .lisan-vocab-play {
+  color: #153842;
+  border-color: rgba(21, 56, 66, .35);
+}
 .lisan-vocab-word {
   justify-self: start;
   color: #153842;
