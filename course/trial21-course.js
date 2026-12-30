@@ -906,7 +906,7 @@ function practiceView() {
     order && !ended && !round.review && round.tries === 2 && round.order.length === 0;
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
-  return `<section class="stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
+  return `<section class="stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
     ${firstHint ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note muted">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${round.tries + 1} من 3`, `Попытка ${round.tries + 1} из 3`)}</p>`}
@@ -5495,7 +5495,7 @@ function a2PracticePage() {
   const q = a2CurrentExercise(),
     n = a2PracticeTasks.length,
     options = a2PracticeOptions();
-  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p>${q.why ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>` : ""}<p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true, q.correct || "")}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), a2ExerciseLabel(q))}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p>${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${q.why ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>` : ""}<p class="a2-target-copy" dir="${a2ExerciseDir(q.prompt ? target : target === "ar" ? "ru" : "ar")}">${a2ExerciseView(a2ExercisePrompt(q), q.prompt ? target : target === "ar" ? "ru" : "ar")}</p>${q.display ? `<div class="panel a2-exercise-stimulus"><p class="u2-phrase" lang="${q.leadLang}" dir="${a2ExerciseDir(q.leadLang)}">${a2ExerciseView(q.display, q.leadLang)}</p></div>` : ""}${q.audio ? `<div class="panel stack a2-exercise-listen">${a1listen(q.audio, true, q.correct || "")}${a2Status()}</div>` : ""}<div class="a1-options">${options.map((o, i) => `<button class="outline ${a2Choice === i ? "picked" : ""}" type="button" data-action="a2choice-${i}" aria-pressed="${a2Choice === i}" lang="${q.optionLang}" dir="${a2ExerciseDir(q.optionLang)}"${a2Feedback === true ? " disabled" : ""}>${a2ExerciseView(o.text, q.optionLang)}</button>`).join("")}</div>${a2Feedback !== null ? `<div id="a2-feedback" tabindex="-1" class="panel a1-feedback ${a2Feedback ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2Feedback ? "check" : "review")}</span><b>${a2Feedback ? t("إجابة صحيحة. أحسنت!", "Верно! Так держать.") : t("حاول مرة أخرى.", "Попробуйте ещё раз.")}</b></div>` : ""}${a2Feedback === true ? button(a2PracticeStep + 1 === n ? t("انتقل إلى الكتابة", "К письменному заданию") : t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2check", "primary", a2Choice === null ? "disabled" : "")}</section>`;
 }
 function a2LessonWritePage() {
   return `<section class="a1-page stack">${a1head(t("تدريب الكتابة", "ПИСЬМЕННОЕ ЗАДАНИЕ"), t("ترجم واكتب", "Переведите и напишите"), t("اكتب كلمةً واحدةً ثم جملةً بلغة التعلّم.", "Напишите одно слово и одно предложение на изучаемом языке."))}<div class="panel stack">${a2WritingCard(a2LessonWordItem(), a2LessonWord, "lesson-word", "a2write-lesson-word", t("اكتب كلمةً من الدرس", "Напишите слово из урока"))}${a2LessonWritingPanel()}</div>${button(t("اعرض نتيجة الدرس", "К результатам урока"), "a2write-finish", "primary", a2LessonWritingDone() ? "" : "disabled")}</section>`;
@@ -5926,6 +5926,24 @@ function a1Dialogue() {
 const a1rotate = (a, n) => [...a.slice(n % a.length), ...a.slice(0, n % a.length)];
 function a1lessonTasks(l) {
   const out = l.tasks.map((_, i) => a1slot(l, i));
+  /* A lesson may author one transfer item: a fresh example of the rule in place
+     of the last question generated from the word list. It is written as a task
+     with beat "transfer", so the count of questions, and the mark, stay the same. */
+  const authored = l.tasks.map((t) => (Array.isArray(t) ? t[0] : t)).find((t) => t && t.beat === "transfer");
+  if (authored && out.length) {
+    const last = out[out.length - 1];
+    out[out.length - 1] = {
+      id: `q-${l.id}-transfer`,
+      type: last.type,
+      lesson: l.id,
+      prompt: authored.prompt,
+      correct: authored.correct,
+      options: authored.options,
+      why: authored.why,
+      meaning: authored.meaning,
+      beat: "transfer",
+    };
+  }
   const clips = l.items.filter(
     (m) => m.audio && l.items.filter((x) => x.meaning === m.meaning).length === 1,
   );
