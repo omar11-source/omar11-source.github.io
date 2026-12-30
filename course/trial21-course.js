@@ -8640,9 +8640,18 @@ function b1RecordCheck() {
       /* A written answer in a test or an exam is one whole question: a half
          mark inside a question would break one question = one mark. */
       pts = b1Silent(r.mode) ? Number(!!x.ok) : x.points;
+    /* A written answer in a lesson gets three tries, as he asked: the first two
+       misses hand the question back, the third marks it wrong and costs the
+       mark. Tests and exams keep a single attempt. */
+    const tries = (old.tries || 0) + (x.ok ? 0 : 1);
+    if (!x.ok && !b1Silent(r.mode) && tries < 3) {
+      r.records[r.i] = { text: value, checked: false, tries, ...x, points: 0, first: old.first ?? 0 };
+      return true;
+    }
     r.records[r.i] = {
       text: value,
       checked: true,
+      tries,
       ...x,
       points: pts,
       first: old.first ?? pts,
