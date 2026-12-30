@@ -28,6 +28,21 @@ const c1Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="
 const c1Button = (label, action, kind = "primary", disabled = false) =>
   officialAction(label, `c1-${action}`, "arrow", kind, disabled);
 const c1Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c1-page ${extra}">${c1Content.fixture?'<p class="c1-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c1-local-notice" dir="${uiDir()}">${e(t("تقدّم C1 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
+
+/* Post-answer explanation card. `why` is the authored explanation and is never
+   used as the pre-answer clue: that is `hint`. */
+/* The pre-answer clue is `hint`; `why` is the post-answer explanation and is
+   only used as a clue where no hint has been authored yet. */
+const c1ClueText = (q) => {
+  const pick = (v) => (typeof v === "string" ? v : v && typeof v === "object" ? v[target] || v.ar || v.ru || "" : "");
+  return pick(q && q.hint) || pick(q && q.why);
+};
+const c1WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
+const c1WhyCardOf = (q) => {
+  const text = c1WhyTextOf(q && q.why);
+  if (!text) return "";
+  return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
+};
 const c1Row = (title, detail, action, done = false, locked = false) =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="c1-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
 const c1Label = () => levelCaption("C1");
@@ -172,9 +187,10 @@ function c1PracticeView() {
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
   /* The clue is shown, not hidden: every question carries one in the learner's
      language, and the one guided beat per lesson is labelled as the first step. */
-  const clue=q.why?`<div class="panel a1-guide c1-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:"";
+  const clueText=c1ClueText(q);
+  const clue=clueText?`<div class="panel a1-guide c1-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(clueText)}</p></div>`:"";
   const stimulus=q.kind==="read"?c1Text(q.reading,"u2-phrase"):q.kind==="listen"?(c1HasSound(q.clip)?c1AudioView(q.clip,c1Badge("listen")):c1Text(q.listening||q.reading||"","a2-spoken")):"";
-  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function c1Production(mode) {
   const l = mode==="lesson" ? c1Lesson() : c1Track().exam;
