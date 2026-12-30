@@ -103,7 +103,7 @@ function c2Map() {
 function c2UnitView() {
   const u=c2Unit();
   const last=(c2State().tests??{})[u.id];
-  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${c2Lessons(u).map((l,i)=>c2Row(`${intl(i+1)} · ${c2DotTrim(l.title)}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} من ${intl(window.LISAN_MARKS.MARK_TEST)}.`,`Двадцать заданий по урокам модуля. Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST))} из ${intl(window.LISAN_MARKS.MARK_TEST)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c2Wrap(`${a2Top(`${c2Label()} · ${intl(u.id)}`,u.title)}${bar(c2Count(u),u.lessons.length)}<div class="unit-path">${c2Lessons(u).map((l,i)=>c2Row(`${intl(i+1)} · ${c2DotTrim(l.title)}`,l.goal,`lesson-${i}`,!!c2State().lessons[l.id]?.complete)).join("")}${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c2State().rules?.[u.id]):""}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`${intl(c2TestItems(u).length)} سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(c2TestItems(u).length))} من ${intl(c2TestItems(u).length)}.`,`${intl(c2TestItems(u).length)} заданий по урокам модуля. Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(c2TestItems(u).length))} из ${intl(c2TestItems(u).length)}.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c2Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
 }
 const c2RuleOptions = (q, seed) => {
   const n = seed % q.options.length;
@@ -169,7 +169,23 @@ function c2PoolOrder(size, seed) {
   return order;
 }
 function c2TestItems(u) {
-  const pool = u.lessons.flatMap((l) => l.q.map((q) => ({ ...q, reading: l.reading, clip: `${l.id}-l` })));
+  /* A module with four short lessons could not fill the paper from its own
+     questions alone, so the authored tasks join the pool: twenty items when the
+     module has them, and never the same item twice. */
+  const pool = u.lessons.flatMap((l) => [
+    ...l.q.map((q) => ({ ...q, reading: l.reading, clip: `${l.id}-l` })),
+    ...(l.tasks || []).map((x, i) => ({
+      kind: "choice",
+      prompt: x.prompt,
+      options: x.options,
+      answerIndex: x.correct,
+      why: x.why,
+      beat: x.beat,
+      reading: l.reading,
+      clip: `${l.id}-l`,
+      whyKey: `${l.id}|t${i}`,
+    })),
+  ]).filter((q) => q.prompt && Array.isArray(q.options) && q.options.length > 1);
   return c2PoolOrder(pool.length, u.id).slice(0, Math.min(20, pool.length)).map((i) => pool[i]);
 }
 function c2RunQuestions(mode) {
