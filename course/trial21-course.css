@@ -2713,7 +2713,7 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
    a bare heading rule was painting the title white on the ice card, which is
    the pale-on-pale case the design forbids. B1-B2-C1-C2 heroes keep their
    dark ink through their own !important rules. */
-#app .a2-hero :is(h1, h2, p, span) {
+#app .a1-page .a2-hero :is(h1, h2, p, span) {
   color: inherit;
 }
 .a2-page h2 {
