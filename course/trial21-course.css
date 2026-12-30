@@ -4992,4 +4992,12 @@ details.b1-rule-card > summary {
   .b1-task {
     width: 100%;
   }
+  /* The page section around the card had a max-width and no width, so it
+     shrank to its content (393) inside the 560 main and the card filled that.
+     Filling the column fixes every level's practice page at once. */
+  .a1-page,
+  .b1-page,
+  .c2-page {
+    width: 100%;
+  }
 }
