@@ -214,7 +214,7 @@
     var hint = hintEl();
     var hintBtn = hint
       ? '<button type="button" class="game-group game-hint' + (hintUsed(hint) ? ' used' : '') +
-        '" data-game-hint="1" aria-label="التلميح"' +
+        '" data-game-hint="1" aria-label="' + (typeof target === "string" && target === "ar" ? "Подсказка" : "التلميح") + '"' +
         (state.gems < HINT_COST && !hintUsed(hint) ? ' aria-disabled="true"' : '') + '>' +
         BULB + '</button>'
       : '';
