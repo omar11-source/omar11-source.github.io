@@ -9424,10 +9424,13 @@ function courseGoUp(fromShell = false) {
     if (fromShell && stage === "course-levels") notifyShell({ type: "choose" });
     return;
   }
-  a1stop();
-  stopLetter();
+  /* Leaving a screen must never depend on the audio teardown succeeding: a
+     thrown error here used to abort the whole function, and the back control
+     then looked dead (the learner stayed in the set with no way out). */
+  try { a1stop(); } catch (_) {}
+  try { stopLetter(); } catch (_) {}
   if (["practice", "result", "speak", "u2-lesson", "u2-write", "lesson"].includes(stage)) {
-    dropMic();
+    try { dropMic(); } catch (_) {}
     lesson = null;
     round = null;
   }

@@ -272,7 +272,12 @@
     }, 350);
   }, true);
 
-  setInterval(function () { if (locked()) paint(); }, 1000);
+  /* Repaint while a lock is pending, not only while it is still running: at
+     the last second locked() turns false and the interval used to stop
+     painting, so the bar froze on 0:01 and settle() never ran to give the
+     five hearts back. Once the refill has happened lockedUntil is 0 and the
+     interval goes quiet again. */
+  setInterval(function () { if (locked() || state.lockedUntil) paint(); }, 1000);
   /* The course page tells the bar when a written answer was revealed or a
      question missed, so one heart economy runs the whole app. */
   window.LISANGame = {
