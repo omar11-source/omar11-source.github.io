@@ -3783,9 +3783,9 @@ const a2Str = (a, r) => t(a, r);
 const a2BiText = (s) =>
   e(s).replace(/«([^«»]+)»/g, (all, inner) =>
     /[а-яё]/i.test(inner) && !/[\u0600-\u06ff]/.test(inner)
-      ? `<bdi class="a2-quote" dir="ltr" lang="ru">«${inner}»</bdi>`
+      ? `«<bdi class="a2-quote" dir="ltr" lang="ru">${inner}</bdi>»`
       : /[\u0621-\u064A]/.test(inner) && !/[а-яё]/i.test(inner)
-        ? `<bdi class="a2-quote" dir="rtl" lang="ar">«${inner}»</bdi>`
+        ? `«<bdi class="a2-quote" dir="rtl" lang="ar">${inner}</bdi>»`
         : all,
   );
 function a2Unlocked() {
