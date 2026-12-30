@@ -7292,6 +7292,8 @@ function a1Act(action, b) {
   } else if (action.startsWith("a1card-")) {
     const total = lessonSamples(a1lesson() || { items: [] }).length;
     if (action === "a1card-know" || action === "a1card-practice") {
+      /* «أعرفها» is the only choice now: it moves to the next card, and after
+         the last one the lesson opens its words and the rule, then practice. */
       if (a1card + 1 < total) a1card += 1;
       else {
         a1seen = 0;
@@ -9639,7 +9641,7 @@ function a1Cards() {
  <div class="cards-chips-head"><h2>${t("كلمات الدرس", "Слова урока")}</h2><span>${t(`${cgNum(total)} كلمات`, `${cgNum(total)} слов`)}</span></div>
  <div class="cards-chips">${samples.map((x, k) => `<button type="button" class="cards-chip${k === i ? " on" : ""}" data-action="a1card-${k}" aria-pressed="${k === i}">${targetText(x.text)}</button>`).join("")}</div>
  ${ex ? `<article class="cards-quote"><p class="cards-quote-label">${t("مثال من الحوار", "Пример из диалога")}</p><p class="cards-quote-line">${targetText(ex.text)}</p><p class="cards-quote-meaning">${e(ex.meaning)}</p></article>` : ""}
- <div class="cards-actions">${button(t("أعرفها", "Знаю"), "a1card-know", "cards-know")}${button(t("أريد أن أتدرّب", "Хочу потренироваться"), "a1card-practice", "cards-practice")}</div>
+ <div class="cards-actions">${button(t("أعرفها", "Знаю"), "a1card-know", "cards-know")}</div>
 </section>`;
 }
 
