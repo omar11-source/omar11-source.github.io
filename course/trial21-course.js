@@ -5477,12 +5477,14 @@ const a2ModelCount = (l) =>
       ? a2NewWords(l).length
       : Math.min(4, a2NewWords(l).length);
 function a2LessonModel() {
+  /* One lesson page, the same shape as C2: head, every model at once, the
+     lesson words open below, then a single way forward. */
   const l = a2LessonNow(),
     d = l.lesson,
     rows = a2NewWords(l).slice(0, a2ModelCount(l)),
-    m = rows[a2Card],
     total = rows.length;
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${a2LessonSeq(a2u, a2l)} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${bar(a2Seen + 1, total)}${grammarLessonLink("A2", a2u, l.id)}${a2StudyVocab(l)}<article class="panel a1-card stack"><div class="row">${a1tag(t("نموذج", "ОБРАЗЕЦ"))}<bdi dir="ltr" class="muted small numeric-counter">${intl(a2Card + 1)} / ${intl(total)}</bdi></div><p class="u2-phrase" dir="${studyDir()}">${targetText(m[target])}</p><p class="u2-meaning">${e(a2Ui(m))}</p>${a1listen(m.clip[target], true)}${a2Status()}</article><div class="a1-nav">${button(t("السابق", "Назад"), "a2model-prev", "outline", a2Card > 0 ? "" : "disabled")}${button(t("التالي", "Далее"), "a2model-next", "primary", a2Card < total - 1 ? "" : "disabled")}</div>${a2Seen >= total - 1 ? button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue") : `<p class="note muted">${t("راجع النماذج قبل بدء التمرين.", "Сначала посмотрите все образцы.")}</p>`}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}</section>`;
+  if (a2Seen < total - 1) a2Seen = total - 1;
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${intl(a2LessonSeq(a2u, a2l))} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${grammarLessonLink("A2", a2u, l.id)}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${rows.map((m) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(m[target], "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(a2Ui(m))}</span></span>${a2WordAudio(m.clip[target], m[target])}</li>`).join("")}</ul>${a2Status()}</article>${a2StudyVocab(l)}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}${button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue")}</section>`;
 }
 function a2DialoguePage() {
   const l = a2LessonNow(),
