@@ -7,6 +7,10 @@
    Presentation only: it observes the course page and never rewrites course state. */
 (function () {
   var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000, KEY = 'lisan.game.v1';
+  /* A learner arrives with enough gems for six clues, so the bulb in the bar is
+     never a dead control on the first screens. The owner's rule (Dec 30): the
+     clue keeps its 5-gem price, and the opening balance is 30. */
+  var START_GEMS = 30;
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   var HINT_COST = 5;
 
@@ -59,18 +63,28 @@
       var s = JSON.parse(localStorage.getItem(KEY) || '{}');
       return {
         hearts: typeof s.hearts === 'number' ? s.hearts : MAX_HEARTS,
-        gems: typeof s.gems === 'number' ? s.gems : 0,
+        gems: typeof s.gems === 'number' ? s.gems : START_GEMS,
         streak: s.streak && typeof s.streak.count === 'number' ? s.streak : { count: 0, lastDay: null },
         lockedUntil: typeof s.lockedUntil === 'number' ? s.lockedUntil : 0,
         deficitDay: typeof s.deficitDay === 'string' ? s.deficitDay : null,
+        seeded: s.seeded === true,
         days: s.days && typeof s.days === 'object' ? s.days : {},
         log: Array.isArray(s.log) ? s.log : [],
       };
     } catch (_) {
-      return { hearts: MAX_HEARTS, gems: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, days: {}, log: [] };
+      return { hearts: MAX_HEARTS, gems: START_GEMS, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, seeded: true, days: {}, log: [] };
     }
   }
   var state = load();
+  /* One-time seeding. A device that was already in use before the opening
+     balance existed carries a saved state with 0 gems, so the rule is applied
+     once per device (the `seeded` flag) rather than only to a brand-new one:
+     the balance is topped up to the opening 30 and never again. */
+  if (!state.seeded) {
+    if (state.gems < START_GEMS) state.gems = START_GEMS;
+    state.seeded = true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
   function save() {
     state.log = state.log.slice(-200);
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}

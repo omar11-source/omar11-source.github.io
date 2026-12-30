@@ -90,14 +90,15 @@
   justify-content: center;
   gap: 3px;
   flex: 0 0 auto;
-  height: 24px !important;
+  height: 26px !important;
   min-height: 0 !important;
   width: auto !important;
-  padding: 0 8px !important;
+  min-width: 34px !important;
+  padding: 0 11px !important;
   margin: 0;
-  border: 1px solid rgba(255, 209, 112, .30) !important;
+  border: 1px solid rgba(242, 247, 245, .16) !important;
   border-radius: 999px !important;
-  background: rgba(255, 209, 112, .10) !important;
+  background: rgba(242, 247, 245, .07) !important;
   box-shadow: none !important;
   color: rgba(242, 247, 245, .84) !important;
   font-size: 11px !important;
@@ -108,10 +109,10 @@
 }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint .game-bulb {
   display: inline-block;
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
   /* Deep amber: the bulb reads as lit without turning the pill gold. */
-  color: #d99a12;
+  color: #e0a020;
   vertical-align: -2px;
 }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-hint.used { color: rgba(242, 247, 245, .5) !important; }
