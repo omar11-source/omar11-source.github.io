@@ -8162,7 +8162,9 @@ const b1PracticeItems = (l) => {
       kind: "word",
       prompt: l.writeWord.prompt,
       answers: [l.writeWord.answer],
-      hint: b1Clue(l, "w2"), why: b1Why(l, "w2"),
+      /* The bulb keeps the word's own clue; the card uses the authored
+         explanation for the written word, which has its own key. */
+      hint: b1Clue(l, "w2"), why: b1Why(l, "w"),
     });
   /* 9 · written production from listening: write the line you hear. */
   add({
