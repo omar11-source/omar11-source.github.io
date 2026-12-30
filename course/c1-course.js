@@ -91,8 +91,9 @@ const c1StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...uni
 const c1DeviceNote = () => t("يُحفَظ تقدّم C1 في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами.");
 const c1HasSound = (id) => typeof c1Audio[id] === "string";
 const c1AudioView = (id, label, compact = false) => c1HasSound(id)
-  ? compact ? `<button type="button" class="outline b1-audio" data-action="c1-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="c1-inline" hidden preload="metadata" src="${e(c1Audio[id])}" data-c1-id="${e(id)}"></audio>`
-    : `<audio class="c1-audio" controls preload="metadata" src="${e(c1Audio[id])}" data-c1-id="${e(id)}" aria-label="${e(label)}"></audio>`
+  /* One player, the app's own: the wide variant was a raw browser <audio controls>,
+     which drew its own chrome and Latin digits in the middle of the Arabic page. */
+  ? `<button type="button" class="outline b1-audio" data-action="c1-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="c1-inline" hidden preload="metadata" src="${e(c1Audio[id])}" data-c1-id="${e(id)}"></audio>`
   : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
 const c1Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
 const c1Score = (n,d,out) => `<bdi dir="${uiDir()}">${t(`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} من ${intl(out||d)}`,`${intl(out?window.LISAN_MARKS.markOf(n,d,out):n)} из ${intl(out||d)}`)}</bdi>`;

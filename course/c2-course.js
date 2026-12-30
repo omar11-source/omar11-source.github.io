@@ -87,8 +87,9 @@ const c2StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...uni
 const c2DeviceNote = () => t("يُحفَظ تقدّم C2 في حسابك ويتزامن بين أجهزتك.", "Прогресс C2 сохраняется в вашем аккаунте и синхронизируется между устройствами.");
 const c2HasSound = (id) => typeof c2Audio[id] === "string";
 const c2AudioView = (id, label, compact = false) => c2HasSound(id)
-  ? compact ? `<button type="button" class="outline b1-audio" data-action="c2-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="c2-inline" hidden preload="metadata" src="${e(c2Audio[id])}" data-c2-id="${e(id)}"></audio>`
-    : `<audio class="c2-audio" controls preload="metadata" src="${e(c2Audio[id])}" data-c2-id="${e(id)}" aria-label="${e(label)}"></audio>`
+  /* One player, the app's own: the wide variant was a raw browser <audio controls>,
+     which drew its own chrome and Latin digits in the middle of the Arabic page. */
+  ? `<button type="button" class="outline b1-audio" data-action="c2-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="c2-inline" hidden preload="metadata" src="${e(c2Audio[id])}" data-c2-id="${e(id)}"></audio>`
   : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
 const c2Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
 /* The C2 items are tagged read, listen, use and lang. The score has three
