@@ -4309,3 +4309,58 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
 #app .a1-page .hero .u2-kicker {
   padding: 5px 12px !important;
 }
+
+/* Lesson models: term on its own line, gloss under it, compact speaker beside.
+   The old full-width speaker button under each line read as clutter. */
+.a1-model-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.a1-model-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.a1-model-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.a1-model-text .study-word {
+  font-size: 1.04rem;
+  font-weight: 750;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.a1-model-gloss {
+  margin: 0;
+  font-size: 0.86rem;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+.a1-model-row .a1-audio {
+  margin: 0;
+}
+.a1-model-row .card-speaker {
+  min-height: 40px;
+  min-width: 84px;
+  padding: 6px 10px;
+  margin: 0;
+}
+/* Long Russian words were breaking mid-word inside the two-column word grid. */
+.vocab-grid li {
+  overflow-wrap: break-word;
+}
+.vocab-grid .study-word {
+  word-break: keep-all;
+  hyphens: none;
+  overflow-wrap: break-word;
+}

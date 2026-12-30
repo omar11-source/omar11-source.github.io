@@ -5912,21 +5912,23 @@ function a1PictureTask(q, answer) {
 }
 
 function a1Model() {
-  /* One lesson page, the same shape as C2: head, a short explanation, every
-     model at once with its audio, the lesson words in a collapsed list, then a
-     single way forward. The samples used to be a card-by-card carousel. */
+  /* One lesson page, the same shape as C2: head, every model at once with its
+     audio, the lesson words in an open list, then a single way forward. The
+     samples used to be a card-by-card carousel; the goal is not repeated as a
+     second card because the hero already carries it. */
   const l = a1lesson(),
     samples = lessonSamples(l),
     total = samples.length;
   if (a1seen < total - 1) a1seen = total - 1;
   const extra = l.items.length > total ? l.items.slice(total) : [];
+  const row = (m, i) => {
+    const pic = a1PictureFor(l, m), num = m.meaning.match(/^\d+$/)?.[0];
+    return `<li class="a1-model-row">${pic ? `<span class="a1-model-pic">${pic}</span>` : ""}<span class="a1-model-text">${num ? `<bdi class="a1-number" dir="ltr">${e(num)}</bdi>` : ""}${targetText(m.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}" lang="${ar() ? "ar" : "ru"}">${e(m.meaning)}</span></span>${a1listen(a1VocabClip(m) || m.audio)}</li>`;
+  };
   return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${grammarLessonLink("A1", a1u, l.id)}
- <article class="panel a1-card stack"><h2>${t("شرح قصير", "Короткое объяснение")}</h2><p class="u2-phrase" dir="${studyDir()}">${e(l.goal)}</p>${l.tip ? `<details><summary>${t("توضيح إضافي", "Дополнительное пояснение")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}</article>
- <article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="b1-vocab">${samples.map((m) => {
-   const pic = a1PictureFor(l, m), num = m.meaning.match(/^\d+$/)?.[0];
-   return `<li>${pic ? `<span class="a1-model-pic">${pic}</span>` : ""}${num ? `<bdi class="a1-number" dir="ltr">${e(num)}</bdi>` : ""}${targetText(m.text, "study-word")}<span class="note muted">${e(m.meaning)}</span>${a1listen(a1VocabClip(m) || m.audio)}</li>`;
- }).join("")}</ul>${extra.length ? `<details><summary>${t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="b1-vocab">${extra.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
+ <article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${samples.map(row).join("")}</ul>${extra.length ? `<details><summary>${t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="a1-model-list">${extra.map((v) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(v.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(v.meaning)}</span></span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul></details>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
  ${studyVocab(String(l.id))}
+ ${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
  <button type="button" class="outline official-action official-mic" data-action="a1mic">${officialIcon("mic")}<span><b>${t("كرّر بصوتك", "Повторите вслух")}</b><small>${t("تدريب بدون تقييم النطق", "Практика без оценки произношения")}</small></span></button>
  ${button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice")}</section>`;
 }
@@ -8931,7 +8933,9 @@ function a1AccountSync() {
    for now, so the sync row says plainly that it needs a sign-in instead of
    pretending to sync. */
 function a1AccountView() {
-  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${shellSyncLabel()}</small></div>${shellAccount.seen ? officialAction(t("تسجيل الخروج", "Выйти"), "a1accountsignout", "route", "outline") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
+  /* Sync is automatic, so the card says nothing about it: a linked account and
+     a way out, or a way in. */
+  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row">${shellAccount.seen ? officialAction(t("تسجيل الخروج", "Выйти"), "a1accountsignout", "route", "outline") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div></div>`;
 }
 let accountOpen = false;
 const views = {
@@ -10058,6 +10062,18 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (!Array.isArray(m.ids)) return;
+  /* The shell knows the account; the card must not depend on a study document
+     arriving, which only happens when there is something to pull. */
+  if (typeof m.signedIn === "boolean") {
+    shellAccount.seen = m.signedIn;
+    if (m.signedIn) {
+      shellAccount.at = Date.now();
+      shellAccount.state = "done";
+    } else {
+      shellAccount.at = 0;
+      shellAccount.state = "idle";
+    }
+  }
   if (!shellReady) {
     target = m.track;
     grammarReset();
