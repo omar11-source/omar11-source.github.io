@@ -37,9 +37,11 @@
 <body>
   <!-- A blank white page reads as a broken app while the engine boots. This
        holds the brand and a quiet spinner until the first frame paints. -->
-  <div id="lisan-boot" aria-hidden="true">
+  <div id="lisan-boot">
     <div class="lisan-boot-mark">لسان</div>
     <div class="lisan-boot-spin"></div>
+    <p id="lisan-boot-note" hidden>التحميل يستغرق وقتًا أطول من المعتاد…<span dir="ltr">Загрузка идёт дольше обычного…</span></p>
+    <button id="lisan-boot-retry" type="button" hidden onclick="location.reload()">أعد المحاولة · Повторить</button>
   </div>
   <style>
     #lisan-boot {
@@ -70,24 +72,52 @@
     }
     @keyframes lisan-boot-turn { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .lisan-boot-spin { animation-duration: 2.4s; } }
+    #lisan-boot-note {
+      margin: 0;
+      max-width: 22rem;
+      text-align: center;
+      font: 600 .95rem/1.5 "LISANArabic", "Segoe UI", system-ui, sans-serif;
+      color: #f2f7f5;
+    }
+    #lisan-boot-note span { display: block; margin-top: 4px; font-size: .8rem; color: rgba(242,247,245,.75); }
+    #lisan-boot-retry {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: #ffc65a;
+      color: #08312f;
+      font: 700 .95rem/1 "LISANArabic", "Segoe UI", system-ui, sans-serif;
+    }
   </style>
   <script>
     (function () {
       var boot = document.getElementById('lisan-boot');
+      var cleared = false;
       function clear() {
-        if (!boot) return;
+        if (!boot || cleared) return;
+        cleared = true;
         boot.classList.add('gone');
-        setTimeout(function () { boot.remove(); }, 400);
+        setTimeout(function () { if (boot.parentNode) boot.remove(); }, 400);
+      }
+      /* The splash only goes once a frame has actually painted: removing it on
+         "the element exists" or on a timer is what left a blank white page on a
+         slow first load. If nothing paints, it turns into a retry instead. */
+      function slow() {
+        if (!boot || cleared) return;
+        var note = document.getElementById('lisan-boot-note');
+        var retry = document.getElementById('lisan-boot-retry');
+        if (note) note.hidden = false;
+        if (retry) retry.hidden = false;
       }
       window.addEventListener('flutter-first-frame', clear);
       var poll = setInterval(function () {
         if (document.querySelector('flutter-view, flt-glass-pane, flt-scene-host')) {
           clearInterval(poll);
-          setTimeout(clear, 260);
+          setTimeout(clear, 1500);
         }
       }, 120);
-      /* never let the splash be the reason the app looks stuck */
-      setTimeout(function () { clearInterval(poll); clear(); }, 20000);
+      setTimeout(function () { clearInterval(poll); slow(); }, 15000);
     })();
   </script>
   <script>
