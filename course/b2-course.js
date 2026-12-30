@@ -25,7 +25,7 @@ const b2Count = (u) => u.lessons.filter((l) => b2State().lessons[l.id]?.complete
 const b2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
 const b2Button = (label, action, kind = "primary", disabled = false) =>
   officialAction(label, `b2-${action}`, "arrow", kind, disabled);
-const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في هذا المتصفّح ولا يتزامن بين الأجهزة.", "Прогресс B2 хранится в этом браузере и не переносится на другие устройства."))}</p>${html}</section>`;
+const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс B2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 const b2Row = (title, detail, action, done = false, locked = false) =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b2-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
 const b2Label = () => levelCaption("B2");
@@ -39,7 +39,7 @@ const b2NewAttempt = () => { delete b2State().examDraft; delete b2State().examPr
 // The existing shell clamps its local-study envelope at 64,000 UTF-16 code units.
 // Leave headroom for scores and for existing course records. Never trim older levels.
 const b2StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...unitMistakes[target]]}).length;
-const b2DeviceNote = () => t("يُحفَظ تقدّم B2 في هذا المتصفّح لهذا الحساب فقط.", "Прогресс B2 хранится в этом браузере для этой учётной записи.");
+const b2DeviceNote = () => t("تقدّم B2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс B2 сохраняется в вашем аккаунте и синхронизируется между устройствами.");
 const b2HasSound = (id) => typeof b2Audio[id] === "string";
 const b2AudioView = (id, label, compact = false) => b2HasSound(id)
   ? compact ? `<button type="button" class="outline b1-audio" data-action="b2-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="b2-inline" hidden preload="none" src="${e(b2Audio[id])}" data-b2-id="${e(id)}"></audio>`
