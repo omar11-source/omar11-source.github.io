@@ -13,14 +13,26 @@
 .home-top { display: flex; flex-direction: column; gap: 12px; }
 .home-pills { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
 .home-hearts { display: inline-flex; align-items: center; gap: 3px; }
+/* The same heart the lesson bar draws: the ♥ glyph with its rose glow. The home
+   screen used to draw small rounded squares, which read as a second design. */
 .home-hearts i {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px 3px 5px 5px;
-  background: rgba(242, 247, 245, .22);
-  transform: rotate(-45deg);
+  display: inline-block;
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  transform: none;
+  font-style: normal;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: rgba(242, 247, 245, .28);
 }
-.home-hearts i.on { background: #ff8f9c; }
+.home-hearts i::before { content: "\2665"; }
+.home-hearts i.on {
+  background: none;
+  color: #ff6b81;
+  text-shadow: 0 0 10px rgba(255, 107, 129, .55);
+}
 .home-pill {
   display: inline-flex;
   align-items: center;

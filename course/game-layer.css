@@ -68,7 +68,11 @@
 #app .a1-page .game-bar .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
 #app .a1-page .game-bar .game-gems { color: #ffd170; }
 #app .a1-page .game-bar .game-streak { color: #56edba; }
-#app .a1-page .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
+#app .a1-page .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
+#app .a1-page .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
+#app .a1-page .game-bar .game-heart { font-size: 1.05rem; }
+/* the bar drew the hearts a shade wider than the home row: same advance, same row */
+#app .a1-page .game-bar .game-group[aria-label="hearts"] .game-heart { width: 15px; text-align: center; }
 #app .a1-page .game-bar .game-lock {
   margin-inline-start: auto;
   padding: 4px 10px;
@@ -154,24 +158,9 @@
 #app .a1-page .game-bar .game-streak { color: #ffb066; }
 
 /* ---------- one set of counters everywhere ----------
-   The home screen draws the hearts as small rounded squares, the streak as an
-   orange flame and the crystals as a faceted gem; the in-lesson bar drew ♥ and
-   ◆ glyphs, so the same three counters looked like two different designs. */
-#app .a1-page .game-bar .game-heart,
-.game-bar .game-heart {
-  display: inline-block;
-  width: 11px !important;
-  height: 11px !important;
-  min-width: 0 !important;
-  border-radius: 3px 3px 5px 5px;
-  background: rgba(242, 247, 245, .22);
-  transform: rotate(-45deg);
-  font-size: 0 !important;
-  line-height: 0;
-  text-shadow: none;
-}
-#app .a1-page .game-bar .game-heart.on,
-.game-bar .game-heart.on { background: #ff8f9c; text-shadow: none; }
+   The heart is the ♥ glyph with its rose glow, the same in every bar; the gems
+   and the flame take the home screen's sizes so nothing reads as a second
+   design. */
 #app .a1-page .game-bar .game-gems,
 .game-bar .game-gems { color: #ffd170; }
 #app .a1-page .game-bar .game-gem,

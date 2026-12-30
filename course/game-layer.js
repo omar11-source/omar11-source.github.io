@@ -192,8 +192,7 @@
     if (!el) return;
     var hearts = '';
     for (var i = 0; i < MAX_HEARTS; i++) {
-      /* the same heart the home screen draws, so the bar and the home read alike */
-      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '"></span>';
+      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
     }
     var lock = locked()
       ? '<span class="game-lock">' + fmt(lockLeft()) + '</span>'

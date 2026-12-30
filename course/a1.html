@@ -54,6 +54,16 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
   color: var(--text);
 }
 
+/* ---------- quiet ink: text the base sheet paints in dark pine ----------
+   The base stylesheet gives the quiet text buttons (.text) and the small tab
+   labels dark pine ink, which on the dark ground is invisible - the "pale text
+   you cannot see" on the map, the unit page and the review hub. */
+#app .text, #app button.text { color: var(--text-dim); }
+#app .text:not(:disabled):hover { color: var(--gold); }
+#app .official-nav button { color: rgba(242, 247, 245, .82); font-size: .76rem; }
+#app .official-nav button.on { color: var(--on-gold); }
+#app .path-node { color: #06231f; }
+
 /* ---------- A1 alphabet lessons: the app's system, not the old light cards ----------
    These screens still carried the pre-mock white cards and pale ink: a white
    block in the middle of a dark app, a gloss you cannot read under each word,
