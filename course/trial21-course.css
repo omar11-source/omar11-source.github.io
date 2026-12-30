@@ -1231,20 +1231,47 @@ html[dir="rtl"] .badge {
   gap: 10px;
 }
 .a1-bubble {
-  max-width: 92%;
+  /* Both speakers fill the column. The reply bubble used to shrink to its own
+     text and sit on the other edge, which on a desktop column left a narrow
+     sliver beside a wide one. */
+  width: 100%;
+  max-width: 100%;
   border-end-start-radius: 5px;
 }
 .a1-bubble.reply {
-  margin-inline-start: auto;
+  margin-inline-start: 0;
   background: #e8f1e8;
   border-end-start-radius: 16px;
   border-end-end-radius: 5px;
+}
+.a1-bubble summary::-webkit-details-marker,
+.a1-page details summary::-webkit-details-marker {
+  display: none;
+}
+.a1-bubble summary::before,
+.a1-page details summary::before {
+  content: "▶";
+  font-size: .78em;
+  line-height: 1;
+}
+[dir="rtl"] .a1-bubble summary::before,
+[dir="rtl"] .a1-page details summary::before {
+  content: "◀";
+}
+details[open] > summary::before {
+  content: "▼";
 }
 .a1-bubble b {
   font-size: 1.25rem;
 }
 .a1-bubble summary,
 .a1-page details summary {
+  /* The native marker landed on the far edge in Arabic and pointed away from
+     the word. It is drawn here instead, at the inline start, pointing in. */
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 700;
   cursor: pointer;
   min-height: 34px;
@@ -2499,10 +2526,17 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-@media (min-width: 520px) {
-  .vocab-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* One column at every width. Two columns split a long Russian word across
+   lines on a desktop card, which is exactly what he asked to stop. */
+.vocab-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.vocab-grid li,
+.vocab-grid .study-word,
+.vocab-grid bdi {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 .vocab-grid li {
   padding: 8px 10px;
