@@ -4400,3 +4400,24 @@ html {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Levels page: the locked rows' small line was too faint on the dark ground,
+   and the current level now says so in words. */
+.course-levels .path-text small {
+  color: rgba(242, 247, 245, .82);
+}
+.course-levels .path-row:disabled .path-text,
+.course-levels .path-row:disabled .path-text small {
+  color: rgba(242, 247, 245, .78);
+}
+.course-levels .path-text .level-now-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 209, 112, .16);
+  color: #ffd170;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
