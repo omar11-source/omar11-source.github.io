@@ -766,6 +766,10 @@ html { background: #0b3d47 !important; }
   border-color: rgba(255, 255, 255, .12) !important;
 }
 #app .mark { color: var(--text) !important; }
+/* The form chip is repainted dark above, but its caption kept the sheet's
+   muted ink (#48665c), which is near-invisible on that chip. The caption takes
+   the page's own quiet text tone instead. */
+#app .mark span { color: rgba(242, 247, 245, .74) !important; }
 
 
 /* LISAN journey map: the levels screen drawn as the approved path.

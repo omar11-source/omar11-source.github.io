@@ -115,9 +115,10 @@ function stopLetter() {
     } catch {}
     src.disconnect();
   }
+  /* Pause and rewind, never tear the source down: removing src and calling
+     load() while play() is still pending makes the browser reject that play()
+     with AbortError, which is a silent no-op for the learner on Edge. */
   player.pause();
-  player.removeAttribute("src");
-  player.load();
   letterActive = false;
   syncLetter();
 }
@@ -155,7 +156,16 @@ async function playLetter(glyph, alternate) {
         if (turn === audioTurn) stopLetter();
       };
       source.start(0, offset, end - offset);
-    } else await player.play();
+    } else {
+    try {
+      await player.play();
+    } catch (err) {
+      /* A pause or a new source can interrupt a play() that has not started
+         yet; one retry is enough and keeps the click from dying silently. */
+      if (!err || err.name !== "AbortError") throw err;
+      await player.play();
+    }
+  }
   } catch {
     if (turn === audioTurn) {
       stopLetter();
