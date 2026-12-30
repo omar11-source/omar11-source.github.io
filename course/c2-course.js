@@ -31,9 +31,18 @@ const c2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c2-p
 
 /* Post-answer explanation card. `why` is the authored explanation and is never
    used as the pre-answer clue: that is `hint`. */
+/* Authored post-answer explanations, keyed by lesson and question index. */
+const C2_WHY = (() => {
+  try {
+    return JSON.parse(document.querySelector("#c2-why").textContent);
+  } catch (err) {
+    return {};
+  }
+})();
 const c2WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "");
 const c2WhyCardOf = (q) => {
-  const text = c2WhyTextOf(q && q.why);
+  const authored = q && q.whyKey ? C2_WHY[q.whyKey] : "";
+  const text = authored || c2WhyTextOf(q && q.why);
   if (!text) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
@@ -149,8 +158,8 @@ function c2RunQuestions(mode) {
      rule is the point, and the fresh ones hand the same move to the learner. */
   if(mode==="lesson") {
     const l=c2Lesson();
-    const pilot=(l.tasks||[]).filter((x)=>x.beat!=="transfer").map((x)=>({kind:"choice",prompt:x.prompt,options:x.options,answerIndex:x.correct,why:x.why,beat:x.beat,reading:l.reading}));
-    const out=[...pilot, ...l.q.map((q)=>({...q,reading:l.reading,clip:`${c2LessonId}-l`}))];
+    const pilot=(l.tasks||[]).map((x,i)=>({...x,i})).filter((x)=>x.beat!=="transfer").map((x)=>({kind:"choice",prompt:x.prompt,options:x.options,answerIndex:x.correct,why:x.why,beat:x.beat,whyKey:`${l.id}|t${x.i}`,reading:l.reading}));
+    const out=[...pilot, ...l.q.map((q,i)=>({...q,reading:l.reading,clip:`${c2LessonId}-l`,whyKey:`${l.id}|q${i}`}))];
     /* The authored transfer item takes the last slot: the same rule, a new
        situation, and the lesson keeps its count. */
     const tr=(l.tasks||[]).find((x)=>x.beat==="transfer");
