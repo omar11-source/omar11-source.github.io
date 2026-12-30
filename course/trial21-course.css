@@ -2470,11 +2470,17 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
-  /* Flexible rows: short words pair up, a long phrase takes the whole row
-     instead of pushing its «اسمع» button off the card. */
-  display: flex;
-  flex-wrap: wrap;
+  /* One column on phones: a long Russian phrase and its «اسمع» button cannot
+     be squeezed into half a card without spilling over the edge. Two columns
+     come back when there is room for them. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+}
+@media (min-width: 520px) {
+  .vocab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .vocab-grid li {
   padding: 8px 10px;
@@ -2482,7 +2488,6 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   border-radius: 10px;
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 140px;
   display: grid;
   align-content: start;
   overflow-wrap: break-word;
@@ -2499,6 +2504,15 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   width: 100%;
   padding: 4px;
   margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+.vocab-grid .card-speaker svg {
+  flex: none;
+  display: block;
 }
 .gram-extra table {
   table-layout: fixed;
