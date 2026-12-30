@@ -10252,6 +10252,26 @@ function back() {
     target = null;
   }
 }
+/* Playing back the learner's own recording used to be a raw <audio controls>:
+   the browser's own chrome, with Latin digits, inside the Arabic page. One
+   delegated handler drives the app's own button instead. */
+document.addEventListener("click", (ev) => {
+  const btn = ev.target.closest && ev.target.closest("[data-mic-play]");
+  if (!btn) return;
+  const clip = btn.parentElement && btn.parentElement.querySelector("audio");
+  if (!clip) return;
+  ev.preventDefault();
+  if (clip.paused) {
+    clip.play().catch(() => {});
+    btn.setAttribute("aria-pressed", "true");
+    clip.onended = () => btn.setAttribute("aria-pressed", "false");
+  } else {
+    clip.pause();
+    clip.currentTime = 0;
+    btn.setAttribute("aria-pressed", "false");
+  }
+});
+
 mount.addEventListener("click", (ev) => {
   const control = ev.target.closest("button[data-action]");
   if (!control || control.disabled) return;

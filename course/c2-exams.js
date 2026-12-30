@@ -145,7 +145,9 @@
   function textHTML(x, n) {
     const label = [x.title, x.mode].filter(Boolean).join(" · ") || (n ? t(`المقطع ${n}`, `Запись ${n}`) : "");
     if (x.clip) {
-      return `<div class="clip"><audio controls preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "Запись"))}"></audio>${
+      /* The app's own player, not the browser's: a native <audio controls> drew
+         Latin digits and English chrome inside the Arabic exam page. */
+      return `<div class="clip"><span class="mic-play"><button type="button" class="outline b1-audio" data-mic-play="1" aria-pressed="false">${t("اسمع المقطع", "Слушать запись")}</button><audio hidden preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "Запись"))}"></audio></span>${
         label ? `<p class="note">${esc(label)}</p>` : ""
       }</div>`;
     }
