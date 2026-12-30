@@ -44,10 +44,14 @@ const c2WhyTextOf = (w) => (typeof w === "string" ? w : w && typeof w === "objec
    is Russian on the Arabic track and Arabic on the Russian track; a card written
    in the other language is withheld rather than shown wrong. */
 const whyScriptOkC2 = (text) => {
+  /* An explanation in one language often quotes the other, so only a text that
+     is overwhelmingly the other language is withheld. */
   const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
     c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
   if (!a && !c) return true;
-  return (a > c ? "ar" : "ru") === (target === "ar" ? "ru" : "ar");
+  const want = target === "ar" ? c : a,
+    other = target === "ar" ? a : c;
+  return other <= want * 3;
 };
 const c2WhyCardOf = (q) => {
   const authored = q && q.whyKey ? C2_WHY[q.whyKey] : "";

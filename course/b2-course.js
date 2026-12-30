@@ -159,13 +159,21 @@ const b2WhyFor = (q) => {
    is Russian on the Arabic track and Arabic on the Russian track; a card written
    in the other language is withheld rather than shown wrong. */
 const whyScriptOkB2 = (text) => {
+  /* An explanation in one language often quotes the other, so only a text that
+     is overwhelmingly the other language is withheld. */
   const a = (String(text).match(/[\u0600-\u06FF]/g) || []).length,
     c = (String(text).match(/[\u0400-\u04FF]/g) || []).length;
   if (!a && !c) return true;
-  return (a > c ? "ar" : "ru") === (target === "ar" ? "ru" : "ar");
+  const want = target === "ar" ? c : a,
+    other = target === "ar" ? a : c;
+  return other <= want * 3;
 };
+/* An item may carry its explanation inline instead of a table key (the
+   authored transfer item does), so the card falls back to it. */
+const b2WhyTextOf = (w) =>
+  typeof w === "string" ? w : w && typeof w === "object" ? w[target] || w.ar || w.ru || "" : "";
 const b2WhyCard = (q) => {
-  const text = b2WhyFor(q);
+  const text = b2WhyFor(q) || b2WhyTextOf(q && q.why);
   if (!text || !whyScriptOkB2(text)) return "";
   return `<details class="a1-why"><summary class="a1-why-chip">${t("ليش؟", "Почему?")}</summary><div class="a1-why-card" role="note"><span class="a1-why-tag">${t("السبب", "Почему так")}</span><p>${a2BiText(text)}</p></div></details>`;
 };
