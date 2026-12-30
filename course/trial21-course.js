@@ -6569,6 +6569,22 @@ function examConfirm() {
       "",
     )}</div>${button(t("سلّم الاختبار", "Завершить экзамен"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
 }
+/* The A1 final exam keeps its picks in the live run, so its result can list
+   the misses with the answer that was right. */
+function a1ExamReviewBlock() {
+  const run = examRun;
+  if (!run || !Array.isArray(run.answers)) return "";
+  const items = examBook()
+    .flat()
+    .map((q) => ({
+      kind: "choice",
+      prompt: q.prompt || q.p || "",
+      options: (q.options || []).map((o) => (typeof o === "string" ? o : String((o && (o.text || o.label)) || ""))),
+      answerIndex: Number.isInteger(q.answer) ? q.answer : 0,
+    }));
+  const records = run.answers.map((a) => ({ pick: Number.isInteger(a) ? a : -1, checked: true }));
+  return runReviewBlock(items, records, (q) => q.why || "");
+}
 function examResults() {
   const r = examAttempt;
   return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / examTotalN())}<div class="panel stack"><p class="exam-total">${examScore(r.total, examTotalN(), MARK_EXAM)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
@@ -6578,7 +6594,7 @@ function examResults() {
     )
     .join(
       "",
-    )}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}</div>${a1ExamReviewBlock()}${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",
