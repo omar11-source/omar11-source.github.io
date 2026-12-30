@@ -54,6 +54,49 @@ if (window.top === window && !/[?&]standalone=1/.test(location.search)) {
   color: var(--text);
 }
 
+/* ---------- A1 alphabet lessons: the app's system, not the old light cards ----------
+   These screens still carried the pre-mock white cards and pale ink: a white
+   block in the middle of a dark app, a gloss you cannot read under each word,
+   and letter tiles whose letters were white on white. */
+#app .u2-page, #app .practice-page { color: var(--text); }
+#app .u2-page .panel,
+#app .u2-page .u2-model,
+#app .u2-page .u2-hero,
+#app .u2-page .u2-callout,
+#app .u2-page .vocab-grid li,
+#app .practice-page .panel,
+#app .practice-page .audio-question,
+#app .practice-page .reaction {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  box-shadow: none;
+}
+#app .u2-page h1, #app .u2-page h2, #app .u2-page h3,
+#app .u2-page .u2-phrase, #app .u2-page .u2-model .bold,
+#app .practice-page h1, #app .practice-page h2, #app .practice-page h3 { color: var(--text); }
+#app .u2-page .note, #app .u2-page .note.muted, #app .u2-page small, #app .u2-page .muted,
+#app .practice-page .note, #app .practice-page .note.muted, #app .practice-page .small.muted,
+#app .practice-page .attempt-label { color: var(--text-dim); }
+#app .u2-page .vocab-grid .note.muted, #app .u2-page .u2-meaning {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+#app .u2-page .vocab-grid .study-word { color: var(--text); }
+#app .practice-page .tiles .tile,
+#app .practice-page .selected-box.tiles .tile {
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  box-shadow: none;
+}
+#app .practice-page .tiles .tile[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
+#app .practice-page .tiles .tile:disabled { color: var(--text-dim); opacity: .7; }
+#app .practice-page .reaction.good { border-color: rgba(86, 237, 186, .45); }
+#app .practice-page .reaction.retry { border-color: rgba(255, 143, 156, .4); }
+
 /* ---------- the ground ---------- */
 html { background: #0b3d47; }
 body {
