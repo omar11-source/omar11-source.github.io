@@ -6996,6 +6996,9 @@ function a1Act(action, b) {
     accountOpen = true;
     stage = "a1-progress";
   } else if (action === "a1accountback") accountOpen = false;
+  else if (action === "a1accountsync") {
+    a1AccountSync();
+  }
   else if (action === "a1accountsignin") {
     /* Sign-in itself still lives in the shell; this screen owns the account
        view and the single sync row so the learner never sees it twice. */
@@ -8755,12 +8758,41 @@ function b1Action(a) {
 }
 
 
+/* The shell owns sign-in and the account itself; the course layer only ever
+   learns that an account exists by seeing the shell sync study data with it.
+   That is the one honest signal available here, so the card reports exactly
+   that and never invents a name or an email it was not given. */
+let shellAccount = { seen: false, at: 0, state: "idle" };
+function shellSyncLabel() {
+  if (!shellAccount.seen) return t("تحتاج المزامنة تسجيل الدخول أوّلًا.", "Для синхронизации нужно сначала войти.");
+  if (shellAccount.state === "sending") return t("جارٍ الإرسال…", "Отправляем…");
+  if (shellAccount.state === "failed") return t("تعذّرت المزامنة الآن. حاول مرّة أخرى.", "Синхронизировать сейчас не удалось. Попробуйте ещё раз.");
+  const at = shellAccount.at ? new Date(shellAccount.at) : null;
+  const hh = at ? String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0") : "";
+  return hh ? t(`آخر مزامنة: ${hh}`, `Последняя синхронизация: ${hh}`) : t("المزامنة مفعّلة.", "Синхронизация включена.");
+}
+function a1AccountSync() {
+  shellAccount.state = "sending";
+  try {
+    notifyShell({ type: "study-merged", track: target, ids: [...memory[target]], study: a1state[target], mistakes: [...unitMistakes[target].keys()] });
+  } catch (_) {
+    shellAccount.state = "failed";
+  }
+  const stamp = shellAccount.at;
+  setTimeout(() => {
+    if (shellAccount.state === "sending" && shellAccount.at === stamp) {
+      shellAccount.state = "failed";
+      render();
+    }
+  }, 6000);
+}
+
 /* Account and sync, in the course layer. One sync row, never two: the shell's
    own account screen showed the same line twice. Sign-in stays in the shell
    for now, so the sync row says plainly that it needs a sign-in instead of
    pretending to sync. */
 function a1AccountView() {
-  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${t("تحتاج المزامنة تسجيل الدخول أوّلًا.", "Для синхронизации нужно сначала войти.")}</small></div>${officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
+  return `<div class="a1-account"><div class="a1-account-who"><span class="a1-account-avatar" aria-hidden="true">${officialIcon("account")}</span><div><b>${shellAccount.seen ? t("الحساب مرتبط", "Аккаунт подключён") : t("لم تسجّل الدخول", "Вы не вошли")}</b><small>${shellAccount.seen ? t("التقدّم محفوظ هنا ومزامَن مع حسابك.", "Прогресс хранится здесь и синхронизируется с аккаунтом.") : t("التقدّم محفوظ على هذا الجهاز فقط.", "Прогресс сохраняется только на этом устройстве.")}</small></div></div><div class="a1-account-row"><div><b>${t("المزامنة", "Синхронизация")}</b><small>${shellSyncLabel()}</small></div>${shellAccount.seen ? officialAction(t("مزامنة الآن", "Синхронизировать"), "a1accountsync", "sync", "primary", shellAccount.state === "sending") : officialAction(t("تسجيل الدخول", "Войти"), "a1accountsignin", "account", "primary")}</div><div class="a1-account-actions">${officialAction(t("رجوع", "Назад"), "a1accountback", "route", "outline")}</div></div>`;
 }
 let accountOpen = false;
 const views = {
@@ -9808,6 +9840,10 @@ window.addEventListener("message", (event) => {
   if (m?.course !== 1 || !["ru", "ar"].includes(m.track)) return;
   if (m.type === "study-apply") {
     if (!shellReady || m.track !== target) return;
+    shellAccount.seen = true;
+    shellAccount.at = Date.now();
+    shellAccount.state = "done";
+    if (accountOpen) setTimeout(() => { try { render(); } catch (_) {} }, 0);
     if (m.study && typeof m.study === "object") {
       const merged = lisanStudyMerge.merge(
         { study: a1state[target], mistakes: [...unitMistakes[target].keys()] },
@@ -10047,6 +10083,7 @@ window.addEventListener("message", (event) => {
   }
   if (m?.course !== 1 || m.type !== "study-merge" || !["ru", "ar"].includes(m.track)) return;
   if (!shellReady || m.track !== target) return;
+  shellAccount.seen = true;
   const merged = lisanStudyMerge.merge(
     { study: a1state[target], mistakes: [...unitMistakes[target].keys()] },
     { study: m.study, mistakes: m.mistakes },
