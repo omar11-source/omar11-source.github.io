@@ -133,7 +133,16 @@ function c1TestItems(u) {
 }
 function c1RunQuestions(mode) {
   if(mode==="test") return c1TestItems(c1Unit());
-  if(mode==="lesson") return c1Lesson().q.map((q)=>({...q,reading:c1Lesson().reading,clip:`${c1LessonId}-l`}));
+  if(mode==="lesson") {
+    /* An authored transfer item takes the last slot: a new situation for the
+       lesson's rule, in place of the final generated question, so the lesson
+       still carries ten marks. */
+    const l=c1Lesson();
+    const base=l.q.filter((q)=>q.beat!=="transfer").map((q)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`}));
+    const tr=(l.q||[]).find((q)=>q.beat==="transfer");
+    if(tr&&base.length) base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`};
+    return base;
+  }
   /* Review: one item per unit, taken from that unit's rule, so the review asks
      for the rule itself instead of repeating a lesson question. */
   if(mode==="review") return c1Units().map((u,i)=>{if(u.rule?.review)return {...u.rule.review,kind:"use"};const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
@@ -165,7 +174,7 @@ function c1PracticeView() {
      language, and the one guided beat per lesson is labelled as the first step. */
   const clue=q.why?`<div class="panel a1-guide c1-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(q.why[target]||"")}</p></div>`:"";
   const stimulus=q.kind==="read"?c1Text(q.reading,"u2-phrase"):q.kind==="listen"?(c1HasSound(q.clip)?c1AudioView(q.clip,c1Badge("listen")):c1Text(q.listening||q.reading||"","a2-spoken")):"";
-  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${e(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function c1Production(mode) {
   const l = mode==="lesson" ? c1Lesson() : c1Track().exam;
