@@ -8025,6 +8025,35 @@ mount.addEventListener("compositionend", b1WritingInput);
    carries its own clue in the learner's language. The lesson opens on its
    guided beat. */
 const b1Clue = (l, key) => (l.hints && l.hints[key]) || "";
+/* The write-the-word item asks for the lesson's own written word, so its clue
+   must describe that word. The lesson's spelling clues are keyed by slot and
+   the slots do not always line up with the word the item asks for, so the clue
+   is chosen by the fragment it quotes. A clue that would hand over the whole
+   answer is dropped rather than shown. */
+const b1Bare = (s) => String(s || "").replace(/[\u0301]/g, "").toLowerCase();
+const b1WordHint = (l) => {
+  const answer = String((l.writeWord && l.writeWord.answer) || "");
+  if (!answer) return "";
+  const hints = l.hints || {};
+  let best = "",
+    bestScore = 0;
+  for (const key of ["w0", "w1", "w2", "w3"]) {
+    const text = hints[key];
+    if (!text) continue;
+    let score = 0;
+    for (const m of String(text).matchAll(/«([^»]+)»/g)) {
+      const frag = b1Bare(m[1]).replace(/^-+|-+$/g, "");
+      if (frag.length >= 3 && b1Bare(answer).includes(frag)) score = Math.max(score, frag.length);
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = text;
+    }
+  }
+  if (bestScore < 3) return "";
+  if (b1Bare(best).includes(b1Bare(answer))) return "";
+  return best;
+};
 /* Authored B1 explanations are post-answer only; the clue stays the hint. */
 const B1_WHY = (() => {
   try {
@@ -8162,9 +8191,9 @@ const b1PracticeItems = (l) => {
       kind: "word",
       prompt: l.writeWord.prompt,
       answers: [l.writeWord.answer],
-      /* The bulb keeps the word's own clue; the card uses the authored
-         explanation for the written word, which has its own key. */
-      hint: b1Clue(l, "w2"), why: b1Why(l, "w"),
+      /* The bulb describes the word this item asks for; the card uses the
+         authored explanation for the written word, which has its own key. */
+      hint: b1WordHint(l), why: b1Why(l, "w"),
     });
   /* 9 · written production from listening: write the line you hear. */
   add({
