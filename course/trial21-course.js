@@ -6413,6 +6413,39 @@ function writeAnswerOk(answers, value) {
   return (answers || []).some((a) => norm(a) === v);
 }
 window.LISAN_WRITE_OK = writeAnswerOk;
+
+/* The result screen shows what went wrong, not just a number: every wrong
+   answer with the one that was right beside it and the authored reason when
+   the lesson has one. A correct answer never appears here. */
+function runReviewBlock(questions, records, whyOf) {
+  const rows = [];
+  (questions || []).forEach((q, i) => {
+    const rec = (records || [])[i] || {};
+    const correct = q.kind === "write" ? 0 : Number.isInteger(q.answerIndex) ? q.answerIndex : 0;
+    const right = q.kind === "write" ? rec.ok === true : rec.pick === correct;
+    if (right) return;
+    const given =
+      q.kind === "write"
+        ? String(rec.text || "").trim()
+        : Array.isArray(q.options) && Number.isInteger(rec.pick)
+          ? String(q.options[rec.pick] || "")
+          : "";
+    const answer = q.kind === "write" ? String((q.answers || [])[0] || "") : String((q.options || [])[correct] || "");
+    let why = "";
+    try {
+      why = whyOf ? String(whyOf(q) || "") : "";
+    } catch (_) {
+      why = "";
+    }
+    rows.push(
+      `<li class="a1-review-row"><span class="a1-review-mark">${t("خطأ", "Ошибка")}</span><p class="a1-review-q">${e(q.prompt || "")}</p>${given ? `<p class="note">${t("إجابتك:", "Ваш ответ:")} <bdi dir="${studyDir()}" lang="${target}">${e(given)}</bdi></p>` : ""}<p class="note a1-review-right">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(answer)}</bdi></p>${why ? `<p class="note a1-review-why">${a2BiText(why)}</p>` : ""}</li>`,
+    );
+  });
+  if (!rows.length)
+    return `<div class="panel stack a1-review"><h2>${t("كل الإجابات صحيحة.", "Все ответы верны.")}</h2></div>`;
+  return `<div class="panel stack a1-review"><h2>${t(`راجع ${intl(rows.length)} من الإجابات الخاطئة`, `Разбор ошибок: ${intl(rows.length)}`)}</h2><ul class="a1-review-list">${rows.join("")}</ul></div>`;
+}
+window.LISAN_RUN_REVIEW = runReviewBlock;
 const markPassed = (n, total) => total > 0 && n / total >= 0.5;
 const markHalf = (out) => Math.ceil(out / 2);
 const examScore = (n, total, out) =>
@@ -9800,7 +9833,11 @@ function renderInner({ move = false, focus } = {}) {
     wasScreen = shownScreen;
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   if (stage === "a1-celebrate") cgCelebrateMoment();
-  if (["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate"].includes(stage)) {
+  if (
+    ["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate", "b2-score", "c1-score", "c2-score"].includes(
+      stage,
+    )
+  ) {
     cgStop(CG_MISS);
     delete cgPlayed[FANFARE_SRC];
     cgFanfare();

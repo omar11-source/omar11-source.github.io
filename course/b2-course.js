@@ -224,9 +224,13 @@ function b2WriteView(){
   const r=b2Run,q=r.questions[r.i],old=r.records[r.i]??{};
   const tries=old.tries||0,left=Math.max(0,3-tries),done=!!old.checked,ok=!!old.ok;
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
-  const feedback=!done?"":ok
-    ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
-    :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`;
+  const feedback=done
+    ?ok
+      ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
+      :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`
+    :tries>0
+      ?`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте написание и попробуйте ещё раз.")}</b></div></div>`
+      :"";
   return b2Wrap(`${a1head(title,t("الكتابة", "Письмо"))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2><div class="panel stack a1-write-task"><label class="note muted" for="b2-write-input">${t("جملة كاملة", "Целое предложение")}</label><input id="b2-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(old.text||"")}"${done?" disabled":""}></div>${done?"":`<p class="note muted">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным.`)}</p>`}${feedback}</article>${done?b2Button(t("تابع", "Далее"),"task-next"):b2Button(t("تحقّق", "Проверить"),"write-check","primary")}`);
 }
 function b2PracticeView() {
@@ -271,14 +275,18 @@ function b2Confirm() {
   const r=b2Run;
   return b2Wrap(`${a2Top(b2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>b2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${b2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${b2Button(t("أرسل الاختبار", "Отправить ответы"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!b2ExamPending().text.trim()||!b2ExamPending().oral)}`);
 }
+/* The reasons behind this run's items, as plain text for the review list. */
+function b2ReviewBlock(){
+  return runReviewBlock(b2Run?.questions||[], b2Run?.records||[], (q)=>b2WhyFor(q)||b2WhyTextOf(q&&q.why));
+}
 function b2ScoreView() {
   if(b2Run?.mode==="test"){
     const x=b2Run.result,u=b2Unit();
-    return b2Wrap(`${a2Top(b2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта нужна половина: 10 из 20.")}</p></article><div class="b1-links">${b2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${b2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+    return b2Wrap(`${a2Top(b2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта нужна половина: 10 из 20.")}</p></article>${b2ReviewBlock()}<div class="b1-links">${b2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${b2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
-  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function b2FinishRun() {
   const r=b2Run;

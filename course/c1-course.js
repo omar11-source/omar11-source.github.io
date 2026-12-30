@@ -217,9 +217,13 @@ function c1WriteView(){
   const r=c1Run,q=r.questions[r.i],old=r.records[r.i]??{};
   const tries=old.tries||0,left=Math.max(0,3-tries),done=!!old.checked,ok=!!old.ok;
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
-  const feedback=!done?"":ok
-    ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
-    :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`;
+  const feedback=done
+    ?ok
+      ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
+      :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`
+    :tries>0
+      ?`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте написание и попробуйте ещё раз.")}</b></div></div>`
+      :"";
   return c1Wrap(`${a1head(title,t("الكتابة", "Письмо"))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2><div class="panel stack a1-write-task"><label class="note muted" for="c1-write-input">${t("جملة كاملة", "Целое предложение")}</label><input id="c1-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(old.text||"")}"${done?" disabled":""}></div>${done?"":`<p class="note muted">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным.`)}</p>`}${feedback}</article>${done?c1Button(t("تابع", "Далее"),"task-next"):c1Button(t("تحقّق", "Проверить"),"write-check","primary")}`);
 }
 function c1PracticeView() {
@@ -264,16 +268,20 @@ function c1Confirm() {
   const r=c1Run;
   return c1Wrap(`${a2Top(c1Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>c1Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${c1Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${c1Button(t("أرسل الاختبار", "Отправить ответы"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!c1ExamPending().text.trim()||!c1ExamPending().oral)}`);
 }
+/* The reasons behind this run's items, as plain text for the review list. */
+function c1ReviewBlock(){
+  return runReviewBlock(c1Run?.questions||[], c1Run?.records||[], (q)=>((q&&q.whyKey&&C1_WHY[q.whyKey])||c1WhyTextOf(q&&q.why)));
+}
 function c1ScoreView() {
   if(c1Run?.mode==="test"){
     const x=c1Run.result, u=c1Unit();
     const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST), full=window.LISAN_MARKS.MARK_TEST;
-    return c1Wrap(`${a2Top(c1Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t(`النجاح من نصف العلامة: ${intl(half)} من ${intl(full)}.`,`Для зачёта нужна половина: ${intl(half)} из ${intl(full)}.`)}</p></article><div class="b1-links">${c1Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c1Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+    return c1Wrap(`${a2Top(c1Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t(`النجاح من نصف العلامة: ${intl(half)} من ${intl(full)}.`,`Для зачёта нужна половина: ${intl(half)} из ${intl(full)}.`)}</p></article>${c1ReviewBlock()}<div class="b1-links">${c1Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${c1Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
   }
   const result=c1Run?.result??c1State().best;
   const review=c1Run?.mode==="review";
   const maxima=c1Run?.questions?.reduce((m,q)=>{const k=q.kind==="listen"?"listen":q.kind==="read"?"read":"use";m[k]=(m[k]??0)+1;return m;},{})??{read:result.max,listen:0,use:0};
-  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c1ObjectiveLabel()}</h2><p>${c1Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,maxima[k])}</li>`).join("")}</ul>`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c1ObjectiveLabel()}</h2><p>${c1Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,maxima[k])}</li>`).join("")}</ul>`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review?"":c1ReviewBlock()}${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c1FinishRun() {
   const r=c1Run;
