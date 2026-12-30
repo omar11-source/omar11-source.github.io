@@ -2470,8 +2470,10 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Flexible rows: short words pair up, a long phrase takes the whole row
+     instead of pushing its «اسمع» button off the card. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .vocab-grid li {
@@ -2479,9 +2481,11 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   border: 1px solid var(--line);
   border-radius: 10px;
   min-width: 0;
+  max-width: 100%;
+  flex: 1 1 140px;
   display: grid;
   align-content: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .vocab-grid .study-word {
   font-size: 1.04rem;
@@ -4354,13 +4358,4 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
   min-width: 84px;
   padding: 6px 10px;
   margin: 0;
-}
-/* Long Russian words were breaking mid-word inside the two-column word grid. */
-.vocab-grid li {
-  overflow-wrap: break-word;
-}
-.vocab-grid .study-word {
-  word-break: keep-all;
-  hyphens: none;
-  overflow-wrap: break-word;
 }
