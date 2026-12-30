@@ -5359,7 +5359,9 @@ let a2Card = 0,
   a2TestStep = 0,
   a2TestChoice = null,
   a2TestFeedback = null,
-  a2TestScore = 0;
+  a2TestScore = 0,
+  /* every pick of the current module check, so the result can list the misses */
+  a2TestPicks = [];
 const a2LessonSeq = (u, i) =>
   a2.units.filter((x) => x.id < u).reduce((n, x) => n + x.lessons.length, 0) + i + 1;
 const a2DoneCount = (u) =>
@@ -5577,6 +5579,7 @@ function a2LayoutAction(action) {
     a2TestChoice = null;
     a2TestFeedback = null;
     a2TestScore = 0;
+    a2TestPicks = [];
     stage = "a2-test";
   } else if (/^a2test-choice-[012]$/.test(action) && stage === "a2-test" && a2TestFeedback === null) {
     a2TestChoice = Number(action.at(-1));
@@ -5584,6 +5587,7 @@ function a2LayoutAction(action) {
     return true;
   } else if (action === "a2test-check" && stage === "a2-test" && a2TestChoice !== null && a2TestFeedback === null) {
     a2TestFeedback = !!a2TestTasks[a2TestStep]?.options?.[a2TestChoice]?.correct;
+    a2TestPicks[a2TestStep] = a2TestChoice;
     if (a2TestFeedback) a2TestScore++;
     buzz(a2TestFeedback ? "good" : "retry");
     render();
@@ -5604,6 +5608,7 @@ function a2LayoutAction(action) {
     a2TestChoice = null;
     a2TestFeedback = null;
     a2TestScore = 0;
+    a2TestPicks = [];
   } else if (action === "a2test-exit" && stage === "a2-test") {
     stage = "a2-unit";
   } else if (action === "a2practice" && stage === "a2-dialogue") {
@@ -6098,12 +6103,23 @@ const a2MarkTest = (id) => a2Store({ tests: [...new Set([...a2State().tests, id]
 const a2TestPassed = (id) => a2State().tests.includes(id);
 /* Same shape as the A1 unit test: one question at a time, a score you only
    see at the end, eight of ten to pass, and you can sit it again. */
+/* The A2 module check keeps one pick per task, so its result can list what
+   went wrong with the answer that was right. */
+function a2TestReviewBlock() {
+  const items = (a2TestTasks || []).map((q) => {
+    const opts = (q.options || []).map((o) => (typeof o === "string" ? o : String((o && (o.text || o.label)) || "")));
+    const correct = (q.options || []).findIndex((o) => o && typeof o === "object" && o.correct);
+    return { kind: "choice", prompt: q.prompt || "", options: opts, answerIndex: correct < 0 ? 0 : correct };
+  });
+  const records = (a2TestPicks || []).map((pick) => ({ pick, checked: true }));
+  return runReviewBlock(items, records, (q) => q.why || "");
+}
 function a2TestPage() {
   const u = a2UnitNow(),
     n = a2TestTasks.length;
   if (a2TestStep >= n) {
     const pass = markPassed(a2TestScore, n);
-    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(markOf(a2TestScore, n, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваш результат: ${intl(markOf(a2TestScore, n, MARK_TEST))} из ${intl(MARK_TEST)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("للنجاح نصف العلامة: عشر من عشرين.", "Для зачёта нужна половина: десять из двадцати.")}</b></div>${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
+    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(markOf(a2TestScore, n, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваш результат: ${intl(markOf(a2TestScore, n, MARK_TEST))} из ${intl(MARK_TEST)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("للنجاح نصف العلامة: عشر من عشرين.", "Для зачёта нужна половина: десять из двадцати.")}</b></div>${a2TestReviewBlock()}${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
   }
   const q = a2TestTasks[a2TestStep],
     options = q.options || [];
