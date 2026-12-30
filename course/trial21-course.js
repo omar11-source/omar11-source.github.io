@@ -7377,7 +7377,7 @@ function gMark(r) {
 const gLevelRoutes = {
   A1: { hub: "a1-unit", inside: () => a1u === FINAL_UNIT, exam: () => a1Act("a1final48") },
   A2: { hub: "a2-unit", inside: () => a2u === A2_FINAL, exam: () => a2Action("a2final-exam") },
-  B1: { hub: "b1-unit", inside: () => b1u === 15, exam: () => b1Action("b1-exam-start") },
+  B1: { hub: "b1-unit", inside: () => b1u === b1ReviewId(), exam: () => b1Action("b1-exam-start") },
   B2: { hub: "b2-unit", inside: () => b2UnitId === b2Units().length, exam: () => b2Go("b2-exam") },
 };
 function grammarUp() {
@@ -7689,7 +7689,32 @@ const b1 = JSON.parse(document.getElementById("b1-content").textContent);
 b1.trialLevelsOpen = true;
 Object.assign(a1.audio, JSON.parse(document.getElementById("b1-audio").textContent));
 const b1Data = () => b1.tracks[target],
-  b1Units = () => b1Data().units;
+  b1Units = () => b1Data().units,
+  /* The review unit closes the course and is always the last one. Reading its
+     number from the list keeps every lookup right when a unit is added before
+     it, instead of pinning the number 15 in four places. */
+  b1ReviewId = () => b1Units().length;
+/* The review unit used to close B1 at number 15. Adding units before it moves
+   its number, and progress saved under the old number would be orphaned. The
+   old key stays as a backup; the current number gets a copy, and the marker
+   makes it run once per number so a device still on the old build (which keeps
+   writing 15) cannot undo it on the next sync. */
+const b1MigrateReview = () => {
+  for (const l of ["ar", "ru"]) {
+    const st = a1state[l]?.b1StudyV1,
+      to = b1.tracks[l]?.units?.length;
+    if (!st || typeof st !== "object" || !to) continue;
+    /* Copy only when the old key is there and the new one is missing, so a
+       repeated run changes nothing and a sync that drops the new key heals. */
+    for (const k of ["opened", "rules"]) {
+      const m = st[k];
+      if (m && typeof m === "object" && m["15"] != null && m[String(to)] == null)
+        m[String(to)] = m["15"];
+    }
+    st.b1ReviewMigratedTo = to;
+  }
+};
+b1MigrateReview();
 /* The B1 exam ends on grammar: one item per B1 rule, drawn from the first
    question of that rule's own drill, so the exam never asks about a rule the
    course did not teach. Appended once per track, in rule order. */
@@ -7793,7 +7818,7 @@ const b1ListenLine = (x) => b1Listen(x.clip, t(`استمع: ${x.text}`, `Про�
 const b1Top = (k, h, d = "") => a2Top(k, h, d);
 const b1Path = (label, detail, action, done, ic = "book") =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b1-${e(action)}"><span class="path-node">${officialIcon(done ? "check" : ic)}</span><span class="path-text fill">${e(label)}<small>${e(detail)}</small></span>${officialArrow()}</button>`;
-const b1DoneCount = (u) => (u.id === 15 ? Number(b1ExamPassed()) : u.lessons.filter(b1Done).length);
+const b1DoneCount = (u) => (u.id === b1ReviewId() ? Number(b1ExamPassed()) : u.lessons.filter(b1Done).length);
 function b1Map() {
   const first = b1Units()
     .flatMap((u) => u.lessons.map((l, i) => ({ u, l, i })))
@@ -7801,7 +7826,7 @@ function b1Map() {
   return b1Wrap(
     `${b1Top(b1Label(), t("وحدات الانطلاق", "Модули уровня «Самостоятельность»"), t("تدرّب على التصرّف في المواقف اليومية بالكلام والاستماع والكتابة.", "Учитесь справляться с повседневными ситуациями: говорить, слушать и писать."))}<div class="b1-links">${b1Btn(t("مفردات المستوى", "Словарь уровня"), "vocab", "outline")}${b1Btn(b1BookLabel(), "book", "outline")}${b1Btn(t("التقدّم", "Прогресс"), "progress", "outline")}</div>${first ? b1Btn(t("تابع التعلّم", "Продолжить обучение"), "resume") : ""}<div class="unit-path b1-flat-units">${b1Units().map((u) => {
       const count = b1DoneCount(u);
-      const done = u.id === 15 ? b1ExamPassed() : count === u.lessons.length && count > 0;
+      const done = u.id === b1ReviewId() ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
     }).join("")}</div>${grammarBookEntry("B1")}`,
   );
@@ -8602,15 +8627,17 @@ function b1ResultView(isReview) {
   );
 }
 function b1Final() {
-  const u = b1Units()[14];
+  /* The review unit is always last; find it by position so inserting a unit
+     before it never points the closing page at the wrong unit. */
+  const u = b1Units()[b1Units().length - 1];
   return b1Wrap(
-    `${b1Top(b1UnitLabel(15), u.title, u.goal)}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("مرّ على مواقف من الوحدات الأربع عشرة قبل الاختبار. سترى التصحيح بعد كل جواب.", "Повторите ситуации из всех четырнадцати модулей. После каждого ответа вы увидите пояснение.")}</p>${b1Btn(b1Read()?.review ? t("أعد المراجعة", "Повторить ещё раз") : t("ابدأ المراجعة", "Начать повторение"), "review-start")}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${b1Read()?.review ? t("أسئلة جديدة في القراءة والاستماع واللغة والكتابة.", "Новые задания на чтение, аудирование, грамматику и письмо.") : t("أكمل المراجعة أولًا لفتح الاختبار.", "Сначала завершите повторение, чтобы открыть экзамен.")}</p>${b1Btn(t("افتح الاختبار", "Открыть экзамен"), "exam-home", "primary", !b1Read()?.review)}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}</article>`,
+    `${b1Top(b1UnitLabel(b1ReviewId()), u.title, u.goal)}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("مرّ على مواقف من كل الوحدات قبل الاختبار. سترى التصحيح بعد كل جواب.", "Повторите ситуации из всех модулей курса. После каждого ответа вы увидите пояснение.")}</p>${b1Btn(b1Read()?.review ? t("أعد المراجعة", "Повторить ещё раз") : t("ابدأ المراجعة", "Начать повторение"), "review-start")}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${b1Read()?.review ? t("أسئلة جديدة في القراءة والاستماع واللغة والكتابة.", "Новые задания на чтение, аудирование, грамматику и письмо.") : t("أكمل المراجعة أولًا لفتح الاختبار.", "Сначала завершите повторение, чтобы открыть экзамен.")}</p>${b1Btn(t("افتح الاختبار", "Открыть экзамен"), "exam-home", "primary", !b1Read()?.review)}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}</article>`,
     "exam",
   );
 }
 const b1ReviewItems = () =>
   b1Units()
-    .slice(0, 14)
+    .slice(0, b1Units().length - 1)
     .map((u, i) => ({ ...u.rule.review, kind: "choice", group: u.title, ordinal: i + 1 }));
 function b1ExamHome() {
   const groups = b1Data().exam,
@@ -8744,7 +8771,7 @@ function b1Action(a) {
     const u = b1Units()[Number(a.slice(8)) - 1];
     if (!u) return;
     b1u = u.id;
-    stage = b1u === 15 ? "b1-final" : "b1-unit";
+    stage = b1u === b1ReviewId() ? "b1-final" : "b1-unit";
   } else if (/^b1-rule-\d+$/.test(a) && ["b1-unit", "b1-book"].includes(stage)) {
     b1RuleUnit = Number(a.slice(8));
     if (
@@ -9997,6 +10024,9 @@ window.addEventListener("message", (event) => {
         { study: m.study, mistakes: Array.isArray(m.mistakes) ? m.mistakes : [] },
       );
       a1state[target] = merged.document.study;
+      /* Synced progress arrives after boot too, so the review-key migration
+         runs here as well as at boot: same call, still idempotent. */
+      b1MigrateReview();
       for (const item of merged.document.mistakes) {
         const id = typeof item === "string" ? item : Array.isArray(item) ? item[0] : item?.id;
         if (id && unitQuestions[target].has(id)) unitMistakes[target].add(id);
@@ -10022,6 +10052,7 @@ window.addEventListener("message", (event) => {
         { study: m.study, mistakes: [] },
       );
       a1state[target] = merged.document.study;
+      b1MigrateReview();
     }
     if (Array.isArray(m.mistakes))
       for (const id of m.mistakes) if (unitQuestions[target].has(id)) unitMistakes[target].add(id);

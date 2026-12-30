@@ -1055,6 +1055,13 @@ html[dir="rtl"] .badge {
   padding-inline-start: 10px;
   margin: 0;
 }
+/* The course pages are dark; the pale chip that reads fine on a light page
+   turns into a white block there, so the course keeps a quiet tonal chip. */
+#a1-page .u2-textonly,
+.a2-page .u2-textonly {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+}
 .u2-textonly {
   color: #405d50;
   background: #edf1e8;
