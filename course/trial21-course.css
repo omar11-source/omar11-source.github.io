@@ -4856,3 +4856,18 @@ details.b1-rule-card > summary {
   color: #ffd170 !important;
   background: rgba(255, 209, 112, .16) !important;
 }
+
+/* The translation under a word was the smallest, faintest line on the card, and
+   it is the line a learner needs most. Every word card now shows it larger and
+   near-full white, on every level and both tracks. */
+#app .a1-model-gloss,
+#app .a1-model-row .note.muted,
+#app .a2-word-gloss,
+#app .lesson-vocab .note.muted,
+#app .b1-vocab li .note.muted,
+#app .lisan-vocab-meaning,
+#app .study-vocab .note.muted {
+  font-size: 1.02rem !important;
+  line-height: 1.6 !important;
+  color: rgba(242, 247, 245, .95) !important;
+}

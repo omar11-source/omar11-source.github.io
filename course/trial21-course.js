@@ -261,7 +261,7 @@ function u2Home() {
     pending = mistakesFor(true).length;
   const audioCount = lessons.reduce((sum, l) => sum + l.models.filter((m) => m.audio).length, 0),
     total = lessons.reduce((sum, l) => sum + l.models.length, 0);
-  return `<section class="stack u2-page"><div class="hero stack u2-hero"><p class="tag">${a1UnitLabel(2)}</p>${heading(a1Title(2))}<p class="note">${t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится.")}</p>${bar(n, 4)}<p class="note"><b>${t(`أكملت ${intl(n)} من ٤ دروس`, `Пройдено ${intl(n)} из 4 уроков`)}</b></p></div>
+  return `<section class="stack u2-page"><div class="hero stack u2-hero"><p class="tag">${a1UnitLabel(2)}</p>${heading(a1Title(2))}<p class="note">${t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится.")}</p>${bar(n, 4)}<p class="note"><b>${t(`أكملت ${intl(n)} من ٤ دروس`, `Пройдено ${intl(n)} из 4 уроков`)}</b></p></div>${unitRuleNotice(u2Lessons().map((l) => l.id))}
  ${next === -1 ? "" : button(t("تابع من الدرس التالي", "Продолжить со следующего урока"), "u2lesson-" + next)}
  <div class="unit-path">${lessons
    .map((l, i) => {
@@ -7635,17 +7635,9 @@ function grammarReviewEntry(level) {
   );
 }
 function grammarUnitEnd(level, u) {
-  const rs = gHome(level, u);
-  if (!rs.length) return "";
-  const one = rs.length === 1;
-  const cards = rs
-    .map((r) =>
-      one
-        ? gEntry(gTitle(), t("اختياري · دقيقتان إلى ثلاث", "По желанию · 2–3 минуты"), "g-open-" + r.id)
-        : gEntry(gText(r).title, t("اختياري · دقيقتان إلى ثلاث", "По желанию · 2–3 минуты"), "g-open-" + r.id),
-    )
-    .join("");
-  return `<section id="grammar-unit-end" class="stack g-unit-end" aria-label="${e(gTitle())}">${cards}${button(gBookTitle(), "g-book-" + level, "text")}</section>`;
+  /* Nothing here any more: the rule is reached from the notice at the top of the
+     unit, and the notebook lives on the level page only. One entry per thing. */
+  return "";
 }
 function grammarLessonLink(level, u, id) {
   const k = String(id).split("-").at(-1),
