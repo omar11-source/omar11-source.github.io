@@ -8025,8 +8025,22 @@ mount.addEventListener("compositionend", b1WritingInput);
    carries its own clue in the learner's language. The lesson opens on its
    guided beat. */
 const b1Clue = (l, key) => (l.hints && l.hints[key]) || "";
+/* Authored B1 explanations are post-answer only; the clue stays the hint. */
+const B1_WHY = (() => {
+  try {
+    return JSON.parse(document.querySelector("#b1-why").textContent);
+  } catch (err) {
+    return null;
+  }
+})();
+const b1Why = (l, key) => {
+  const table = B1_WHY && B1_WHY[target === "ar" ? "ru" : "ar"];
+  const text = table && table[String(l.id).replace(/^b1-/, "") + "|" + key];
+  return text || undefined;
+};
 function b1CluePanel(q) {
-  if (!q || !q.why) return "";
+  const clueText = q && (q.hint || q.why);
+  if (!clueText) return "";
   const first = q.beat === "guided";
   return `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`;
 }
@@ -8083,7 +8097,7 @@ const b1PracticeItems = (l) => {
     ),
     options: b1MeaningOptions(words, word(0)),
     answerIndex: 0,
-    why: b1Clue(l, "w0"),
+    hint: b1Clue(l, "w0"), why: b1Why(l, "w0"),
     beat: "guided",
   });
   /* 2 · the dialogue's own first comprehension question. */
@@ -8093,7 +8107,7 @@ const b1PracticeItems = (l) => {
       prompt: checks[0].prompt,
       options: checks[0].options,
       answerIndex: checks[0].answerIndex ?? 0,
-      why: b1Clue(l, "c0"),
+      hint: b1Clue(l, "c0"), why: b1Why(l, "c0"),
     });
   /* 3 · recognition: the meaning is given, the learner finds the word. */
   add({
@@ -8101,7 +8115,7 @@ const b1PracticeItems = (l) => {
     prompt: b1WhichMeans(recog.hint),
     options: b1TargetOptions(words, recog),
     answerIndex: 0,
-    why: b1Clue(l, "w1"),
+    hint: b1Clue(l, "w1"), why: b1Why(l, "w1"),
   });
   /* 4 · reading: one line of the dialogue, read for meaning. */
   add({
@@ -8110,7 +8124,7 @@ const b1PracticeItems = (l) => {
     prompt: t("ماذا تعني هذه العبارة؟", "Что значит эта фраза?"),
     options: b1MeaningOptions(lines, line(0)),
     answerIndex: 0,
-    why: b1Clue(l, "d0"),
+    hint: b1Clue(l, "d0"), why: b1Why(l, "d0"),
   });
   /* 5 · the dialogue's second comprehension question. */
   if (checks[1])
@@ -8119,7 +8133,7 @@ const b1PracticeItems = (l) => {
       prompt: checks[1].prompt,
       options: checks[1].options,
       answerIndex: checks[1].answerIndex ?? 0,
-      why: b1Clue(l, "c1"),
+      hint: b1Clue(l, "c1"), why: b1Why(l, "c1"),
     });
   /* 6 · listening to a line of the dialogue. */
   add({
@@ -8131,7 +8145,7 @@ const b1PracticeItems = (l) => {
     ),
     options: b1MeaningOptions(lines, line(2)),
     answerIndex: 0,
-    why: b1Clue(l, "d2"),
+    hint: b1Clue(l, "d2"), why: b1Why(l, "d2"),
   });
   /* 7 · the unit's rule, applied to one fresh sentence. */
   if (rule)
@@ -8148,7 +8162,7 @@ const b1PracticeItems = (l) => {
       kind: "word",
       prompt: l.writeWord.prompt,
       answers: [l.writeWord.answer],
-      why: b1Clue(l, "w2"),
+      hint: b1Clue(l, "w2"), why: b1Why(l, "w2"),
     });
   /* 9 · written production from listening: write the line you hear. */
   add({
@@ -8159,7 +8173,7 @@ const b1PracticeItems = (l) => {
       "Послушайте реплику и напишите её так, как услышали.",
     ),
     answers: [line(1).text],
-    why: b1Clue(l, "d1"),
+    hint: b1Clue(l, "d1"), why: b1Why(l, "d1"),
   });
   /* 10 · written production: build the sentence the lesson practised. */
   if (l.writeSentence)
@@ -8167,7 +8181,7 @@ const b1PracticeItems = (l) => {
       kind: "sentence",
       prompt: l.writeSentence.prompt,
       answers: l.writeSentence.answers || [l.writeSentence.answer],
-      why: b1Clue(l, "s"),
+      hint: b1Clue(l, "s"), why: b1Why(l, "s"),
     });
   /* A lesson missing one of those pieces still has to give ten answers: the
      rest of its own words, lines and checks fill the gap, each with its own
@@ -8180,7 +8194,7 @@ const b1PracticeItems = (l) => {
         prompt: b1WhichMeans(x.hint),
         options: b1TargetOptions(words, x),
         answerIndex: 0,
-        why: b1Clue(l, "w3"),
+        hint: b1Clue(l, "w3"), why: b1Why(l, "w3"),
       })),
     ...lines
       .slice(3)
@@ -8190,7 +8204,7 @@ const b1PracticeItems = (l) => {
         prompt: t("ماذا تعني هذه العبارة؟", "Что значит эта фраза?"),
         options: b1MeaningOptions(lines, x),
         answerIndex: 0,
-        why: b1Clue(l, "d3"),
+        hint: b1Clue(l, "d3"), why: b1Why(l, "d3"),
       })),
     ...checks
       .slice(2)
@@ -8199,7 +8213,7 @@ const b1PracticeItems = (l) => {
         prompt: x.prompt,
         options: x.options,
         answerIndex: x.answerIndex ?? 0,
-        why: b1Clue(l, "c2"),
+        hint: b1Clue(l, "c2"), why: b1Why(l, "c2"),
       })),
   ];
   for (const make of spares) {
