@@ -4354,7 +4354,7 @@ function a1WriteReview(id) {
 function a1TranslationView(id, next) {
   const [item, s] = a1WriteContext(id),
     word = item.kind === "word";
-  return `<section class="a1-page stack">${a1head(t("الكتابة · A1", "ПИСЬМО · A1"), t("ترجم واكتب", "Переведите и напишите"), t("اقرأ النص بلغتك، ثم اكتب الترجمة بلغة التعلّم. يمكنك كتابة العربيّة من دون حركات.", "Прочитайте задание на своём языке и напишите перевод. Арабские огласовки необязательны."))}${a2WritingCard(item, s, id, `a2write-${id}`, word ? t("كلمة", "Слово") : t("جملة من الدرس", "Фраза из урока"))}${button(t("تابع", "Продолжить"), next, "primary", ["ok", "bad-word"].includes(s.status) ? "" : "disabled")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("الكتابة · A1", "ПИСЬМО · A1"), t("ترجم واكتب", "Переведите и напишите"), t("اقرأ النص بلغتك، ثم اكتب الترجمة بلغة التعلّم. يمكنك كتابة العربيّة من دون حركات.", "Прочитайте задание на своём языке и напишите перевод. Арабские огласовки необязательны."))}${a2WritingCard(item, s, id, `a2write-${id}`, word ? t("كلمة", "Слово") : t("جملة من الدرس", "Фраза из урока"))}${button(t("تابع", "Продолжить"), next, "primary", ["ok", "bad-word"].includes(s.status) ? "" : "disabled")}${a1r && a1r.mode === "test" ? button(t("تخطَّ (تُحسب خاطئة)", "Пропустить (считается ошибкой)"), "a1practicalskip", "text") : ""}</section>`;
 }
 
 // Reuse the words, dialect-neutral translations and reviewed audio of this lesson only.
@@ -7488,6 +7488,14 @@ function a1Act(action, b) {
     } else memory[target].add(a1key(a1lesson().id));
     a1save();
     buzz("complete");
+    stage = "a1-result";
+  } else if (action === "a1practicalskip") {
+    /* The practical task had one way out, and it only opened once the answer was
+       written. A graded run gets the same skip the other levels have, and it
+       counts as wrong: the unit pass is not written. */
+    if (!["a1-write", "a1-practical"].includes(stage) || !a1r) return;
+    a1r.practical = true;
+    a1r.writePractice = { status: "bad-word" };
     stage = "a1-result";
   } else if (action === "a1home") {
     stage = "a1-home";
