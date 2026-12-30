@@ -6134,8 +6134,13 @@ function a1shuffle(list) {
   return a;
 }
 function a1begin(list, mode) {
+  /* The transfer item closes the lesson: it is the last application of the rule,
+     after the practice. Shuffling would scatter it, so it is pinned to the end. */
+  const shuffled = a1shuffle(list);
+  const transferAt = shuffled.findIndex((x) => x && x.beat === "transfer");
+  if (transferAt >= 0 && transferAt !== shuffled.length - 1) shuffled.push(shuffled.splice(transferAt, 1)[0]);
   a1r = {
-    list: a1shuffle(list),
+    list: shuffled,
     mode,
     returnTo: mode === "due" && stage === "a1-reviewhub" ? "a1-reviewhub" : "a1-unit",
     i: 0,
