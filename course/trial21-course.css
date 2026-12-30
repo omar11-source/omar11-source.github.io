@@ -4438,3 +4438,14 @@ html {
     width: 100%;
   }
 }
+
+/* A wide button holds one label, so the label belongs in the middle. In RTL the
+   inherited start-alignment pinned it to the right edge of a full-width button.
+   List rows (.row) and two-line entries keep their start alignment. */
+#app .a1-page button.primary,
+#app .a1-page button.outline:not(.row):not(.lisan-vocab-entry),
+#app .a1-page .cards-actions button,
+#app .a1-page .rehearsal-actions button {
+  text-align: center;
+  justify-content: center;
+}
