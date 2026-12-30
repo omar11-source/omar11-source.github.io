@@ -8257,12 +8257,22 @@ const b1PracticeItems = (l) => {
     add(make());
   }
   /* An authored transfer item closes the lesson: it takes the place of the
-     last generated question, so the count stays at ten marks. */
+     last generated question, so the generated part stays at ten marks. */
   const run = items.slice(0, 10);
   for (const x of l.tasks || []) {
     if (x.beat !== "transfer" || !run.length) continue;
     run[run.length - 1] = { kind: "choice", prompt: x.prompt, options: x.options, answerIndex: x.answerIndex ?? 0, why: x.why, beat: "transfer" };
   }
+  /* The lesson's own written sentence is the eleventh item: it comes after the
+     transfer item so it is never the question the transfer replaces, and the
+     ten generated marks keep their shape. */
+  if (l.writeSentence && l.writeSentence.prompt && !run.some((x) => x.prompt === l.writeSentence.prompt))
+    run.push({
+      kind: "sentence",
+      prompt: l.writeSentence.prompt,
+      answers: l.writeSentence.answers || [l.writeSentence.answer],
+      hint: b1Clue(l, "s"), why: b1Why(l, "s"),
+    });
   return run;
 };
 const b1RunTitle = (mode) =>
