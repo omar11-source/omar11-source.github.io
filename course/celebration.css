@@ -11,7 +11,7 @@
   --cg-glass: rgba(255, 255, 255, .06);
   --cg-edge: rgba(255, 255, 255, .13);
   --cg-text: #f2f7f5;
-  --cg-dim: rgba(242, 247, 245, .66);
+  --cg-dim: rgba(242, 247, 245, .78);
   position: relative;
   box-sizing: border-box;
   min-height: 100vh;

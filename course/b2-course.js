@@ -147,8 +147,12 @@ function b2RunQuestions(mode) {
     /* The pilot beats are lesson data, not generator picks: the guided items
        walk the reasoning through once, the fresh ones hand the same move to
        the learner with no scaffolding. */
-    const pilot=(l.tasks||[]).map((q)=>({...q,kind:q.kind||"choice",clip:null}));
-    return [...pilot, ...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`}))];
+    const pilot=(l.tasks||[]).filter((q)=>q.beat!=="transfer").map((q)=>({...q,kind:q.kind||"choice",clip:null}));
+    const out=[...pilot, ...l.q.map((q)=>({...q,reading:l.reading,clip:`${l.id}-l`}))];
+    /* The authored transfer item takes the last slot: the same rule, a new situation. */
+    const tr=(l.tasks||[]).find((q)=>q.beat==="transfer");
+    if(tr&&out.length) out[out.length-1]={...tr,kind:tr.kind||"choice",clip:null};
+    return out;
   }
   if(mode==="review") return b2Units().map((u,i)=>{const l=u.lessons[u.lessons.length-1];return {...l.q[(i*2)%l.q.length],reading:l.reading,clip:`${l.id}-l`};});
   return b2Track().exam?.items ?? [];
@@ -180,7 +184,7 @@ function b2PracticeView() {
      a plain hint everywhere else. Tests and the exam stay silent. */
   const clue=!silent&&q.why?`<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`:"";
   const feedback=verified&&!silent?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${clue}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(silent?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
+  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${clue}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(silent?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}`);
 }
 function b2Production(mode) {
   const l = mode==="lesson" ? b2Lesson() : b2Track().exam;

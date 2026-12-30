@@ -10,7 +10,7 @@
 }
 .cards-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .cards-title { margin: 0; font-size: 22px; font-weight: 800; color: #fff; }
-.cards-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .72); }
+.cards-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .84); }
 
 /* the deck */
 #app .a1-page.cards-page .cards-deck {
@@ -29,7 +29,7 @@
   border: 1px solid rgba(255, 255, 255, .12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 40px rgba(4, 26, 24, .28);
 }
-.cards-count { margin: 0; font-size: 12px; font-weight: 600; color: rgba(242, 247, 245, .72); }
+.cards-count { margin: 0; font-size: 12px; font-weight: 600; color: rgba(242, 247, 245, .84); }
 .cards-word {
   margin: 0;
   font-size: clamp(24px, 7.2vw, 31px);
@@ -37,7 +37,7 @@
   line-height: 1.24;
   color: #fff;
 }
-.cards-meaning { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(242, 247, 245, .72); }
+.cards-meaning { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(242, 247, 245, .84); }
 .cards-speak { margin-top: 6px; }
 #app .a1-page.cards-page .cards-speak .a1-audio { display: flex; justify-content: center; }
 #app .a1-page.cards-page .cards-speak button {
@@ -65,7 +65,7 @@
 /* the lesson words */
 .cards-chips-head { display: flex; align-items: baseline; justify-content: space-between; }
 .cards-chips-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
-.cards-chips-head span { font-size: 11.5px; color: rgba(242, 247, 245, .5); }
+.cards-chips-head span { font-size: 11.5px; color: rgba(242, 247, 245, .62); }
 .cards-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 #app .a1-page.cards-page .cards-chips button.cards-chip {
   min-height: 38px;
@@ -92,9 +92,9 @@
   background: rgba(255, 255, 255, .045);
   border: 1px solid rgba(255, 255, 255, .1);
 }
-.cards-quote-label { margin: 0 0 5px; font-size: 11.5px; color: rgba(242, 247, 245, .5); }
+.cards-quote-label { margin: 0 0 5px; font-size: 11.5px; color: rgba(242, 247, 245, .62); }
 .cards-quote-line { margin: 0; font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.45; }
-.cards-quote-meaning { margin: 4px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .6); }
+.cards-quote-meaning { margin: 4px 0 0; font-size: 12.5px; color: rgba(242, 247, 245, .72); }
 
 /* the two actions */
 .cards-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
