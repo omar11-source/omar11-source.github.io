@@ -1526,6 +1526,7 @@ h1[tabindex="-1"]:focus {
    sub-labels and the muted notes were still using the ink meant for the light
    cards: at 390px they read at roughly 1.4:1, which is the pale-on-pale case
    the design forbids. The other levels already carry this treatment. */
+.official-section-title small,
 .a2-units .official-lesson-number,
 .a2-units .path-text small,
 .a2-level-inline small,
