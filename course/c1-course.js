@@ -514,7 +514,10 @@ function c1FinishRun() {
   }
   else {
     const prior=c1State().best;
-    if(!prior||(r.result.passed&&!prior.passed)||(r.result.passed===prior.passed&&r.result.total>=prior.total))c1State().best=r.result;
+    /* An ungraded speaking run is not a finished attempt: it must never
+       become the stored best, and a scored run replaces one that is. */
+    const unscored=!!r.result.speakingUnscored;
+    if(!unscored&&(!prior||prior.speakingUnscored||(r.result.passed&&!prior.passed)||(r.result.passed===prior.passed&&r.result.total>=prior.total)))c1State().best=r.result;
     /* The exam no longer collects the open production, so an empty one must
        not be stored and then offered back as «your last answer». */
     if(String(c1ExamPending().text||"").trim()) c1State().lastProduction={...c1ExamPending()};
