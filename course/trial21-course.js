@@ -11367,3 +11367,45 @@ window.addEventListener("message", (event) => {
     }
   }, 250);
 })();
+
+/* A second testing shortcut, for reviewers: ?screen=<stage>&u=<unit>&l=<lesson>
+   opens one course screen directly, so a rule card or a speaking panel can be
+   looked at without walking the level. Like ?exam=, it changes nothing for
+   anyone who does not use the parameter. Examples:
+     ?screen=b1-lesson&u=1&l=1        the B1 rule card of unit 1, lesson 1
+     ?screen=speak&u=1&l=1            the A2 speaking panel of unit 1, lesson 1
+   An optional &t=ar|ru picks the track (default ru, the Arabic-interface one). */
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const want = qs.get("screen");
+  if (!want) return;
+  const u = Math.max(1, Number(qs.get("u") || 1) || 1);
+  const l = Math.max(1, Number(qs.get("l") || 1) || 1);
+  const tr = qs.get("t") === "ar" ? "ar" : "ru";
+  const jump = () => {
+    try {
+      if (typeof render !== "function") return false;
+      target = tr;
+      if (typeof track !== "undefined") track = tr;
+      shellReady = true;
+      if (String(want).startsWith("b1-")) {
+        b1u = u;
+        b1i = l - 1;
+      } else {
+        a2u = u;
+        a2l = l - 1;
+      }
+      stage = String(want);
+      render({ move: true });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+  const timer = setInterval(() => {
+    if (typeof render === "function") {
+      clearInterval(timer);
+      setTimeout(() => { if (!jump()) setTimeout(jump, 1500); }, 1400);
+    }
+  }, 250);
+})();
