@@ -150,7 +150,13 @@
     (ui === "ar"
       ? task.prompt_learner || task.prompt_ar || task.prompt || taskBrief(task)
       : task.prompt_ru || task.prompt || task.prompt_learner || taskBrief(task));
-  const partInstr = (part) => (ui === "ar" ? part.instruction_learner || part.instruction : part.instruction);
+  /* The paper stores its instructions twice, once per learner language. Each
+     track shows only its own: the Arabic interface (ru track) reads the Arabic
+     instruction, the Russian interface (ar track) reads the Russian one. */
+  const partInstr = (part) =>
+    ui === "ar"
+      ? part.instruction_ar || part.instruction_learner || part.instruction_ru || ""
+      : part.instruction_ru || part.instruction_learner || part.instruction_ar || "";
 
   /* A recorded text plays; a text with no recording yet is shown as its transcript,
      which is what the papers themselves say while the recordings are missing. */
