@@ -4578,7 +4578,11 @@ function a2LessonExercises(l, lang = target) {
   if (openHint) {
     const first = tasks[tasks.length - 1];
     /* A lesson-level clue belongs to the learner's own language, so it may be
-       given per track; a plain string still works for older lessons. */
+       given per track; a plain string still works for older lessons. The A2
+       content stores the keys the other way round (`.ru` holds the Arabic
+       sentence, `.ar` the Russian), which is exactly what the learner's own
+       language needs on each track: a Russian learner gets the Russian clue,
+       an Arabic learner gets the Arabic one. */
     first.hint = typeof openHint === "string" ? openHint : openHint[lang];
     first.beat = "guided";
   }
