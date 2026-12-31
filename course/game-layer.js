@@ -140,6 +140,10 @@
     }
   }
   function onWrong() {
+    /* An exam is a scored paper, not a game round: no heart moves and no gem is
+       paid there, whoever calls this - the click handler, the course modules'
+       buzz(), or anything added later. */
+    if (examPage()) return;
     state.hearts = Math.max(0, state.hearts - 1);
     /* The timer starts only when the last heart is gone; the day of the first
        loss is what the daily refill counts from. */
@@ -148,6 +152,10 @@
     markDay(false); save(); paint();
   }
   function onRight() {
+    /* An exam is a scored paper, not a game round: no heart moves and no gem is
+       paid there, whoever calls this - the click handler, the course modules'
+       buzz(), or anything added later. */
+    if (examPage()) return;
     state.gems += 1;
     state.hearts = Math.min(MAX_HEARTS, state.hearts + 1);
     if (state.hearts >= MAX_HEARTS) state.deficitDay = null;
