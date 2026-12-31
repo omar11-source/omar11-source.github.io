@@ -5303,11 +5303,11 @@ const a2SpeakingOn = () => true;
    food material plus one sequence connector. */
 const A2_SPEAK = () => ({
   prompt: t(
-    "صِفْ يوم عملك: ماذا تفعل أوّلًا في الصباح، وماذا تفعل في العمل، وماذا تحبّ أن تأكل.",
+    "صِفْ يوم عملك: ماذا تفعل أَوَّلًا في الصباح، وماذا تفعل في العمل، وماذا تحبّ أن تأكل.",
     "Опишите свой рабочий день: что вы делаете сначала утром, что делаете на работе и что любите есть.",
   ),
   moves: t(
-    ["أَوَّلًا…", "بَعْدَ ذَلِكَ…", "فِي العَمَلِ…", "أُحِبُّ…"],
+    ["أَوَّلًا…", "ثُمَّ…", "فِي الْعَمَلِ…", "أُحِبُّ…"],
     ["Сначала…", "Потом…", "На работе…", "Я люблю…"],
   ),
 });
@@ -6669,6 +6669,14 @@ const promptDir = (text) => {
   const m = String(text == null ? "" : text).match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF]|[\u0600-\u06FF]/);
   return m && /[\u0600-\u06FF]/.test(m[0]) ? "rtl" : "ltr";
 };
+const speakFailNote = (why) =>
+  why === "quota"
+    ? t("وصلت حصّتك من التصحيح اليوم. جرّب غدًا.", "Дневной лимит проверок исчерпан. Попробуйте завтра.")
+    : why === "network"
+      ? t("تعذّر الاتصال. تحقّق من الشبكة وأعد المحاولة.", "Нет связи. Проверьте сеть и попробуйте ещё раз.")
+      : why === "retry"
+        ? t("لم نستطع قراءة التسجيل. أعد التسجيل ثم أرسله.", "Не удалось разобрать запись. Запишите ещё раз и отправьте.")
+        : t("خدمة التصحيح مشغولة الآن. أعد المحاولة بعد قليل.", "Служба проверки сейчас занята. Попробуйте чуть позже.");
 const dirPrompt = (text) => `<bdi dir="${promptDir(text)}">${bidiPrompt(text)}</bdi>`;
 function a1task() {
   const q = a1r.list[a1r.i],
@@ -6892,7 +6900,7 @@ function a1ExamSpeakView() {
     s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
-      ? `<p class="note" role="status">${t("تعذّر التصحيح الآن. أعد المحاولة.", "Не удалось проверить сейчас. Попробуйте ещё раз.")}</p>`
+      ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
       : ""
   }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
 }
@@ -6955,8 +6963,16 @@ async function a1SpeakSubmit() {
         duration_ms: 60000,
       }),
     });
-    const data = await res.json();
-    if (!res.ok || typeof data.score !== "number") throw new Error(String(data.error || res.status));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || typeof data.score !== "number") {
+      /* Omar met «تعذّر التصحيح» with no way to tell a busy server from a
+         recording the grader could not use. The reason travels with the state
+         so the card can say what to do next. */
+      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      a1SpeakRun = { ...s, state: "failed", why };
+      render({ move: true });
+      return;
+    }
     a1SpeakRun = {
       ...s,
       state: "graded",
@@ -6967,7 +6983,7 @@ async function a1SpeakSubmit() {
     };
     a1ExamFinish();
   } catch (err) {
-    a1SpeakRun = { ...s, state: "failed" };
+    a1SpeakRun = { ...s, state: "failed", why: "network" };
     render({ move: true });
   }
 }
@@ -7001,8 +7017,13 @@ async function a2SpeakSubmit() {
         duration_ms: 90000,
       }),
     });
-    const data = await res.json();
-    if (!res.ok || typeof data.score !== "number") throw new Error(String(data.error || res.status));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || typeof data.score !== "number") {
+      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      a2SpeakRun = { ...s, state: "failed", why };
+      render({ move: true });
+      return;
+    }
     a2SpeakRun = {
       ...s,
       state: "graded",
@@ -7015,7 +7036,7 @@ async function a2SpeakSubmit() {
     stage = "a2-exam-open";
     render({ move: true });
   } catch (err) {
-    a2SpeakRun = { ...s, state: "failed" };
+    a2SpeakRun = { ...s, state: "failed", why: "network" };
     render({ move: true });
   }
 }
@@ -7036,7 +7057,7 @@ function a2ExamSpeakView() {
     s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
-      ? `<p class="note" role="status">${t("تعذّر التصحيح الآن. أعد المحاولة.", "Не удалось проверить сейчас. Попробуйте ещё раз.")}</p>`
+      ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
       : ""
   }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
 }
