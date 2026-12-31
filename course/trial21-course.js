@@ -7632,7 +7632,7 @@ function certDraw() {
       /* A2 is marked out of the paper actually served: the objective questions
          plus the graded writing items. A fixed 24 denominator printed 104.3% for
          a 25-of-50 pass. */
-      x.total / (forB1 ? b1ExamMax() : forA2 ? a2ExamTotalMax() + (a2WritingItems() || []).length : examTotalN()),
+      x.total / (forB1 ? b1FullMax() : forA2 ? a2ExamTotalMax() + (a2WritingItems() || []).length : examTotalN()),
     )
     .replace(/\u061c/g, "");
   const values = [forB1 ? "B1" : forA2 ? "A2" : "A1", examCertDate(x.date), pct];
@@ -8830,18 +8830,33 @@ const b1ExamSaved = () => a1state[target].examB1V1;
 const b1ExamMax = () =>
   b1Data().exam.reduce((sum, s) => sum + s.items.reduce((n, q) => n + 1, 0), 0);
 const b1ExamGroupMax = (s) => s.items.reduce((n, q) => n + 1, 0);
-const b1ExamRule = (scores, total) =>
+/* The exam is 40 objective + 10 writing inside its own groups; speaking is the
+   tenth section and brings the paper to 60, half of it to pass. */
+const b1SpeakingOn = () => true;
+const B1_SPEAK = () => ({
+  prompt: t(
+    "احكِ عن موقف حدث لك: أين كنت، وماذا حدث، وماذا قرّرت أن تفعل، وما رأيك فيه الآن.",
+    "Расскажите о случае, который с вами произошёл: где вы были, что случилось, что вы решили сделать и что вы об этом думаете теперь.",
+  ),
+  moves: t(
+    ["كُنْتُ فِي…", "حَدَثَ أَنَّ…", "قَرَّرْتُ أَنْ…", "فِي رَأْيِي…"],
+    ["Я был в…", "Случилось, что…", "Я решил…", "По-моему…"],
+  ),
+});
+const b1FullMax = () => b1ExamMax() + (b1SpeakingOn() ? 10 : 0);
+const b1ExamRule = (scores, total, speaking) =>
   Array.isArray(scores) &&
   scores.length === b1Data().exam.length &&
   scores.every((x) => Number.isFinite(x) && x >= 0) &&
-  total === scores.reduce((a, b) => a + b, 0) &&
-  total >= Math.ceil(b1ExamMax() / 2);
+  Number.isFinite(speaking) &&
+  total === scores.reduce((a, b) => a + b, 0) + speaking &&
+  total >= Math.ceil(b1FullMax() / 2);
 const b1ExamPassed = () => {
   const x = b1ExamSaved();
   return !!(
     x &&
     x.track === target &&
-    b1ExamRule(x.scores, x.total) &&
+    b1ExamRule(x.scores, x.total, x.speaking) &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date) &&
     Number.isFinite(Date.parse(x.date + "T12:00:00"))
   );
@@ -9817,7 +9832,7 @@ function b1ExamHome() {
   const groups = b1Data().exam,
     missing = groups.some((s) => s.items.some((q) => q.clip && !a1.audio[q.clip]));
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1ExamMax() / 2))} من ${intl(b1ExamMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1ExamMax() / 2)} из ${b1ExamMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || window.LISAN_EXAM_LINK ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
+    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}${b1SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} · ${intl(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1FullMax() / 2))} من ${intl(b1FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1FullMax() / 2)} из ${b1FullMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || window.LISAN_EXAM_LINK ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
     "exam",
   );
 }
@@ -9831,26 +9846,131 @@ function b1FinishExam() {
   const r = b1Run;
   if (r.items.some((_, i) => !r.records[i]?.checked)) return false;
   const scores = b1Data().exam.map((_, g) =>
-      r.records.reduce((n, x, i) => n + (r.items[i].groupIndex === g ? x.points : 0), 0),
-    ),
-    total = scores.reduce((a, b) => a + b, 0),
-    passed = b1ExamRule(scores, total);
+    r.records.reduce((n, x, i) => n + (r.items[i].groupIndex === g ? x.points : 0), 0),
+  );
+  /* The paper is not graded until the speaking task is in, so the objective
+     scores wait here while the learner records. */
+  b1ExamPending = { scores };
+  b1SpeakRun = null;
+  stage = "b1-exam-speak";
+  return true;
+}
+function b1GradeExam() {
+  const r = b1Run,
+    p = b1ExamPending;
+  if (!r || !p) return;
+  const graded = !!(b1SpeakRun && b1SpeakRun.state === "graded"),
+    speaking = graded ? b1SpeakRun.score : 0,
+    total = p.scores.reduce((a, b) => a + b, 0) + speaking,
+    passed = graded && b1ExamRule(p.scores, total, speaking);
   r.finished = true;
-  r.result = { track: target, scores, total, passed, date: examDate() };
+  r.result = {
+    track: target,
+    scores: p.scores,
+    total,
+    passed,
+    speaking,
+    note: (b1SpeakRun && b1SpeakRun.note) || "",
+    strengths: b1SpeakRun && Array.isArray(b1SpeakRun.strengths) ? b1SpeakRun.strengths : [],
+    improvements: b1SpeakRun && Array.isArray(b1SpeakRun.improvements) ? b1SpeakRun.improvements : [],
+    date: examDate(),
+  };
   if (passed) {
     const prior = b1ExamSaved();
     if (!b1ExamPassed() || prior.total <= total) a1state[target].examB1V1 = r.result;
   }
   delete a1state[target].b1ExamDraftV1;
+  b1ExamPending = null;
   a1save();
   stage = "b1-exam-result";
-  return true;
+}
+/* ---- B1 speaking card ---- */
+let b1SpeakRun = null,
+  b1ExamPending = null;
+function b1SpeakRecord() {
+  speakSet = (v) => {
+    b1SpeakRun = v;
+    render({ move: true });
+  };
+  a1SpeakRecord();
+}
+async function b1SpeakSubmit() {
+  const s = b1SpeakRun;
+  if (!s || !s.url || s.state === "grading") return;
+  b1SpeakRun = { ...s, state: "grading" };
+  render({ move: true });
+  try {
+    const res = await fetch(LISAN_GRADER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        learner_id: a1LearnerId(),
+        level: "B1",
+        track: target,
+        audio: String(s.url).split(",")[1] || "",
+        mime: s.mime || "audio/webm",
+        duration_ms: 90000,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || typeof data.score !== "number") {
+      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      b1SpeakRun = { ...s, state: "failed", why };
+      render({ move: true });
+      return;
+    }
+    b1SpeakRun = {
+      ...s,
+      state: "graded",
+      score: Math.max(0, Math.min(10, Math.round(data.score))),
+      note: String(data.teacher_note || ""),
+      strengths: Array.isArray(data.strengths) ? data.strengths : [],
+      improvements: Array.isArray(data.improvements) ? data.improvements : [],
+    };
+    b1GradeExam();
+    render({ move: true });
+  } catch (err) {
+    b1SpeakRun = { ...s, state: "failed", why: "network" };
+    render({ move: true });
+  }
+}
+function b1ExamSpeakView() {
+  const s = b1SpeakRun || { state: "idle" };
+  const busy = s.state === "recording" || s.state === "grading";
+  const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
+  return b1Wrap(
+    `${b1Top(b1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
+      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
+      s.state === "recording"
+        ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
+        : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
+    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+      s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+    }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
+      s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
+    }</div>`,
+    "exam b1-result",
+  );
 }
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
     `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1ExamMax())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1ExamMax())}</p><ul>${b1Data()
-      .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`)
+      .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`).concat(
+        b1SpeakingOn()
+          ? [
+              `<li>${e(t("المحادثة", "Говорение"))}: ${b1Score(x.speaking || 0, 10)}</li>`,
+              x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : "",
+              Array.isArray(x.strengths) && x.strengths.length
+                ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`
+                : "",
+              Array.isArray(x.improvements) && x.improvements.length
+                ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`
+                : "",
+            ]
+          : [],
+      )
       .join(
         "",
       )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), `unit-${b1ReviewId()}`)}`,
@@ -9920,10 +10040,23 @@ const b1View = {
   "b1-exam-home": b1ExamHome,
   "b1-exam-confirm": b1ExamConfirm,
   "b1-exam-result": b1ExamResult,
+  "b1-exam-speak": b1ExamSpeakView,
   "b1-test-result": b1TestResult,
   "b1-certificate": examCert,
 };
 function b1Action(a) {
+  if (stage === "b1-exam-speak" && a === "b1-exam-speak-record") {
+    b1SpeakRecord();
+    return;
+  }
+  if (stage === "b1-exam-speak" && a === "b1-exam-speak-stop") {
+    a1SpeakStop();
+    return;
+  }
+  if (stage === "b1-exam-speak" && a === "b1-exam-speak-submit") {
+    b1SpeakSubmit();
+    return;
+  }
   if (stage === "grammar-book" && /^b1-rule-\d+$/.test(a)) {
     const n = Number(a.slice(8));
     if (!b1Units()[n - 1]?.rule || b1Read()?.opened?.[n] !== 1) return;
