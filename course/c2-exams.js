@@ -400,9 +400,24 @@
         )}${ok ? "" : ` · ${esc(t("الصحيح: ", "Верно: "))}${esc(q.options[Number(q.answer)])}`}</small></div>`;
       })
       .join("");
+    /* A writing unit has no auto-gradable questions: its three tasks live in
+       u.tasks and their text under answers["...:task:N"]. Without this the card
+       below rendered empty and the criteria the section promises were never
+       drawn anywhere. */
+    const writing = (u.tasks || [])
+      .map((task) => {
+        const key = `${u.key}:task:${task.n}`;
+        const given = String(run.answers.get(key) || "").trim();
+        const crit = criteriaList(task.criteria).map((c) => `<small class="note" dir="auto">• ${esc(c)}</small>`).join("");
+        return `<div class="rev"><b dir="auto">${esc(String(task.n))}. ${esc(taskPrompt(task))}</b><small dir="auto">${
+          given ? esc(t(`إجابتك: ${given}`, `Ваш ответ: ${given}`)) : esc(t("لم تكتب إجابة.", "Ответа нет."))
+        }</small>${crit}</div>`;
+      })
+      .join("");
+    const body = `${script}${review}${writing}`;
     return `${header(true, t("نتيجة القسم", "Результат части"), unitTitle(u))}<div class="card"><div class="big ${passed === null ? "" : passed ? "pass" : "fail"}"><span dir="ltr">${right} / ${total} · ${pct}%</span></div><p>${
       passed === null ? esc(t("هذا القسم لا يدخل في علامة آليّة.", "Эта часть не входит в автоматический балл.")) : passed ? esc(t("فوق حدّ 66% لهذا القسم.", "Выше порога 66% для этой части.")) : esc(t("تحت حدّ 66% لهذا القسم.", "Ниже порога 66% для этой части."))
-    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div><div class="card">${script}${review}</div><div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill ghost" data-act="restart" data-i="${view.unitIndex}">${esc(
+    }</p>${u.tasks.length ? `<p class="note">${esc(t("الكتابة والمحادثة: تصحيح ذاتي بمعايير الورقة.", "Письмо и говорение: самопроверка по критериям варианта."))}</p>` : ""}</div>${body ? `<div class="card">${body}</div>` : ""}<div class="nav"><button class="pill" data-act="back">${esc(t("رجوع", "Назад"))}</button><button class="pill ghost" data-act="restart" data-i="${view.unitIndex}">${esc(
       t("ابدأ القسم من جديد", "Начать часть заново"),
     )}</button></div>`;
   }
