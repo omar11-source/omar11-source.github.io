@@ -49,8 +49,14 @@ const svg = (id, cls = "") =>
    the mixed case is isolated: the screen title keeps its own direction and the
    rest of the line stays readable. */
 const mixedScript = (v) => /[\u0600-\u06FF]/.test(v) && /[\u0400-\u04FF]/.test(v);
-const heading = (label) =>
-  `<h1 id="screen-title" tabindex="-1">${mixedScript(String(label || "")) ? `<bdi dir="auto">${e(label)}</bdi>` : e(label)}</h1>`;
+/* A title that mixes Arabic and Russian reverses badly in RTL. The text is
+   escaped first, then each Cyrillic run is isolated in its own direction, so a
+   Russian word inside an Arabic sentence keeps its letters in order. Callers
+   pass plain text only: the heading escapes, so no markup can reach the page as
+   text - a bdi built by the caller used to leak into a unit-check question. */
+const bidiRuns = (escaped) =>
+  escaped.replace(/[\u0400-\u04FF][\u0400-\u04FF\s\u0300-\u036F\u2019'-]*/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
+const heading = (label) => `<h1 id="screen-title" tabindex="-1">${bidiRuns(e(String(label || "")))}</h1>`;
 const button = (text, act, cls = "primary", attrs = "") =>
   `<button type="button" class="${cls}" data-action="${e(act)}" ${attrs}>${e(text)}</button>`;
 const bar = (num, den) =>
@@ -822,6 +828,23 @@ function successBanner() {
   if (stage !== "practice" || !round?.solved) return "";
   return `<aside id="answer-success" class="success-banner" aria-hidden="true"><span class="success-dot">${svg("check")}</span><span class="success-copy"><b>${e(encouragingCopy())}</b><small>${t("إجابة صحيحة", "Верный ответ")}</small></span><span class="success-spark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4a5 5 0 0 0 5 5 5 5 0 0 0-5 5 5 5 0 0 0-5-5 5 5 0 0 0 5-5Zm9 7a4 4 0 0 0 4 4 4 4 0 0 0-4 4 4 4 0 0 0-4-4 4 4 0 0 0 4-4ZM18 3v4m-2-2h4"/></svg></span></aside>`;
 }
+/* Answer matching. Omar reported a sentence item marking his correct pick wrong,
+   and an earlier report that the right tile got no green. Both compare text that
+   looks identical on screen, so the comparison now ignores what the eye cannot
+   see: bidi marks, doubled spaces and a trailing full stop. Content stays the
+   source of truth; only the invisible difference is forgiven. */
+const a1pickNorm = (v) =>
+  String(v ?? "")
+    .replace(/[\u200e\u200f\u061c\u202a-\u202e]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.،؟!]+$/, "")
+    .trim();
+const a1pickSame = (answer, value) => {
+  const want = a1pickNorm(value);
+  const list = Array.isArray(answer) ? answer : [answer];
+  return list.some((x) => a1pickNorm(x) === want);
+};
 function practiceView() {
   const q = round.tasks[round.i],
     order = q.type === "order",
@@ -834,7 +857,7 @@ function practiceView() {
      the pick that was wrong goes red while he retries, and the answer goes
      green only once it is settled (right, or the last try is used up), so the
      mark never hands him the answer on the first two tries. */
-  const correctIdx = order ? -1 : all.findIndex((v) => v === q.answer);
+  const correctIdx = order ? -1 : all.findIndex((v) => a1pickSame(q.answer, v));
   const wrongIdx = typeof round.lastWrong === "number" ? round.lastWrong : -1;
   const positive = t("إجابة صحيحة", "Верный ответ");
   const retry = t("حاول مرة أخرى.", "Ничего страшного. Попробуйте ещё раз.");
@@ -894,7 +917,7 @@ function practiceView() {
     order && !ended && !round.review && round.tries === 2 && round.order.length === 0;
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
-  return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), bidiPrompt(q.prompt))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
+  return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
     ${firstHint ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
@@ -6399,7 +6422,7 @@ function a1task() {
     q.hint
       ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
       : "";
-  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, bidiPrompt(q.prompt))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
+  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب الكلمات هنا", "Соберите фразу здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.indexOf(q.correct)) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
@@ -10108,6 +10131,14 @@ function renderInner({ move = false, focus } = {}) {
       scrollMemo.set(wasScreen, window.scrollY || 0);
     } catch (_) {}
   }
+  /* Omar, on a passed 9/10 unit check: the fanfare played but nothing happened
+     on screen. The burst was wired to the exam path only, so a passed check
+     ended flat. A pass now earns the same moment the exam does, once per run. */
+  if (stage === "a1-result") cgStop(CG_MISS);
+  if (stage === "a1-result" && a1r && a1r.mode === "test") {
+    a1r.passed = a1r.score / (a1r.list.length || 1) >= 0.5;
+    if (a1r.passed) cgExamMoment(a1r);
+  }
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   /* A finished set ends on the finish sound, the same one the exam plays; a
      perfect set gets its own celebration above instead. */
@@ -10464,7 +10495,7 @@ mount.addEventListener("click", (ev) => {
     const correct =
       q.type === "order"
         ? round.order.map((i) => q.parts[i]).join("|") === q.answer.join("|")
-        : q.options[round.selected] === q.answer;
+        : a1pickSame(q.answer, q.options[round.selected]);
     if (correct) {
       round.solved = true;
       round.lastWrong = -1;
