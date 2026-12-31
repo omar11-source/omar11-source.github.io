@@ -206,6 +206,10 @@
   function examPage() {
     return !!document.querySelector('.a1-page.exam-page');
   }
+  /* Whether the last paint drew an exam page. The bar is otherwise only redrawn
+     on a lock timer, so leaving an exam used to keep the exam bar - no hearts -
+     on the lesson that came next. The timer compares this and repaints. */
+  var lastExamPaint = null;
 
   function paint() {
     settle();
@@ -213,6 +217,7 @@
     dropStrays(el);
     if (!el) return;
     var isExam = examPage();
+    lastExamPaint = isExam;
     var hearts = '';
     if (!isExam) {
       for (var i = 0; i < MAX_HEARTS; i++) {
@@ -307,7 +312,7 @@
      painting, so the bar froze on 0:01 and settle() never ran to give the
      five hearts back. Once the refill has happened lockedUntil is 0 and the
      interval goes quiet again. */
-  setInterval(function () { if (locked() || state.lockedUntil) paint(); }, 1000);
+  setInterval(function () { if (locked() || state.lockedUntil || examPage() !== lastExamPaint) paint(); }, 1000);
   /* The course page tells the bar when a written answer was revealed or a
      question missed, so one heart economy runs the whole app. */
   window.LISANGame = {
