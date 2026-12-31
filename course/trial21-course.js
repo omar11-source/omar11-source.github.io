@@ -3952,20 +3952,31 @@ function a2Unlocked() {
    from --jx/--jy, its centre in the designer's 390-wide space, so each level
    button carries its own pair and the drawing does the rest. */
 const JOURNEY_STATIONS = {
-  A1: [140, 500],
-  A2: [255, 440],
-  B1: [150, 375],
-  B2: [270, 300],
-  C1: [160, 225],
-  C2: [255, 145],
+  A1: [138, 505],
+  A2: [262, 430],
+  B1: [140, 352],
+  B2: [264, 276],
+  C1: [142, 200],
+  C2: [258, 130],
 };
-const JOURNEY_TRAIL = "M100 597 C106.7 580.8 114.2 526.2 140 500 C165.8 473.8 253.3 460.8 255 440 C256.7 419.2 147.5 398.3 150 375 C152.5 351.7 268.3 325.0 270 300 C271.7 275.0 162.5 250.8 160 225 C157.5 199.2 248.3 173.7 255 145 C261.7 116.3 209.2 68.3 200 53";
+const JOURNEY_TRAIL = "M100 597 C106.3 581.7 111.0 532.8 138 505 C165.0 477.2 261.7 455.5 262 430 C262.3 404.5 139.7 377.7 140 352 C140.3 326.3 263.7 301.3 264 276 C264.3 250.7 143.0 224.3 142 200 C141.0 175.7 248.3 154.5 258 130 C267.7 105.5 209.7 65.8 200 53";
+/* The end badges are the two scripts: the journey starts in the learner's own
+   script and ends in the one being learned. The ar track (Russian interface,
+   Arabic being learned) starts on «Я» and ends on «ع»; the ru track is its
+   mirror. */
+const journeyCaps = () =>
+  target === "ar"
+    ? `<span class="journey-badge journey-badge--goal" aria-hidden="true"><span class="journey-badge__glyph journey-glyph-ain">ع</span></span><span class="journey-badge journey-badge--start" aria-hidden="true"><span class="journey-badge__glyph journey-glyph-ya">Я</span></span>`
+    : `<span class="journey-badge journey-badge--goal" aria-hidden="true"><span class="journey-badge__glyph journey-glyph-ya">Я</span></span><span class="journey-badge journey-badge--start" aria-hidden="true"><span class="journey-badge__glyph journey-glyph-ain">ع</span></span>`;
 const journeyPlace = (html, level) => {
   const [jx, jy] = JOURNEY_STATIONS[level];
   /* The Russian level name is the caption on both tracks: the station names the
      level the learner is walking towards, and the app's own label stays the
      button's accessible name. */
-  const name = levelFamily[level].ru;
+  /* The two tracks are mirrored, so the label follows the track's own
+     convention: the Russian course names the level in Russian, the Arabic
+     course keeps its Arabic label. */
+  const name = target === "ar" ? levelFamily[level].ru : t(`مستوى ${level}`, `Уровень ${level}`);
   return String(html)
     .replace(/<button/, `<button style="--jx:${jx};--jy:${jy}"`)
     .replace(
@@ -3976,7 +3987,7 @@ const journeyPlace = (html, level) => {
 function courseLevels() {
   const ready = a2Unlocked(),
     a1Done = examPassed();
-  return `<section class="a1-page stack course-levels"><canvas class="stars-bg" aria-hidden="true"></canvas><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("مستويات تعلم اللغة الروسية", "Уровни курса арабского языка"))}<p class="note muted">${t("اختر مستوى لفتح وحداته.", "Выберите уровень, чтобы открыть список модулей.")}</p></div><div class="unit-path"><svg class="journey-trail" viewBox="0 0 390 676" preserveAspectRatio="none" aria-hidden="true"><path d="${JOURNEY_TRAIL}"/></svg>${journeyPlace(c2LevelCard(), "C2")}${journeyPlace(c1LevelCard(), "C1")}${journeyPlace(b2LevelCard(), "B2")}${b1.trialLevelsOpen ? journeyPlace(b1LevelCard(), "B1") : ""}${journeyPlace(`<button class="outline row path-row" type="button" data-action="a2map"${ready ? "" : ' disabled aria-describedby="a2-locked-note"'}><span class="path-node">${officialIcon(ready ? "book" : "lock")}</span><span class="path-text fill">${e(levelCaption("A2"))}<small>${ready ? t("افتح وحدات A2", "Открыть модули A2") : t("مغلق", "Закрыт")}</small></span>${ready ? officialArrow() : ""}</button>`, "A2")}${journeyPlace(`<button type="button" class="outline row path-row${a1Done ? " complete" : ""}" data-action="course-open-a1"><span class="path-node">${officialIcon(a1Done ? "check" : "book")}</span><span class="path-text fill">${e(levelCaption("A1"))}<small>${a1Done ? t("اجتزت الاختبار", "Экзамен сдан") : t("افتح وحدات A1", "Открыть модули A1")}</small></span>${officialArrow()}</button>`, "A1")}<span class="journey-badge journey-badge--goal" aria-hidden="true"><span class="journey-badge__glyph">ع</span></span><span class="journey-badge journey-badge--start" aria-hidden="true"><span class="journey-badge__glyph">Я</span></span><span class="journey-chip">${t("ابدأ من هنا", "Начните здесь")}</span></div>${a2.trialLevelsOpen ? `<p class="note">${t("في هذه النسخة التجريبية، يمكنك فتح المستويات الستة مباشرة.", "В пробной версии все шесть уровней доступны сразу.")}</p>` : ready ? "" : `<p class="note" id="a2-locked-note">${t("يُفتح A2 تلقائيًّا بعد اجتياز اختبار A1 في هذا المسار.", "A2 откроется автоматически после сдачи экзамена A1 по этому курсу.")}</p>`}${plannedLevelNames()}</section>`;
+  return `<section class="a1-page stack course-levels"><canvas class="stars-bg" aria-hidden="true"></canvas><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("مستويات تعلم اللغة الروسية", "Уровни курса арабского языка"))}<p class="note muted">${t("اختر مستوى لفتح وحداته.", "Выберите уровень, чтобы открыть список модулей.")}</p></div><div class="unit-path"><svg class="journey-trail" viewBox="0 0 390 676" preserveAspectRatio="none" aria-hidden="true"><path d="${JOURNEY_TRAIL}"/></svg>${journeyPlace(c2LevelCard(), "C2")}${journeyPlace(c1LevelCard(), "C1")}${journeyPlace(b2LevelCard(), "B2")}${b1.trialLevelsOpen ? journeyPlace(b1LevelCard(), "B1") : ""}${journeyPlace(`<button class="outline row path-row" type="button" data-action="a2map"${ready ? "" : ' disabled aria-describedby="a2-locked-note"'}><span class="path-node">${officialIcon(ready ? "book" : "lock")}</span><span class="path-text fill">${e(levelCaption("A2"))}<small>${ready ? t("افتح وحدات A2", "Открыть модули A2") : t("مغلق", "Закрыт")}</small></span>${ready ? officialArrow() : ""}</button>`, "A2")}${journeyPlace(`<button type="button" class="outline row path-row${a1Done ? " complete" : ""}" data-action="course-open-a1"><span class="path-node">${officialIcon(a1Done ? "check" : "book")}</span><span class="path-text fill">${e(levelCaption("A1"))}<small>${a1Done ? t("اجتزت الاختبار", "Экзамен сдан") : t("افتح وحدات A1", "Открыть модули A1")}</small></span>${officialArrow()}</button>`, "A1")}${journeyCaps()}<span class="journey-chip">${t("ابدأ من هنا", "Начните здесь")}</span></div>${a2.trialLevelsOpen ? `<p class="note">${t("في هذه النسخة التجريبية، يمكنك فتح المستويات الستة مباشرة.", "В пробной версии все шесть уровней доступны сразу.")}</p>` : ready ? "" : `<p class="note" id="a2-locked-note">${t("يُفتح A2 تلقائيًّا بعد اجتياز اختبار A1 في هذا المسار.", "A2 откроется автоматически после сдачи экзамена A1 по этому курсу.")}</p>`}${plannedLevelNames()}</section>`;
 }
 function plannedLevelNames() { return ""; }
 function a2OpenRoute() {
