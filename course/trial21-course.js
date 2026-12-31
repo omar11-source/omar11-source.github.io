@@ -4225,7 +4225,7 @@ function a2Action(action) {
     a2Assessment(action);
     return;
   }
-  if (/^a2unit-\d+$/.test(action) && (stage === "a2-map" || stage === "course-levels")) {
+  if (/^a2unit-\d+$/.test(action) && ["a2-map", "course-levels", "a2-unit"].includes(stage)) {
     const n = Number(action.slice(7));
     if (!a2.units.some((u) => u.id === n)) return;
     a2u = n;
@@ -10415,7 +10415,7 @@ function b1Action(a) {
     b1OpenLesson(u.lessons.findIndex((l) => !b1Done(l)));
   } else if (
     /^b1-unit-\d+$/.test(a) &&
-    ["b1-map", "b1-lesson-result", "b1-exam-result"].includes(stage)
+    ["b1-map", "b1-unit", "b1-lesson-result", "b1-exam-result"].includes(stage)
   ) {
     const u = b1Units()[Number(a.slice(8)) - 1];
     if (!u) return;
