@@ -11818,6 +11818,9 @@ window.addEventListener("message", (event) => {
   }
   if (!shellReady) {
     target = m.track;
+    try {
+      localStorage.setItem("lisan.lastTrack", target);
+    } catch (_) {}
     grammarReset();
     document.title = t("لسان", "ЯЗЫК");
     stage = "a1-home";
@@ -11854,6 +11857,22 @@ if (parent !== window) {
     if (readyPings++ > 9) return clearInterval(readyTimer);
     notifyShell({ type: "ready" });
   }, 1500);
+  /* The shell answers 'ready' once, at the first load. Coming back from another
+     page (the C2 models page, for one) reloads this frame, no init arrives, and
+     the course sat on its loading placeholder forever. Boot from the local state
+     instead, with the track the shell last used. */
+  setTimeout(() => {
+    if (shellReady) return;
+    try {
+      target = localStorage.getItem("lisan.lastTrack") === "ar" ? "ar" : "ru";
+      if (typeof track !== "undefined") track = target;
+      grammarReset();
+      document.title = t("لسان", "ЯЗЫК");
+      stage = "a1-home";
+      shellReady = true;
+      render({ move: true });
+    } catch (_) {}
+  }, 3000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") notifyShell({ type: "ready" });
   });

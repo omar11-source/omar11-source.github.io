@@ -623,12 +623,25 @@
         framed = true;
       }
       if (framed) {
+        /* In the app the course is the previous entry in the frame's own
+           history, so going back restores it with its state intact. If the
+           frame is still on this page a moment later, the entry was not there
+           and the frame is handed the course page instead. */
+        let went = false;
         try {
           if (history.length > 1) {
             history.back();
-            return;
+            went = true;
           }
         } catch (_) {}
+        if (went) {
+          setTimeout(() => {
+            try {
+              if (document.querySelector("[data-act='exit']")) location.href = "a1.html";
+            } catch (_) {}
+          }, 1200);
+          return;
+        }
         location.href = "a1.html";
         return;
       }
