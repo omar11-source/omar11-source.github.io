@@ -9852,7 +9852,14 @@ function b1TaskNext() {
     return true;
   }
   if (r.mode === "exam") {
-    stage = "b1-exam-confirm";
+    /* One continuous exam: the last item opens the speaking task, and the paper
+       is graded once, at the end. */
+    const scores = b1Data().exam.map((_, g) =>
+      r.records.reduce((n, x, i) => n + (r.items[i].groupIndex === g ? x.points : 0), 0),
+    );
+    b1ExamPending = { scores };
+    b1SpeakRun = null;
+    stage = "b1-exam-speak";
     return true;
   }
   if (r.mode === "test") {
