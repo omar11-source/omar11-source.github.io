@@ -147,12 +147,29 @@ function c1Progress() {
   const max=c1Units().reduce((a,u)=>a+u.lessons.length,0);
   return c1Wrap(`${a2Top(c1Label(),t("تقدّمك", "Ваш прогресс"),c1DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${c1Score(n,max)}</p><p>${c1State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${c1State().best?c1Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
 }
+/* The model mixes Russian sentences with short Arabic glosses. a2BiText
+   isolates the quoted runs; the bare runs are isolated here as well, each in
+   its own direction, or the punctuation between them lands on the wrong side
+   inside a single paragraph. */
+function c1BiModel(s) {
+  const AR = /(?:\s*[\u2014\u2013]\s*)?[\u0600-\u06ff][\u0600-\u06ff\s\u060c\u061b\u061f\u0640.,!?]*[\u0600-\u06ff\u060c\u061b\u061f.,!?]?/g;
+  const RU = /(?:\s*[\u2014\u2013]\s*)?[\u0400-\u04ff][\u0400-\u04ff\s\u0301.,;:!?\u2014\u2013-]*[\u0400-\u04ff.,;:!?\u2014\u2013-]?/g;
+  return a2BiText(s)
+    .split(/(<bdi[^>]*>[\s\S]*?<\/bdi>)/)
+    .map((part, i) => {
+      if (i % 2) return part;
+      return part
+        .replace(AR, (m) => `<bdi dir="rtl" lang="ar">${m}</bdi>`)
+        .replace(RU, (m) => `<bdi dir="ltr" lang="ru">${m}</bdi>`);
+    })
+    .join("");
+}
 function c1LessonView() {
   const l=c1Lesson();
   const u=c1Unit();
   const firstLesson=u.lessons[0]?.id===l.id;
   if(firstLesson&&u.rule&&!c1State().rules?.[u.id]){c1State().rules={...(c1State().rules||{}),[u.id]:1};a1save();}
-  return c1Wrap(`${firstLesson?c1RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c1Text(l.explanation,"u2-phrase")}${c1AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2>${c1Text(l.model,"u2-phrase")}</article><details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c1GlossaryRows(l)}</ul></details>${c1Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+  return c1Wrap(`${firstLesson?c1RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c1Text(l.explanation,"u2-phrase")}${c1AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2><p class="u2-phrase" dir="${uiDir()}">${c1BiModel(l.model)}</p></article><details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c1GlossaryRows(l)}</ul></details>${c1Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function c1Dialogue() {
   const l=c1Lesson();
