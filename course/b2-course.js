@@ -93,7 +93,7 @@ function b2Map() {
 const b2GrammarEntry = () => levelBookEntry("B2");
 function b2UnitView() {
   const u=b2Unit();
-  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>${b2TestPanel(u)}`);
+  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>${b2TestPanel(u)}${listNextUnitCard({level:"B2",units:b2Units(),id:u.id,tail:{id:b2FinalId(),title:b2FinalName(),desc:t("مراجعة ثم أسئلة في مواقف جديدة","Повторение и задания в новых ситуациях"),action:"b2-final"},nextLevel:"C1"})}`);
 }
 /* The unit test sits on the unit page: twenty questions drawn from this unit's
    own lessons, pass at half (ten of twenty), and the best score stays here. */

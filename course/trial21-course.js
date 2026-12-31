@@ -263,6 +263,93 @@ function openU2Lesson(i) {
 function unit2Entry() {
   return `<section class="panel stack u2-entry"><p class="tag">${t("التالي في التأسيس · الوحدة ٢", "СЛЕДУЮЩИЙ МОДУЛЬ · 2")}</p><h2>${t("عبارات التعلّم وطلب المساعدة", "Фразы для учёбы и просьбы о помощи")}</h2><p class="note">${t("٤ دروس: من «من فضلك» لطلب الإعادة والسؤال عن معنى كلمة.", "Четыре урока: от «пожалуйста» до просьбы повторить и вопроса о значении слова.")}</p>${button(t("افتح الوحدة الثانية", "Открыть модуль 2"), "unit2", "outline")}</section>`;
 }
+/* The next-unit card: one component for every level, driven by that level's own
+   unit list, so the six levels cannot drift apart. A1 has carried a hand-written
+   version of this on its first unit since the alphabet; this replaces it and
+   gives every unit the same forward step. */
+function nextUnitCard({ tag, title, desc, action, cta }) {
+  return `<section class="panel stack u2-entry next-unit">${tag ? `<p class="tag">${e(tag)}</p>` : ""}<h2>${e(title)}</h2>${desc ? `<p class="note">${e(desc)}</p>` : ""}${button(cta, action, "outline")}</section>`;
+}
+/* A1: the next unit on this level, and at the end of A1 the first unit of A2. */
+function a1NextUnitCard(u) {
+  const next = Number(u) + 1;
+  if (next > FINAL_UNIT) {
+    const first = a2.units[0];
+    return nextUnitCard({
+      tag: t(`التالي في ${levelName("A2")} · الوحدة ١`, "СЛЕДУЮЩИЙ УРОВЕНЬ · A2"),
+      title: a2Ui(first.title),
+      desc: a2Ui(first.goal),
+      action: `a2unit-${first.id}`,
+      cta: t("افتح مستوى A2", "Открыть уровень A2"),
+    });
+  }
+  const tr = a1track(next),
+    count = next === 2 ? u2Lessons().length : (tr?.lessons?.length ?? 0);
+  return nextUnitCard({
+    tag: t(`التالي في ${levelName("A1")} · الوحدة ${intl(a1Number(next))}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${a1Number(next)}`),
+    title: a1Title(next),
+    desc: tr?.goal || (count ? t(`${intl(count)} دروس في هذه الوحدة.`, `Уроков в этом модуле: ${count}.`) : ""),
+    action: `a1unit-${next}`,
+    cta: t(`افتح الوحدة ${intl(a1Number(next))}`, `Открыть модуль ${a1Number(next)}`),
+  });
+}
+/* A2: the next unit on this level, and at the end of A2 the first unit of B1. */
+function a2NextUnitCard(id) {
+  const units = a2.units,
+    at = units.findIndex((x) => x.id === id),
+    next = units[at + 1];
+  if (!next)
+    return nextUnitCard({
+      tag: t(`التالي في ${levelName("B1")} · الوحدة ١`, "СЛЕДУЮЩИЙ УРОВЕНЬ · B1"),
+      title: levelCaption("B1"),
+      desc: t("انتقل إلى مستوى الانطلاق.", "Перейдите на уровень «Самостоятельность»."),
+      action: "b1-map",
+      cta: t("افتح مستوى B1", "Открыть уровень B1"),
+    });
+  return nextUnitCard({
+    tag: t(`التالي في ${levelName("A2")} · الوحدة ${intl(next.id)}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${next.id}`),
+    title: a2Ui(next.title),
+    desc: a2Ui(next.goal),
+    action: `a2unit-${next.id}`,
+    cta: t(`افتح الوحدة ${intl(next.id)}`, `Открыть модуль ${next.id}`),
+  });
+}
+/* Levels whose units are a plain list (B1, B2, C1, C2): the next unit, or the
+   level's own final entry when the list ends, or the next level when there is
+   nothing left in this one. */
+function listNextUnitCard({ level, units, id, tail, nextLevel, end }) {
+  const at = units.findIndex((u) => u.id === id),
+    next = units[at + 1];
+  if (next)
+    return nextUnitCard({
+      tag: t(`التالي في ${levelName(level)} · الوحدة ${intl(next.id)}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${next.id}`),
+      title: next.title,
+      desc: next.goal || "",
+      action: `${level.toLowerCase()}-unit-${next.id}`,
+      cta: t(`افتح الوحدة ${intl(next.id)}`, `Открыть модуль ${next.id}`),
+    });
+  if (tail)
+    return nextUnitCard({
+      tag: t(`التالي في ${levelName(level)} · الوحدة ${intl(tail.id)}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${tail.id}`),
+      title: tail.title,
+      desc: tail.desc || "",
+      action: tail.action,
+      cta: t(`افتح الوحدة ${intl(tail.id)}`, `Открыть модуль ${intl(tail.id)}`),
+    });
+  if (nextLevel)
+    return nextUnitCard({
+      tag: t(`التالي في ${levelName(nextLevel)} · الوحدة ١`, `СЛЕДУЮЩИЙ УРОВЕНЬ · ${nextLevel}`),
+      title: levelCaption(nextLevel),
+      desc: t("انتقل إلى المستوى التالي.", "Перейдите на следующий уровень."),
+      action: `${nextLevel.toLowerCase()}-map`,
+      cta: t(`افتح مستوى ${nextLevel}`, `Открыть уровень ${nextLevel}`),
+    });
+  /* The top of the course: there is no next level, so the card closes the route
+     instead of pointing nowhere. */
+  if (end) return nextUnitCard(end);
+  return "";
+}
+const b1NextUnitCard = (id) => listNextUnitCard({ level: "B1", units: b1Units(), id, nextLevel: "B2" });
 function u2WriteKey(i) {
   return (
     target +
@@ -864,7 +951,7 @@ function home() {
           : t("عشر أسئلة، والنجاح من نصفها: خمس من عشر في المحاولة الأولى.", "Десять заданий, для зачёта половина: пять из десяти с первой попытки.");
       })()}</p>${button(t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", next === -1 ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
- ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
+ ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${a1NextUnitCard(1)}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
 /* The letter row wraps into as many rows as it needs, and a row that keeps two
    chips while six fit above leaves a hole the learner reads as a missing letter.
@@ -5909,7 +5996,7 @@ function a2UnitPage() {
     })
     .join(
       "",
-    )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
+    )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${a2NextUnitCard(u.id)}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
 function a2StudyVocab(l, skip = null) {
   /* A word the models card above already shows is not repeated in the word list:
@@ -6335,7 +6422,7 @@ function a1unit() {
           ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}, затем короткое практическое задание. Без таймера.`)
           : t("عشر أسئلة، والنجاح من نصفها: خمس من عشر، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.", "Десять заданий, для зачёта половина: пять из десяти, затем короткое практическое задание. Без таймера.");
       })()}</p>${button(t(a1passed(a1u) ? "أعد الاختبار" : "ابدأ الاختبار", a1passed(a1u) ? "Пройти ещё раз" : "Начать проверку"), "a1test", "outline", openLessonsTrial() || idx < 0 ? "" : "disabled")}${openLessonsTrial() || idx < 0 ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>
- ${button(t(`راجع أخطاء الوحدة (${intl(due)})`, `Разобрать ошибки (${intl(due)})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
+ ${button(t(`راجع أخطاء الوحدة (${intl(due)})`, `Разобрать ошибки (${intl(due)})`), "a1unitmistakes", "outline", due ? "" : "disabled")}${a1NextUnitCard(a1u)}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", a1u)}</section>`;
 }
 function a1listen(id, rate = false, say = "") {
   const m = a1.audio[id];
@@ -9150,7 +9237,7 @@ const ruleNotice = (label, title, action) =>
 function b1UnitView() {
   const u = b1At();
   return b1Wrap(
-    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${u.rule ? ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), u.rule.title, `b1-rule-${u.id}`) : ""}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}`,
+    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${u.rule ? ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), u.rule.title, `b1-rule-${u.id}`) : ""}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}${b1NextUnitCard(u.id)}`,
   );
 }
 /* The unit test sits on the unit page: its paper is built from this unit's own
