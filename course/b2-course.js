@@ -18,6 +18,31 @@ const b2Units = () => b2Track().units;
 const b2Unit = () => b2Units()[b2UnitId - 1];
 const b2Lesson = () => b2Unit().lessons.find((item) => item.id === b2LessonId);
 const b2State = () => (a1state[target].b2StudyV1 ??= { lessons: {}, review: false });
+/* The exam's scored halves: ten typed writing items and one graded speaking
+   task, so the paper is 40 + 10 + 10 = 60 with the pass at half of it. The open
+   production task (exam.w) stays as ungraded production. */
+const b2WriteBank = () => {
+  const node = document.querySelector("#b2-exam-writing");
+  const d = node ? JSON.parse(node.textContent) : {};
+  const list = Array.isArray(d[target]) ? d[target] : [];
+  return list.map((q) => ({ ...q, p: q.p || q.prompt || "", answers: q.answers || [] }));
+};
+const b2SpeakingOn = () => true;
+const B2_SPEAK = () => ({
+  prompt: t(
+    "القرار اتُّخذ فعلًا ولن يُلغى. اشرح موقفك: صُغ اعتراضك بدقّة، واقترح تعديلًا واحدًا، ثم قل ما ستفعله إن لم يُقبل.",
+    "Есть уже принятое решение, и отменять его не будут. Объясните свою позицию: сформулируйте возражение точно, предложите одно изменение и скажите, что вы сделаете, если его не примут.",
+  ),
+  moves: t(
+    ["أَعْتَرِضُ عَلَى…", "أَقْتَرِحُ…", "إِنْ لَمْ يُقْبَلْ…"],
+    ["Я возражаю против…", "Я предлагаю…", "Если не примут…"],
+  ),
+});
+const b2FullMax = (objective) =>
+  (Number(objective) || 0) + (b2WriteBank().length ? 10 : 0) + (b2SpeakingOn() ? 10 : 0);
+let b2WriteRun = null,
+  b2SpeakRun = null,
+  b2ExamObjective = null;
 const b2LessonState = (lesson = b2Lesson()) =>
   (b2State().lessons[lesson.id] ??= { complete: false, text: "", oral: false, turn: 0 });
 const b2FinalId = () => b2Units().length + 1;
@@ -308,7 +333,101 @@ function b2ScoreView() {
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
-  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} من ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} из ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review||b2Run?.mode==="exam"?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?t("نتيجتك في الاختبار", "Ваш результат за экзамен"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан.")):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${b2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${b2Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review||b2Run?.mode==="exam"?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+}
+/* Writing and speaking run after the objective paper and before it is graded. */
+function b2ExamWriteView() {
+  const bank = b2WriteBank();
+  const run = b2WriteRun || { i: 0, values: [], score: 0, said: "" };
+  const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
+  return b2Wrap(
+    `${a2Top(b2Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="b2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${b2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    "exam",
+  );
+}
+function b2ExamSpeakView() {
+  const s = b2SpeakRun || { state: "idle" };
+  const busy = s.state === "recording" || s.state === "grading";
+  const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
+  return b2Wrap(
+    `${a2Top(b2Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقتان · دقيقة للتحضير", "Две минуты · минута на подготовку"))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(B2_SPEAK().prompt)}</p><ul class="exam-moves">${B2_SPEAK()
+      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
+      s.state === "recording"
+        ? b2Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
+        : b2Button(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
+    }${ready ? b2Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+      s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+    }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
+      s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
+    }</article>`,
+    "exam",
+  );
+}
+function b2ExamWriteCheck() {
+  const bank = b2WriteBank();
+  const run = b2WriteRun || { i: 0, values: [], score: 0, said: "" };
+  const q = bank[run.i] || bank[bank.length - 1];
+  const input = document.querySelector("#b2write-input");
+  const value = input ? input.value : "";
+  if (!value.trim()) return;
+  const ok = writeAnswerOk(q.answers, value);
+  run.values[run.i] = value;
+  if (ok) run.score += 1;
+  run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+  run.i += 1;
+  b2WriteRun = run;
+  if (run.i >= bank.length) {
+    b2SpeakRun = null;
+    stage = "b2-exam-speak";
+  }
+  render({ move: true });
+}
+function b2ExamSpeakRecord() {
+  speakSet = (v) => {
+    b2SpeakRun = v;
+    render({ move: true });
+  };
+  a1SpeakRecord(120000);
+}
+async function b2ExamSpeakSubmit() {
+  const s = b2SpeakRun;
+  if (!s || !s.url || s.state === "grading") return;
+  b2SpeakRun = { ...s, state: "grading" };
+  render({ move: true });
+  try {
+    const res = await fetch(LISAN_GRADER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        learner_id: a1LearnerId(),
+        level: "B2",
+        track: target,
+        audio: String(s.url).split(",")[1] || "",
+        mime: s.mime || "audio/webm",
+        duration_ms: 120000,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || typeof data.score !== "number") {
+      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      b2SpeakRun = { ...s, state: "failed", why };
+      render({ move: true });
+      return;
+    }
+    b2SpeakRun = {
+      ...s,
+      state: "graded",
+      score: Math.max(0, Math.min(10, Math.round(data.score))),
+      note: String(data.teacher_note || ""),
+      strengths: Array.isArray(data.strengths) ? data.strengths : [],
+      improvements: Array.isArray(data.improvements) ? data.improvements : [],
+    };
+    b2FinishRun();
+  } catch (err) {
+    b2SpeakRun = { ...s, state: "failed", why: "network" };
+    render({ move: true });
+  }
 }
 function b2FinishRun() {
   /* The fanfare the A1-B1 result screens play. It was never wired on this
@@ -318,11 +437,21 @@ function b2FinishRun() {
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0},maxes={read:0,listen:0,use:0};
   r.questions.forEach((q,i)=>{maxes[b2Bucket(q.kind)]++;if(r.records[i].pick===(q.answerIndex??0))scores[b2Bucket(q.kind)]++;});
-  const total=Object.values(scores).reduce((a,b)=>a+b,0);
+  const objective=Object.values(scores).reduce((a,b)=>a+b,0);
+  /* Exam mode adds the two scored halves; a test or a review does not. */
+  const writing=b2WriteRun?b2WriteRun.score:0;
+  const speakingGraded=!!(b2SpeakRun&&b2SpeakRun.state==="graded");
+  const speaking=speakingGraded?b2SpeakRun.score:0;
+  const scored=r.mode==="exam";
+  const total=objective+(scored?writing+speaking:0);
   /* Each band is scored out of its own number of questions. The result screen
      printed every band "out of 6", so a 12-point reading section read as
      «٨ من ٦» - impossible on its face. */
-  r.result={scores,maxes,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.questions.length)};
+  const max=scored?b2FullMax(r.questions.length):r.questions.length;
+  r.result={scores,maxes,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
+    note:scored?((b2SpeakRun&&b2SpeakRun.note)||""):"",
+    strengths:scored&&b2SpeakRun&&Array.isArray(b2SpeakRun.strengths)?b2SpeakRun.strengths:[],
+    improvements:scored&&b2SpeakRun&&Array.isArray(b2SpeakRun.improvements)?b2SpeakRun.improvements:[]};
   if(r.mode==="review")b2State().review=true;
   else if(r.mode==="test"){
     const all=b2State().tests??{},
@@ -399,7 +528,7 @@ function b2OpenLesson(l) {
   b2Go("lesson");
 }
 function b2Up() {
-  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score"})[stage]??null;
+  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score","b2-exam-write":"b2-practice","b2-exam-speak":"b2-practice"})[stage]??null;
 }
 function b2UpLabel(dest) {
   if(dest==="b2-map")return t("العودة إلى قائمة الوحدات", "Ко всем модулям");
@@ -516,7 +645,16 @@ function b2Action(action) {
     if(r.mode==="review"||r.mode==="test")return b2FinishRun();
     return b2Go("write");
   }
-  if(a==="submit"&&stage==="b2-confirm"&&r?.mode==="exam"&&b2ExamPending().text.trim()&&b2ExamPending().oral)return b2FinishRun();
+  if(a==="submit"&&stage==="b2-confirm"&&r?.mode==="exam"&&b2ExamPending().text.trim()&&b2ExamPending().oral){
+    b2WriteRun={i:0,values:[],score:0,said:""};
+    b2SpeakRun=null;
+    stage="b2-exam-write";
+    return render({move:true});
+  }
+  if(stage==="b2-exam-write"&&a==="exam-write-check")return b2ExamWriteCheck();
+  if(stage==="b2-exam-speak"&&a==="exam-speak-record")return b2ExamSpeakRecord();
+  if(stage==="b2-exam-speak"&&a==="exam-speak-stop")return a1SpeakStop();
+  if(stage==="b2-exam-speak"&&a==="exam-speak-submit")return b2ExamSpeakSubmit();
   if(a==="last-score"&&b2State().best){b2Run=null;return b2Go("score");}
   if(a==="exam-readback"&&stage==="b2-score"&&b2State().lastProduction)return b2Go("exam-readback");
   if(a==="score"&&stage==="b2-exam-readback")return b2Go("score");
@@ -570,4 +708,4 @@ function b2Events() {
   });
   window.addEventListener("pagehide",b2StopMedia);
 }
-const b2Views={"b2-map":b2Map,"b2-unit":b2UnitView,"b2-vocab":b2Vocab,"b2-book":b2Book,"b2-progress":b2Progress,"b2-lesson":b2LessonView,"b2-dialogue":b2Dialogue,"b2-practice":b2PracticeView,"b2-write":()=>b2Production("lesson"),"b2-result":b2LessonResult,"b2-final":b2Final,"b2-exam":b2Exam,"b2-confirm":b2Confirm,"b2-score":b2ScoreView,"b2-exam-production":()=>b2Production("exam"),"b2-exam-readback":()=>b2Production("exam-readback")};
+const b2Views={"b2-map":b2Map,"b2-unit":b2UnitView,"b2-vocab":b2Vocab,"b2-book":b2Book,"b2-progress":b2Progress,"b2-lesson":b2LessonView,"b2-dialogue":b2Dialogue,"b2-practice":b2PracticeView,"b2-write":()=>b2Production("lesson"),"b2-result":b2LessonResult,"b2-final":b2Final,"b2-exam":b2Exam,"b2-confirm":b2Confirm,"b2-score":b2ScoreView,"b2-exam-production":()=>b2Production("exam"),"b2-exam-readback":()=>b2Production("exam-readback"),"b2-exam-write":b2ExamWriteView,"b2-exam-speak":b2ExamSpeakView};
