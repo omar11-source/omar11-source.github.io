@@ -1149,9 +1149,9 @@ function a1Scene(id) {
     map: t("خريطة تدريبية", "Учебная карта"),
     directions: t("طريق للتدريب", "Учебный маршрут"),
   }[kind];
-  if (id === 28)
+  if (id === 32)
     return `<figure class="panel a1-scene"><figcaption>${caption}</figcaption><div class="a1-clock" role="img" aria-label="${e(t("الساعة ٨ تمامًا", "Ровно восемь часов"))}"><span class="n12">12</span><span class="n3">3</span><span class="n6">6</span><span class="n9">9</span><i class="minute"></i><i class="hour"></i><i class="pin"></i></div></figure>`;
-  if (id === 45)
+  if (id === 49)
     return `<figure class="panel a1-scene"><figcaption>${caption}</figcaption><div class="a1-route" role="img" aria-label="${e(t("من نقطة البداية: مستقيم ثم يمين", "От старта прямо и затем направо"))}"><span>⬆</span><span>➜</span><span>●</span></div></figure>`;
   return scene
     ? `<figure class="panel a1-scene"><figcaption>${caption}</figcaption><div class="a1-scene-grid" dir="${studyDir()}">${scene.flatMap((row) => row.map((x) => `<span>${targetText(x)}</span>`)).join("")}</div></figure>`
@@ -10880,3 +10880,51 @@ window.addEventListener("message", (event) => {
     flags: merged.flags,
   });
 });
+
+/* A testing shortcut Omar asked for: ?exam=a1|a2|b1|b2|c1|c2 opens that level's
+   final exam directly, so every paper can be checked end to end without walking
+   the whole level first. It changes nothing for anyone else - without the
+   parameter every gate behaves exactly as before. */
+(() => {
+  const want = new URLSearchParams(location.search).get("exam");
+  if (!want) return;
+  const key = String(want).toLowerCase();
+  const dest = {
+    a1: "a1-exam-home",
+    a2: "a2-exam-home",
+    b1: "b1-exam-home",
+    b2: "b2-exam",
+    c1: "c1-exam",
+    c2: "c2-exam",
+  }[key];
+  if (!dest) return;
+  const jump = () => {
+    try {
+      if (typeof render !== "function" || typeof stage === "undefined") return false;
+      /* The shell normally sets the track before the frame renders; on a cold
+         load with the parameter the course may not have one yet. */
+      if (typeof target === "undefined" || !target) target = "ru";
+      if (typeof track !== "undefined" && !track) track = target;
+      /* B2, C1 and C2 route through their own navigator, which also sets the
+         level the page belongs to; setting the stage alone bounced to the level
+         list. */
+      const go = { b2: window.b2Go, c1: window.c1Go, c2: window.c2Go }[key];
+      if (typeof go === "function") go("exam", false);
+      else {
+        stage = dest;
+        render({ move: true });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+  const timer = setInterval(() => {
+    if (typeof render === "function") {
+      clearInterval(timer);
+      /* The shell sends its init right after the frame loads and renders the
+         home over whatever was there, so the jump waits for it. */
+      setTimeout(() => { if (!jump()) setTimeout(jump, 1500); }, 1400);
+    }
+  }, 250);
+})();
