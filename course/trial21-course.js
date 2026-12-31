@@ -385,9 +385,14 @@ function u2Home() {
     n = lessons.filter((l) => memory[target].has(l.id)).length,
     pending = mistakesFor(true).length;
   const audioCount = lessons.reduce((sum, l) => sum + l.models.filter((m) => m.audio).length, 0),
-    total = lessons.reduce((sum, l) => sum + l.models.length, 0);
-  return `<section class="stack u2-page"><div class="hero stack u2-hero"><p class="tag">${a1UnitLabel(2)}</p>${heading(a1Title(2))}<p class="note">${t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится.")}</p>${bar(n, 4)}<p class="note"><b>${t(`أكملت ${intl(n)} من ٤ دروس`, `Пройдено ${intl(n)} из 4 уроков`)}</b></p></div>${unitRuleNotice(u2Lessons().map((l) => l.id))}
+    total = lessons.reduce((sum, l) => sum + l.models.length, 0),
+    tn = u2Test(target).length;
+  /* Same frame as every other unit page: the head card, the bar beneath it,
+     the rule row, the section title and the plain lesson rows. This page kept
+     the first layout, so A1 unit 2 looked older than the rest of A1. */
+  return `<section class="a1-page stack u2-page">${a2Top(a1UnitLabel(2), a1Title(2), t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится."))}${bar(n, 4)}${unitRuleNotice(u2Lessons().map((l) => l.id))}
  ${next === -1 ? "" : button(t("تابع من الدرس التالي", "Продолжить со следующего урока"), "u2lesson-" + next)}
+ <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(4)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path">${lessons
    .map((l, i) => {
      const done = memory[target].has(l.id),
@@ -396,7 +401,7 @@ function u2Home() {
      return `<button type="button" class="outline row path-row${current ? " current" : ""}${done ? " complete" : ""}" data-action="u2lesson-${i}" ${current ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${done ? svg("check") : intl(alphaSize() + i + 1)}</span><span class="path-text fill">${e(l.title)}<small>${done ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : locked ? t("يتاح بعد الدرس السابق", "Откроется после предыдущего урока") : current ? t("الدرس التالي", "Следующий урок") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${svg(locked ? "lock" : "arrow", "arrow")}</button>`;
    })
    .join("")}</div>
- ${button(memory[target].has(`${target}-u2-review`) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "u2test", "outline", openLessonsTrial() || next === -1 ? "" : "disabled")}${openLessonsTrial() || next === -1 ? "" : `<p class="note muted">${t("يتاح الاختبار بعد الدروس الأربعة.", "Проверка откроется после четырёх уроков.")}</p>`}
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t(`${intl(tn)} أسئلة، والنجاح من نصفها: ${intl(Math.ceil(tn / 2))} من ${intl(tn)}.`, `${tn} заданий, для зачёта половина: ${Math.ceil(tn / 2)} из ${tn}.`)}</p>${button(memory[target].has(`${target}-u2-review`) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "u2test", "outline", openLessonsTrial() || next === -1 ? "" : "disabled")}${openLessonsTrial() || next === -1 ? "" : `<p class="note muted">${t("يتاح الاختبار بعد الدروس الأربعة.", "Проверка откроется после четырёх уроков.")}</p>`}</div>
  <div class="panel u2-callout stack"><strong>${t("التسجيلات في النسخة التجريبية", "Аудио в демо")}</strong><p class="note muted">${t(`${intl(audioCount)} من ${intl(total)} من الكلمات والعبارات لها تسجيلات متاحة دون اتصال.`, `${intl(audioCount)} из ${intl(total)} слов и фраз доступны офлайн.`)} ${audioCount < total ? t("بقية العبارات متاحة للقراءة فقط.", "Остальное пока без аудио.") : ""}</p></div>
  ${button(t(`راجع أخطاء الوحدة (${intl(pending)})`, `Разобрать ошибки в модуле (${intl(pending)})`), "u2mistakes", "outline", pending ? "" : "disabled")}${button(t("مصادر الصوت", "Источники аудио"), "u2refs", "text")}${button(t("العودة إلى الوحدة الأولى: الحروف", "К модулю 1: алфавит"), "unit1", "text")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", 2)}</section>`;
 }
