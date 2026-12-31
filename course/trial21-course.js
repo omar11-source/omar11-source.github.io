@@ -7376,6 +7376,11 @@ function a1play(b) {
     .catch(() => {
       if (a1playId !== b) return;
       a1stop();
+      /* A recording that will not play must not lock a graded B1 item: the
+         clip id is in the map, so the check button is live, but the answer
+         guard still waits for a listening that never happened. Treat a failed
+         play as heard and let the transcript below carry the exercise. */
+      if (stage === "b1-task" && b1Run?.items[b1Run.i]?.clip === id) b1Run.heard.add(b1Run.i);
       if (status) {
         /* the recording is the exercise, so when it will not play the learner
            still gets the words instead of guessing */
