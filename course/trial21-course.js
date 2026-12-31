@@ -6771,13 +6771,22 @@ const LISAN_GRADER =
 const a1WritingBank = () => {
   const node = document.querySelector("#a1-exam-writing");
   const d = node ? JSON.parse(node.textContent) : {};
-  return target === "ru" && Array.isArray(d.ru) ? d.ru : [];
+  const list = Array.isArray(d[target]) ? d[target] : [];
+  return list.map((q) => ({ ...q, p: q.p || q.prompt || "", answers: q.answers || [] }));
 };
-const a1SpeakingOn = () => target === "ru";
-const A1_SPEAK = {
-  prompt: "تحدّث عن نفسك: ما اسمك، ومن أين أنت، وأين تسكن، ومن في أسرتك.",
-  moves: ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
-};
+const a1SpeakingOn = () => a1WritingBank().length > 0;
+/* The prompt is written in the learner's language and the cues are the
+   learner's own checklist of what to say, so both follow the track. */
+const A1_SPEAK = () => ({
+  prompt: t(
+    "تحدّث عن نفسك: ما اسمك، ومن أين أنت، وأين تسكن، ومن في أسرتك.",
+    "Расскажите о себе: как вас зовут, откуда вы, где вы живёте и кто в вашей семье.",
+  ),
+  moves: t(
+    ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
+    ["Меня зовут…", "Я из…", "Я живу в…", "Это моя семья…"],
+  ),
+});
 /* The sections the learner will actually meet, so the intro never counts five
    when the paper has seven. */
 const a1ExamSections = () => [
@@ -6808,7 +6817,7 @@ function a1ExamWriteView() {
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return `<section class="a1-page stack exam">${a1head(
     t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"),
-    t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`),
+    t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-арабски · ${run.i + 1} из ${bank.length}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="a1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(run.values[run.i] || "")}">${
     run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""
   }${button(t("تحقّق", "Проверить"), "a1exam-write-check", "primary")}</div></section>`;
@@ -6821,8 +6830,8 @@ function a1ExamSpeakView() {
   return `<section class="a1-page stack exam">${a1head(
     t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
     t("دقيقة واحدة · بدون تحضير", "Одна минута · без подготовки"),
-  )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A1_SPEAK.prompt)}</p><ul class="exam-moves">${A1_SPEAK.moves
-    .map((m) => `<li>${targetText(m)}</li>`)
+  )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A1_SPEAK().prompt)}</p><ul class="exam-moves">${A1_SPEAK().moves
+    .map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
     .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
