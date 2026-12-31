@@ -4151,17 +4151,17 @@ function a2SentencePoints(actual, expected, lang, mode, marks) {
 /* Word-order- and «что»-insensitive comparison used by the write items. */
 function a2SameWords(actual, answers, lang, mode) {
   const words = (value) => a2SentenceWords(String(value ?? ""), lang, mode);
-  const key = (list) => list.slice().sort().join(" ");
   const got = words(actual);
   if (!got.length) return false;
-  const gotNoChto = got.filter((w) => w !== "что");
   return (answers || []).some((x) => {
     const want = words(x);
     if (!want.length) return false;
     /* «что» may be added to a sentence that does not need it, but it may never
-       be dropped from one that does. */
-    if (want.includes("что")) return key(want) === key(got);
-    return key(want) === key(gotNoChto);
+       be dropped from one that does. Everything else must line up in order:
+       an order-free comparison cannot tell a moved clause from a swapped pair
+       of people, and the second one is a wrong answer. */
+    if (want.includes("что")) return want.join(" ") === got.join(" ");
+    return want.join(" ") === got.filter((w) => w !== "что").join(" ");
   });
 }
 function a2WriteCheck(item, text, lang, mode) {
@@ -4193,11 +4193,10 @@ function a2WriteCheck(item, text, lang, mode) {
         ? a
         : b,
     );
-  /* A correct sentence is correct whatever the word order, and the optional
-     «что» does not change the meaning. Those two were marked wrong because the
-     check demanded the authored wording character for character. The words
-     themselves still have to match one authored answer: this is tolerance for
-     shape, not for content. */
+  /* An added «что» does not change the meaning, so a sentence that matches an
+     authored answer word for word except for one «что» is accepted. Word order
+     and word choice are NOT free: a reordered clause can swap the two entities
+     in it and mean the opposite, so those need an authored variant instead. */
   if (best.marks.distance !== 0 && a2SameWords(text, item.answers, lang, mode))
     return { ...best, ok: true, points: 1, sameWords: true };
   return { ...best, ok: best.marks.distance === 0 };
@@ -6660,18 +6659,15 @@ function writeAnswerOk(answers, value) {
   const v = norm(value);
   if (!v) return false;
   if ((answers || []).some((a) => norm(a) === v)) return true;
-  /* A correct sentence is correct in another word order, and an added «что»
-     does not change it. The words themselves must still match an authored
-     answer: tolerance for shape, never for content. */
+  /* An added «что» is accepted; word order and word choice are not. A reordered
+     clause can swap the two people in it and mean the opposite. */
   const words = (x) => norm(x).split(" ").filter(Boolean);
-  const key = (list) => list.slice().sort().join(" ");
   const got = words(value);
-  const gotNoChto = got.filter((w) => w !== "что");
   return (answers || []).some((a) => {
     const want = words(a);
     if (!want.length) return false;
-    if (want.includes("что")) return key(want) === key(got);
-    return key(want) === key(gotNoChto);
+    if (want.includes("что")) return want.join(" ") === got.join(" ");
+    return want.join(" ") === got.filter((w) => w !== "что").join(" ");
   });
 }
 window.LISAN_WRITE_OK = writeAnswerOk;
