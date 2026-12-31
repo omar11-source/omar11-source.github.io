@@ -467,7 +467,17 @@ html[dir="rtl"] #app .unit-path .path-row::after {
 /* The A1 unit badges read like the A2 ones the product owner locked: a solid
    mint rounded square with a thin dark glyph, gold on the unit the learner is
    on. Only the badge changes; the row, its rail and its text stay as they are. */
+/* The badge sits inside the card, at its start edge, the way the locked set
+   shows it: no rail beside the list, the cards use the full width, and the
+   text starts after the badge. */
+#app .a1-units { padding-inline-start: 0; }
+#app .a1-units::before { display: none; }
+#app .a1-units .path-row { padding-inline-start: 76px !important; }
 #app .a1-units .path-node {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   border-radius: 14px;
   width: 50px;
   height: 50px;
@@ -477,6 +487,7 @@ html[dir="rtl"] #app .unit-path .path-row::after {
   color: #0b3d47;
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .75);
 }
+#app .a1-units .path-row.current .path-node { transform: translateY(-50%); }
 #app .a1-units .path-row.current .path-node,
 #app .a1-units .path-node.on {
   background: linear-gradient(180deg, #ffe08a, #ffb43d);
