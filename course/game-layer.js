@@ -212,6 +212,14 @@
      and the check button never locks: the paper runs to the end and is scored
      as a whole. Lessons and games keep the economy exactly as it was. */
   function examPage() {
+    /* Exams and every unit test run without hearts: no heart is spent, nothing
+       freezes, and the pass mark alone decides - a test is where a learner has
+       to be free to be wrong. The lesson checks keep them. stage is the course
+       page's own screen name, and every test and exam screen carries test or
+       exam in it on every level. */
+    try {
+      if (typeof stage === 'string' && /(^|-)(test|exam)/.test(stage)) return true;
+    } catch (e) { /* fall back to the page class */ }
     return !!document.querySelector('.a1-page.exam-page');
   }
   /* Whether the last paint drew an exam page. The bar is otherwise only redrawn
