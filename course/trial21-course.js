@@ -3868,6 +3868,10 @@ const a2State = () => {
        to start every visit at the same place in the word list, so a lesson's
        later words were never asked; the turn moves the start on each visit. */
     turns: x?.turns && typeof x.turns === "object" ? x.turns : {},
+    /* Which stretch of the A2 grammar bank this attempt takes. The paper used
+       to ask the first drill of the same ten rules every time; with fifteen
+       banked items the start moves on each attempt. */
+    examTurn: Number(x?.examTurn) || 0,
   };
 };
 const a2Store = (x) => {
@@ -5247,6 +5251,9 @@ function a2RestoreExamDraft(d) {
 }
 function a2EnterExam(restart = false) {
   if (restart) a2Attempt = null;
+  if (!a2Attempt || a2Attempt.track !== target) {
+    a2Store({ examTurn: (Number(a2State().examTurn) || 0) + 1 });
+  }
   if (a2Attempt?.track !== target) {
     const d = restart ? null : a2StoredExamDraft();
     a2Attempt = d
@@ -5279,7 +5286,24 @@ const a2Sect = () => [
 ];
 /* The A2 exam ends its questions on the grammar book: one item per A2 rule,
    built from the rule itself so the section can never fall behind the rules. */
+const a2GrammarBank = () =>
+  JSON.parse(document.querySelector("#a2-grammar-bank").textContent).items;
+/* The ru track asks authored items, one per rule, rotated by attempt so the
+   five rules left out change each time. The ar track keeps the generated
+   drills until its own bank is written. */
+function a2GrammarBankItems() {
+  const bank = a2GrammarBank();
+  /* Stride 5, not 1: with a window of ten over fifteen items, start = turn
+     covers only twelve rules in three attempts. Stride 5 makes the three
+     attempts cover all fifteen and still leaves a different five out each time. */
+  const start = ((Number(a2State().examTurn) || 0) * 5) % bank.length;
+  return Array.from({ length: Math.min(10, bank.length) }, (_, k) => {
+    const it = bank[(start + k) % bank.length];
+    return { question: it.question, choices: it.choices };
+  });
+}
 function a2GrammarItems() {
+  if (target !== "ar") return a2GrammarBankItems();
   return curriculum.grammar
     .filter((r) => r.level === "A2")
     .map((r) => {
