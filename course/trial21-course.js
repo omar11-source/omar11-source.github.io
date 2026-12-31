@@ -10633,10 +10633,16 @@ function cgBurst(freeze) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = window.innerWidth,
     h = window.innerHeight;
+  /* On a result screen the burst kept falling over the teacher note and the
+     feedback lists. It stays a celebration, but in a band at the top, so the
+     card underneath is readable while it plays. */
+  const banded = /-exam-result$|-score$/.test(String(stage)) || stage === "a2-exam-open";
+  const bh = banded ? Math.round(h * 0.36) : h;
   canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+  canvas.height = Math.round(bh * dpr);
   canvas.style.width = w + "px";
-  canvas.style.height = h + "px";
+  canvas.style.height = bh + "px";
+  if (banded) canvas.style.bottom = "auto";
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
