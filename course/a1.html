@@ -1837,7 +1837,11 @@ body {
 #app .a1-page .letter-headline h2 { font-size: 48px; font-weight: 700; line-height: 1.1; }
 #app .a1-page .marks .mark strong { font-size: 32px; font-weight: 700; }
 #app .a1-page .vocab-grid .study-word { font-size: 18px; }
-#app .a1-page :is(.letters button.chip bdi, .letter-headline h2 bdi, .marks .mark strong bdi, .vocab-grid .study-word)[lang="ru"] {
+/* Cyrillic glyphs in the app's own Cyrillic stack. The lesson's word list is NOT
+   in this list on purpose: AppSans paints Cyrillic lowercase as small capitals,
+   so putting it on the words made «дом» print as «ДОМ». The words keep the app
+   stack the A2 and B1 word lists use. */
+#app .a1-page :is(.letters button.chip bdi, .letter-headline h2 bdi, .marks .mark strong bdi)[lang="ru"] {
   font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (max-width: 380px) {
