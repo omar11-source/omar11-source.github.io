@@ -8625,9 +8625,10 @@ function b1WritingInput(ev) {
 }
 mount.addEventListener("input", b1WritingInput);
 mount.addEventListener("compositionend", b1WritingInput);
-/* B1 lessons: exactly ten questions, one mark each. Seven are answered by
-   choosing and three by writing, so written production outweighs recognition
-   at this level. Each question works on a different piece of the lesson's own
+/* B1 lessons: ten generated questions, one mark each, then the lesson's own
+   authored items, capped at eighteen in all. Of the generated ten, seven are
+   answered by choosing and three by writing, so written production outweighs
+   recognition at this level. Each question works on a different piece of the lesson's own
    material - a word, a line of the dialogue, one of its comprehension checks,
    the unit's rule - so no two questions ask the same thing, and each one
    carries its own clue in the learner's language. The lesson opens on its
@@ -8717,6 +8718,10 @@ const b1WhichMeans = (meaning) =>
   t(`أيّ كلمة تعني «${meaning}»؟`, `Какое слово значит «${meaning}»?`);
 /* The B1 reviewer's twelve fixes land in this function; a later change here can
    silently undo them. Re-check its list before shipping anything that touches it. */
+/* A lesson runs at most this many questions; anything a drill-heavy lesson
+   carries beyond it is kept for the unit test instead of being dropped. */
+const B1_LESSON_CAP = 18;
+const b1Surplus = new Map();
 const b1PracticeItems = (l) => {
   const u = b1At(),
     words = l.words || [],
@@ -8924,6 +8929,14 @@ const b1PracticeItems = (l) => {
       answers: l.writeSentence.answers || [l.writeSentence.answer],
       hint: b1Clue(l, "s"), why: b1Why(l, "s"),
     });
+  /* A lesson carries at most eighteen questions. Two drill-heavy lessons run
+     past that, and their surplus is not thrown away: it moves to the unit
+     test's pool, so the learner still meets every authored question. */
+  if (run.length > B1_LESSON_CAP) {
+    b1Surplus.set(l.id, run.slice(B1_LESSON_CAP));
+    return run.slice(0, B1_LESSON_CAP);
+  }
+  b1Surplus.delete(l.id);
   return run;
 };
 const b1RunTitle = (mode) =>
@@ -8969,6 +8982,9 @@ function b1TestItems(u) {
         group: u.title,
       };
     };
+  /* Questions a lesson had to leave out of its own run come first here, so a
+     capped lesson never loses them; the unit's own checks fill what is left. */
+  lessons.forEach((l) => (b1Surplus.get(l.id) || []).forEach((q) => add(q)));
   checks.forEach((x) => add(rotate(x, items.length)));
   const pick = (pool, i) => (pool.length ? pool[(u.id * 3 + i) % pool.length] : null);
   [0, 1].forEach((i) => {
