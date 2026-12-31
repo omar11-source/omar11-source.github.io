@@ -8683,6 +8683,8 @@ const b1RuleWhy = (unitId) => {
   const table = B1_WHY && B1_WHY[target === "ar" ? "ru" : "ar"];
   return (table && table["u" + unitId]) || undefined;
 };
+/* The B1 reviewer's twelve fixes land in this function; a later change here can
+   silently undo them. Re-check its list before shipping anything that touches it. */
 function b1CluePanel(q, exam) {
   /* The authored scaffolding hint only: q.why is the answer explanation and
      belongs to the post-answer card. A graded paper shows neither. */
