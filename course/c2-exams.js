@@ -246,12 +246,16 @@
     const blocks = [];
     const all = u.items || u.choices;
     if (u.note) blocks.push(`<div class="card"><p class="note" dir="auto">${esc(ui === "ar" ? u.note.ar || u.note.ru : u.note.ru)}</p></div>`);
-    if (u.texts.length) blocks.push(`<div class="card">${u.texts.map((x, k) => textHTML(x, k + 1)).join("")}</div>`);
+    /* Texts are numbered across the whole section, not per part: the paper's own
+       instructions say «текст 1», «тексты 2 и 3», «текст 4», «текст 5», and a
+       per-part counter printed 1, 1, 2, 1, 1 against them. */
+    let textNo = 0;
+    if (u.texts.length) blocks.push(`<div class="card">${u.texts.map((x) => textHTML(x, ++textNo)).join("")}</div>`);
     u.parts.forEach((part) => {
       const items = all.filter((c) => Number(c.part) === Number(part.part));
       blocks.push(
         `<div class="card">${partInstr(part) ? `<p>${esc(partInstr(part))}</p>` : ""}${(part.texts || [])
-          .map((x, k) => textHTML(x, k + 1))
+          .map((x) => textHTML(x, ++textNo))
           .join("")}${(part.tasks || []).map((task) => `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>`).join("")}</div>`,
       );
       items.forEach((q) => blocks.push(itemBlock(q, answers)));
