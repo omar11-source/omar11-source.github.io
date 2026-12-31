@@ -80,7 +80,15 @@ const c2ObjectiveLabel = () => t("الأسئلة المصحَّحة تلقائي
 const c2Draft = () => c2State().examDraft;
 const c2SavedText = () => ({text:"",oral:false,turn:0});
 const c2ExamPending = () => (c2State().examProduction ??= c2SavedText());
-const c2NewAttempt = () => { delete c2State().examDraft; delete c2State().examProduction; };
+/* The writing section of the exam survives leaving it: the answers come back
+   with their score, so «К заданиям» is not a delete. A new attempt clears them. */
+const c2WriteResume = () => {
+  const w = c2State().examWrite;
+  return w && Array.isArray(w.values)
+    ? { i: Math.max(0, Number(w.i) || 0), values: w.values.slice(), score: Number(w.score) || 0, said: "" }
+    : { i: 0, values: [], score: 0, said: "" };
+};
+const c2NewAttempt = () => { delete c2State().examDraft; delete c2State().examProduction; delete c2State().examWrite; };
 // The existing shell clamps its local-study envelope at 64,000 UTF-16 code units.
 // Leave headroom for scores and for existing course records. Never trim older levels.
 const c2StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...unitMistakes[target]]}).length;
@@ -467,6 +475,10 @@ function c2ExamWriteCheck() {
   run.said = t("تم التسجيل.", "Записано.");
   run.saidFor = run.i;
   run.i += 1;
+  /* The paper keeps its written answers: going back to the questions and
+     returning used to start the writing section from zero. */
+  c2State().examWrite = { i: run.i, values: run.values.slice(), score: run.score };
+  a1save();
   c2WriteRun = run;
   if (run.i >= bank.length) {
     c2SpeakRun = null;
@@ -798,7 +810,7 @@ function c2Action(action) {
     /* One continuous exam: the last question opens the writing section, and the
        paper is graded once, after the speaking task. */
     if(r.mode==="exam"){
-      c2WriteRun={i:0,values:[],score:0,said:""};
+      c2WriteRun=c2WriteResume();
       c2SpeakRun=null;
       return c2Go("exam-write");
     }
@@ -806,7 +818,7 @@ function c2Action(action) {
     return c2Go("write");
   }
   if(a==="submit"&&stage==="c2-confirm"&&r?.mode==="exam"&&c2ExamPending().text.trim()&&c2ExamPending().oral){
-    c2WriteRun={i:0,values:[],score:0,said:""};
+    c2WriteRun=c2WriteResume();
     c2SpeakRun=null;
     stage="c2-exam-write";
     return render({move:true});
