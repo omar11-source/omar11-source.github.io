@@ -301,7 +301,7 @@
          same reading. The pill is redrawn on a one-second timer, and a throttled
          or late tick left the two numbers a few seconds apart on screen. */
       paint();
-      toast('انتهت القلوب · تعود بعد ' + fmt(lockLeft()));
+      toast((document.documentElement.lang === 'ar' ? 'انتهت القلوب · تعود بعد ' : 'Сердца закончились · вернутся через ') + fmt(lockLeft()));
       return;
     }
     if (!isCheck) return;
