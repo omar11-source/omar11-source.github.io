@@ -6697,7 +6697,10 @@ const speakFailNote = (why) =>
       : why === "retry"
         ? t("لم نستطع قراءة التسجيل. أعد التسجيل ثم أرسله.", "Не удалось разобрать запись. Запишите ещё раз и отправьте.")
         : t("خدمة التصحيح مشغولة الآن. أعد المحاولة بعد قليل.", "Служба проверки сейчас занята. Попробуйте чуть позже.");
-const dirPrompt = (text) => `<bdi dir="${promptDir(text)}">${bidiPrompt(text)}</bdi>`;
+/* unicode-bidi:plaintext lets the browser pick the paragraph direction from the
+   text itself, so a pure-Russian line inside the Arabic page keeps its full stop
+   at the end instead of flipping it to the start. */
+const dirPrompt = (text) => `<bdi dir="${promptDir(text)}" style="unicode-bidi:plaintext">${bidiPrompt(text)}</bdi>`;
 function a1task() {
   const q = a1r.list[a1r.i],
     answer = a1r.feedback?.solved || a1r.feedback?.failed;
