@@ -5082,7 +5082,22 @@ details.lesson-vocab > summary {
 }
 
 /* ---------- a blocked control explains itself ---------- */
-.official-action.is-blocked{opacity:.55;cursor:not-allowed}
+.official-action.is-blocked,
+button.is-blocked{
+  opacity:.42;
+  filter:saturate(.35);
+  cursor:not-allowed;
+  box-shadow:none;
+  border-style:dashed;
+}
+.official-action.is-blocked:hover,
+.official-action.is-blocked:active,
+button.is-blocked:hover,
+button.is-blocked:active{
+  transform:none;
+  filter:saturate(.35);
+  box-shadow:none;
+}
 .blocked-note{margin:6px 0 0;font-size:.9rem;line-height:1.5}
 .blocked-note.flash{animation:blockedFlash 1.1s ease}
 @keyframes blockedFlash{0%,100%{opacity:1}50%{opacity:.35}}
