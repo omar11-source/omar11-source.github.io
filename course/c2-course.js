@@ -264,7 +264,13 @@ function c2RunQuestions(mode) {
     /* The authored transfer item takes the last slot: the same rule, a new
        situation, and the lesson keeps its count. */
     const tr=(l.tasks||[]).find((x)=>x.beat==="transfer");
-    if(tr&&out.length) out[out.length-1]={kind:"choice",prompt:tr.prompt,options:tr.options,answerIndex:tr.correct,why:tr.why,beat:"transfer",reading:l.reading};
+    /* The transfer item replaces the last question, so it needs that question's
+       own why key as well: without it the authored card never resolves and the
+       item would render with no explanation at all. */
+    if(tr&&out.length){
+      const ti=(l.tasks||[]).findIndex((x)=>x===tr);
+      out[out.length-1]={kind:"choice",prompt:tr.prompt,options:tr.options,answerIndex:tr.correct,why:tr.why,beat:"transfer",reading:l.reading,whyKey:`${l.id}|t${ti}`};
+    }
     /* The lesson's own sentence, written by the learner: it counts like any
        other question, so the lesson's writing is marked, not just collected. */
     if(l.writeSentence&&l.writeSentence.prompt) out.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
