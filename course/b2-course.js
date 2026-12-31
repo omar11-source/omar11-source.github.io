@@ -134,8 +134,16 @@ function b2TestItems(u) {
   ]).filter((q)=>q.kind!=="listen"||b2HasSound(q.clip));
   const n=pool.length,
     start=n?(u.id*7)%n:0,
-    step=u.id%2?3:7,
     out=[];
+  /* The stride has to be coprime with the pool size or the walk revisits the
+     same few questions: unit 12 has a pool of 7 and a step of 7, so its paper
+     served one question seven times, and unit 11 (pool 27, step 3) served nine
+     distinct questions twenty times over. Take the intended stride when it is
+     coprime and the next coprime one when it is not. */
+  const gcd=(a,b)=>(b?gcd(b,a%b):a);
+  let step=u.id%2?3:7;
+  if(n){step%=n;while(step&&gcd(step,n)!==1)step++;}
+  if(!step||!n)step=1;
   for(let k=0;k<20&&k<n;k++)out.push(pool[(start+k*step)%n]);
   return out;
 }
