@@ -6763,6 +6763,174 @@ const examAt = (i) => {
   }
   return { sec: 0, q: rows[0][0], start: i };
 };
+/* ---- A1 final exam: the writing and speaking halves (ru track) ----
+   The objective paper stays exactly as it was; these two stages run after it and
+   together they make the exam 60 points with the pass at 30. */
+const LISAN_GRADER =
+  "https://pwvdqtafiutxumyfbgyw.supabase.co/functions/v1/lisan-speaking-grade";
+const a1WritingBank = () => {
+  const node = document.querySelector("#a1-exam-writing");
+  const d = node ? JSON.parse(node.textContent) : {};
+  return target === "ru" && Array.isArray(d.ru) ? d.ru : [];
+};
+const a1SpeakingOn = () => target === "ru";
+const A1_SPEAK = {
+  prompt: "تحدّث عن نفسك: ما اسمك، ومن أين أنت، وأين تسكن، ومن في أسرتك.",
+  moves: ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
+};
+const a1ExamMax = () =>
+  examTotalN() + (a1WritingBank().length ? 10 : 0) + (a1SpeakingOn() ? 10 : 0);
+const a1LearnerId = () => {
+  let v = a1state[target].learnerId;
+  if (!v) {
+    v = "lisan-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    a1state[target].learnerId = v;
+    a1save();
+  }
+  return v;
+};
+let a1WriteRun = null,
+  a1SpeakRun = null,
+  a1ExamPending = null,
+  a1Rec = null,
+  a1RecChunks = [];
+
+function a1ExamWriteView() {
+  const bank = a1WritingBank();
+  const run = a1WriteRun || { i: 0, values: [], score: 0, said: "" };
+  const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
+  return `<section class="a1-page stack exam">${a1head(
+    t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"),
+    t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`),
+  )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="a1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(run.values[run.i] || "")}">${
+    run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""
+  }${button(t("تحقّق", "Проверить"), "a1exam-write-check", "primary")}</div></section>`;
+}
+
+function a1ExamSpeakView() {
+  const s = a1SpeakRun || { state: "idle" };
+  const busy = s.state === "recording" || s.state === "grading";
+  const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
+  return `<section class="a1-page stack exam">${a1head(
+    t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
+    t("دقيقة واحدة · بدون تحضير", "Одна минута · без подготовки"),
+  )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A1_SPEAK.prompt)}</p><ul class="exam-moves">${A1_SPEAK.moves
+    .map((m) => `<li>${targetText(m)}</li>`)
+    .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
+    s.state === "recording"
+      ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
+      : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}</div>${
+    s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+  }${
+    s.state === "failed"
+      ? `<p class="note" role="status">${t("تعذّر التصحيح الآن. أعد المحاولة.", "Не удалось проверить сейчас. Попробуйте ещё раз.")}</p>`
+      : ""
+  }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
+}
+
+async function a1SpeakRecord() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    a1RecChunks = [];
+    a1Rec = new MediaRecorder(stream);
+    a1Rec.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size) a1RecChunks.push(ev.data);
+    };
+    a1Rec.onstop = () => {
+      const type = a1Rec.mimeType || "audio/webm";
+      const blob = new Blob(a1RecChunks, { type });
+      stream.getTracks().forEach((t2) => t2.stop());
+      const reader = new FileReader();
+      reader.onload = () => {
+        a1SpeakRun = { state: "ready", url: String(reader.result || ""), mime: type };
+        render({ move: true });
+      };
+      reader.readAsDataURL(blob);
+    };
+    a1Rec.start();
+    a1SpeakRun = { state: "recording" };
+    render({ move: true });
+    setTimeout(() => {
+      try {
+        if (a1Rec && a1Rec.state === "recording") a1Rec.stop();
+      } catch {}
+    }, 60000);
+  } catch (err) {
+    a1SpeakRun = { state: "error" };
+    render({ move: true });
+  }
+}
+function a1SpeakStop() {
+  try {
+    if (a1Rec && a1Rec.state === "recording") a1Rec.stop();
+  } catch {}
+}
+async function a1SpeakSubmit() {
+  const s = a1SpeakRun;
+  if (!s || !s.url || s.state === "grading") return;
+  a1SpeakRun = { ...s, state: "grading" };
+  render({ move: true });
+  try {
+    const res = await fetch(LISAN_GRADER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        learner_id: a1LearnerId(),
+        level: "A1",
+        track: target,
+        audio: String(s.url).split(",")[1] || "",
+        mime: s.mime || "audio/webm",
+        duration_ms: 60000,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || typeof data.score !== "number") throw new Error(String(data.error || res.status));
+    a1SpeakRun = {
+      ...s,
+      state: "graded",
+      score: Math.max(0, Math.min(10, Math.round(data.score))),
+      note: String(data.teacher_note || ""),
+      strengths: Array.isArray(data.strengths) ? data.strengths : [],
+      improvements: Array.isArray(data.improvements) ? data.improvements : [],
+    };
+    a1ExamFinish();
+  } catch (err) {
+    a1SpeakRun = { ...s, state: "failed" };
+    render({ move: true });
+  }
+}
+function a1ExamFinish() {
+  const p = a1ExamPending;
+  if (!p) return;
+  const writing = a1WriteRun ? a1WriteRun.score : 0;
+  const speaking = a1SpeakRun && a1SpeakRun.state === "graded" ? a1SpeakRun.score : 0;
+  const grand = p.total + writing + speaking;
+  const passed = grand >= Math.ceil(a1ExamMax() / 2);
+  examAttempt = {
+    scores: p.scores,
+    total: p.total,
+    writing,
+    speaking,
+    grand,
+    max: a1ExamMax(),
+    note: (a1SpeakRun && a1SpeakRun.note) || "",
+    passed,
+    date: examDate(),
+  };
+  if (passed) {
+    a1state[target].examA1V1 = examAttempt;
+    memory[target].add(a1key(56));
+    memory[target].add(a1pass(LEGACY_FINAL_KEY));
+  }
+  delete a1state[target].examA1DraftV1;
+  a1save();
+  examRun = null;
+  a1ExamPending = null;
+  stage = "a1-exam-result";
+  render({ move: true });
+}
+
 /* Every level reports the same three marks: the lesson's exercises out of 10,
    the unit test out of 20 and the level exam out of 40. The raw item counts stay
    as they are; the mark shown is the raw score scaled onto its total, and half
@@ -6853,7 +7021,7 @@ const examPassed = () => {
     x.scores.length === examLens().length &&
     x.scores.every((n, i) => Number.isInteger(n) && n >= Math.ceil(examLens()[i] / 2) && n <= examLens()[i]) &&
     x.scores.reduce((a, b) => a + b, 0) === x.total &&
-    x.total >= Math.ceil(examTotalN() / 2) &&
+    (Number.isFinite(x.grand) ? x.grand >= Math.ceil(a1ExamMax() / 2) : x.total >= Math.ceil(examTotalN() / 2)) &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date)
   );
 };
@@ -6896,8 +7064,8 @@ function a1EnterExam(restart = false) {
 
 const examPassMark = () =>
   t(
-    `للنجاح: نصف العلامة الكاملة (${intl(markHalf(MARK_EXAM))} من ${intl(MARK_EXAM)}).`,
-    `Для зачёта нужна половина балла (${markHalf(MARK_EXAM)} из ${MARK_EXAM}).`,
+    `للنجاح: نصف العلامة الكاملة (${intl(Math.ceil(a1ExamMax() / 2))} من ${intl(a1ExamMax())}).`,
+    `Для зачёта нужна половина балла (${Math.ceil(a1ExamMax() / 2)} из ${a1ExamMax()}).`,
   );
 const examHelp = () =>
   t(
@@ -6959,14 +7127,14 @@ function a1ExamReviewBlock() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, r.total / examTotalN())}<div class="panel stack"><p class="exam-total">${examScore(r.total, examTotalN(), MARK_EXAM)}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()))}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
     )
     .join(
       "",
-    )}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}${Number.isFinite(r.writing) ? `<div class="exam-result-line"><span>${e(t("الكتابة", "Письмо"))}</span><strong>${examScore(r.writing, 10)}</strong></div>` : ""}${Number.isFinite(r.speaking) ? `<div class="exam-result-line"><span>${e(t("المحادثة", "Говорение"))}</span><strong>${examScore(r.speaking, 10)}</strong></div>${r.note ? `<p class="note exam-teacher">${dirPrompt(r.note)}</p>` : ""}` : ""}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",
@@ -6983,6 +7151,40 @@ function examDate() {
   return `${y}-${m}-${day}`;
 }
 function examAction(action) {
+  /* The writing and speaking stages run after the objective paper is handed in,
+     so they are handled before anything that needs a live exam run. */
+  if (action === "a1exam-write-check" && stage === "a1-exam-write") {
+    const bank = a1WritingBank();
+    const run = a1WriteRun || { i: 0, values: [], score: 0, said: "" };
+    const q = bank[run.i] || bank[bank.length - 1];
+    const input = document.querySelector("#a1write-input");
+    const value = input ? input.value : "";
+    if (!value.trim()) return;
+    const ok = writeAnswerOk(q.answers, value);
+    run.values[run.i] = value;
+    if (ok) run.score += 1;
+    run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+    run.i += 1;
+    a1WriteRun = run;
+    if (run.i >= bank.length) {
+      stage = "a1-exam-speak";
+      a1SpeakRun = null;
+    }
+    render({ move: true });
+    return;
+  }
+  if (action === "a1exam-speak-record" && stage === "a1-exam-speak") {
+    a1SpeakRecord();
+    return;
+  }
+  if (action === "a1exam-speak-stop" && stage === "a1-exam-speak") {
+    a1SpeakStop();
+    return;
+  }
+  if (action === "a1exam-speak-submit" && stage === "a1-exam-speak") {
+    a1SpeakSubmit();
+    return;
+  }
   const r = examRun;
   if (action === "a1exam-home") {
     a1AskExamRestart = false;
@@ -7042,7 +7244,16 @@ function examAction(action) {
     );
     const total = scores.reduce((a, b) => a + b, 0);
     const passed = total >= Math.ceil(examTotalN() / 2);
-    examAttempt = { scores, total, passed, date: examDate() };
+    if (a1WritingBank().length || a1SpeakingOn()) {
+      /* The paper is not over: ten typed answers, then one spoken task. */
+      a1ExamPending = { scores, total };
+      a1WriteRun = { i: 0, values: [], score: 0, said: "" };
+      a1SpeakRun = null;
+      stage = "a1-exam-write";
+      render({ move: true });
+      return;
+    }
+    examAttempt = { scores, total, grand: total, max: examTotalN(), passed, date: examDate() };
     if (passed) {
       a1state[target].examA1V1 = examAttempt;
       memory[target].add(a1key(56));
@@ -7052,7 +7263,7 @@ function examAction(action) {
     a1save();
     examRun = null;
     stage = "a1-exam-result";
-  } else return;
+    } else return;
   render({ move: true });
 }
 const certLogo = new Image();
@@ -9808,6 +10019,8 @@ const views = {
   "a1-exam-home": examHome,
   "a1-exam-question": examQuestion,
   "a1-exam-confirm": examConfirm,
+  "a1-exam-write": a1ExamWriteView,
+  "a1-exam-speak": a1ExamSpeakView,
   "a1-exam-result": examResults,
   "a1-exam-certificate": examCert,
   "a1-gram-lesson": gramLesson,
