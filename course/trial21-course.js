@@ -520,7 +520,9 @@ const examQuiet = () => {
   return false;
 };
 function buzz(event) {
-  if ((event === "good" || event === "retry") && examQuiet()) return;
+  /* Omar: nothing sounds inside an exam - not the answer blips, not the fanfare
+     - until the final result is on screen after writing and speaking. */
+  if (examQuiet()) return;
   if (effects && typeof navigator.vibrate === "function")
     try {
       navigator.vibrate(buzzPatterns[event]);
@@ -10844,6 +10846,9 @@ function cgPlaying(src) {
   return !!el && !el.paused && !el.ended && el.currentTime > 0;
 }
 function cgPlay(src) {
+  /* The one choke point for every sound the course makes: inside an exam it
+     stays silent until the result screen. */
+  if (examQuiet()) return;
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
     /* The finish sound and an answer sound must never overlap: a finished
