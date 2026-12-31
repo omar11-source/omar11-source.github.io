@@ -32,6 +32,13 @@ const t = (a, r) => (ar() ? a : r);
    learner id the account already stores is the flag, so it survives a reinstall,
    a cache clear and the installed app being opened from its icon. */
 const LISAN_TEST_LEARNERS = new Set(["lisan-q1swtebkqpse"]);
+/* The trial build opens every exam to everyone. The owner tests from the
+   installed app and from fresh browser tabs, and identity-based unlocks cannot
+   cover both: an installed app may be a build behind, and a fresh tab has no
+   stored progress to carry an id. The review-first gate is a product rule for
+   release, so it comes back with the release build. Flip this to false and the
+   gate is exactly as before, for every learner. */
+const LISAN_TRIAL_ALL_EXAMS_OPEN = true;
 const lisanTestLearner = () => {
   try {
     const ids = [a1state[target]?.learnerId, a1state[target === "ar" ? "ru" : "ar"]?.learnerId];
@@ -40,7 +47,7 @@ const lisanTestLearner = () => {
     return false;
   }
 };
-const examUnlocked = () => !!window.LISAN_EXAM_LINK || lisanTestLearner();
+const examUnlocked = () => LISAN_TRIAL_ALL_EXAMS_OPEN || !!window.LISAN_EXAM_LINK || lisanTestLearner();
 const studyDir = () => (ar() ? "ltr" : "rtl");
 const uiDir = () => (ar() ? "rtl" : "ltr");
 const e = (value) =>
