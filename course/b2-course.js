@@ -33,9 +33,10 @@ const B2_SPEAK = () => ({
     "القرار اتُّخذ فعلًا ولن يُلغى. اشرح موقفك: صُغ اعتراضك بدقّة، واقترح تعديلًا واحدًا، ثم قل ما ستفعله إن لم يُقبل.",
     "Есть уже принятое решение, и отменять его не будут. Объясните свою позицию: сформулируйте возражение точно, предложите одно изменение и скажите, что вы сделаете, если его не примут.",
   ),
+  /* Stems follow the language being spoken, not the interface. */
   moves: t(
-    ["أَعْتَرِضُ عَلَى…", "أَقْتَرِحُ…", "إِنْ لَمْ يُقْبَلْ…"],
     ["Я возражаю против…", "Я предлагаю…", "Если не примут…"],
+    ["أَعْتَرِضُ عَلَى…", "أَقْتَرِحُ…", "إِنْ لَمْ يُقْبَلْ…"],
   ),
 });
 const b2FullMax = (objective) =>
@@ -354,7 +355,7 @@ function b2ExamSpeakView() {
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b2Wrap(
     `${a2Top(b2Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ${intl(b2FullMax(40))}`, `Задание 51 из ${b2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(B2_SPEAK().prompt)}</p><ul class="exam-moves">${B2_SPEAK()
-      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
         ? b2Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")

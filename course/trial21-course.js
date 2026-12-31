@@ -5334,9 +5334,10 @@ const A2_SPEAK = () => ({
     "صِفْ يوم عملك: ماذا تفعل أَوَّلًا في الصباح، وماذا تفعل في العمل، وماذا تحبّ أن تأكل.",
     "Опишите свой рабочий день: что вы делаете сначала утром, что делаете на работе и что любите есть.",
   ),
+  /* Stems follow the language being spoken, not the interface. */
   moves: t(
-    ["أَوَّلًا…", "ثُمَّ…", "فِي الْعَمَلِ…", "أُحِبُّ…"],
     ["Сначала…", "Потом…", "На работе…", "Я люблю…"],
+    ["أَوَّلًا…", "ثُمَّ…", "فِي الْعَمَلِ…", "أُحِبُّ…"],
   ),
 });
 const a2FullMax = () =>
@@ -6897,9 +6898,11 @@ const A1_SPEAK = () => ({
     "تحدّث عن نفسك: ما اسمك، ومن أين أنت، وأين تسكن، ومن في أسرتك.",
     "Расскажите о себе: как вас зовут, откуда вы, где вы живёте и кто в вашей семье.",
   ),
+  /* The stems are what the learner will actually say, so they follow the
+     language being spoken. */
   moves: t(
-    ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
     ["Меня зовут…", "Я из…", "Я живу в…", "Это моя семья…"],
+    ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
   ),
 });
 /* The sections the learner will actually meet, so the intro never counts five
@@ -6951,7 +6954,7 @@ function a1ExamSpeakView() {
     t("قسم المحادثة", "Раздел «Устная часть»"),
     t(`السؤال ${intl(examTotalN() + a1WritingBank().length + 1)} من ${intl(a1ExamMax())}`, `Задание ${examTotalN() + a1WritingBank().length + 1} из ${a1ExamMax()}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A1_SPEAK().prompt)}</p><ul class="exam-moves">${A1_SPEAK().moves
-    .map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+    .map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
     .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
@@ -7108,7 +7111,7 @@ function a2ExamSpeakView() {
     t("قسم المحادثة", "Раздел «Устная часть»"),
     t(`السؤال ${intl(a2ExamTotalMax() + (a2WritingItems() || []).length + 1)} من ${intl(a2FullMax())}`, `Задание ${a2ExamTotalMax() + (a2WritingItems() || []).length + 1} из ${a2FullMax()}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A2_SPEAK().prompt)}</p><ul class="exam-moves">${A2_SPEAK()
-    .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+    .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
     .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
@@ -8934,9 +8937,10 @@ const B1_SPEAK = () => ({
     "احكِ عن موقف حدث لك: أين كنت، وماذا حدث، وماذا قرّرت أن تفعل، وما رأيك فيه الآن.",
     "Расскажите о случае, который с вами произошёл: где вы были, что случилось, что вы решили сделать и что вы об этом думаете теперь.",
   ),
+  /* Stems follow the language being spoken, not the interface. */
   moves: t(
-    ["كُنْتُ فِي…", "فِي البِدَايَةِ…", "قَرَّرْتُ أَنْ…", "أَظُنُّ أَنَّ…"],
     ["Я был в…", "Сначала…", "Я решил…", "Я думаю, что…"],
+    ["كُنْتُ فِي…", "فِي البِدَايَةِ…", "قَرَّرْتُ أَنْ…", "أَظُنُّ أَنَّ…"],
   ),
 });
 const b1FullMax = () => b1ExamMax() + (b1SpeakingOn() ? 10 : 0);
@@ -10042,7 +10046,7 @@ function b1ExamSpeakView() {
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
     `${b1Top(b1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ${intl(b1ExamMax() + 1)} من ${intl(b1FullMax())}`, `Задание ${b1ExamMax() + 1} из ${b1FullMax()}`))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
-      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
