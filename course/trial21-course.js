@@ -8861,6 +8861,11 @@ const b1PracticeItems = (l) => {
       kind: "sentence",
       prompt: l.writeSentence.prompt,
       answers: l.writeSentence.answers || [l.writeSentence.answer],
+      /* A shape item accepts any sentence built from its words, so the pattern
+         has to travel with the item the learner actually gets - this is the
+         push that lands in the run; the guarded one below is skipped as a
+         duplicate. */
+      pattern: l.writeSentence.pattern,
       hint: b1Clue(l, "s"), why: b1Why(l, "s"),
     });
   /* A lesson missing one of those pieces still has to give ten answers: the
@@ -9159,8 +9164,10 @@ const b1Check = (q, s) => {
   if (Array.isArray(q.pattern) && q.pattern.length) {
     const flat = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\u0300-\u036f]/g, "");
     const line = flat(s);
+    /* A shape item still asks for a sentence: «Сначала, потом.» is not one. */
+    const words = line.split(/[^\p{L}]+/u).filter((w) => w.length > 1);
     let at = -1,
-      ok = true;
+      ok = words.length >= 4;
     for (const w of q.pattern) {
       const i = line.indexOf(flat(w), at + 1);
       if (i < 0) {

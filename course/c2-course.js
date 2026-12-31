@@ -157,9 +157,63 @@ function c2LessonView() {
   if(firstLesson&&u.rule&&!c2State().rules?.[u.id]){c2State().rules={...(c2State().rules||{}),[u.id]:1};a1save();}
   return c2Wrap(`${firstLesson?c2RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c2Text(l.explanation,"u2-phrase")}${c2AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"),true)}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article>${l.model?`<article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2><p class="u2-phrase" dir="${uiDir()}">${c1BiModel(l.model)}</p></article>`:""}<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c2GlossaryRows(l)}</ul></details>${c2Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
+/* Sequencing task. The lesson's reading is printed in a fixed shuffled order -
+   the seed is the lesson id, so the same text always arrives in the same order
+   and the task is the ordering, not the shuffle. The signals that give the
+   answer away appear only after the learner has checked. */
+let c2OrderState = null;
+function c2OrderSeed(id) {
+  let h = 0;
+  for (const ch of String(id || "")) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return h;
+}
+function c2OrderStart(l) {
+  const o = l.ordering || {},
+    labels = (o.parts || []).slice(),
+    seed = c2OrderSeed(l.id);
+  const out = labels.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = (seed + i * 7) % (i + 1);
+    const t = out[i];
+    out[i] = out[j];
+    out[j] = t;
+  }
+  if (out.join() === (o.correct_order || []).join()) out.reverse();
+  return out;
+}
+function c2OrderView(l) {
+  const o = l.ordering,
+    texts = o.texts || {},
+    st = c2OrderState && c2OrderState.id === l.id
+      ? c2OrderState
+      : (c2OrderState = { id: l.id, order: c2OrderStart(l), checked: false });
+  const right = (o.correct_order || []).join(),
+    rows = st.order
+      .map((lab, i) => {
+        const ok = st.checked ? (o.correct_order || [])[i] === lab : null;
+        return `<li class="c2-order-row${ok === null ? "" : ok ? " right" : " wrong"}"><div class="c2-order-head"><span class="c2-order-label">${e(lab)}</span><span class="c2-order-move">${
+          i > 0 && !st.checked
+            ? c2Button("▲", `order-up-${i}`, "outline")
+            : ""
+        }${
+          i < st.order.length - 1 && !st.checked
+            ? c2Button("▼", `order-down-${i}`, "outline")
+            : ""
+        }</span></div>${c2Text(texts[lab] || "", "u2-phrase")}</li>`;
+      })
+      .join("");
+  const done = st.checked && st.order.join() === right;
+  return `<article class="panel stack"><h2>${t("رتّب أجزاء النصّ", "Расставьте части текста")}</h2><p class="note">${t("اقرأ الأجزاء كما هي، ثم رتّبها بحيث يصير النصّ متماسكًا. لا تظهر الإشارات إلا بعد التحقّق.", "Прочитайте части в том виде, в каком они даны, и расставьте их так, чтобы текст стал связным. Подсказки-сигналы появятся только после проверки.")}</p><ol class="c2-order-list">${rows}</ol>${
+    st.checked
+      ? `<div class="panel a1-feedback ${done ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(done ? "check" : "review")}</span><div><b>${done ? t("الترتيب صحيح.", "Порядок верный.") : t("ليس بعد. راجع الإشارات أدناه ثم أعد المحاولة.", "Пока нет. Посмотрите сигналы ниже и попробуйте снова.")}</b><ul class="c2-order-signals">${(o.signals || []).map((x) => `<li>${e(x)}</li>`).join("")}</ul></div></div>${
+          done ? "" : c2Button(t("أعد المحاولة", "Ещё раз"), "order-reset", "outline")
+        }`
+      : c2Button(t("تحقّق من الترتيب", "Проверить порядок"), "order-check", "primary")
+  }</article>`;
+}
 function c2Dialogue() {
   const l=c2Lesson();
-  return c2Wrap(`${a1head(t("استمع واقرأ", "Слушайте и читайте"),l.title,t("استمع قبل إظهار النص، ثم اقرأ النصّ الآخر قبل التمارين.", "Сначала послушайте запись. Затем прочитайте отдельный текст и переходите к заданиям."))}<article class="panel stack"><h2>${c2Badge("listen")}</h2>${c2AudioView(`${l.id}-l`,c2Badge("listen"))}${c2ListeningText?c2Text(l.listening,"a2-spoken"):""}${c2Button(c2ListeningText?t("أخفِ النص", "Скрыть текст"):t("أظهر النص", "Показать текст"),"transcript","outline")}</article><article class="panel stack"><h2>${c2Badge("read")}</h2>${c2Text(l.reading,"u2-phrase")}</article>${c2Button(t("ابدأ التمارين", "Начать упражнения"),"practice")}`);
+  return c2Wrap(`${a1head(t("استمع واقرأ", "Слушайте и читайте"),l.title,t("استمع قبل إظهار النص، ثم اقرأ النصّ الآخر قبل التمارين.", "Сначала послушайте запись. Затем прочитайте отдельный текст и переходите к заданиям."))}<article class="panel stack"><h2>${c2Badge("listen")}</h2>${c2AudioView(`${l.id}-l`,c2Badge("listen"))}${c2ListeningText?c2Text(l.listening,"a2-spoken"):""}${c2Button(c2ListeningText?t("أخفِ النص", "Скрыть текст"):t("أظهر النص", "Показать текст"),"transcript","outline")}</article>${l.ordering && l.ordering.parts ? c2OrderView(l) : `<article class="panel stack"><h2>${c2Badge("read")}</h2>${c2Text(l.reading,"u2-phrase")}</article>`}${c2Button(t("ابدأ التمارين", "Начать упражнения"),"practice")}`);
 }
 function c2Shuffled(q,index) {
   const orders = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0]];
@@ -513,6 +567,27 @@ function c2Action(action) {
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */
+  if(stage==="c2-dialogue"&&c2Lesson().ordering){
+    const m=a.match(/^order-(up|down)-(\d+)$/);
+    if(m){
+      const st=c2OrderState&&c2OrderState.id===c2Lesson().id?c2OrderState:null;
+      if(!st||st.checked)return;
+      const i=Number(m[2]), j=m[1]==="up"?i-1:i+1;
+      if(j<0||j>=st.order.length)return;
+      const t2=st.order[i];st.order[i]=st.order[j];st.order[j]=t2;
+      return render();
+    }
+    if(a==="order-check"){
+      const st=c2OrderState&&c2OrderState.id===c2Lesson().id?c2OrderState:null;
+      if(!st||st.checked)return;
+      st.checked=true;return render();
+    }
+    if(a==="order-reset"){
+      const st=c2OrderState&&c2OrderState.id===c2Lesson().id?c2OrderState:null;
+      if(!st)return;
+      st.checked=false;return render();
+    }
+  }
   if(a==="task-skip"&&stage==="c2-practice"){
     const q=r.questions[r.i],item=(r.records[r.i]??={});
     if(!q||item.checked)return;
