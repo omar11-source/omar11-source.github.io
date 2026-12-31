@@ -151,13 +151,42 @@
     })();
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
+    /* A deploy must reach the screen without a force-close.
+       The worker already installs with skipWaiting and claims on activate, so a
+       new one takes over the page - but the page keeps running the old HTML and
+       the old main.dart.js, which is the stale app Omar kept hitting. When the
+       new worker claims this page, reload once into it.
+       Two guards: a page that had no controller (the very first install) has
+       nothing stale to replace, and the flag keeps it to one reload. A PWA
+       resumed from the home screen never navigates, so the browser never checks
+       sw.js by itself; the visibility check and the timer ask for it. */
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloading) return;
+        reloading = true;
+        location.reload();
+      });
+      var reg = null;
+      function check() {
+        if (!reg) return;
+        reg.update().catch(function () {});
+      }
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').then(function (reg) {
-          reg.update().catch(function () {});
+        navigator.serviceWorker.register('sw.js').then(function (r) {
+          reg = r;
+          check();
         }).catch(function () {});
       });
-    }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') check();
+      });
+      setInterval(function () {
+        if (document.visibilityState === 'visible') check();
+      }, 15 * 60 * 1000);
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
