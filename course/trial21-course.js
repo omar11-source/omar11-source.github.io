@@ -6778,6 +6778,13 @@ const A1_SPEAK = {
   prompt: "تحدّث عن نفسك: ما اسمك، ومن أين أنت، وأين تسكن، ومن في أسرتك.",
   moves: ["اسْمِي…", "أَنَا مِنَ…", "أَسْكُنُ فِي…", "هَذِهِ أُسْرَتِي…"],
 };
+/* The sections the learner will actually meet, so the intro never counts five
+   when the paper has seven. */
+const a1ExamSections = () => [
+  ...examTitles(),
+  ...(a1WritingBank().length ? [t("الكتابة", "Письмо")] : []),
+  ...(a1SpeakingOn() ? [t("المحادثة", "Говорение")] : []),
+];
 const a1ExamMax = () =>
   examTotalN() + (a1WritingBank().length ? 10 : 0) + (a1SpeakingOn() ? 10 : 0);
 const a1LearnerId = () => {
@@ -7073,7 +7080,7 @@ const examHelp = () =>
     "До завершения экзамена можно вернуться к любому вопросу. Результат появится после ответа на все вопросы.",
   );
 function examHome() {
-  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t("خمسة أقسام، ولكل سؤال نقطة واحدة.", "Пять разделов, по одному баллу за каждый верный ответ."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${examTitles()
+  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t(`${intl(a1ExamSections().length)} أقسام، ${intl(a1ExamMax())} نقطة، ولكل سؤال نقطة واحدة.`, `${a1ExamSections().length} разделов, ${a1ExamMax()} баллов, по одному баллу за каждый верный ответ.`))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a1ExamSections()
     .map((x) => `<li>${e(x)}</li>`)
     .join(
       "",
