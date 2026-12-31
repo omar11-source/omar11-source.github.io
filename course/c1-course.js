@@ -449,18 +449,14 @@ async function c1ExamSpeakSubmit() {
   c1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
-    const res = await fetch(LISAN_GRADER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await lisanGradeFetch({
         learner_id: a1LearnerId(),
         level: "C1",
         track: target,
         audio: String(s.url).split(",")[1] || "",
         mime: s.mime || "audio/webm",
         duration_ms: 120000,
-      }),
-    });
+      });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
       const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";

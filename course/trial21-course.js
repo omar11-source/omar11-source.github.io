@@ -6851,7 +6851,26 @@ const examAt = (i) => {
    together they make the exam 60 points with the pass at 30. */
 const LISAN_GRADER =
   "https://pwvdqtafiutxumyfbgyw.supabase.co/functions/v1/lisan-speaking-grade";
-const a1WritingBank = () => {
+
+/* One transient failure should not tell a learner their connection is broken.
+   A dropped request or an edge error page without CORS headers makes fetch
+   throw; the second attempt costs a moment and often just works. */
+const lisanGradeFetch = async (payload) => {
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetch(LISAN_GRADER, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      last = err;
+      await new Promise((r) => setTimeout(r, 900));
+    }
+  }
+  throw last;
+};const a1WritingBank = () => {
   const node = document.querySelector("#a1-exam-writing");
   const d = node ? JSON.parse(node.textContent) : {};
   const list = Array.isArray(d[target]) ? d[target] : [];
@@ -6982,18 +7001,14 @@ async function a1SpeakSubmit() {
   a1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
-    const res = await fetch(LISAN_GRADER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await lisanGradeFetch({
         learner_id: a1LearnerId(),
         level: "A1",
         track: target,
         audio: String(s.url).split(",")[1] || "",
         mime: s.mime || "audio/webm",
         duration_ms: 60000,
-      }),
-    });
+      });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
       /* Omar met «تعذّر التصحيح» with no way to tell a busy server from a
@@ -7036,18 +7051,14 @@ async function a2SpeakSubmit() {
   a2SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
-    const res = await fetch(LISAN_GRADER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await lisanGradeFetch({
         learner_id: a1LearnerId(),
         level: "A2",
         track: target,
         audio: String(s.url).split(",")[1] || "",
         mime: s.mime || "audio/webm",
         duration_ms: 60000,
-      }),
-    });
+      });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
       const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
@@ -9970,18 +9981,14 @@ async function b1SpeakSubmit() {
   b1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
-    const res = await fetch(LISAN_GRADER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await lisanGradeFetch({
         learner_id: a1LearnerId(),
         level: "B1",
         track: target,
         audio: String(s.url).split(",")[1] || "",
         mime: s.mime || "audio/webm",
         duration_ms: 90000,
-      }),
-    });
+      });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
       const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
