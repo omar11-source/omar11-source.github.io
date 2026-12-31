@@ -341,7 +341,7 @@ function b2ExamWriteView() {
   const run = b2WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return b2Wrap(
-    `${a2Top(b2Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `${target === "ar" ? "Напишите по-арабски" : "Напишите по-русски"} · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="b2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${b2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    `${a2Top(b2Label(), t("قسم الكتابة", "Раздел «Письмо»"), t(`السؤال ${intl(40 + run.i + 1)} من ${intl(b2FullMax(40))}`, `Задание ${40 + run.i + 1} из ${b2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="b2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${b2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
     "exam",
   );
 }
@@ -353,7 +353,7 @@ function b2ExamSpeakView() {
   const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b2Wrap(
-    `${a2Top(b2Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقتان · دقيقة للتحضير", "Две минуты · минута на подготовку"))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(B2_SPEAK().prompt)}</p><ul class="exam-moves">${B2_SPEAK()
+    `${a2Top(b2Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ${intl(b2FullMax(40))}`, `Задание 51 из ${b2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(B2_SPEAK().prompt)}</p><ul class="exam-moves">${B2_SPEAK()
       .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"

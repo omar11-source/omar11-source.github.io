@@ -6920,8 +6920,10 @@ function a1ExamWriteView() {
   const run = a1WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return `<section class="a1-page stack exam">${a1head(
-    t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"),
-    t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-арабски · ${run.i + 1} из ${bank.length}`),
+    /* One paper of sixty: the writing section is marked inside the flow, not a
+       separate screen with its own title. */
+    t("قسم الكتابة", "Раздел «Письмо»"),
+    t(`السؤال ${intl(examTotalN() + run.i + 1)} من ${intl(a1ExamMax())}`, `Задание ${examTotalN() + run.i + 1} из ${a1ExamMax()}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="a1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(run.values[run.i] || "")}">${
     run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""
   }${button(t("تحقّق", "Проверить"), "a1exam-write-check", "primary")}</div></section>`;
@@ -6935,8 +6937,8 @@ function a1ExamSpeakView() {
   const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack exam">${a1head(
-    t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
-    t("دقيقة واحدة · بدون تحضير", "Одна минута · без подготовки"),
+    t("قسم المحادثة", "Раздел «Устная часть»"),
+    t(`السؤال ${intl(examTotalN() + a1WritingBank().length + 1)} من ${intl(a1ExamMax())}`, `Задание ${examTotalN() + a1WritingBank().length + 1} из ${a1ExamMax()}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A1_SPEAK().prompt)}</p><ul class="exam-moves">${A1_SPEAK().moves
     .map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
     .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
@@ -7092,8 +7094,8 @@ function a2ExamSpeakView() {
   const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack a2-page exam">${a1head(
-    t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
-    t("دقيقة واحدة · نصف دقيقة للتحضير", "Одна минута · тридцать секунд на подготовку"),
+    t("قسم المحادثة", "Раздел «Устная часть»"),
+    t(`السؤال ${intl(a2ExamTotalMax() + (a2WritingItems() || []).length + 1)} من ${intl(a2FullMax())}`, `Задание ${a2ExamTotalMax() + (a2WritingItems() || []).length + 1} из ${a2FullMax()}`),
   )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A2_SPEAK().prompt)}</p><ul class="exam-moves">${A2_SPEAK()
     .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
     .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
@@ -10028,7 +10030,7 @@ function b1ExamSpeakView() {
   const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقة ونصف · نصف دقيقة للتحضير", "Полторы минуты · тридцать секунд на подготовку"))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
+    `${b1Top(b1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ${intl(b1ExamMax() + 1)} من ${intl(b1FullMax())}`, `Задание ${b1ExamMax() + 1} из ${b1FullMax()}`))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
       .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
