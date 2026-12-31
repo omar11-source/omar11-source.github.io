@@ -238,7 +238,17 @@ function c1RunQuestions(mode) {
     /* The lesson's own sentence, written by the learner: it counts like any
        other question, so the lesson's writing is marked, not just collected. */
     if(l.writeSentence&&l.writeSentence.prompt) base.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
-    return base;
+    /* Six lessons list the same question twice - once authored, once in the
+       question list - so the learner answered it twice in one run. The first
+       occurrence stays. */
+    const seen = new Set();
+    return base.filter((q) => {
+      const key = String(q.prompt || "").trim();
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
   /* Review: one item per unit, taken from that unit's rule, so the review asks
      for the rule itself instead of repeating a lesson question. */
