@@ -25,7 +25,7 @@ const b2Count = (u) => u.lessons.filter((l) => b2State().lessons[l.id]?.complete
 const b2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
 const b2Button = (label, action, kind = "primary", disabled = false, reason = "") =>
   officialAction(label, `b2-${action}`, "arrow", kind, disabled, reason);
-const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс B2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
+const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${/exam/.test(String(stage)) || (typeof b2Run !== "undefined" && b2Run && b2Run.mode === "exam") ? "exam-page" : ""} ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс B2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 const b2Row = (title, detail, action, done = false, locked = false) =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b2-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
 const b2Label = () => levelCaption("B2");

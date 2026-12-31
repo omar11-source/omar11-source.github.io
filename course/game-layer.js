@@ -199,16 +199,27 @@
     revealHint();
   }, true);
 
+  /* Exams are a scored paper, not a game round. On an exam page the bar keeps
+     the gems and the streak but shows no hearts, a wrong answer costs nothing,
+     and the check button never locks: the paper runs to the end and is scored
+     as a whole. Lessons and games keep the economy exactly as it was. */
+  function examPage() {
+    return !!document.querySelector('.a1-page.exam-page');
+  }
+
   function paint() {
     settle();
     var el = ensureBar();
     dropStrays(el);
     if (!el) return;
+    var isExam = examPage();
     var hearts = '';
-    for (var i = 0; i < MAX_HEARTS; i++) {
-      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
+    if (!isExam) {
+      for (var i = 0; i < MAX_HEARTS; i++) {
+        hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
+      }
     }
-    var lock = locked()
+    var lock = !isExam && locked()
       ? '<span class="game-lock" title="hearts refill">&#9203; ' + fmt(lockLeft()) + '</span>'
       : '';
     var hint = hintEl();
@@ -221,7 +232,7 @@
     /* Spread across the bar: hearts at one edge, the streak at the far edge,
        the hint and the gems between them. */
     var html =
-      '<span class="game-group" aria-label="hearts">' + hearts + '</span>' +
+      (isExam ? '' : '<span class="game-group" aria-label="hearts">' + hearts + '</span>') +
       hintBtn +
       '<span class="game-group game-gems" aria-label="gems">' + GEM + dn(state.gems) + '</span>' +
       '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
@@ -270,6 +281,7 @@
       'c2-task-check': 1,
     };
     var isCheck = !!CHECK_ACTIONS[action];
+    if (isCheck && examPage()) return;
     if (isCheck && locked()) {
       ev.preventDefault(); ev.stopPropagation();
       /* Repaint first, so the pill in the bar and the line in the toast are the

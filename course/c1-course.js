@@ -27,7 +27,7 @@ const c1Count = (u) => u.lessons.filter((l) => c1State().lessons[l.id]?.complete
 const c1Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
 const c1Button = (label, action, kind = "primary", disabled = false, reason = "") =>
   officialAction(label, `c1-${action}`, "arrow", kind, disabled, reason);
-const c1Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c1-page ${extra}">${c1Content.fixture?'<p class="c1-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c1-local-notice" dir="${uiDir()}">${e(t("تقدّم C1 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
+const c1Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c1-page ${/exam/.test(String(stage)) || (typeof c1Run !== "undefined" && c1Run && c1Run.mode === "exam") ? "exam-page" : ""} ${extra}">${c1Content.fixture?'<p class="c1-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c1-local-notice" dir="${uiDir()}">${e(t("تقدّم C1 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 
 /* Post-answer explanation card. `why` is the authored explanation and is never
    used as the pre-answer clue: that is `hint`. */

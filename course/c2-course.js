@@ -31,7 +31,7 @@ const c2Count = (u) => u.lessons.filter((l) => c2State().lessons[l.id]?.complete
 const c2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
 const c2Button = (label, action, kind = "primary", disabled = false, reason = "") =>
   officialAction(label, `c2-${action}`, "arrow", kind, disabled, reason);
-const c2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c2-page ${extra}">${c2Content.fixture?'<p class="c2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c2-local-notice" dir="${uiDir()}">${e(t("تقدّم C2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
+const c2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c2-page ${/exam/.test(String(stage)) || (typeof c2Run !== "undefined" && c2Run && c2Run.mode === "exam") ? "exam-page" : ""} ${extra}">${c2Content.fixture?'<p class="c2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c2-local-notice" dir="${uiDir()}">${e(t("تقدّم C2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 
 /* Post-answer explanation card. `why` is the authored explanation and is never
    used as the pre-answer clue: that is `hint`. */
