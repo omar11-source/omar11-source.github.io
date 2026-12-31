@@ -8946,6 +8946,7 @@ const b1PracticeItems = (l) => {
       kind: "sentence",
       prompt: l.writeSentence.prompt,
       answers: l.writeSentence.answers || [l.writeSentence.answer],
+      pattern: l.writeSentence.pattern,
       hint: b1Clue(l, "s"), why: b1Why(l, "s"),
     });
   /* A lesson carries at most eighteen questions. Two drill-heavy lessons run
@@ -9152,6 +9153,24 @@ const b1Type = (q) => !!q.answers || q.kind === "word" || q.kind === "sentence";
 /* The B1 reviewer's twelve fixes land in this function; a later change here can
    silently undo them. Re-check its list before shipping anything that touches it. */
 const b1Check = (q, s) => {
+  /* A few write items ask for a shape, not one fixed sentence: the learner's
+     own two actions are all different. Those carry the words that must appear
+     in order, and any sentence that uses them in that order is right. */
+  if (Array.isArray(q.pattern) && q.pattern.length) {
+    const flat = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\u0300-\u036f]/g, "");
+    const line = flat(s);
+    let at = -1,
+      ok = true;
+    for (const w of q.pattern) {
+      const i = line.indexOf(flat(w), at + 1);
+      if (i < 0) {
+        ok = false;
+        break;
+      }
+      at = i;
+    }
+    if (ok) return { ok: true, points: 1, text: s };
+  }
   const item = { kind: q.kind, answers: q.answers || [q.answer] };
   const result = a2WriteCheck(item, s, target, "ignore-harakat");
   /* A phone keyboard hides ё behind a long press, so е is accepted for ё on
