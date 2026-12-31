@@ -3730,8 +3730,11 @@ function a1VocabClip(v) {
   const id = vocabClipMap[target]?.[vocabWordKey(v.text)];
   return a1.audio[v.audio] ? v.audio : a1.audio[id] ? id : null;
 }
-function studyVocab(k, open = false) {
-  const rows = vocabData[k]?.[target] ?? [];
+function studyVocab(k, open = false, skip = null) {
+  /* A word that the page already shows as a model is not repeated in the word
+     list: the same line twice reads as a mistake. */
+  const rows = (vocabData[k]?.[target] ?? []).filter((v) => !skip || !skip.has(vocabWordKey(v.text)));
+  if (!rows.length) return "";
   return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}" open><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
 }
 function gramExtra(n) {
@@ -6437,7 +6440,7 @@ function a1Model() {
   };
   return `<section class="a1-page stack">${a1head(t(`الدرس ${lessonNum(l.id)} · انظر واستمع`, `УРОК ${lessonNum(l.id)} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${lessonRuleCard(l.id)}${grammarLessonLink("A1", a1u, l.id)}
  <details class="panel a1-card lesson-vocab stack"><summary>${t("النماذج", "Образцы")}</summary><ul class="a1-model-list">${samples.map(row).join("")}</ul>${extra.length ? `<details><summary>${t("نماذج إضافية", "Дополнительные примеры")}</summary><ul class="a1-model-list">${extra.map((v) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(v.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(v.meaning)}</span></span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul></details>` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></details>
- ${studyVocab(String(l.id))}
+ ${studyVocab(String(l.id), false, new Set(samples.map((m) => vocabWordKey(m.text))))}
  ${l.tip ? `<details class="panel"><summary>${t("ملاحظة قصيرة", "Короткая подсказка")}</summary><p class="note">${e(l.tip)}</p></details>` : ""}
  <button type="button" class="outline official-action official-mic" data-action="a1mic">${officialIcon("mic")}<span><b>${t("كرّر بصوتك", "Повторите вслух")}</b><small>${t("تدريب بدون تقييم النطق", "Практика без оценки произношения")}</small></span></button>
  ${button(l.dialogue.length ? t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям") : t("ابدأ التمارين", "Начать упражнения"), "a1practice")}</section>`;
