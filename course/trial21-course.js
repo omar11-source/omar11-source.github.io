@@ -331,12 +331,14 @@ function listNextUnitCard({ level, units, id, tail, nextLevel, end }) {
       cta: t(`افتح الوحدة ${intl(next.id)}`, `Открыть модуль ${next.id}`),
     });
   if (tail)
+    /* The tail is the level's review and exam, not a numbered unit: it was
+       labelled with a unit number one past the last real unit. */
     return nextUnitCard({
-      tag: t(`التالي في ${levelName(level)} · الوحدة ${intl(tail.id)}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${tail.id}`),
+      tag: t(`التالي في ${levelName(level)}`, `СЛЕДУЮЩИЙ ШАГ · ${level}`),
       title: tail.title,
       desc: tail.desc || "",
       action: tail.action,
-      cta: t(`افتح الوحدة ${intl(tail.id)}`, `Открыть модуль ${intl(tail.id)}`),
+      cta: t(`افتح ${tail.title}`, `Открыть: ${tail.title}`),
     });
   if (nextLevel)
     return nextUnitCard({

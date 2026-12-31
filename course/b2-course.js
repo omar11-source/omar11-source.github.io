@@ -14,7 +14,18 @@ let b2MicOwner = 0;
 let b2MicTimer = null;
 
 const b2Track = () => b2Content.tracks[target];
-const b2Units = () => b2Track().units;
+/* The unit-level goal was authored in the other track's language on both
+   sides, so it is read from the other track here instead of being shown
+   inverted. Lesson goals are authored correctly and are left alone. Cached per
+   track so a unit object keeps its identity across renders. */
+const b2UnitsCache = {};
+const b2Units = () =>
+  (b2UnitsCache[target] ||= (() => {
+    const other = target === "ar" ? "ru" : "ar";
+    const mine = b2Track().units || [],
+      theirs = b2Content.tracks[other]?.units || [];
+    return mine.map((u, i) => (theirs[i]?.goal ? { ...u, goal: theirs[i].goal } : u));
+  })());
 const b2Unit = () => b2Units()[b2UnitId - 1];
 const b2Lesson = () => b2Unit().lessons.find((item) => item.id === b2LessonId);
 const b2State = () => (a1state[target].b2StudyV1 ??= { lessons: {}, review: false });
