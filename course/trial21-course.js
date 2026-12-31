@@ -7191,10 +7191,17 @@ function certDraw() {
     share = document.querySelector(`[data-action="${action}-share"]`),
     status = document.querySelector("#exam-cert-status");
   if (!down || !share || !status) return;
+  status.textContent = "";
+  /* With no name the painter stops, and the two buttons used to sit disabled
+     with nothing said - a certificate that read as a dead screen. The download
+     stays tappable so the tap can ask for the name. */
+  if (!name) {
+    down.disabled = false;
+    share.disabled = true;
+    return;
+  }
   down.disabled = true;
   share.disabled = true;
-  status.textContent = "";
-  if (!name) return;
   canvas.toBlob((blob) => {
     if (sequence !== certEpoch || !blob || !canvas.isConnected) return;
     certPng = new File([blob], forB1 ? "LISAN-B1.png" : forA2 ? "LISAN-A2.png" : "LISAN-A1.png", {
@@ -7235,8 +7242,19 @@ function examExport(share) {
         ? a2ExamPassed()
         : stage === "a1-exam-certificate" && examPassed()) ||
     !certPng
-  )
+  ) {
+    /* No name yet: say so where the certificate's own hint appears, instead of
+       leaving the tap with no answer. */
+    const st = document.querySelector("#exam-cert-status");
+    if (st && document.querySelector("#exam-cert-preview") && !document.querySelector("#exam-cert-name")?.value.trim()) {
+      st.textContent = t(
+        "اكتب الاسم أولًا، ثم نزّل الشهادة.",
+        "Сначала введите имя, затем скачайте сертификат.",
+      );
+      document.querySelector("#exam-cert-name")?.focus();
+    }
     return;
+  }
   const status = document.querySelector("#exam-cert-status");
   if (share) {
     navigator.share({ files: [certPng] }).catch((error) => {
