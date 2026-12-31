@@ -3864,6 +3864,10 @@ const a2State = () => {
     done: Array.isArray(x?.done) ? [...new Set(x.done)].filter((s) => known.has(s)) : [],
     reviewed: Array.isArray(x?.reviewed) ? [...new Set(x.reviewed)] : [],
     tests: Array.isArray(x?.tests) ? [...new Set(x.tests)] : [],
+    /* How many times each lesson's practice has been opened. The generator used
+       to start every visit at the same place in the word list, so a lesson's
+       later words were never asked; the turn moves the start on each visit. */
+    turns: x?.turns && typeof x.turns === "object" ? x.turns : {},
   };
 };
 const a2Store = (x) => {
@@ -4563,7 +4567,8 @@ function a2LessonExercises(l, lang = target) {
     other = lang === "ar" ? "ru" : "ar",
     offset = Number(l.id.replace(".", ""));
   const pool = l.words.filter((w) => !w.newFor || w.newFor.includes(lang));
-  const ordered = a1rotate(pool, offset % pool.length),
+  const turn = Number((a2State().turns || {})[l.id]) || 0;
+  const ordered = a1rotate(pool, (offset + turn) % pool.length),
     picked = [],
     tasks = [];
   function addOriginal(kind, prompt, choices) {
@@ -5863,6 +5868,15 @@ function a2LayoutAction(action) {
     a2PracticeStep = 0;
     a2WhyOpen = false;
     a2PracticeTasks = a2LessonExercises(a2LessonNow());
+    /* One step round the lesson's word list per visit, so the words past the
+       first stretch are met too. Eight turns walks the whole pool twice at the
+       lesson sizes A2 has. */
+    {
+      const lid = a2LessonNow().id;
+      const turns = { ...(a2State().turns || {}) };
+      turns[lid] = ((Number(turns[lid]) || 0) + 1) % 8;
+      a2Store({ turns });
+    }
     /* nine practised items, then the writing question as the tenth */
     a2PracticeTasks = a2PracticeTasks.slice(0, 9);
     a2PracticeTasks.push({ type: "write", id: "a2-q-write" });
