@@ -6468,13 +6468,19 @@ function a1PracticalQuestion(l) {
 function a1Practical() {
   return a1TranslationView("a1lesson", "a1practicaldone");
 }
+/* One definition of a passed run, used by the result screen and by whatever
+   celebrates it: the burst used to fire on a score of 9/10 even when the screen
+   itself said «try again», because the two read different rules. */
+function a1RunPassed(r) {
+  if (!r) return false;
+  const test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
+  if (r.mode === "final48") return !!r.passed;
+  return (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
+}
 function a1Result() {
   const r = a1r,
     test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
-  const passed =
-    r.mode === "final48"
-      ? r.passed
-      : (!test || r.score / r.list.length >= 0.5) && (!["test"].includes(r.mode) || r.practical);
+  const passed = a1RunPassed(r);
   return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
@@ -10135,9 +10141,9 @@ function renderInner({ move = false, focus } = {}) {
      on screen. The burst was wired to the exam path only, so a passed check
      ended flat. A pass now earns the same moment the exam does, once per run. */
   if (stage === "a1-result") cgStop(CG_MISS);
-  if (stage === "a1-result" && a1r && a1r.mode === "test") {
-    a1r.passed = a1r.score / (a1r.list.length || 1) >= 0.5;
-    if (a1r.passed) cgExamMoment(a1r);
+  if (stage === "a1-result" && a1r && a1r.mode === "test" && a1RunPassed(a1r)) {
+    a1r.passed = true;
+    cgExamMoment(a1r);
   }
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   /* A finished set ends on the finish sound, the same one the exam plays; a
