@@ -11921,6 +11921,22 @@ window.addEventListener("message", (event) => {
    parameter every gate behaves exactly as before. */
 (() => {
   const want = new URLSearchParams(location.search).get("exam");
+  /* The unlock is remembered, so it survives the installed app being opened
+     from its icon, where iOS drops the query string entirely. ?exam=off clears
+     it. Without the parameter and without the stored flag every gate behaves
+     exactly as it did before. */
+  try {
+    if (want && String(want).toLowerCase() === "off") {
+      localStorage.removeItem("lisan.examUnlock");
+      window.LISAN_EXAM_LINK = false;
+      return;
+    }
+    if (want) localStorage.setItem("lisan.examUnlock", "1");
+    else if (localStorage.getItem("lisan.examUnlock") === "1") {
+      window.LISAN_EXAM_LINK = true;
+      return;
+    }
+  } catch (_) {}
   if (!want) return;
   const key = String(want).toLowerCase();
   const dest = {
