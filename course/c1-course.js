@@ -20,6 +20,34 @@ const c1Units = () => c1Track().units;
 const c1Unit = () => c1Units()[c1UnitId - 1];
 const c1Lesson = () => c1Unit().lessons.find((item) => item.id === c1LessonId);
 const c1State = () => (a1state[target].c1StudyV1 ??= { lessons: {}, review: false });
+/* The exam's scored halves: ten typed writing items and one graded speaking
+   task, so the paper is 40 + 10 + 10 = 60 with the pass at half of it. The open
+   production task (exam.w) stays as ungraded production. */
+const c1WriteBank = () => {
+  const node = document.querySelector("#c1-exam-writing");
+  const d = node ? JSON.parse(node.textContent) : {};
+  const list = Array.isArray(d[target]) ? d[target] : [];
+  return list.map((q) => ({ ...q, p: q.p || q.prompt || "", answers: q.answers || [] }));
+};
+const c1SpeakingOn = () => true;
+const C1_SPEAK = () => ({
+  prompt: t(
+    "قارن بين نصّين عن الواقعة نفسها: تقرير رسميّ، ورسالة من الطرف الثاني. بيّن ما يقوله كلّ منهما، وأين يتعارضان، وعلى أيّهما يمكن الاستناد في القرار، ولماذا.",
+    "Сравните два текста об одном и том же: официальный отчёт и письмо второй стороны. Скажите, что сказано в каждом, где они расходятся, на какое из них можно ссылаться при решении и почему.",
+  ),
+  moves: t(
+    ["يَقُولُ التَّقْرِيرُ…", "وَتَقُولُ الرِّسَالَةُ…", "يَتَعَارَضَانِ فِي…", "أَعْتَمِدُ عَلَى…"],
+    ["В отчёте сказано…", "В письме сказано…", "Они расходятся в…", "Я опираюсь на…"],
+  ),
+  follow: t(
+    "وأيّهما كنت ستطلب أوّلًا لو كان القرار بيدك؟",
+    "А какой из двух вы запросили бы первым, если бы решение было за вами?",
+  ),
+});
+const c1FullMax = (objective) =>
+  (Number(objective) || 0) + (c1WriteBank().length ? 10 : 0) + (c1SpeakingOn() ? 10 : 0);
+let c1WriteRun = null,
+  c1SpeakRun = null;
 const c1LessonState = (lesson = c1Lesson()) =>
   (c1State().lessons[lesson.id] ??= { complete: false, text: "", oral: false, turn: 0 });
 const c1FinalId = () => c1Units().length + 1;
@@ -356,7 +384,100 @@ function c1ScoreView() {
   const result=c1Run?.result??c1State().best;
   const review=c1Run?.mode==="review";
   const maxima=c1Run?.questions?.reduce((m,q)=>{const k=q.kind==="listen"?"listen":q.kind==="read"?"read":"use";m[k]=(m[k]??0)+1;return m;},{})??{read:result.max,listen:0,use:0};
-  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c1ObjectiveLabel()}</h2><p>${review?c1Score(result.total,result.max):c1Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} من ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} из ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,maxima[k])}</li>`).join("")}</ul>`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review||c1Run?.mode==="exam"?"":c1ReviewBlock()}${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return c1Wrap(`${a2Top(c1Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?t("نتيجتك في الاختبار", "Ваш результат за экзамен"):c1ObjectiveLabel()}</h2><p>${review?c1Score(result.total,result.max):c1Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан.")):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c1Badge(k)}: ${c1Score(v,maxima[k])}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${c1Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${c1Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note c1-device-note">${c1DeviceNote()}</p></article>${review||c1Run?.mode==="exam"?"":c1ReviewBlock()}${review?c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c1State().lastProduction?c1Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c1Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+}
+function c1ExamWriteView() {
+  const bank = c1WriteBank();
+  const run = c1WriteRun || { i: 0, values: [], score: 0, said: "" };
+  const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
+  return c1Wrap(
+    `${a2Top(c1Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c1Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    "exam",
+  );
+}
+function c1ExamSpeakView() {
+  const s = c1SpeakRun || { state: "idle" };
+  const busy = s.state === "recording" || s.state === "grading";
+  const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
+  return c1Wrap(
+    `${a2Top(c1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقتان · دقيقة للتحضير", "Две минуты · минута на подготовку"))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C1_SPEAK().prompt)}</p><ul class="exam-moves">${C1_SPEAK()
+      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .join("")}</ul><p class="note">${dirPrompt(C1_SPEAK().follow)}</p>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
+      s.state === "recording"
+        ? c1Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
+        : c1Button(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
+    }${ready ? c1Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+      s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+    }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
+      s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
+    }</article>`,
+    "exam",
+  );
+}
+function c1ExamWriteCheck() {
+  const bank = c1WriteBank();
+  const run = c1WriteRun || { i: 0, values: [], score: 0, said: "" };
+  const q = bank[run.i] || bank[bank.length - 1];
+  const input = document.querySelector("#c1write-input");
+  const value = input ? input.value : "";
+  if (!value.trim()) return;
+  const ok = writeAnswerOk(q.answers, value);
+  run.values[run.i] = value;
+  if (ok) run.score += 1;
+  run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+  run.i += 1;
+  c1WriteRun = run;
+  if (run.i >= bank.length) {
+    c1SpeakRun = null;
+    stage = "c1-exam-speak";
+  }
+  render({ move: true });
+}
+function c1ExamSpeakRecord() {
+  speakSet = (v) => {
+    c1SpeakRun = v;
+    render({ move: true });
+  };
+  a1SpeakRecord(120000);
+}
+async function c1ExamSpeakSubmit() {
+  const s = c1SpeakRun;
+  if (!s || !s.url || s.state === "grading") return;
+  c1SpeakRun = { ...s, state: "grading" };
+  render({ move: true });
+  try {
+    const res = await fetch(LISAN_GRADER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        learner_id: a1LearnerId(),
+        level: "C1",
+        track: target,
+        audio: String(s.url).split(",")[1] || "",
+        mime: s.mime || "audio/webm",
+        duration_ms: 120000,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || typeof data.score !== "number") {
+      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      c1SpeakRun = { ...s, state: "failed", why };
+      render({ move: true });
+      return;
+    }
+    c1SpeakRun = {
+      ...s,
+      state: "graded",
+      score: Math.max(0, Math.min(10, Math.round(data.score))),
+      note: String(data.teacher_note || ""),
+      strengths: Array.isArray(data.strengths) ? data.strengths : [],
+      improvements: Array.isArray(data.improvements) ? data.improvements : [],
+    };
+    c1FinishRun();
+  } catch (err) {
+    c1SpeakRun = { ...s, state: "failed", why: "network" };
+    render({ move: true });
+  }
 }
 function c1FinishRun() {
   /* The fanfare the A1-B1 result screens play. It was never wired on this
@@ -370,8 +491,17 @@ function c1FinishRun() {
      own key made the total NaN and the result screen print "ليس رقمًا". */
   const c1Bucket = (k) => (k === "listen" ? "listen" : k === "read" ? "read" : "use");
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c1Bucket(q.kind)]++;});
-  const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.questions.length)};
+  const objective=Object.values(scores).reduce((a,b)=>a+b,0);
+  const writing=c1WriteRun?c1WriteRun.score:0;
+  const speakingGraded=!!(c1SpeakRun&&c1SpeakRun.state==="graded");
+  const speaking=speakingGraded?c1SpeakRun.score:0;
+  const scored=r.mode==="exam";
+  const total=objective+(scored?writing+speaking:0);
+  const max=scored?c1FullMax(r.questions.length):r.questions.length;
+  r.result={scores,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
+    note:scored?((c1SpeakRun&&c1SpeakRun.note)||""):"",
+    strengths:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.strengths)?c1SpeakRun.strengths:[],
+    improvements:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.improvements)?c1SpeakRun.improvements:[]};
   if(r.mode==="review")c1State().review=true;
   else if(r.mode==="test"){
     const all=c1State().tests??{};
@@ -449,7 +579,7 @@ function c1OpenLesson(l) {
   c1Go("lesson");
 }
 function c1Up() {
-  return ({"c1-map":"course-levels","c1-unit":"c1-map","c1-vocab":"c1-map","c1-book":"c1-map","c1-progress":"c1-map","c1-lesson":"c1-unit","c1-dialogue":"c1-lesson","c1-practice":c1Run?.mode==="exam"?"c1-exam":c1Run?.mode==="review"?"c1-final":c1Run?.mode==="test"?"c1-unit":"c1-dialogue","c1-write":"c1-practice","c1-result":"c1-unit","c1-final":"c1-map","c1-exam":"c1-final","c1-confirm":"c1-practice","c1-score":c1Run?.mode==="test"?"c1-unit":"c1-final","c1-exam-production":"c1-practice","c1-exam-readback":"c1-score","c1-rule":c1RuleBack})[stage]??null;
+  return ({"c1-map":"course-levels","c1-unit":"c1-map","c1-vocab":"c1-map","c1-book":"c1-map","c1-progress":"c1-map","c1-lesson":"c1-unit","c1-dialogue":"c1-lesson","c1-practice":c1Run?.mode==="exam"?"c1-exam":c1Run?.mode==="review"?"c1-final":c1Run?.mode==="test"?"c1-unit":"c1-dialogue","c1-write":"c1-practice","c1-result":"c1-unit","c1-final":"c1-map","c1-exam":"c1-final","c1-confirm":"c1-practice","c1-score":c1Run?.mode==="test"?"c1-unit":"c1-final","c1-exam-production":"c1-practice","c1-exam-readback":"c1-score","c1-rule":c1RuleBack,"c1-exam-write":"c1-practice","c1-exam-speak":"c1-practice"})[stage]??null;
 }
 function c1UpLabel(dest) {
   if(dest==="c1-map")return t("العودة إلى قائمة الوحدات", "Ко всем модулям");
@@ -473,6 +603,10 @@ function c1Back() {
   a1stop();stage=dest;render({move:true});
 }
 function c1Action(action) {
+  if (stage === "c1-exam-write" && action === "exam-write-check") return c1ExamWriteCheck();
+  if (stage === "c1-exam-speak" && action === "exam-speak-record") return c1ExamSpeakRecord();
+  if (stage === "c1-exam-speak" && action === "exam-speak-stop") return a1SpeakStop();
+  if (stage === "c1-exam-speak" && action === "exam-speak-submit") return c1ExamSpeakSubmit();
   const a=action.slice(3),r=c1Run;
   if(a==="map"&&stage==="course-levels")return c1Go("map");
   if(stage==="course-levels")return;
@@ -582,7 +716,12 @@ function c1Action(action) {
     if(r.mode==="review"||r.mode==="test")return c1FinishRun();
     return c1Go("write");
   }
-  if(a==="submit"&&stage==="c1-confirm"&&r?.mode==="exam"&&c1ExamPending().text.trim()&&c1ExamPending().oral)return c1FinishRun();
+  if(a==="submit"&&stage==="c1-confirm"&&r?.mode==="exam"&&c1ExamPending().text.trim()&&c1ExamPending().oral){
+    c1WriteRun={i:0,values:[],score:0,said:""};
+    c1SpeakRun=null;
+    stage="c1-exam-write";
+    return render({move:true});
+  }
   if(a==="last-score"&&c1State().best){c1Run=null;return c1Go("score");}
   if(a==="exam-readback"&&stage==="c1-score"&&c1State().lastProduction)return c1Go("exam-readback");
   if(a==="score"&&stage==="c1-exam-readback")return c1Go("score");
@@ -636,4 +775,4 @@ function c1Events() {
   });
   window.addEventListener("pagehide",c1StopMedia);
 }
-const c1Views={"c1-map":c1Map,"c1-unit":c1UnitView,"c1-vocab":c1Vocab,"c1-book":c1Book,"c1-progress":c1Progress,"c1-lesson":c1LessonView,"c1-dialogue":c1Dialogue,"c1-practice":c1PracticeView,"c1-write":()=>c1Production("lesson"),"c1-result":c1LessonResult,"c1-final":c1Final,"c1-exam":c1Exam,"c1-confirm":c1Confirm,"c1-score":c1ScoreView,"c1-exam-production":()=>c1Production("exam"),"c1-exam-readback":()=>c1Production("exam-readback"),"c1-rule":c1RuleView};
+const c1Views={"c1-map":c1Map,"c1-unit":c1UnitView,"c1-vocab":c1Vocab,"c1-book":c1Book,"c1-progress":c1Progress,"c1-lesson":c1LessonView,"c1-dialogue":c1Dialogue,"c1-practice":c1PracticeView,"c1-write":()=>c1Production("lesson"),"c1-result":c1LessonResult,"c1-final":c1Final,"c1-exam":c1Exam,"c1-confirm":c1Confirm,"c1-score":c1ScoreView,"c1-exam-production":()=>c1Production("exam"),"c1-exam-readback":()=>c1Production("exam-readback"),"c1-rule":c1RuleView,"c1-exam-write":c1ExamWriteView,"c1-exam-speak":c1ExamSpeakView};
