@@ -608,11 +608,39 @@
     } else if (act === "submit") {
       submit();
     } else if (act === "exit") {
-      /* Leaving must always land on the course. history.back() did nothing when
-         the page had been reached without a history entry of its own (opened
-         from the app icon, or after the player rewrote the URL), which left the
-         learner trapped on this page. */
-      location.href = "a1.html";
+      /* Leaving must always land on the course, and it must not reload the app
+         shell: that shell comes up with its loading spinner and waits for a
+         handshake this page never sends, which is the stuck «جار التحميل» both
+         on his phone and on the laptop.
+         Inside the app this page runs in the shell's frame, so the frame is
+         handed back to the course. Opened top-level (the app pushed it as its
+         own view) there is no frame to hand back: go back if the app is behind
+         us, otherwise show the course on its own, which always renders. */
+      let framed = true;
+      try {
+        framed = window.top !== window.self;
+      } catch (_) {
+        framed = true;
+      }
+      if (framed) {
+        try {
+          if (history.length > 1) {
+            history.back();
+            return;
+          }
+        } catch (_) {}
+        location.href = "a1.html";
+        return;
+      }
+      try {
+        if (history.length > 1) {
+          history.back();
+          return;
+        }
+      } catch (_) {}
+      /* A bare a1.html would bounce straight back to the app root, so go there
+         directly instead of through it. */
+      location.replace("/");
     } else if (act === "back") {
       save();
       if (timer) clearInterval(timer);
