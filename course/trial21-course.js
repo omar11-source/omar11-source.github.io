@@ -979,7 +979,7 @@ function practiceView() {
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
   return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
-    ${firstHint ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
+    ${firstHint ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
     ${order ? `<div class="panel selected-box tiles" dir="${studyDir()}">${round.order.length ? round.order.map((i) => `<button type="button" class="tile used" data-action="remove-${i}" ${ended ? "disabled" : ""} aria-label="${e(t("إزالة الجزء", "Удалить часть") + ": " + all[i])}">${targetText(all[i])}</button>`).join("") : `<span class="note" dir="${uiDir()}">${t("اختر الأجزاء من القائمة أدناه", "Выберите части снизу")}</span>`}</div>` : ""}
@@ -6565,8 +6565,8 @@ function a1task() {
   /* The bulb shows an authored pre-answer clue only. The post-answer
      explanation is never used as a clue: it names the answer by design. */
   const guide =
-    q.hint
-      ? `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
+    q.hint && a1r.mode !== "test"
+      ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
       : "";
   return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
@@ -8674,11 +8674,13 @@ const b1RuleWhy = (unitId) => {
   const table = B1_WHY && B1_WHY[target === "ar" ? "ru" : "ar"];
   return (table && table["u" + unitId]) || undefined;
 };
-function b1CluePanel(q) {
-  const clueText = q && (q.hint || q.why);
+function b1CluePanel(q, exam) {
+  /* The authored scaffolding hint only: q.why is the answer explanation and
+     belongs to the post-answer card. A graded paper shows neither. */
+  const clueText = !exam && q && q.hint;
   if (!clueText) return "";
   const first = q.beat === "guided";
-  return `<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`;
+  return `<div class="panel a1-guide" data-hint><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`;
 }
 /* Three meanings from the same lesson, the asked-about one first: every
    distractor is the lesson's own material, never an invented word. */
@@ -9107,7 +9109,7 @@ function b1TaskView() {
     feedback = !exam && current.checked,
     seed = r.i + (q.ordinal || 0) + (r.mode === "lesson" ? b1u + b1i : 2);
   return b1Wrap(
-    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip, "", q.text || "")}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true, feedback ? b1Correct(q, seed) : -1)}`}${feedback ? b1TaskFeedback(q, current) : ""}${feedback ? whyCard(q) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
+    `${b1Top(b1Label(), b1RunTitle(r.mode), q.group || "")}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i + 1, r.items.length)}<article class="panel stack b1-task"><p class="note">${t(`السؤال ${intl(r.i + 1)} من ${intl(r.items.length)}`, `Вопрос ${intl(r.i + 1)} из ${intl(r.items.length)}`)}</p>${b1CluePanel(q, exam)}${q.text ? `<p class="b1-passage">${targetText(q.text)}</p>` : ""}${q.clip ? `${a2Status()}${b1Listen(q.clip, "", q.text || "")}${!a1.audio[q.clip] ? `<p class="note">${t("التسجيل غير متاح في هذه المعاينة.", "В этой предварительной версии записи нет.")}</p>` : ""}` : ""}${b1Type(q) ? `<label class="stack" for="b1-answer"><strong>${e(q.prompt)}</strong><textarea id="b1-answer" maxlength="240" rows="${q.kind === "word" ? 2 : 3}" dir="${studyDir()}" lang="${target}" autocapitalize="off" autocomplete="off" spellcheck="false" ${feedback ? "readonly" : ""}>${e(current.text || "")}</textarea></label>` : `<h2>${e(q.prompt)}</h2>${b1Choices(b1Options(q, seed), current.pick ?? null, feedback, "pick", true, feedback ? b1Correct(q, seed) : -1)}`}${feedback ? b1TaskFeedback(q, current) : ""}${feedback ? whyCard(q) : ""}<div class="b1-links">${exam && r.i > 0 ? b1Btn(t("السابق", "Назад"), "task-prev", "outline") : ""}${feedback ? `${q.kind === "sentence" && !current.ok && !current.retried ? b1Btn(t("صحّح الجملة", "Исправить фразу"), "task-fix", "outline") : ""}${b1Btn(t("تابع", "Далее"), "task-next")}` : b1Btn(exam ? t("احفظ وتابع", "Сохранить и продолжить") : t("تحقّق", "Проверить"), "task-check", "primary", q.kind === "listen" && q.clip && !a1.audio[q.clip])}</div><p id="b1-answer-status" class="note" role="status"></p></article>`,
   );
 }
 function b1TaskFeedback(q, r) {

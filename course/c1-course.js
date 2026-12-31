@@ -250,8 +250,10 @@ function c1PracticeView() {
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
   /* The clue is shown, not hidden: every question carries one in the learner's
      language, and the one guided beat per lesson is labelled as the first step. */
-  const clueText=c1ClueText(q);
-  const clue=clueText?`<div class="panel a1-guide c1-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(clueText)}</p></div>`:"";
+  /* The scaffolding hint only, and never inside a graded paper: q.why is the
+     answer explanation and stays in the post-answer card. */
+  const clueText=(r.mode!=="exam"&&r.mode!=="test"&&q.hint)?(typeof q.hint==="string"?q.hint:(q.hint[target]||q.hint.ar||q.hint.ru||"")):"";
+  const clue=clueText?`<div class="panel a1-guide c1-clue" data-hint><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(clueText)}</p></div>`:"";
   const stimulus=q.kind==="read"?c1Text(q.reading,"u2-phrase"):q.kind==="listen"?(c1HasSound(q.clip)?c1AudioView(q.clip,c1Badge("listen")):c1Text(q.listening||q.reading||"","a2-spoken")):"";
   return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${bidiPrompt(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${blocked&&!verified?c1Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
