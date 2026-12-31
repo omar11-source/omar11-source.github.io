@@ -6386,21 +6386,15 @@ function a1Map() {
   return `<section class="a1-page stack">${a2Top(levelCaption("A1"), t("وحدات التأسيس", `Модули уровня «${levelName("A1")}»`), t("تتعلّم الحروف والقراءة الأولى، ثم العبارات والمواقف اليومية.", "Учитесь читать первые слова и фразы, а затем говорить в повседневных ситуациях."))}
  <div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("A1"), "outline")}${button(t("مفردات المستوى", "Словарь уровня"), "a1vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a1progress", "outline")}</div>
  ${f ? `<div class="a1-cta">${officialAction(t("تابع التعلّم", "Продолжить обучение"), "a1resume", ar() ? "left" : "right", "primary")}</div>` : ""}
- <div class="a1-unit-cards">${units.map(([u, title]) => a1UnitCard(u, title, available)).join("")}</div>
+ <div class="unit-path a1-units">${units
+   .map(([u, title]) => {
+     const locked = !a1open(u),
+       done = a1passed(u),
+       num = u === 1 ? alphaSize() : u === FINAL_UNIT ? 2 : 4;
+     return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small>${t(`أكملت ${intl(a1DoneCount(u))} من ${intl(num)}`, `Пройдено ${intl(a1DoneCount(u))} из ${intl(num)}`)}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
+   })
+   .join("")}</div>
 ${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
-}
-/* Every unit of A1 wears the same card the level already used for the unit in
-   progress: the pill, the title, the unit's own goal, the bar, the count line,
-   then one gold action. One shape for the whole level, so the map reads as the
-   same thing the learner meets inside a unit. */
-function a1UnitCard(u, title, available) {
-  const tr = a1track(u),
-    total = u === 1 ? alphaSize() : u === FINAL_UNIT ? 2 : 4,
-    doneN = a1DoneCount(u),
-    locked = !a1open(u),
-    passed = a1passed(u),
-    goal = tr?.goal || "";
-  return `<div class="hero official-focus stack a1-unit-card${passed ? " complete" : ""}"${u === available ? ' aria-current="step"' : ""}><div class="official-headrow"><span class="official-node">${officialIcon(passed ? "check" : officialKind(u))}</span><small>${t(`الوحدة ${intl(a1Number(u))}`, `Модуль ${a1Number(u)}`)}</small>${u === available && !passed ? `<em class="a1-unit-now">${t("وحدتك الحالية", "Ваш модуль сейчас")}</em>` : ""}</div><h2>${e(title)}</h2>${goal ? `<p class="note">${e(goal)}</p>` : ""}${bar(doneN, total)}<p class="note muted">${t(`أكملت ${intl(doneN)} من ${intl(total)} دروس`, `Пройдено ${intl(doneN)} из ${intl(total)} уроков`)}</p>${locked ? `<button type="button" class="outline" disabled>${officialIcon("lock")}<span>${t("مقفلة", "Закрыта")}</span></button>` : officialAction(passed ? t("أعد الوحدة", "Повторить модуль") : doneN ? t("تابع الوحدة", "Продолжить модуль") : t("افتح الوحدة", "Открыть модуль"), `a1unit-${u}`, ar() ? "left" : "right", "primary")}</div>`;
 }
 function a1unit() {
   if (a1u === FINAL_UNIT) return a1FinalHub();
