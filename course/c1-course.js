@@ -151,7 +151,7 @@ function c1Progress() {
    isolates the quoted runs; the bare runs are isolated here as well, each in
    its own direction, or the punctuation between them lands on the wrong side
    inside a single paragraph. */
-function c1BiModel(s) {
+function c1BiRuns(s) {
   const AR = /(?:\s*[\u2014\u2013]\s*)?[\u0600-\u06ff][\u0600-\u06ff\s\u060c\u061b\u061f\u0640.,!?]*[\u0600-\u06ff\u060c\u061b\u061f.,!?]?/g;
   const RU = /(?:\s*[\u2014\u2013]\s*)?[\u0400-\u04ff][\u0400-\u04ff\s\u0301.,;:!?\u2014\u2013-]*[\u0400-\u04ff.,;:!?\u2014\u2013-]?/g;
   return a2BiText(s)
@@ -161,6 +161,31 @@ function c1BiModel(s) {
       return part
         .replace(AR, (m) => `<bdi dir="rtl" lang="ar">${m}</bdi>`)
         .replace(RU, (m) => `<bdi dir="ltr" lang="ru">${m}</bdi>`);
+    })
+    .join("");
+}
+/* A quote and the Arabic gloss that explains it are one reading unit. Left in
+   the flowing paragraph they break across lines and the gloss ends up hanging
+   off the next quote, so each pair gets its own line. */
+function c1BiModel(s) {
+  const PAIR = /(?:\u0648)?«[^«»]+»\s*[\u2014\u2013-]\s*[\u0600-\u06ff][^«»]*?(?:[.\u061f!]|$)(?=\s|$)/g;
+  const parts = [];
+  let last = 0,
+    m;
+  while ((m = PAIR.exec(s))) {
+    if (m.index > last) parts.push({ t: s.slice(last, m.index), pair: false });
+    parts.push({ t: m[0], pair: true });
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) parts.push({ t: s.slice(last), pair: false });
+  return parts
+    .map((p) => {
+      if (!p.pair) return c1BiRuns(p.t);
+      /* Keep the dash and its gloss on one line: the quote above them may wrap,
+         the gloss never leaves its dash. */
+      const cut = p.t.search(/[\u2014\u2013-]\s*[\u0600-\u06ff]/);
+      if (cut < 0) return `<span class="bi-pair">${c1BiRuns(p.t)}</span>`;
+      return `<span class="bi-pair">${c1BiRuns(p.t.slice(0, cut))}<span class="bi-gloss">${c1BiRuns(p.t.slice(cut))}</span></span>`;
     })
     .join("");
 }

@@ -5116,3 +5116,6 @@ button.is-blocked:active{
 .a2-write-card .a2-write-prompt {
   color: #ffffff !important;
 }
+/* A quote and its Arabic gloss read as one line, never split across a wrap. */
+.u2-phrase .bi-pair{display:block;margin-block:.15em}
+.u2-phrase .bi-gloss{white-space:nowrap}
