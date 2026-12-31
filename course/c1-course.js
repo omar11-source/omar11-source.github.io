@@ -110,7 +110,7 @@ function c1UnitView() {
   const u=c1Unit();
   const last=(c1State().tests??{})[u.id];
   const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_TEST);
-  return c1Wrap(`${a2Top(`${c1Label()} · ${intl(u.id)}`,u.title)}${u.rule?ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"),u.rule.title,`rule-${u.id}`):""}${bar(c1Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c1Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c1State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا، والنجاح من نصفها: ${intl(half)} من ${intl(window.LISAN_MARKS.MARK_TEST)}، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.`,`Двадцать заданий, для зачёта половина: ${intl(half)} из ${intl(window.LISAN_MARKS.MARK_TEST)}, затем короткое практическое задание. Без таймера.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c1Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
+  return c1Wrap(`${a2Top(`${c1Label()} · ${intl(u.id)}`,u.title)}${u.rule?ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"),u.rule.title,`c1-rule-${u.id}`):""}${bar(c1Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>c1Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!c1State().lessons[l.id]?.complete)).join("")}</div><section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عشرون سؤالًا، والنجاح من نصفها: ${intl(half)} من ${intl(window.LISAN_MARKS.MARK_TEST)}، ثم مهمة تطبيقية قصيرة. لا حدّ زمنيّ.`,`Двадцать заданий, для зачёта половина: ${intl(half)} из ${intl(window.LISAN_MARKS.MARK_TEST)}, затем короткое практическое задание. Без таймера.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.total)} من ${intl(last.max)}`,`${intl(last.total)} из ${intl(last.max)}`)}</p>`:""}${c1Button(t("ابدأ اختبار الوحدة","Начать проверку модуля"),"test")}</section>`);
 }
 const c1RuleOptions = (q, seed) => {
   const n = seed % q.options.length;
@@ -139,7 +139,7 @@ function c1Vocab() {
   return c1Wrap(`${a2Top(c1Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في C1.", "Здесь только новые слова и выражения C1."))}${sections.join("")}`);
 }
 function c1Book() {
-  return c1Wrap(`${a2Top(c1Label(),t("دفتر الشرح", "Книга объяснений"))}${c1Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c1Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`rule-${u.id}`,!!c1State().rules?.[u.id]):""}${u.lessons.map((l,i)=>c1Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+  return c1Wrap(`${a2Top(c1Label(),t("دفتر الشرح", "Книга объяснений"))}${c1Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c1Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`c1-rule-${u.id}`,!!c1State().rules?.[u.id]):""}${u.lessons.map((l,i)=>c1Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
 }
 function c1Progress() {
   const n=c1Units().reduce((a,u)=>a+c1Count(u),0);

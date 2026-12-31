@@ -5601,7 +5601,7 @@ function a2UnitPage() {
     s = a2State();
   if (u.id === A2_FINAL) return a2FinalHub();
   const i = u.lessons.findIndex((l) => !s.done.includes(l.id));
-  return `<section class="a1-page stack">${a2UnitHeader(u)}${unitRuleNotice(u.lessons.map((l) => l.id))}${bar(a2DoneCount(u), u.lessons.length)}${i < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(u.id))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(a2LessonSeq(u.id, i))}</small></div><h2>${e(a2Ui(u.lessons[i].title))}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a2lesson-${i}`, ar() ? "left" : "right", "primary")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div><div class="unit-path a2-unit-lessons">${u.lessons
+  return `<section class="a1-page stack">${a2UnitHeader(u)}${unitRuleNotice(u.lessons.map((l) => l.id), u.id)}${bar(a2DoneCount(u), u.lessons.length)}${i < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(u.id))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(a2LessonSeq(u.id, i))}</small></div><h2>${e(a2Ui(u.lessons[i].title))}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a2lesson-${i}`, ar() ? "left" : "right", "primary")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div><div class="unit-path a2-unit-lessons">${u.lessons
     .map((l, j) => {
       const done = s.done.includes(l.id);
       return `<button type="button" class="outline row path-row${done ? " complete" : ""}${j === i ? " current" : ""}" data-action="a2lesson-${j}"${j === i ? ' aria-current="step"' : ""}><bdi class="path-node">${officialIcon(done ? "check" : j === i ? "play" : a2Kind(u.id))}</bdi><span class="path-text fill">${e(a2Ui(l.title))}<small>${t("الدرس", "Урок")} ${intl(a2LessonSeq(u.id, j))} · ${intl(l.slots)} ${t("كلمة أو عبارة", "слов и выражений")}</small></span>${officialArrow()}</button>`;
@@ -6005,7 +6005,7 @@ function a1unit() {
     idx = ls.findIndex((l) => !a1lessonDone(l.id));
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id))}${bar(ls.length - (idx < 0 ? 0 : ls.filter((x) => !a1lessonDone(x.id)).length), ls.length)}
+  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${bar(ls.length - (idx < 0 ? 0 : ls.filter((x) => !a1lessonDone(x.id)).length), ls.length)}
  ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(ls.filter((l) => a1lessonDone(l.id)).length)} / ${intl(ls.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path">${ls
    .map((l, i) => {
@@ -8286,14 +8286,20 @@ function b1Map() {
    there, and one tap opens it. */
 /* The first rule the unit teaches, so the unit page can say at the top that a
    rule is here and open it in one tap. */
-function unitRuleNotice(lessonIds) {
+function unitRuleNotice(lessonIds, unitId) {
+  /* Only a rule that belongs to THIS unit. The card used to take the first rule
+     any of the unit's lessons pointed at, which on A1 unit 9 was the cafe rule
+     from another unit: the page advertised the wrong rule, and the tap was
+     swallowed because the opener only accepts a rule of the unit on screen. */
   for (const id of lessonIds || []) {
     /* A1 keeps its rules in a lesson map; A2 and up hang each rule off the
        lesson it belongs to, so both are looked up here. */
     const rid = A1_RULE_HOME[id];
     let r = rid && gById.get(rid);
     if (!r) r = curriculum.grammar.find((x) => x.anchor != null && String(x.anchor) === String(id));
-    const g = r && gText(r);
+    if (!r) continue;
+    if (unitId != null && r.unit != null && Number(r.unit) !== Number(unitId)) continue;
+    const g = gText(r);
     if (g) return ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), g.title, "g-open-" + r.id);
   }
   return "";
