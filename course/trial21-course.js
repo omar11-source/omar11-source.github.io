@@ -6905,7 +6905,10 @@ function a1ExamWriteView() {
 
 function a1ExamSpeakView() {
   const s = a1SpeakRun || { state: "idle" };
-  const busy = s.state === "recording" || s.state === "grading";
+  /* A submit that never answers must not leave the record button dead:
+     a grading state older than 45 s is treated as finished so the learner can
+     record again. */
+  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack exam">${a1head(
     t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
@@ -6917,7 +6920,7 @@ function a1ExamSpeakView() {
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
   }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
-    s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+    busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
       ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
@@ -6973,7 +6976,7 @@ function a1SpeakStop() {
 async function a1SpeakSubmit() {
   const s = a1SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
-  a1SpeakRun = { ...s, state: "grading" };
+  a1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
     const res = await fetch(LISAN_GRADER, {
@@ -7027,7 +7030,7 @@ function a2SpeakStop() {
 async function a2SpeakSubmit() {
   const s = a2SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
-  a2SpeakRun = { ...s, state: "grading" };
+  a2SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
     const res = await fetch(LISAN_GRADER, {
@@ -7067,7 +7070,10 @@ async function a2SpeakSubmit() {
 }
 function a2ExamSpeakView() {
   const s = a2SpeakRun || { state: "idle" };
-  const busy = s.state === "recording" || s.state === "grading";
+  /* A submit that never answers must not leave the record button dead:
+     a grading state older than 45 s is treated as finished so the learner can
+     record again. */
+  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack a2-page exam">${a1head(
     t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
@@ -7079,7 +7085,7 @@ function a2ExamSpeakView() {
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
   }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
-    s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+    busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
       ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
@@ -9944,7 +9950,7 @@ function b1SpeakRecord() {
 async function b1SpeakSubmit() {
   const s = b1SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
-  b1SpeakRun = { ...s, state: "grading" };
+  b1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
     const res = await fetch(LISAN_GRADER, {
@@ -9983,7 +9989,10 @@ async function b1SpeakSubmit() {
 }
 function b1ExamSpeakView() {
   const s = b1SpeakRun || { state: "idle" };
-  const busy = s.state === "recording" || s.state === "grading";
+  /* A submit that never answers must not leave the record button dead:
+     a grading state older than 45 s is treated as finished so the learner can
+     record again. */
+  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
     `${b1Top(b1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقة ونصف · نصف دقيقة للتحضير", "Полторы минуты · тридцать секунд на подготовку"))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
@@ -9993,7 +10002,7 @@ function b1ExamSpeakView() {
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
     }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${s.state === "failed" ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
-      s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+      busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
     }</div>`,
