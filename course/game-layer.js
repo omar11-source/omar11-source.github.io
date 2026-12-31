@@ -256,7 +256,21 @@
     var btn = ev.target.closest && ev.target.closest('[data-action]');
     if (!btn) return;
     var action = btn.getAttribute('data-action');
-    if (action === 'a1check' && locked()) {
+    /* Every level checks with its own action, so the heart lock has to know all
+       of them: it used to fire on the literal 'a1check' only, which left the
+       lock decorative on A2, B1, B2, C1 and C2 - a locked learner could keep
+       answering there and even win a heart back mid-lock. */
+    var CHECK_ACTIONS = {
+      a1check: 1,
+      check: 1,
+      'a2check': 1,
+      'b1-task-check': 1,
+      'b2-task-check': 1,
+      'c1-task-check': 1,
+      'c2-task-check': 1,
+    };
+    var isCheck = !!CHECK_ACTIONS[action];
+    if (isCheck && locked()) {
       ev.preventDefault(); ev.stopPropagation();
       /* Repaint first, so the pill in the bar and the line in the toast are the
          same reading. The pill is redrawn on a one-second timer, and a throttled
@@ -265,7 +279,7 @@
       toast('انتهت القلوب · تعود بعد ' + fmt(lockLeft()));
       return;
     }
-    if (action !== 'a1check') return;
+    if (!isCheck) return;
     last = null;
     setTimeout(function () {
       var kind = feedbackKind();
