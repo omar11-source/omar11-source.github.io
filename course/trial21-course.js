@@ -4289,7 +4289,7 @@ function a2WritingPanel() {
     )
     .join(
       "",
-    )}${button(t("سلّم الاختبار", "Завершить экзамен"), "a2spell-submit", "primary", book.items.every((s) => s.status === "ok" || s.status === "bad-word") ? "" : "disabled")}</section>`;
+    )}${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a2spell-submit", "primary", book.items.every((s) => s.status === "ok" || s.status === "bad-word") ? "" : "disabled")}</section>`;
 }
 function a2SubmitSpelling() {
   if (stage !== "a2-exam-open" || !a2Attempt || !a2WritingReady() || a2Attempt.spellResult) return;
@@ -7315,7 +7315,7 @@ function examConfirm() {
     )
     .join(
       "",
-    )}${examExtraBlocks()}</div>${button(t("سلّم الاختبار", "Завершить экзамен"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
+    )}${examExtraBlocks()}</div>${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
 }
 /* The A1 final exam keeps its picks in the live run, so its result can list
    the misses with the answer that was right. */

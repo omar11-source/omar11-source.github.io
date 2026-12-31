@@ -320,7 +320,7 @@ function b2Exam() {
 }
 function b2Confirm() {
   const r=b2Run;
-  return b2Wrap(`${a2Top(b2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>b2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${b2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${b2Button(t("أرسل الاختبار", "Отправить ответы"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!b2ExamPending().text.trim()||!b2ExamPending().oral)}`);
+  return b2Wrap(`${a2Top(b2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>b2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${b2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${b2Button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!b2ExamPending().text.trim()||!b2ExamPending().oral)}`);
 }
 /* The reasons behind this run's items, as plain text for the review list. */
 function b2ReviewBlock(){
