@@ -5351,7 +5351,7 @@ function a2ExamReviewBlock() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${intl(x.writing || 0)}</strong><small class="note">${t("تدريب، لا يدخل في العلامة", "Тренировка, в балл не входит")}</small></div></div>${a2ExamReviewBlock()}${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${intl(x.writing || 0)}</strong><small class="note">${t("تدريب، لا يدخل في العلامة", "Тренировка, в балл не входит")}</small></div></div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -6804,7 +6804,7 @@ function examResults() {
     )
     .join(
       "",
-    )}</div>${a1ExamReviewBlock()}${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",
@@ -9162,7 +9162,7 @@ function b1ExamResult() {
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`)
       .join(
         "",
-      )}</ul></article>${b1ReviewBlock()}${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
+      )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
     "exam b1-result",
   );
 }
@@ -10097,6 +10097,26 @@ function cgExamMoment(run) {
   cgExamBurstedFor = run;
   cgBurst();
 }
+/* Did the exam whose result screen is up end in a pass? null when the screen
+   carries no verdict (a unit test, a saved score with no attempt). */
+function examStageVerdict() {
+  if (stage === "a1-exam-result") return examAttempt ? examAttempt.passed === true : null;
+  if (stage === "a2-exam-result" || stage === "a2-exam-open")
+    return a2Attempt?.result ? a2Attempt.result.passed === true : null;
+  if (stage === "b1-exam-result") return b1Run?.result ? b1Run.result.passed === true : null;
+  const pick = {
+    "b2-score": () => (b2Run?.mode === "exam" ? b2Run.result : b2State().best),
+    "c1-score": () => (c1Run?.mode === "exam" ? c1Run.result : c1State().best),
+    "c2-score": () => (c2Run?.mode === "exam" ? c2Run.result : c2State().best),
+  }[stage];
+  if (!pick) return null;
+  try {
+    const r = pick();
+    return r ? r.passed === true : null;
+  } catch (_) {
+    return null;
+  }
+}
 function cgExamVerdict(passed, ratio) {
   if (passed) return `<p class="exam-verdict">${cgPraise(ratio)}</p>`;
   return `<p class="exam-verdict exam-verdict-retry">${t("قريب! جرّب مرة تانية وبتجيبها.", "Почти! Попробуйте ещё раз — получится.")}</p>`;
@@ -10239,11 +10259,18 @@ function renderInner({ move = false, focus } = {}) {
      perfect set gets its own celebration above instead. */
   if (stage === "a1-result" && !cgPerfect()) cgFanfare();
   if (stage === "a1-celebrate") cgCelebrateMoment();
-  if (
-    ["a1-exam-result", "a2-exam-result", "b1-exam-result", "b1-certificate", "b2-score", "c1-score", "c2-score", "a2-result", "b2-result", "c1-result", "c2-result"].includes(
-      stage,
-    )
-  ) {
+  /* A final exam ends on its verdict: the win sound for a pass, the lose sound
+     for a fail. It used to play the fanfare on every result, pass or fail. */
+  if (["a1-exam-result", "a2-exam-result", "a2-exam-open", "b1-exam-result", "b2-score", "c1-score", "c2-score"].includes(stage)) {
+    const verdict = examStageVerdict();
+    cgStop(CG_MISS);
+    cgStop(FANFARE_SRC);
+    if (verdict === false) cgPlay(CG_MISS);
+    else {
+      delete cgPlayed[FANFARE_SRC];
+      cgFanfare();
+    }
+  } else if (["b1-certificate", "a2-result", "b2-result", "c1-result", "c2-result"].includes(stage)) {
     cgStop(CG_MISS);
     delete cgPlayed[FANFARE_SRC];
     cgFanfare();

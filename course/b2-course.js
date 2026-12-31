@@ -291,7 +291,7 @@ function b2ScoreView() {
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
-  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} من ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} из ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} من ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} из ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review||b2Run?.mode==="exam"?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function b2FinishRun() {
   /* The fanfare the A1-B1 result screens play. It was never wired on this
@@ -299,10 +299,13 @@ function b2FinishRun() {
   try { buzz("complete"); } catch (_) {}
   const r=b2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
-  const scores={read:0,listen:0,use:0};
-  r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[b2Bucket(q.kind)]++;});
+  const scores={read:0,listen:0,use:0},maxes={read:0,listen:0,use:0};
+  r.questions.forEach((q,i)=>{maxes[b2Bucket(q.kind)]++;if(r.records[i].pick===(q.answerIndex??0))scores[b2Bucket(q.kind)]++;});
   const total=Object.values(scores).reduce((a,b)=>a+b,0);
-  r.result={scores,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.questions.length)};
+  /* Each band is scored out of its own number of questions. The result screen
+     printed every band "out of 6", so a 12-point reading section read as
+     «٨ من ٦» - impossible on its face. */
+  r.result={scores,maxes,total,max:r.questions.length,mode:r.mode,passed:(r.mode==="exam"||r.mode==="test")&&window.LISAN_MARKS.markPassed(total,r.questions.length)};
   if(r.mode==="review")b2State().review=true;
   else if(r.mode==="test"){
     const all=b2State().tests??{},
@@ -405,7 +408,11 @@ function b2Action(action) {
   const a=action.slice(3),r=b2Run;
   if(a==="map"&&stage==="course-levels")return b2Go("map");
   if(stage==="course-levels")return;
-  if(a.startsWith("word-")&&["b2-lesson","b2-vocab"].includes(stage)){
+  /* Every stage that renders a speaker button must answer it. The exam
+     listening items reuse this button, and the old stage whitelist left them
+     silent: the tap set nothing and play() was never called, so the listening
+     gate never opened and the item could only be skipped. */
+  if(a.startsWith("word-")){
     const id=a.slice(5);
     if(!b2HasSound(id))return;
     /* The clip map is the only source of truth: the player element used to be
