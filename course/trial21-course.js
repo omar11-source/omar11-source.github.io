@@ -9162,7 +9162,7 @@ function b1ExamResult() {
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`)
       .join(
         "",
-      )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), "unit-15")}`,
+      )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), `unit-${b1ReviewId()}`)}`,
     "exam b1-result",
   );
 }

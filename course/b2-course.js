@@ -277,7 +277,10 @@ function b2LessonResult() {
   return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,(b2Lesson().q||[]).length+((b2Lesson().tasks||[]).length))}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
 }
 function b2Final() {
-  const n=b2Units().filter((u)=>u.lessons.length===4).length;
+  /* Every unit that has lessons can be reviewed. The old count only accepted
+     units with exactly four lessons, so with twelve units the review button
+     stayed blocked forever and the final exam could never be opened. */
+  const n=b2Units().filter((u)=>u.lessons.length>0).length;
   return b2Wrap(`${a2Top(b2Label(),b2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${b2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",n!==b2Units().length,t("المراجعة غير متاحة بعد.", "Повторение пока недоступно."))}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!b2State().review||!b2Track().exam,!b2Track().exam?t("لا يوجد اختبار جاهز لهذا المستوى بعد.", "Экзамен для этого уровня ещё не готов."):t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b2State().best?b2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function b2Exam() {
