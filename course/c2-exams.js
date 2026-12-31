@@ -152,7 +152,9 @@
     if (x.clip) {
       /* The app's own player, not the browser's: a native <audio controls> drew
          Latin digits and English chrome inside the Arabic exam page. */
-      return `<div class="clip"><span class="mic-play"><button type="button" class="outline b1-audio" data-mic-play="1" aria-pressed="false">${t("اسمع المقطع", "Слушать запись")}</button><audio hidden preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "Запись"))}"></audio></span>${
+      const clipId = String(x.id || n || "");
+      const heard = !!(run && run.heard && run.heard.has(clipId));
+      return `<div class="clip"><span class="mic-play"><button type="button" class="outline b1-audio" data-mic-play="1" data-clip-id="${esc(clipId)}" aria-pressed="false"${heard ? " disabled" : ""}>${heard ? t("استُمع إليه مرّة واحدة", "Запись уже прослушана") : t("اسمع المقطع", "Слушать запись")}</button><audio hidden preload="metadata" src="${esc(x.clip)}" aria-label="${esc(label || t("مقطع", "الзапись"))}"></audio></span>${
         label ? `<p class="note">${esc(label)}</p>` : ""
       }</div>`;
     }
@@ -440,7 +442,11 @@
     const endsAt = saved && saved.endsAt ? saved.endsAt : u.time ? Date.now() + u.time * 60000 : 0;
     const skipped = new Set();
     if (saved && Array.isArray(saved.skipped)) saved.skipped.forEach((n) => skipped.add(Number(n)));
-    run = { unit: u, answers, skipped, endsAt };
+    /* A recording is played ONCE, as on the real paper. Which ones were heard
+       belongs to the saved section, so leaving and coming back does not hand the
+       learner a second hearing. */
+    const heard = new Set(saved && Array.isArray(saved.heard) ? saved.heard : []);
+    run = { unit: u, answers, skipped, endsAt, heard };
     view = { name: saved && saved.done ? "result" : "unit", paper: p, unit: u, unitIndex: i };
     if (timer) clearInterval(timer);
     timer = null;
@@ -460,6 +466,7 @@
     storeWrite(view.paper, run.unit, {
       answers: a,
       skipped: [...run.skipped],
+      heard: [...(run.heard || [])],
       endsAt: run.endsAt || 0,
       done: view.name === "result",
       right: tally.right,
@@ -479,6 +486,34 @@
     paint();
     save();
   }
+
+  /* A recording plays once, as on the real paper. This page loads only this
+     script, so the play control had no handler at all before: the button did
+     nothing. It now plays, and then stays disabled for the rest of the section,
+     including after leaving and coming back, because the fact is saved. */
+  root.addEventListener(
+    "click",
+    (ev) => {
+      const btn = ev.target.closest("[data-mic-play]");
+      if (!btn || btn.disabled) return;
+      const box = btn.parentElement;
+      const audio = box && box.querySelector("audio");
+      if (!audio) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const id = btn.getAttribute("data-clip-id") || "";
+      if (run && run.heard && run.heard.has(id)) return;
+      audio.play().catch(() => {});
+      if (run && run.heard) {
+        run.heard.add(id);
+        save();
+      }
+      btn.disabled = true;
+      btn.setAttribute("aria-pressed", "true");
+      btn.textContent = t("استُمع إليه مرّة واحدة", "Запись уже прослушана");
+    },
+    true,
+  );
 
   root.addEventListener("click", (ev) => {
     const el = ev.target.closest("[data-act]");
