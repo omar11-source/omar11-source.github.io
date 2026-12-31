@@ -7146,7 +7146,12 @@ function certDraw() {
     style: "percent",
     maximumFractionDigits: 1,
   })
-    .format(x.total / (forB1 ? b1ExamMax() : forA2 ? 24 : examTotalN()))
+    .format(
+      /* A2 is marked out of the paper actually served: the objective questions
+         plus the graded writing items. A fixed 24 denominator printed 104.3% for
+         a 25-of-50 pass. */
+      x.total / (forB1 ? b1ExamMax() : forA2 ? a2ExamTotalMax() + (a2WritingItems() || []).length : examTotalN()),
+    )
     .replace(/\u061c/g, "");
   const values = [forB1 ? "B1" : forA2 ? "A2" : "A1", examCertDate(x.date), pct];
   [320, 720, 1120].forEach((X, i) => {

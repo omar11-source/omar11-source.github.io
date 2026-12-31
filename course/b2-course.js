@@ -67,14 +67,15 @@ function b2Map() {
 const b2GrammarEntry = () => levelBookEntry("B2");
 function b2UnitView() {
   const u=b2Unit();
-  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),4)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>${b2TestPanel(u)}`);
+  return b2Wrap(`${a2Top(`${b2Label()} · ${intl(u.id)}`,u.title)}${bar(b2Count(u),u.lessons.length)}<div class="unit-path">${u.lessons.map((l,i)=>b2Row(`${intl(i+1)} · ${l.title}`,l.goal,`lesson-${i}`,!!b2State().lessons[l.id]?.complete)).join("")}</div>${b2TestPanel(u)}`);
 }
 /* The unit test sits on the unit page: twenty questions drawn from this unit's
    own lessons, pass at half (ten of twenty), and the best score stays here. */
 function b2TestPanel(u) {
   const done=u.lessons.every((l)=>b2State().lessons[l.id]?.complete),
     last=(b2State().tests??{})[u.id];
-  return `<section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t("عشرون سؤالًا من دروس هذه الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠، ولا تظهر النتيجة قبل السؤال الأخير.","Двадцать заданий по урокам этого модуля. Для зачёта нужна половина: 10 из 20; результат виден только после последнего задания.")}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`,`${intl(last.correct)} из ${intl(last.total)}`)}</p>`:""}${b2Button(done?t("ابدأ اختبار الوحدة","Начать проверку модуля"):t("يتاح بعد دروس الوحدة","Откроется после уроков модуля"),"test","primary",!done)}</section>`;
+  const tn=b2TestItems(u).length, thalf=Math.ceil(tn/2);
+  return `<section class="panel stack"><b>${t("اختبار الوحدة","Проверка модуля")}</b><p class="note muted">${t(`عدد الأسئلة: ${intl(tn)}. النجاح من نصف العلامة: ${intl(thalf)} من ${intl(tn)}، ولا تظهر النتيجة قبل السؤال الأخير.`,`Заданий: ${intl(tn)}. Для зачёта нужна половина: ${intl(thalf)} из ${intl(tn)}; результат виден только после последнего задания.`)}</p>${last?`<p class="note">${last.passed?t("أفضل نتيجة:","Лучший результат:"):t("آخر نتيجة:","Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`,`${intl(last.correct)} из ${intl(last.total)}`)}</p>`:""}${b2Button(done?t("ابدأ اختبار الوحدة","Начать проверку модуля"):t("يتاح بعد دروس الوحدة","Откроется после уроков модуля"),"test","primary",!done)}</section>`;
 }
 function b2GlossaryRows(l) {
   return l.v.map(([term,gloss],i)=>`<li>${b2Text(term,"study-word")}<span class="note muted">${e(gloss)}</span>${b2AudioView(l.vAudio[i],t(`استمع إلى نطق: ${term}`, `Прослушать: ${term}`),true)}</li>`).join("");
@@ -88,7 +89,7 @@ function b2Book() {
 }
 function b2Progress() {
   const n=b2Units().reduce((a,u)=>a+b2Count(u),0);
-  const max=b2Units().length*4;
+  const max=b2Units().reduce((a,u)=>a+u.lessons.length,0);
   return b2Wrap(`${a2Top(b2Label(),t("تقدّمك", "Ваш прогресс"),b2DeviceNote())}<article class="panel stack"><h2>${t("الدروس التي أنهيتها", "Завершённые уроки")}</h2>${bar(n,max)}<p>${b2Score(n,max)}</p><p>${b2State().review?t("أنهيت المراجعة.", "Повторение завершено."):t("المراجعة لم تكتمل بعد.", "Повторение ещё не завершено.")}</p></article>${b2State().best?b2Button(t("نتيجة الاختبار", "Результат экзамена"),"last-score","outline"):""}`);
 }
 /* A unit's rules, each shown in the lesson that teaches it, in the same card B1
@@ -113,7 +114,7 @@ function b2RuleCard(r,i) {
     correct=b1Correct(r.check,seed),
     key=`${u.id}:${i}`,
     pick=(b2RulePick||{})[key];
-  return `<details class="panel stack b1-rule-card"><summary>${e(r.title || t("لنفهم القاعدة", "Разберёмся с правилом"))}</summary><p class="note muted">${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</p><p class="note muted">${t("في الدرس الذي يحتاجها، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В уроке, где это нужно, посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage" dir="${studyDir()}" lang="${target}">${e(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p><div class="stack b1-choices">${opts.map((s,j)=>`<button type="button" class="outline b1-choice" data-action="b2-rulepick-${i}-${j}" aria-pressed="${pick===j}">${b1Phrase(s)}</button>`).join("")}</div>${pick==null?"":`<div class="panel a1-feedback ${pick===correct?"good":"retry"}" role="status"><span class="official-node">${officialIcon(pick===correct?"check":"review")}</span><div><b>${pick===correct?t("صحيح.", "Верно."):t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${pick===correct?"":`<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(opts[correct])}</p>`}</div></div>`}</details>`;
+  return `<details class="panel stack b1-rule-card"${pick==null?"":" open"}><summary>${e(r.title || t("لنفهم القاعدة", "Разберёмся с правилом"))}</summary><p class="note muted">${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</p><p class="note muted">${t("في الدرس الذي يحتاجها، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В уроке, где это нужно, посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage" dir="${studyDir()}" lang="${target}">${e(r.example)}</p><p>${e(r.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(r.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(r.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${e(r.check.prompt)}</p><div class="stack b1-choices">${opts.map((s,j)=>`<button type="button" class="outline b1-choice" data-action="b2-rulepick-${i}-${j}" aria-pressed="${pick===j}">${b1Phrase(s)}</button>`).join("")}</div>${pick==null?"":`<div class="panel a1-feedback ${pick===correct?"good":"retry"}" role="status"><span class="official-node">${officialIcon(pick===correct?"check":"review")}</span><div><b>${pick===correct?t("صحيح.", "Верно."):t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${pick===correct?"":`<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(opts[correct])}</p>`}</div></div>`}</details>`;
 }
 function b2LessonView() {
   const l=b2Lesson();
@@ -206,7 +207,7 @@ function b2RunQuestions(mode) {
     const out=[...pilot, ...l.q.map((q,i)=>({...q,reading:l.reading,clip:`${l.id}-l`,whyKey:`${short}|q${i}`}))];
     /* The authored transfer item takes the last slot: the same rule, a new situation. */
     const tr=(l.tasks||[]).find((q)=>q.beat==="transfer");
-    if(tr&&out.length) out[out.length-1]={...tr,kind:tr.kind||"choice",clip:null};
+    if(tr) out.push({...tr,kind:tr.kind||"choice",clip:null});
     /* The lesson's own sentence, written by the learner: it counts like any
        other question, so the lesson's writing is marked, not just collected. */
     if(l.writeSentence&&l.writeSentence.prompt) out.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
@@ -303,7 +304,7 @@ function b2ReviewBlock(){
 function b2ScoreView() {
   if(b2Run?.mode==="test"){
     const x=b2Run.result,u=b2Unit();
-    return b2Wrap(`${a2Top(b2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t("النجاح من نصف العلامة: ١٠ من ٢٠.","Для зачёта нужна половина: 10 из 20.")}</p></article>${b2ReviewBlock()}<div class="b1-links">${b2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${b2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
+    return b2Wrap(`${a2Top(b2Label(),t("نتيجة اختبار الوحدة","Результат проверки модуля"),u.title)}<article class="panel stack"><h2>${x.passed?t("اجتزت اختبار الوحدة","Проверка модуля пройдена"):t("لم تجتز هذه المرّة","В этот раз не сдано")}</h2><p>${t(`أجبت إجابة صحيحة عن ${intl(x.total)} من ${intl(x.max)}.`,`Верных ответов: ${intl(x.total)} из ${intl(x.max)}.`)}</p><p class="note muted">${t(`النجاح من نصف العلامة: ${intl(Math.ceil(x.max/2))} من ${intl(x.max)}.`,`Для зачёта нужна половина: ${intl(Math.ceil(x.max/2))} из ${intl(x.max)}.`)}</p></article>${b2ReviewBlock()}<div class="b1-links">${b2Button(t("أعد المحاولة","Попробовать снова"),"test-retry")}${b2Button(t("العودة إلى الوحدة","К модулю"),"test-back","outline")}</div>`,"b1-test");
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
