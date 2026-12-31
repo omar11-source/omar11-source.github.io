@@ -55,10 +55,17 @@ const mixedScript = (v) => /[\u0600-\u06FF]/.test(v) && /[\u0400-\u04FF]/.test(v
    pass plain text only: the heading escapes, so no markup can reach the page as
    text - a bdi built by the caller used to leak into a unit-check question. */
 const bidiRuns = (escaped) =>
-  escaped.replace(/[\u0400-\u04FF][\u0400-\u04FF\s\u0300-\u036F\u2019'-]*/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
+  escaped.replace(/[\u0400-\u04FF](?:[\u0400-\u04FF\u0300-\u036F]|[\s\u2026.,!?;:«»"'()\-\u2013\u2014\u2019]+(?=[\u0400-\u04FF]))*/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
 const heading = (label) => `<h1 id="screen-title" tabindex="-1">${bidiRuns(e(String(label || "")))}</h1>`;
 const button = (text, act, cls = "primary", attrs = "") =>
   `<button type="button" class="${cls}" data-action="${e(act)}" ${attrs}>${e(text)}</button>`;
+/* A control that cannot act yet says why: it keeps the tap, points at a visible
+   note, and the router flashes that note. A silent disabled button reads as a
+   broken app - Omar reported exactly that on the C2 exam hub. */
+const blockedButton = (text, act, cls, reason) => {
+  const noteId = `blocked-${String(act).replace(/[^a-z0-9-]/gi, "")}`;
+  return `<button type="button" class="${cls} is-blocked" data-action="blocked-note" aria-disabled="true" aria-describedby="${noteId}">${e(text)}</button><p class="note muted blocked-note" id="${noteId}" dir="${uiDir()}">${e(reason)}</p>`;
+};
 const bar = (num, den) =>
   `<div class="bar" role="progressbar" aria-label="${e(t("التقدّم", "Прогресс"))}" aria-valuemin="0" aria-valuemax="${den}" aria-valuenow="${num}"><span style="width:${Math.min(100, Math.round((100 * num) / den))}%"></span></div>`;
 const segs = (num, den) => `<div class="bar-seg" role="progressbar" aria-label="${e(t("التقدّم", "Прогресс"))}" aria-valuemin="0" aria-valuemax="${den}" aria-valuenow="${num}">${Array.from({length: Math.max(1, Math.min(den, 24))}, (_, i) => `<i class="${i < num ? "on" : ""}"></i>`).join("")}</div>`;
@@ -5252,7 +5259,7 @@ function a2Exam() {
     .map((x, i) => `<li>${e(x)} — ${intl(a2ExamSectTotal(i))}</li>`)
     .join(
       "",
-    )}</ol><p class="note">${t("قسم الكتابة تدريب، لا يدخل في العلامة.", "Раздел письма — тренировка, в балл не входит.")}</p><p class="note">${a2PassRule()}</p></section>${button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", a2ExamReady() ? "" : "disabled")}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
+    )}</ol><p class="note">${t("قسم الكتابة تدريب، لا يدخل في العلامة.", "Раздел письма — тренировка, в балл не входит.")}</p><p class="note">${a2PassRule()}</p></section>${a2ExamReady() ? button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary") : blockedButton(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", t("الاختبار غير متاح بعد: تنقص بعض تسجيلات الاستماع.", "Экзамен пока недоступен: не хватает аудиозаписей."))}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
 }
 function a2ExamQ() {
   const q = a2ExamQuestions()[a2Attempt.i],
@@ -5396,7 +5403,7 @@ function a2Assessment(action) {
     a2SaveExamDraft();
   } else if (
     action === "a2exam-start" &&
-    a2u === A2_FINAL &&
+    (a2u === A2_FINAL || window.LISAN_EXAM_LINK) &&
     a2ExamReady() &&
     stage === "a2-exam-home"
   ) {
@@ -6457,7 +6464,7 @@ function a1LessonRule() {
    isolated so it reads in its own direction inside the Arabic line. */
 function bidiPrompt(text) {
   const raw = String(text == null ? "" : text);
-  return raw.replace(/[\u0400-\u04FF][\u0400-\u04FF\s\u0300-\u036F\u2019'-]*/g, (m) => `<bdi dir="ltr">${e(m.trim())}</bdi>`);
+  return raw.replace(/[\u0400-\u04FF](?:[\u0400-\u04FF\u0300-\u036F]|[\s\u2026.,!?;:«»"'()\-\u2013\u2014\u2019]+(?=[\u0400-\u04FF]))*/g, (m) => `<bdi dir="ltr">${e(m.trim())}</bdi>`);
 }
 function a1task() {
   const q = a1r.list[a1r.i],
@@ -9114,7 +9121,7 @@ function b1ExamHome() {
   const groups = b1Data().exam,
     missing = groups.some((s) => s.items.some((q) => q.clip && !a1.audio[q.clip]));
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1ExamMax() / 2))} من ${intl(b1ExamMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1ExamMax() / 2)} из ${b1ExamMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", missing)}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
+    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1ExamMax() / 2))} من ${intl(b1ExamMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1ExamMax() / 2)} из ${b1ExamMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || window.LISAN_EXAM_LINK ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
     "exam",
   );
 }
@@ -9324,7 +9331,7 @@ function b1Action(a) {
   ) {
     b1AskRestart = false;
     stage = "b1-exam-home";
-  } else if (a === "b1-exam-start" && stage === "b1-exam-home" && b1Read()?.review) {
+  } else if (a === "b1-exam-start" && stage === "b1-exam-home" && (b1Read()?.review || window.LISAN_EXAM_LINK)) {
     if (!b1EnterExam()) return;
   } else if (
     stage === "b1-exam-home" &&
@@ -10994,6 +11001,8 @@ window.addEventListener("message", (event) => {
          click is ignored until the course is marked ready - the page looked
          alive and answered nothing. The testing link is its own shell. */
       shellReady = true;
+      window.LISAN_EXAM_LINK = true;
+      if (key === "a2") a2u = A2_FINAL;
       /* B2, C1 and C2 route through their own navigator, which also sets the
          level the page belongs to; setting the stage alone bounced to the level
          list. */
