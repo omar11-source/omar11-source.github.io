@@ -507,7 +507,20 @@ function startStars() {
   draw();
   if (!reduced) starsRaf = requestAnimationFrame(step);
 }
+/* An exam is silent until its result. Omar heard the miss sound inside A2's
+   writing section, where an objective answer's state carried over. The guard
+   lives at the one place every answer sound passes through. */
+const examQuiet = () => {
+  const st = String(stage);
+  if (/-exam-(question|write|speak|confirm|open|q)$/.test(st)) return true;
+  if (st === "b2-confirm" || st === "c1-confirm") return true;
+  if (st === "b1-task") return typeof b1Run !== "undefined" && b1Run && b1Run.mode === "exam";
+  if (st === "b2-practice") return typeof b2Run !== "undefined" && b2Run && b2Run.mode === "exam";
+  if (st === "c1-practice") return typeof c1Run !== "undefined" && c1Run && c1Run.mode === "exam";
+  return false;
+};
 function buzz(event) {
+  if ((event === "good" || event === "retry") && examQuiet()) return;
   if (effects && typeof navigator.vibrate === "function")
     try {
       navigator.vibrate(buzzPatterns[event]);
@@ -7444,6 +7457,9 @@ function examAction(action) {
        literal 29 here sent «التالي» to the review screen at question 30 and
        capped the map jumps at 30, leaving items 31-40 unreachable and the
        submit button disabled - every A1 exam taker was stuck there. */
+    /* Omar: one continuous exam. The fortieth answer opens the writing section;
+       there is no intermediate submit screen, and the paper is graded once, at
+       the end, after the speaking task. */
     if (r.i >= examTotalN() - 1) stage = "a1-exam-confirm";
     else r.i++;
     a1SaveExamDraft();
