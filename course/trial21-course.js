@@ -8653,7 +8653,13 @@ function gRelated(r) {
     .map((id) => gById.get(id))
     .filter((x) => x && (gOrigin !== "grammar-book" || x.level === gBookLevel));
   if (!p.length) return "";
-  return `<section class="panel stack g-related"><h2>${t("تذكّر ما تعلّمته", "Вспомните пройденное")}</h2><ul>${p.map((x) => `<li>${gAvailable(x) ? button(gText(x).title, "g-related-" + x.id, "text") : `<strong>${e(gText(x).title)}</strong>`}<small>${e(gUnitName(x))} · ${e(x.level)}</small></li>`).join("")}</ul></section>`;
+  /* Only the rules the learner can actually open are listed. The others used to
+     render as a title inside a list row, and the row is styled like a chip, so
+     they read as buttons that do nothing. A short list that works beats a full
+     one that lies. */
+  const open = p.filter(gAvailable);
+  if (!open.length) return "";
+  return `<section class="panel stack g-related"><h2>${t("تذكّر ما تعلّمته", "Вспомните пройденное")}</h2><ul>${open.map((x) => `<li>${button(gText(x).title, "g-related-" + x.id, "text")}<small>${e(gUnitName(x))} · ${e(x.level)}</small></li>`).join("")}</ul></section>`;
 }
 function grammarRuleView() {
   const r = gRule;
