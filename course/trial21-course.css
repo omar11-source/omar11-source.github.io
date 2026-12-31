@@ -5191,3 +5191,35 @@ button.is-blocked:active{
   white-space: nowrap;
   justify-content: center;
 }
+
+/* The A1 map is a stack of unit cards, one shape for the whole level. */
+.a1-unit-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* The one card shape for the whole A1 map. The bar fills in gold on the teal
+   card (the page-level --gold is the pale ice tint), and the unit the learner
+   is standing in gets one small gold marker so the map still says "you are
+   here" without breaking the single teal look. */
+#app .a1-page .a1-unit-card .bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+#app .a1-page .a1-unit-card .bar > span {
+  background: #edcc7d;
+  box-shadow: none;
+}
+.a1-unit-now {
+  font-style: normal;
+  margin-inline-start: auto;
+  background: #edcc7d;
+  color: #034950;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
