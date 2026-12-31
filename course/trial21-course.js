@@ -28,6 +28,19 @@ const reportCourse = () => {
 };
 const ar = () => target !== "ar";
 const t = (a, r) => (ar() ? a : r);
+/* A tester's account opens every exam with no link and no query string: the
+   learner id the account already stores is the flag, so it survives a reinstall,
+   a cache clear and the installed app being opened from its icon. */
+const LISAN_TEST_LEARNERS = new Set(["lisan-q1swtebkqpse"]);
+const lisanTestLearner = () => {
+  try {
+    const ids = [a1state[target]?.learnerId, a1state[target === "ar" ? "ru" : "ar"]?.learnerId];
+    return ids.some((id) => !!id && LISAN_TEST_LEARNERS.has(String(id)));
+  } catch (_) {
+    return false;
+  }
+};
+const examUnlocked = () => !!window.LISAN_EXAM_LINK || lisanTestLearner();
 const studyDir = () => (ar() ? "ltr" : "rtl");
 const uiDir = () => (ar() ? "rtl" : "ltr");
 const e = (value) =>
@@ -5606,7 +5619,7 @@ function a2Assessment(action) {
     a2SaveExamDraft();
   } else if (
     action === "a2exam-start" &&
-    (a2u === A2_FINAL || window.LISAN_EXAM_LINK) &&
+    (a2u === A2_FINAL || examUnlocked()) &&
     a2ExamReady() &&
     stage === "a2-exam-home"
   ) {
@@ -10255,12 +10268,12 @@ function b1Action(a) {
   else if (a === "b1-test-back" && stage === "b1-test-result") stage = "b1-unit";
   else if (
     a === "b1-exam-home" &&
-    b1Read()?.review &&
+    (b1Read()?.review || examUnlocked()) &&
     ["b1-final", "b1-review-result"].includes(stage)
   ) {
     b1AskRestart = false;
     stage = "b1-exam-home";
-  } else if (a === "b1-exam-start" && stage === "b1-exam-home" && (b1Read()?.review || window.LISAN_EXAM_LINK)) {
+  } else if (a === "b1-exam-start" && stage === "b1-exam-home" && (b1Read()?.review || examUnlocked())) {
     if (!b1EnterExam()) return;
   } else if (
     stage === "b1-exam-home" &&
@@ -10274,7 +10287,7 @@ function b1Action(a) {
     stage === "b1-exam-home" &&
     a === "b1-exam-restart-confirm" &&
     b1AskRestart &&
-    b1Read()?.review &&
+    (b1Read()?.review || examUnlocked()) &&
     b1Draft()
   ) {
     if (!b1EnterExam(true)) return;
