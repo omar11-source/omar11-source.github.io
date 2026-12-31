@@ -4286,12 +4286,34 @@ let a2LessonWriting = a2WriteValue(),
   a2LessonWordRetry = null;
 const a2LessonWritingDone = () =>
   a2LessonWriting.status === "ok" && ["ok", "bad-word"].includes(a2LessonWord.status);
+/* Faithful translations the A2 reviewer checked one by one against the live
+   checker: each is a correct rendering of the prompt, and after the tolerance
+   was narrowed to an added «что» they were all marked wrong. A rejected
+   sentence card blocks «اعرض نتيجة الدرس», so these belong next to the key. */
+const a2LessonWriteVariants = {
+  "01.1": ["Я могу́ уча́ствовать в ма́стер-кла́ссе?", "Мо́жно мне уча́ствовать в ма́стер-кла́ссе?"],
+  "02.1": ["Пожа́луйста, повтори́те но́мер."],
+  "04.2": ["Почему́ ты беспоко́ишься сего́дня?"],
+  "06.2": ["Я не смогу́ прийти́ в три. Мо́жно встре́титься в пять?"],
+  "08.1": ["По́езд быстре́е, но авто́бус деше́вле."],
+  "08.2": ["Что ты за́втра бу́дешь де́лать?"],
+  "08.3": ["Дава́й в пя́тницу схо́дим в музе́й?"],
+  "08.4": ["В де́вять мы встре́тимся пе́ред музе́ем."],
+  "09.1": ["Сейча́с я на ста́нции."],
+  "09.2": ["Когда́ по́езд отправля́ется в центр го́рода?"],
+  "09.3": ["Мне биле́т на пя́тницу туда́ и обра́тно, пожа́луйста."],
+  "10.3": ["В моём но́мере не рабо́тает кондиционе́р. Мо́жно его́ почини́ть?"],
+  "12.2": ["Есть свобо́дные места́ на четы́ре челове́ка?"],
+  "12.3": ["Что вы бу́дете пить?"],
+  "16.2": ["Кака́я пого́да за́втра?"],
+};
 const a2LessonWritingItem = () => {
   const l = a2LessonNow(),
     pair = l.lesson.dialogue[0],
     answers = [pair[target]];
   if (target === "ar" && l.id === "10.4")
     answers.push("هَلْ يُمْكِنُ أَنْ تُحْضِرَ لِي مِنْشَفَةً أُخْرَى؟", "هَلْ يُمْكِنُ أَنْ تُحْضِرِي لِي مِنْشَفَةً أُخْرَى؟");
+  for (const v of (target === "ru" && a2LessonWriteVariants[l.id]) || []) if (!answers.includes(v)) answers.push(v);
   return { kind: "sentence", prompt: a2Ui(pair), answers };
 };
 function a2LessonWritingPanel() {
