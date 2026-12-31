@@ -413,7 +413,11 @@ function c1Action(action) {
   const a=action.slice(3),r=c1Run;
   if(a==="map"&&stage==="course-levels")return c1Go("map");
   if(stage==="course-levels")return;
-  if(a.startsWith("word-")&&["c1-lesson","c1-vocab"].includes(stage)){
+  /* Every stage that draws a speaker button must answer it. The exam listening
+     items reuse this player, and the old stage whitelist left them silent: the
+     tap never called play(), so the gate blocked «احفظ الإجابة» and the item
+     could only be skipped. */
+  if(a.startsWith("word-")){
     const id=a.slice(5);
     if(!c1HasSound(id))return;
     /* The clip map is the only source of truth: the player element used to be

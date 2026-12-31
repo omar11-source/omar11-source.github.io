@@ -287,7 +287,7 @@ function c2Final() {
 function c2Exam() {
   const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&q.clip&&!c2HasSound(q.clip));
   const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_EXAM), full=window.LISAN_MARKS.MARK_EXAM;
-  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><h2>${t("النماذج الكاملة بصيغة الامتحان", "Полные варианты в формате экзамена")}</h2><p>${t("ثلاثة نماذج على صيغها الحقيقية، بالوقت والحدّ لكل قسم.", "Три варианта в их настоящих форматах, со временем и порогом для каждой части.")}</p><a class="c2x-open" href="c2-exams.html?ui=${target === "ru" ? "ru" : "ar"}">${t("افتح النماذج", "Открыть варианты")}</a></article><article class="panel stack"><p>${t(`في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ${intl(half)} من ${intl(full)}. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.`, `Для выполнения автоматической части нужно не менее ${intl(half)} из ${intl(full)}. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.`)}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(c2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><h2>${t("النماذج الكاملة بصيغة الامتحان", "Полные варианты в формате экзамена")}</h2><p>${t("ثلاثة نماذج على صيغها الحقيقية، بالوقت والحدّ لكل قسم.", "Три варианта в их настоящих форматах, со временем и порогом для каждой части.")}</p><a class="c2x-open" href="c2-exams.html?ui=${target === "ru" ? "ar" : "ru"}">${t("افتح النماذج", "Открыть варианты")}</a></article><article class="panel stack"><p>${t(`في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ${intl(half)} من ${intl(full)}. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.`, `Для выполнения автоматической части нужно не менее ${intl(half)} из ${intl(full)}. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.`)}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(c2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function c2Confirm() {
   const r=c2Run;
@@ -426,7 +426,11 @@ function c2Action(action) {
   const a=action.slice(3),r=c2Run;
   if(a==="map"&&stage==="course-levels")return c2Go("map");
   if(stage==="course-levels")return;
-  if(a.startsWith("word-")&&["c2-lesson","c2-vocab"].includes(stage)){
+  /* Every stage that draws a speaker button must answer it. The exam listening
+     items reuse this player, and the old stage whitelist left them silent: the
+     tap never called play(), so the gate blocked «احفظ الإجابة» and the item
+     could only be skipped. */
+  if(a.startsWith("word-")){
     const id=a.slice(5);
     if(!c2HasSound(id))return;
     /* The clip map is the only source of truth: the player element used to be
