@@ -6858,12 +6858,17 @@ function examAction(action) {
     a1SaveExamDraft();
   } else if (action === "a1exam-next") {
     if (r.answers[r.i] === null) return;
-    if (r.i === 29) stage = "a1-exam-confirm";
+    /* The paper is built from the content, not from a fixed 30: the grammar
+       section is one item per A1 rule, so the book is 40 questions now. The
+       literal 29 here sent «التالي» to the review screen at question 30 and
+       capped the map jumps at 30, leaving items 31-40 unreachable and the
+       submit button disabled - every A1 exam taker was stuck there. */
+    if (r.i >= examTotalN() - 1) stage = "a1-exam-confirm";
     else r.i++;
     a1SaveExamDraft();
   } else if (action.startsWith("a1exam-jump-")) {
     const i = Number(action.slice(12));
-    if (!Number.isInteger(i) || i < 0 || i > 29) return;
+    if (!Number.isInteger(i) || i < 0 || i > examTotalN() - 1) return;
     r.i = i;
     stage = "a1-exam-question";
     a1SaveExamDraft();
