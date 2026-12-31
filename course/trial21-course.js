@@ -515,10 +515,16 @@ function buzz(event) {
      result screens asked for it, so B2, C1 and C2 ended in silence. */
   if (event === "complete") cgFanfare();
   /* The hearts belong to the same moment as the sound: a miss costs one, a hit
-     gives one back, and the game layer paints the bar. */
+     gives one back, and the game layer paints the bar. An exam is a scored
+     paper, not a game round: the bar hides its hearts there, and the balance
+     must not move either - an exam miss used to drain the same hearts lessons
+     spend, and a learner left the exam with lessons locked and nothing on
+     screen to explain it. The guard lives here because this is where the
+     course modules spend, not only on the game layer's own click path. */
+  const onExamPage = !!document.querySelector(".a1-page.exam-page");
   try {
-    if (event === "good") window.LISANGame?.right?.();
-    if (event === "retry") window.LISANGame?.wrong?.();
+    if (!onExamPage && event === "good") window.LISANGame?.right?.();
+    if (!onExamPage && event === "retry") window.LISANGame?.wrong?.();
   } catch (_) {}
 }
 const MAX_RECORD = 8000;
