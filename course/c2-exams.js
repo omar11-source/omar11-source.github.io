@@ -14,8 +14,30 @@
   const qs = new URLSearchParams(location.search);
   let papers = null;
   /* The player speaks the learner's language. It comes from the entry link
-     (?ui=ar|ru) and stays put; it never follows whichever paper was opened last. */
-  let ui = qs.get("ui") === "ru" ? "ru" : "ar";
+     (?ui=ar|ru) and stays put; it never follows whichever paper was opened last.
+     Opened straight from a link or a bookmark there is no parameter, so the last
+     track the learner used is remembered instead of falling back to Arabic. */
+  const uiParam = qs.get("ui");
+  let ui =
+    uiParam === "ru" || uiParam === "ar"
+      ? uiParam
+      : (() => {
+          try {
+            return localStorage.getItem("lisan.c2.ui") === "ru" ? "ru" : "ar";
+          } catch (e) {
+            return "ar";
+          }
+        })();
+  if (uiParam === "ru" || uiParam === "ar") {
+    try {
+      localStorage.setItem("lisan.c2.ui", ui);
+    } catch (e) {}
+  }
+  /* A paper belongs to the track that studies its language: the Russian-exam
+     papers (ТРКИ, подготовительное отделение) are for the Russian track, the
+     Arabic-exam papers (الكفاءة العربية) for the Arabic track. The interface
+     language is the learner's, which is the other one. */
+  const examLang = ui === "ar" ? "ru" : "ar";
   let view = { name: "home" };
   let run = null;
   let timer = null;
@@ -130,6 +152,10 @@
       paperVersion: Number(d.paperVersion) || 1,
       titleRu: d.title_ru,
       titleAr: d.title_ar,
+      /* The language the paper examines. A paper that predates the field is
+         read from its own Russian title. */
+      language:
+        d.language || (/[\u0400-\u04FF]/.test(String(d.title_ru || "")) ? "ru" : "ar"),
       levelLabel: d.level_label || null,
       learner: d.learner_language || "ar",
       passRule: { ru: d.pass_rule || "", ar: d.pass_rule_ar || "" },
@@ -190,7 +216,7 @@
         )}</p>${who}<div class="nav"><button class="pill" data-act="paper" data-i="${i}">${esc(t("افتح النموذج", "Открыть вариант"))}</button></div></div>`;
       })
       .join("");
-    return `${header(false, t("اختبارات C2", "Экзамены C2"), t("ثلاثة نماذج على صيغها الحقيقية", "Три варианта в их настоящих форматах"))}<div class="nav" style="margin:0 0 12px"><button class="pill ghost" data-act="exit">${esc(t("رجوع إلى الدورة", "Назад к курсу"))}</button></div>${cards}<p class="note">${esc(
+    return `${header(false, t("اختبارات C2", "Экзамены C2"), t("نماذج على صيغها الحقيقية", "Варианты в их настоящих форматах"))}<div class="nav" style="margin:0 0 12px"><button class="pill ghost" data-act="exit">${esc(t("رجوع إلى الدورة", "Назад к курсу"))}</button></div>${cards}<p class="note">${esc(
       t("تدريب على صيغة الاختبار، وليس شهادة رسميّة.", "Тренировка в формате экзамена, не официальный сертификат."),
     )}</p>`;
   }
@@ -600,6 +626,11 @@
     )
     .then((list) => {
       papers = list.filter(Boolean);
+      /* Only this track's own exam models are listed. The other track's cards
+         are hidden, not translated: a Russian-track learner never sees the
+         Arabic-exam models and the reverse. */
+      const own = papers.filter((p) => p.language === examLang);
+      if (own.length) papers = own;
       if (!papers.length) {
         root.innerHTML = `<div class="card">${esc(t("تعذّر تحميل النماذج.", "Не удалось загрузить варианты."))}</div>`;
         return;
