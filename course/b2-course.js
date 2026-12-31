@@ -111,7 +111,7 @@ function b2Vocab() {
   return b2Wrap(`${a2Top(b2Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في B2.", "Здесь только новые слова и выражения B2."))}${sections.join("")}`);
 }
 function b2Book() {
-  return b2Wrap(`${a2Top(b2Label(),t("دفتر الشرح", "Книга объяснений"))}${b2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.lessons.map((l,i)=>b2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+  return b2Wrap(`${a2Top(b2Label(),t("دفتر القواعد", "Тетрадь правил"))}${b2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.lessons.map((l,i)=>b2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
 }
 function b2Progress() {
   const n=b2Units().reduce((a,u)=>a+b2Count(u),0);

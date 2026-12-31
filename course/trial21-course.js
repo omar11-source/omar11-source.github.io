@@ -5979,7 +5979,7 @@ function a2Route() {
     )}</div></section>`;
 }
 const a2UnitHeader = (u) =>
-  a1head(
+  a2Top(
     t(`الوحدة ${intl(u.id)} · ${levelName("A2")}`, `МОДУЛЬ ${u.id} · ${levelCaption("A2")}`),
     a2Ui(u.title),
     a2Ui(u.goal),
@@ -6409,8 +6409,8 @@ function a1unit() {
     idx = ls.findIndex((l) => !a1lessonDone(l.id));
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${idx < 0 ? bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length) : ""}
- ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length)}<p class="note muted">${t(`أكملت ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} من ${intl(ls.length)} دروس`, `Пройдено ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} из ${intl(ls.length)} уроков`)}</p><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
+  return `<section class="a1-page stack">${a2Top(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${bar(a1DoneCount(a1u), ls.length)}
+ ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2><p class="note muted">${t(`أكملت ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} من ${intl(ls.length)} دروس`, `Пройдено ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} из ${intl(ls.length)} уроков`)}</p><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${ls
    .map((l, i) => {
      const locked = !openLessonsTrial() && idx >= 0 && i > idx;
@@ -8588,7 +8588,7 @@ let gAnswers = new Map(),
   gramLegacyActive = false,
   grammarLegacyReturn = "grammar-rule";
 const gTitle = () => t("لنفهم القاعدة", "Разберём правило"),
-  gBookTitle = () => t("دفتر القواعد", "Справочник по грамматике"),
+  gBookTitle = () => t("دفتر القواعد", "Тетрадь правил"),
   gReviewTitle = () => t("مراجعة المستوى", "Повторение перед экзаменом");
 /* An A2 rule is homed by the lesson it is taught in, not by its number in the
    list: the rule about dates belongs to the appointments unit because lesson

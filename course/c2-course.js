@@ -183,7 +183,7 @@ function c2Vocab() {
   return c2Wrap(`${a2Top(c2Label(),t("مفردات المستوى", "Словарь уровня"),t("هنا الكلمات والعبارات الجديدة في C2.", "Здесь только новые слова и выражения C2."))}${sections.join("")}`);
 }
 function c2Book() {
-  return c2Wrap(`${a2Top(c2Label(),t("دفتر الشرح", "Книга объяснений"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`c2-rule-${u.id}`,!!c2State().rules?.[u.id]):""}${c2Lessons(u).map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
+  return c2Wrap(`${a2Top(c2Label(),t("دفتر القواعد", "Тетрадь правил"))}${c2Units().filter((u)=>u.lessons.length).map((u)=>`<article class="panel stack"><h2>${e(u.title)}</h2>${u.rule?c2Row(t("لنفهم القاعدة", "Разберёмся с правилом"),u.rule.title,`c2-rule-${u.id}`,!!c2State().rules?.[u.id]):""}${c2Lessons(u).map((l,i)=>c2Row(l.title,l.goal,`book-${u.id}-${i}`)).join("")}</article>`).join("")}`);
 }
 function c2Progress() {
   const n=c2Units().reduce((a,u)=>a+c2Count(u),0);
