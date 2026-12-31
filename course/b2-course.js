@@ -23,8 +23,8 @@ const b2LessonState = (lesson = b2Lesson()) =>
 const b2FinalId = () => b2Units().length + 1;
 const b2Count = (u) => u.lessons.filter((l) => b2State().lessons[l.id]?.complete).length;
 const b2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
-const b2Button = (label, action, kind = "primary", disabled = false) =>
-  officialAction(label, `b2-${action}`, "arrow", kind, disabled);
+const b2Button = (label, action, kind = "primary", disabled = false, reason = "") =>
+  officialAction(label, `b2-${action}`, "arrow", kind, disabled, reason);
 const b2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page b2-page ${extra}">${b2Content.fixture?'<p class="b2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="b2-local-notice" dir="${uiDir()}">${e(t("تقدّم B2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс B2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 const b2Row = (title, detail, action, done = false, locked = false) =>
   `<button type="button" class="outline row path-row${done ? " complete" : ""}" data-action="b2-${e(action)}"${locked ? " disabled" : ""}><span class="path-node">${officialIcon(done ? "check" : locked ? "lock" : "book")}</span><span class="path-text fill">${e(title)}<small>${e(detail)}</small></span>${locked ? "" : officialArrow()}</button>`;
@@ -270,7 +270,7 @@ function b2LessonResult() {
 }
 function b2Final() {
   const n=b2Units().filter((u)=>u.lessons.length===4).length;
-  return b2Wrap(`${a2Top(b2Label(),b2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${b2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",n!==b2Units().length)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!b2State().review||!b2Track().exam)}${b2State().best?b2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
+  return b2Wrap(`${a2Top(b2Label(),b2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${b2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",n!==b2Units().length,t("المراجعة غير متاحة بعد.", "Повторение пока недоступно."))}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!b2State().review||!b2Track().exam,!b2Track().exam?t("لا يوجد اختبار جاهز لهذا المستوى بعد.", "Экзамен для этого уровня ещё не готов."):t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b2State().best?b2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function b2Exam() {
   const missing=!b2Track().exam || b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip));

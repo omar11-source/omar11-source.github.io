@@ -29,8 +29,8 @@ const c2LessonState = (lesson = c2Lesson()) =>
 const c2FinalId = () => c2Units().length + 1;
 const c2Count = (u) => u.lessons.filter((l) => c2State().lessons[l.id]?.complete).length;
 const c2Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
-const c2Button = (label, action, kind = "primary", disabled = false) =>
-  officialAction(label, `c2-${action}`, "arrow", kind, disabled);
+const c2Button = (label, action, kind = "primary", disabled = false, reason = "") =>
+  officialAction(label, `c2-${action}`, "arrow", kind, disabled, reason);
 const c2Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c2-page ${extra}">${c2Content.fixture?'<p class="c2-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c2-local-notice" dir="${uiDir()}">${e(t("تقدّم C2 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C2 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 
 /* Post-answer explanation card. `why` is the authored explanation and is never
@@ -282,7 +282,7 @@ function c2LessonResult() {
 }
 function c2Final() {
   const ready=c2Units().every((u)=>u.lessons.length>0);
-  return c2Wrap(`${a2Top(c2Label(),c2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c2State().review||!c2Track().exam)}${c2State().best?c2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
+  return c2Wrap(`${a2Top(c2Label(),c2FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c2Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready,t("المراجعة غير متاحة بعد.", "Повторение пока недоступно."))}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c2State().review||!c2Track().exam,!c2Track().exam?t("لا يوجد اختبار جاهز لهذا المستوى بعد.", "Экзамен для этого уровня ещё не готов."):t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${c2State().best?c2Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function c2Exam() {
   const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&q.clip&&!c2HasSound(q.clip));

@@ -25,8 +25,8 @@ const c1LessonState = (lesson = c1Lesson()) =>
 const c1FinalId = () => c1Units().length + 1;
 const c1Count = (u) => u.lessons.filter((l) => c1State().lessons[l.id]?.complete).length;
 const c1Text = (text, cls = "") => `<p class="${cls}" dir="${studyDir()}" lang="${target}">${e(text)}</p>`;
-const c1Button = (label, action, kind = "primary", disabled = false) =>
-  officialAction(label, `c1-${action}`, "arrow", kind, disabled);
+const c1Button = (label, action, kind = "primary", disabled = false, reason = "") =>
+  officialAction(label, `c1-${action}`, "arrow", kind, disabled, reason);
 const c1Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c1-page ${extra}">${c1Content.fixture?'<p class="c1-fixture-marker" dir="ltr">AUDIO QA BUILD. NOT A RELEASE.</p>':""}<p class="c1-local-notice" dir="${uiDir()}">${e(t("تقدّم C1 محفوظ في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами."))}</p>${html}</section>`;
 
 /* Post-answer explanation card. `why` is the authored explanation and is never
@@ -269,7 +269,7 @@ function c1LessonResult() {
 }
 function c1Final() {
   const ready=c1Units().every((u)=>u.lessons.length>0);
-  return c1Wrap(`${a2Top(c1Label(),c1FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c1Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready)}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c1State().review||!c1Track().exam)}${c1State().best?c1Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
+  return c1Wrap(`${a2Top(c1Label(),c1FinalName())}<article class="panel stack"><h2>${t("راجع ما تعلّمته", "Повторите изученное")}</h2><p>${t("تتدرّب على سؤال من كل وحدة قبل الاختبار.", "Перед экзаменом выполните по заданию из каждого модуля.")}</p>${c1Button(t("ابدأ المراجعة", "Начать повторение"),"review","primary",!ready,t("المراجعة غير متاحة بعد.", "Повторение пока недоступно."))}</article><article class="panel stack"><h2>${t("الاختبار الختامي", "Итоговый экзамен")}</h2><p>${t("مواد جديدة، مع نتيجة منفصلة للقراءة والاستماع واللغة.", "Новые материалы и отдельные баллы за чтение, аудирование и языковые средства.")}</p>${c1Button(t("افتح الاختبار", "Открыть экзамен"),"exam","primary",!c1State().review||!c1Track().exam,!c1Track().exam?t("لا يوجد اختبار جاهز لهذا المستوى بعد.", "Экзамен для этого уровня ещё не готов."):t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${c1State().best?c1Button(t("نتيجتي السابقة", "Мой предыдущий результат"),"last-score","outline"):""}</article>`);
 }
 function c1Exam() {
   const missing=!c1Track().exam;

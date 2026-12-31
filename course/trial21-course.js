@@ -3389,8 +3389,15 @@ officialIcons.search = '<circle cx="10" cy="10" r="5.7"/><path d="m14 14 5 5"/>'
 const officialIcon = (k) =>
   `<svg class="official-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${officialIcons[k] || officialIcons.card}</svg>`;
 const officialArrow = () => officialIcon(ar() ? "left" : "right");
-const officialAction = (label, act, icon, kind = "outline", disabled = false) =>
-  `<button type="button" class="${kind} official-action" data-action="${act}"${disabled ? " disabled" : ""}>${officialIcon(icon)}<span>${e(label)}</span></button>`;
+const officialAction = (label, act, icon, kind = "outline", disabled = false, reason = "") => {
+  /* A control that cannot act must say why. With a reason it stays tappable and
+     points at a visible note (P2-10); a silent dead button reads as a broken app. */
+  if (disabled && reason) {
+    const noteId = `blocked-${String(act).replace(/[^a-z0-9-]/gi, "")}`;
+    return `<button type="button" class="${kind} official-action is-blocked" data-action="blocked-note" aria-disabled="true" aria-describedby="${noteId}">${officialIcon(icon)}<span>${e(label)}</span></button><p class="note muted blocked-note" id="${noteId}" dir="${uiDir()}">${e(reason)}</p>`;
+  }
+  return `<button type="button" class="${kind} official-action" data-action="${act}"${disabled ? " disabled" : ""}>${officialIcon(icon)}<span>${e(label)}</span></button>`;
+};
 function officialNav(lessonsAction = "a1map") {
   /* One nav for every level: the four tabs, with the lessons tab pointing at
      the level the learner is in. */
@@ -10389,6 +10396,17 @@ mount.addEventListener("click", (ev) => {
   let move = true,
     focus;
   if (!shellReady) return;
+  if (action === "blocked-note") {
+    const ref = control.getAttribute("aria-describedby");
+    const note = ref ? mount.querySelector(`#${ref}`) : null;
+    if (note) {
+      note.classList.remove("flash");
+      void note.offsetWidth;
+      note.classList.add("flash");
+      if (note.scrollIntoView) note.scrollIntoView({ block: "nearest" });
+    }
+    return;
+  }
   if (action.startsWith("c1-")) { c1Action(action); return; }
   if (action.startsWith("c2-")) { c2Action(action); return; }
   if (action.startsWith("b2-")) { b2Action(action); return; }
