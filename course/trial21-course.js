@@ -4030,9 +4030,14 @@ function a2Action(action) {
 const a2WritingItems = () => a2.exam.writing[target];
 const a2WritingMode = () => a2.exam.spellingMode[target];
 const a2WriteValue = () => ({ value: "", status: "", marks: null, first: null });
-const a2WriteBook = () => ({ items: Array.from({ length: 6 }, a2WriteValue), review: null });
+/* One card per authored writing item, so the paper grows with the content
+   instead of a fixed six. */
+const a2WriteBook = () => ({
+  items: Array.from({ length: (a2WritingItems() || []).length }, a2WriteValue),
+  review: null,
+});
 const a2WritingReady = () =>
-  a2WritingItems()?.length === 6 &&
+  (a2WritingItems() || []).length > 0 &&
   a2WritingItems().every(
     (w) => w.prompt && w.answers.length && ["word", "sentence"].includes(w.kind),
   );
@@ -5276,12 +5281,12 @@ function a2Prompt(k) {
     : "";
 }
 function a2Exam() {
-  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t("أربعة أقسام مصحّحة، أربعون سؤالًا، ونقطة واحدة لكل سؤال.", "Четыре засчитываемых раздела, 40 вопросов, один балл за вопрос."))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a2Sect()
+  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t(`أقسام مصحّحة وكتابة محسوبة، ${intl(a2ExamTotalMax() + (a2WritingItems() || []).length)} سؤالًا، ونقطة واحدة لكل سؤال.`, `${a2ExamTotalMax() + (a2WritingItems() || []).length} вопросов, включая письмо, один балл за вопрос.`))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a2Sect()
     .slice(0, 4)
     .map((x, i) => `<li>${e(x)} — ${intl(a2ExamSectTotal(i))}</li>`)
     .join(
       "",
-    )}</ol><p class="note">${t("قسم الكتابة تدريب، لا يدخل في العلامة.", "Раздел письма — тренировка, в балл не входит.")}</p><p class="note">${a2PassRule()}</p></section>${a2ExamReady() ? button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary") : blockedButton(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", t("الاختبار غير متاح بعد: تنقص بعض تسجيلات الاستماع.", "Экзамен пока недоступен: не хватает аудиозаписей."))}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
+    )}</ol><p class="note">${t(`قسم الكتابة ${intl((a2WritingItems() || []).length)} أسئلة تُكتب وتُحسب في العلامة.`, `Раздел письма: ${(a2WritingItems() || []).length} заданий, которые входят в балл.`)}</p><p class="note">${a2PassRule()}</p></section>${a2ExamReady() ? button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary") : blockedButton(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", t("الاختبار غير متاح بعد: تنقص بعض تسجيلات الاستماع.", "Экзамен пока недоступен: не хватает аудиозаписей."))}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
 }
 function a2ExamQ() {
   const q = a2ExamQuestions()[a2Attempt.i],
@@ -5306,8 +5311,8 @@ const A2_PASS_TOTAL = 12,
   A2_PASS_SECTION = 3;
 const a2PassRule = () =>
   t(
-    `للنجاح: نصف العلامة الكاملة (${intl(markHalf(MARK_EXAM))} من ${intl(MARK_EXAM)}).`,
-    `Для сдачи нужна половина балла (${markHalf(MARK_EXAM)} из ${MARK_EXAM}).`,
+    `للنجاح: نصف العلامة الكاملة (${intl(Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2))} من ${intl(a2ExamTotalMax() + (a2WritingItems() || []).length)}).`,
+    `Для сдачи нужна половина балла (${Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2)} из ${a2ExamTotalMax() + (a2WritingItems() || []).length}).`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 const a2MeetsRule = (scores) =>
@@ -5323,7 +5328,9 @@ const a2ExamPassed = () => {
     x &&
     x.track === target &&
     a2MeetsRule(x.scores) &&
-    x.total === a2Total(x.scores) &&
+    /* the saved total is the objective score plus the writing points */
+    x.total === a2Total(x.scores) + (x.writing || 0) &&
+    x.total >= Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2) &&
     typeof x.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date) &&
     Number.isFinite(Date.parse(x.date + "T12:00:00"))
@@ -5336,13 +5343,15 @@ function a2Grade() {
     x.track !== target ||
     x.a.length !== a2ExamQuestions().length ||
     !x.a.every((i) => Number.isInteger(i) && i >= 0 && i <= 2) ||
-    x.spellResult?.length !== 6
+    x.spellResult?.length !== (a2WritingItems() || []).length
   )
     return;
   const scores = a2ExamScores(),
-    total = a2Total(scores),
-    passed = a2MeetsRule(scores),
-    writing = a2Total(x.spellResult);
+    writing = a2Total(x.spellResult),
+    /* Omar: the writing section is graded and counts, so the paper is the
+       objective questions plus the writing items, and the pass is half of it. */
+    total = a2Total(scores) + writing,
+    passed = total >= Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2);
   x.result = { track: target, scores, total, passed, writing, date: examDate() };
   if (passed) a1state[target].examA2V1 = x.result;
   delete a1state[target].examA2DraftV1;
@@ -5373,7 +5382,7 @@ function a2ExamReviewBlock() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2ExamTotalMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${intl(x.writing || 0)}</strong><small class="note">${t("تدريب، لا يدخل في العلامة", "Тренировка, в балл не входит")}</small></div></div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / (a2ExamTotalMax() + (a2WritingItems() || []).length)) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax() + (a2WritingItems() || []).length)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div></div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -5381,7 +5390,7 @@ function a2ExamExport() {
   const out = [
     t("لسان: نتيجة اختبار A2", "ЯЗЫК: результат экзамена A2"),
     ...x.scores.map((n, i) => `${a2Sect()[i]}: ${n} / ${a2ExamSectTotal(i)}`),
-    `${x.total} / ${a2ExamTotalMax()}`,
+    `${x.total} / ${a2ExamTotalMax() + (a2WritingItems() || []).length}`,
     `${a2Sect()[4]}: ${x.writing || 0} (${t("تدريب، لا يدخل في العلامة", "тренировка, в балл не входит")})`,
     x.passed ? t("اجتياز", "Сдан") : t("لم يجتز", "Не сдан"),
   ].join("\n");
