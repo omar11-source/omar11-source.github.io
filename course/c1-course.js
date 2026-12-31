@@ -376,7 +376,10 @@ function c1Confirm() {
 }
 /* The reasons behind this run's items, as plain text for the review list. */
 function c1ReviewBlock(){
-  return runReviewBlock(c1Run?.questions||[], c1Run?.records||[], (q)=>((q&&q.whyKey&&C1_WHY[q.whyKey])||c1WhyTextOf(q&&q.why)));
+  /* A graded writing section joins the post-submit walk: each miss shows what
+     the learner wrote and the accepted answer. */
+  const w=c1Run?.mode==="exam"?writeReviewItems(c1WriteBank(), c1WriteRun?.values):{items:[],recs:[]};
+  return runReviewBlock([...(c1Run?.questions||[]),...w.items], [...(c1Run?.records||[]),...w.recs], (q)=>((q&&q.whyKey&&C1_WHY[q.whyKey])||c1WhyTextOf(q&&q.why)));
 }
 function c1ScoreView() {
   if(c1Run?.mode==="test"){

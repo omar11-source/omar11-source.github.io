@@ -5550,7 +5550,9 @@ function a2ExamReviewBlock() {
     };
   });
   const records = a2Attempt.a.map((pick) => ({ pick: Number.isInteger(pick) ? pick : -1, checked: true }));
-  return runReviewBlock(items, records, (q) => {
+  /* A2's writing section is graded, so its misses belong in the same walk. */
+  const w = writeReviewItems(a2WritingItems(), a2Attempt.spellResult);
+  return runReviewBlock([...items, ...w.items], [...records, ...w.recs], (q) => {
     const w = q && q.why;
     return typeof w === "string" ? w : (w && (w[target] || w.ar || w.ru)) || "";
   });
@@ -7220,6 +7222,21 @@ window.LISAN_WRITE_OK = writeAnswerOk;
 /* The result screen shows what went wrong, not just a number: every wrong
    answer with the one that was right beside it and the authored reason when
    the lesson has one. A correct answer never appears here. */
+/* The writing section is judged by text, so its misses join the same
+   post-submit walk as the objective paper: what the learner wrote, and the
+   answer that was accepted. The speaking section stays grader feedback only. */
+function writeReviewItems(bank, values) {
+  const items = (bank || []).map((q) => ({
+    kind: "write",
+    prompt: q.p || q.prompt || "",
+    answers: q.answers || [],
+  }));
+  const recs = items.map((q, i) => {
+    const text = String((values || [])[i] || "").trim();
+    return { text, ok: !!text && writeAnswerOk(q.answers, text) };
+  });
+  return { items, recs };
+}
 function runReviewBlock(questions, records, whyOf) {
   const rows = [];
   (questions || []).forEach((q, i) => {
