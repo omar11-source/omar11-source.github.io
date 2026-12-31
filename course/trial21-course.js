@@ -983,7 +983,7 @@ function lessonView() {
   const formNames = ar() ? ["كبير", "صغير"] : ["Отдельно", "В конце", "В середине", "В начале"];
   /* The lesson wore the first layout: a bare head and muted copy. It takes the
      same frame as the lesson pages on the other levels. */
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), lesson.title, lesson.goal)}<p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), alphaVocabOpen)}
+  return `<section class="a1-page stack">${a1head(a1UnitLabel(1), lesson.title, lesson.goal)}<p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), alphaVocabOpen)}
    <div class="letters" dir="${studyDir()}" style="--letter-cols:${letterCols(lesson.cards.length)}">${lesson.cards.map((c, i) => `<button type="button" class="chip" data-action="card-${i}" aria-pressed="${i === card}">${targetText(c.glyph)}</button>`).join("")}</div>
    <article class="panel stack"><div class="row"><div class="letter-headline"><h2>${targetText(item.glyph, "target")}</h2>${letterControl(item.glyph)}</div><bdi dir="ltr" class="muted small numeric-counter">${intl(card + 1)} / ${intl(lesson.cards.length)}</bdi></div><p class="note" id="letter-play-status" role="status" hidden></p>
    <div class="marks">${item.forms.map((form, i) => (form == null ? "" : `<div class="mark"><strong>${targetText(form)}</strong><span>${e(formNames[i])}</span></div>`)).join("")}</div><p class="note">${e(item.note)}</p>${wordIsCore ? `<p class="words">${targetText(item.example, "target")} <span class="note">${e(item.gloss)}</span></p>${a1ListenAlphabet(item.glyph)}` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
