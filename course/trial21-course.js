@@ -7154,7 +7154,7 @@ function a1ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
@@ -7311,7 +7311,7 @@ function a2ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
