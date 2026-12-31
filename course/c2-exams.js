@@ -2,6 +2,11 @@
   "use strict";
   const PAPERS = [
     { id: "trki4", file: "exams/c2-trki4.json" },
+    /* The Arabic track's own ТРКИ-4 paper, section by section while it is
+       authored: today its Чтение subtest, wired as a one-section paper so the
+       reviewer can drive it live. It becomes one subtest of the full paper
+       when the other four sections arrive. */
+    { id: "trki4ar", file: "exams/c2-trki4-ar-reading.json" },
     { id: "prep", file: "exams/c2-prep.json" },
     { id: "alarabiyya", file: "exams/c2-alarabiyya.json" },
   ];
