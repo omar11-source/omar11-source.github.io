@@ -5996,7 +5996,19 @@ function a2UnitPage() {
     })
     .join(
       "",
-    )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${a2NextUnitCard(u.id)}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
+    )}</div>${(() => {
+      /* Same panel as the A1 unit pages: the count and the pass mark in the
+         note, the button in the panel, and the gate stated in place instead of
+         a bare line where the button would be. */
+      let n = 0;
+      try {
+        n = a2UnitTestTasks(u).length;
+      } catch (_) {
+        n = 0;
+      }
+      const done = a2UnitDone(u);
+      return `<div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${n ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}.`) : t("عشرون سؤالًا، والنجاح من نصفها: عشر من عشرين.", "Двадцать заданий, для зачёта половина: десять из двадцати.")}</p>${button(a2TestPassed(u.id) ? t("أعد الاختبار · مجتاز", "Пройти ещё раз · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "a2test-start", "outline", done ? "" : "disabled")}${done ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>`;
+    })()}${a2NextUnitCard(u.id)}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
 function a2StudyVocab(l, skip = null) {
   /* A word the models card above already shows is not repeated in the word list:
