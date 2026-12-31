@@ -4148,6 +4148,22 @@ function a2SentencePoints(actual, expected, lang, mode, marks) {
   if (a.join("") === b.join("") && marks.distance === 1) return 0.5;
   return 0;
 }
+/* Word-order- and «что»-insensitive comparison used by the write items. */
+function a2SameWords(actual, answers, lang, mode) {
+  const words = (value) => a2SentenceWords(String(value ?? ""), lang, mode);
+  const key = (list) => list.slice().sort().join(" ");
+  const got = words(actual);
+  if (!got.length) return false;
+  const gotNoChto = got.filter((w) => w !== "что");
+  return (answers || []).some((x) => {
+    const want = words(x);
+    if (!want.length) return false;
+    /* «что» may be added to a sentence that does not need it, but it may never
+       be dropped from one that does. */
+    if (want.includes("что")) return key(want) === key(got);
+    return key(want) === key(gotNoChto);
+  });
+}
 function a2WriteCheck(item, text, lang, mode) {
   if (item.kind === "word") {
     const wordKey = (s) =>
@@ -4177,6 +4193,13 @@ function a2WriteCheck(item, text, lang, mode) {
         ? a
         : b,
     );
+  /* A correct sentence is correct whatever the word order, and the optional
+     «что» does not change the meaning. Those two were marked wrong because the
+     check demanded the authored wording character for character. The words
+     themselves still have to match one authored answer: this is tolerance for
+     shape, not for content. */
+  if (best.marks.distance !== 0 && a2SameWords(text, item.answers, lang, mode))
+    return { ...best, ok: true, points: 1, sameWords: true };
   return { ...best, ok: best.marks.distance === 0 };
 }
 function a2WriteMarks(value, marks) {
