@@ -392,7 +392,7 @@ function u2Home() {
      the first layout, so A1 unit 2 looked older than the rest of A1. */
   return `<section class="a1-page stack u2-page">${a2Top(a1UnitLabel(2), a1Title(2), t("تعرّف على العبارة ومعناها، ثم استخدمها في موقف قصير.", "Сначала фраза и её смысл. Потом простая ситуация, где она пригодится."))}${bar(n, 4)}${unitRuleNotice(u2Lessons().map((l) => l.id))}
  ${next === -1 ? "" : button(t("تابع من الدرس التالي", "Продолжить со следующего урока"), "u2lesson-" + next)}
- <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(4)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${lessons
    .map((l, i) => {
      const done = memory[target].has(l.id),
@@ -930,7 +930,7 @@ function home() {
      completion card once every lesson is done: the card is the summary at that
      point, and a bar floating above it said the same thing twice. */
   return `<section class="a1-page stack">${a2Top(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}
- <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(lessons.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${lessons
    .map((l, i) => {
      const complete = alphaDone(l.id),
@@ -5968,7 +5968,7 @@ function a2Route() {
   const f = a2RouteFocus(),
     unit = a2.units.find((u) => u.id === f?.u),
     total = a2.units.reduce((n, u) => n + a2DoneCount(u), 0);
-  return `<section id="a2-level" class="stack a2-level-inline" aria-labelledby="a2-level-title"><div class="official-section-title"><h2 id="a2-level-title" tabindex="-1">${e(levelCaption("A2"))}</h2><span class="a1-tag">${t("متاح", "Открыт")}</span></div>${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(f.u)} · ${e(a2Ui(unit.title))}</small></div><h2>${e(f.title)}</h2><p class="note">${t("الدرس", "Урок")} ${intl(f.n)}</p>${officialAction(t("تابع من هنا", "Продолжить"), "a2resume", ar() ? "left" : "right", "primary")}</div>` : ""}<div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("A2"), "outline")}${button(t("مفردات المستوى", "Словарь уровня"), "a2vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a2progress", "outline")}</div><div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag">${t(`أكملت ${intl(total)} من ${intl(a2PathTotal)}`, `Пройдено ${intl(total)} из ${intl(a2PathTotal)}`)}</span></div><div class="unit-path a2-units">${a2.units
+  return `<section id="a2-level" class="stack a2-level-inline" aria-labelledby="a2-level-title"><div class="official-section-title"><h2 id="a2-level-title" tabindex="-1">${e(levelCaption("A2"))}</h2><span class="a1-tag">${t("متاح", "Открыт")}</span></div>${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(f.u)} · ${e(a2Ui(unit.title))}</small></div><h2>${e(f.title)}</h2><p class="note">${t("الدرس", "Урок")} ${intl(f.n)}</p>${officialAction(t("تابع من هنا", "Продолжить"), "a2resume", ar() ? "left" : "right", "primary")}</div>` : ""}<div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("A2"), "outline")}${button(t("مفردات المستوى", "Словарь уровня"), "a2vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a2progress", "outline")}</div><div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2></div><div class="unit-path a2-units">${a2.units
     .map((u) => {
       const current = f?.u === u.id,
         passed = a2UnitDone(u);
