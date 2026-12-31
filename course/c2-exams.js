@@ -279,9 +279,90 @@
     return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule || who ? `<div class="card">${label}${who}${rule}</div>` : ""}<div class="card">${rows}</div>${verdict}`;
   }
 
+  /* The speaking part of the paper has no typed answers: each task is spoken.
+     It used to render as prompt cards with no control at all, so a learner
+     without a microphone silently lost the whole section. The control is always
+     drawn; a browser that cannot record says so and the task can be skipped, and
+     «Завершить часть» stays the way out of the section. */
+  let recStream = null;
+  let recObj = null;
+  let recChunks = [];
+  let recKey = null;
+  let recStarted = 0;
+  function recState(key) {
+    run.rec = run.rec || {};
+    return (run.rec[key] = run.rec[key] || { state: "idle" });
+  }
+  function recBlock(key) {
+    const st = recState(key);
+    const label =
+      st.state === "recording"
+        ? t("أوقف التسجيل", "Остановить запись")
+        : st.state === "done"
+          ? t("أعد التسجيل", "Записать снова")
+          : t("سجّل صوتك", "Записать голос");
+    const act = st.state === "recording" ? "rec-stop" : "rec-start";
+    const note =
+      st.state === "error"
+        ? `<p class="note" role="status">${esc(st.why || t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону."))}</p>`
+        : st.state === "done"
+          ? `<p class="note" role="status">${esc(t(`سُجّل ${st.sec || 0} ثانية.`, `Записано ${st.sec || 0} с.`))}</p>`
+          : st.state === "skipped"
+            ? `<p class="note" role="status">${esc(t("تُخطّي هذا السؤال.", "Задание пропущено."))}</p>`
+            : "";
+    return `<div class="rec"><button class="pill${st.state === "recording" ? "" : " ghost"}" data-act="${act}" data-key="${esc(key)}">${esc(label)}</button><button class="pill ghost" data-act="rec-skip" data-key="${esc(key)}">${esc(t("تخطَّ هذا السؤال", "Пропустить задание"))}</button></div>${note}`;
+  }
+  async function recStart(key) {
+    const st = recState(key);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      st.state = "error";
+      st.why = t("هذا المتصفح لا يدعم التسجيل.", "Этот браузер не поддерживает запись.");
+      save();
+      paint();
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      recKey = key;
+      recStarted = Date.now();
+      const rec2 = new MediaRecorder(recStream);
+      recObj = rec2;
+      rec2.addEventListener("dataavailable", (e) => {
+        if (e.data && e.data.size) recChunks.push(e.data);
+      });
+      rec2.addEventListener("stop", () => {
+        if (recStream) recStream.getTracks().forEach((x) => x.stop());
+        recStream = null;
+        const done = recState(recKey || key);
+        done.state = "done";
+        done.sec = Math.max(1, Math.round((Date.now() - recStarted) / 1000));
+        save();
+        paint();
+      });
+      rec2.start();
+      st.state = "recording";
+      st.why = "";
+      paint();
+    } catch (err) {
+      st.state = "error";
+      st.why =
+        err && err.name === "NotAllowedError"
+          ? t("لم يُسمح باستخدام الميكروفون.", "Доступ к микрофону запрещён.")
+          : t("تعذّر تشغيل الميكروفون.", "Не удалось включить микрофон.");
+      save();
+      paint();
+    }
+  }
+
+
   function unitScreen(p, ui2, unit, i) {
     const u = unit;
     const answers = run.answers;
+    /* The speaking subtest keeps its tasks inside the parts, not in u.tasks, and
+       a spoken task has no field of its own: without this it drew as a bare
+       prompt card. */
+    const speakingUnit = /speak/i.test(String(u.key || ""));
     const blocks = [];
     const all = u.items || u.choices;
     if (u.note) blocks.push(`<div class="card"><p class="note" dir="auto">${esc(ui === "ar" ? u.note.ar || u.note.ru : u.note.ru)}</p></div>`);
@@ -295,7 +376,12 @@
       blocks.push(
         `<div class="card">${partInstr(part) ? `<p>${esc(partInstr(part))}</p>` : ""}${(part.texts || [])
           .map((x) => textHTML(x, ++textNo))
-          .join("")}${(part.tasks || []).map((task) => `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>`).join("")}</div>`,
+          .join("")}${(part.tasks || [])
+          .map(
+            (task) =>
+              `<div class="texts" dir="auto">${esc(taskPrompt(task))}</div>${speakingUnit ? recBlock(`${u.key}:task:${task.n}`) : ""}`,
+          )
+          .join("")}</div>`,
       );
       items.forEach((q) => blocks.push(itemBlock(q, answers)));
     });
@@ -303,10 +389,13 @@
     orphans.forEach((q) => blocks.push(itemBlock(q, answers)));
     u.tasks.forEach((task) => {
       const key = `${u.key}:task:${task.n}`;
+      const field = speakingUnit
+        ? recBlock(key)
+        : `<textarea dir="auto" data-act="write" data-key="${esc(key)}">${esc(answers.get(key) || "")}</textarea>`;
       blocks.push(
         `<div class="card"><p dir="auto">${esc(taskPrompt(task))}</p>${task.words ? `<p class="note">${esc(t(`الكلمات: ${task.words}`, `Слов: ${task.words}`))}</p>` : ""}${
           task.time_min ? `<p class="note">${esc(t(`الزمن: ${task.time_min} دقيقة`, `Время: ${task.time_min} мин`))}</p>` : ""
-        }<textarea dir="auto" data-act="write" data-key="${esc(key)}">${esc(answers.get(key) || "")}</textarea>${criteriaList(task.criteria)
+        }${field}${criteriaList(task.criteria)
           .map((c) => `<p class="note">• ${esc(c)}</p>`)
           .join("")}</div>`,
       );
@@ -339,7 +428,8 @@
      section never opens. */
   function criteriaList(v) {
     if (Array.isArray(v)) return v.filter(Boolean);
-    if (typeof v === "string" && v.trim()) return v.split(/\s*;\s*/).map((x) => x.trim()).filter(Boolean);
+    /* Russian criteria use «;», Arabic uses «؛»: both separate the points. */
+    if (typeof v === "string" && v.trim()) return v.split(/\s*[;؛]\s*/).map((x) => x.trim()).filter(Boolean);
     return [];
   }
 
@@ -505,7 +595,7 @@
        belongs to the saved section, so leaving and coming back does not hand the
        learner a second hearing. */
     const heard = new Set(saved && Array.isArray(saved.heard) ? saved.heard : []);
-    run = { unit: u, answers, skipped, endsAt, heard };
+    run = { unit: u, answers, skipped, endsAt, heard, rec: (saved && saved.rec) || {} };
     view = { name: saved && saved.done ? "result" : "unit", paper: p, unit: u, unitIndex: i };
     if (timer) clearInterval(timer);
     timer = null;
@@ -523,6 +613,7 @@
     const tally = score(run.unit, run.answers);
     const kept = storeRead(view.paper, run.unit) || {};
     storeWrite(view.paper, run.unit, {
+      rec: run.rec || {},
       answers: a,
       skipped: [...run.skipped],
       heard: [...(run.heard || [])],
@@ -654,6 +745,15 @@
     } else if (act === "write") {
       run.answers.set(el.dataset.key, el.value);
       save();
+    } else if (act === "rec-start") {
+      recStart(el.dataset.key || "");
+    } else if (act === "rec-stop") {
+      if (recObj) recObj.stop();
+    } else if (act === "rec-skip") {
+      const st = recState(el.dataset.key || "");
+      st.state = "skipped";
+      save();
+      paint();
     } else if (act === "submit") {
       submit();
     } else if (act === "submit-anyway") {
