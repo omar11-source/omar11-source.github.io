@@ -6566,9 +6566,19 @@ const examBook = () => {
   const rules = curriculum.grammar.filter((r) => r.level === "A1");
   if (rules.length) {
     const items = rules
-      .map((r) => {
+      .map((r, i) => {
         const q = (r.tracks[target]?.qs || [])[0];
-        return q ? { p: q.prompt, options: q.options, answer: q.correct } : null;
+        if (!q) return null;
+        /* Every rule authors its first question with the key at index 0, so this
+           section used to put the right answer first eleven times running -
+           tapping the first option banked eleven of the twenty marks needed to
+           pass. Each item's options are rotated by its position and the key
+           moves with its option, so the answers spread over all three places. */
+        const n = q.options.length;
+        const shift = n > 1 ? i % n : 0;
+        const options = shift ? q.options.map((_, k) => q.options[(k + shift) % n]) : q.options;
+        const answer = shift ? (q.correct - shift + n * 2) % n : q.correct;
+        return { p: q.prompt, options, answer };
       })
       .filter(Boolean);
     if (items.length) book[1] = items;
