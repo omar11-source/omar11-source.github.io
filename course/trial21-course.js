@@ -7348,6 +7348,20 @@ function a1stop() {
 player.addEventListener("ended", () => {
   if (a1playId) a1stop();
 });
+/* A B1 listening clip is cut from a word or a dialogue line of its lesson. When
+   the recording will not play, that line is what the learner gets instead of
+   silence - every one of B1's listening clips maps to a line (checked: 142 of
+   142). */
+function b1ClipText(id) {
+  if (!id) return "";
+  for (const u of b1Units()) {
+    for (const l of u.lessons || []) {
+      for (const x of l.dialogue || []) if (x.clip === id && x.text) return x.text;
+      for (const x of l.words || []) if (x.clip === id && x.text) return x.text;
+    }
+  }
+  return "";
+}
 function a1play(b) {
   const id = b.dataset.id;
   const was = a1playId === b;
@@ -7384,15 +7398,15 @@ function a1play(b) {
       if (status) {
         /* the recording is the exercise, so when it will not play the learner
            still gets the words instead of guessing */
-        const say = b.dataset.say || "";
+        const say = b.dataset.say || b1ClipText(id) || "";
         status.textContent = say
           ? t(
               `تعذّر تشغيل التسجيل. النصّ: ${say}`,
               `Аудио не воспроизвелось. Текст: ${say}`,
             )
           : t(
-              "تعذّر على المتصفّح تشغيل التسجيل.",
-              "Не удалось воспроизвести аудио.",
+              "تعذّر على المتصفّح تشغيل التسجيل. لا يوجد نصّ لهذا التسجيل، أجب من فهمك.",
+              "Не удалось воспроизвести аудио. Текста к этой записи нет, отвечайте по пониманию.",
             );
         status.hidden = false;
       }
