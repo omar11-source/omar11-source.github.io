@@ -171,6 +171,10 @@
     for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].remove();
   }
   function ensureBar() {
+    /* An assessment screen carries no game chrome at all. Hearts already left
+       the tests, and the leftover gem-and-streak pill above a result read as an
+       error rather than a reward. */
+    if (examPage()) { if (bar) { bar.remove(); bar = null; } return null; }
     var page = document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page');
     if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
     /* Lesson screens swap actions as they advance: a1next on the model cards,
