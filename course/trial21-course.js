@@ -979,7 +979,7 @@ function practiceView() {
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
   return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
-    ${firstHint ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
+    ${firstHint && !round.review ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
     ${order ? `<div class="panel selected-box tiles" dir="${studyDir()}">${round.order.length ? round.order.map((i) => `<button type="button" class="tile used" data-action="remove-${i}" ${ended ? "disabled" : ""} aria-label="${e(t("إزالة الجزء", "Удалить часть") + ": " + all[i])}">${targetText(all[i])}</button>`).join("") : `<span class="note" dir="${uiDir()}">${t("اختر الأجزاء من القائمة أدناه", "Выберите части снизу")}</span>`}</div>` : ""}
@@ -8684,7 +8684,7 @@ function b1CluePanel(q, exam) {
   const clueText = !exam && q && q.hint;
   if (!clueText) return "";
   const first = q.beat === "guided";
-  return `<div class="panel a1-guide" data-hint><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`;
+  return `<div class="panel a1-guide" data-hint><small class="a1-tag">${first ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(clueText)}</p></div>`;
 }
 /* Three meanings from the same lesson, the asked-about one first: every
    distractor is the lesson's own material, never an invented word. */
