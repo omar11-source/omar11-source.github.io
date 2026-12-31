@@ -5286,13 +5286,19 @@ const a2Sect = () => [
 ];
 /* The A2 exam ends its questions on the grammar book: one item per A2 rule,
    built from the rule itself so the section can never fall behind the rules. */
-const a2GrammarBank = () =>
-  JSON.parse(document.querySelector("#a2-grammar-bank").textContent).items;
-/* The ru track asks authored items, one per rule, rotated by attempt so the
-   five rules left out change each time. The ar track keeps the generated
-   drills until its own bank is written. */
+/* One authored item per A2 rule, per track: the ru bank asks in Arabic and
+   answers in Russian, the ar bank the other way round. */
+const a2GrammarBank = (id) => {
+  const node = document.querySelector(id);
+  return node ? JSON.parse(node.textContent).items : null;
+};
+/* Rotated by attempt so the five rules left out change each time. The counter
+   lives in the track's own state, so each track rotates on its own attempts. */
 function a2GrammarBankItems() {
-  const bank = a2GrammarBank();
+  const bank = a2GrammarBank(
+    target === "ar" ? "#a2-grammar-bank-ar" : "#a2-grammar-bank",
+  );
+  if (!bank || !bank.length) return null;
   /* Stride 5, not 1: with a window of ten over fifteen items, start = turn
      covers only twelve rules in three attempts. Stride 5 makes the three
      attempts cover all fifteen and still leaves a different five out each time. */
@@ -5303,7 +5309,8 @@ function a2GrammarBankItems() {
   });
 }
 function a2GrammarItems() {
-  if (target !== "ar") return a2GrammarBankItems();
+  const banked = a2GrammarBankItems();
+  if (banked) return banked;
   return curriculum.grammar
     .filter((r) => r.level === "A2")
     .map((r) => {
