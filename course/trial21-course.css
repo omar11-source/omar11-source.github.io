@@ -5180,7 +5180,10 @@ button.is-blocked:active{
    share the width; the per-level stylesheets pin flex:none on those buttons, so
    the row has to say otherwise here. */
 .b1-links.level-tools {
-  flex-wrap: nowrap !important;
+  /* Was nowrap: the three tools fit one line at 390 with these labels and
+     nothing else, so a narrower screen or a larger text size pushed the third
+     pill off the edge. It wraps instead of clipping, and at 390 nothing moves. */
+  flex-wrap: wrap !important;
   gap: 6px;
 }
 .b1-links.level-tools > button {

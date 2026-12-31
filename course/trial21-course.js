@@ -9270,6 +9270,10 @@ function b1TestPanel(u) {
        items, so a fixed "twenty" was wrong on most of them. */
     paper = b1TestItems(u).length,
     pass = Math.ceil(paper / 2);
+  /* A review unit has no paper of its own: it used to offer a zero-question
+     test with an enabled start button, and starting it threw the learner out of
+     the level. Nothing to take, nothing to show. */
+  if (!paper) return "";
   return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t(`اختبار الوحدة: ${intl(paper)} سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(pass)} من ${intl(paper)}.`, `Проверка модуля: ${intl(paper)} заданий по урокам модуля. Для зачёта нужна половина: ${intl(pass)} из ${intl(paper)}.`)}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
 }
 function b1Vocab() {
@@ -12097,6 +12101,22 @@ if (parent !== window) {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") notifyShell({ type: "ready" });
   });
+} else if (/[?&]standalone=1/.test(location.search)) {
+  /* Opened on its own with the standalone flag - the way the course is opened
+     for a check or a preview. It used to stop at "open the course from the app"
+     and never paint a course, which is what made the bare link look like a page
+     that never loads. Boot it here, on the saved track, at the level list. */
+  try {
+    target = localStorage.getItem("lisan.lastTrack") === "ar" ? "ar" : "ru";
+    if (typeof track !== "undefined") track = target;
+    grammarReset();
+    document.title = t("لسان", "ЯЗЫК");
+    stage = "course-levels";
+    shellReady = true;
+    render({ move: true });
+  } catch (_) {
+    mount.textContent = "افتح لسان من نافذة التطبيق · Откройте курс из приложения.";
+  }
 } else mount.textContent = "افتح لسان من نافذة التطبيق · Откройте курс из приложения.";
 
 /* ---- study sync, page side (design §5b) ----------------------------------
