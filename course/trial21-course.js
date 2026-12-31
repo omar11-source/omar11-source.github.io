@@ -5553,6 +5553,13 @@ function a2Assessment(action) {
     a2SpeakStop();
     return;
   }
+  if (stage === "a2-exam-speak" && action === "a2exam-speak-skip") {
+    a2SpeakRun = { state: "skipped", score: 0 };
+    a2Grade();
+    stage = "a2-exam-open";
+    render({ move: true });
+    return;
+  }
   if (stage === "a2-exam-speak" && action === "a2exam-speak-submit") {
     a2SpeakSubmit();
     return;
@@ -6896,7 +6903,7 @@ function a1ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
     s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
@@ -7058,7 +7065,7 @@ function a2ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${s.state === "failed" ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
     s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
@@ -7364,7 +7371,9 @@ function examAction(action) {
     const ok = writeAnswerOk(q.answers, value);
     run.values[run.i] = value;
     if (ok) run.score += 1;
-    run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+    /* The exam path never prints the key: a learner could harvest all ten
+       answers and retake for full marks. Lesson practice keeps the key. */
+    run.said = t("تم التسجيل.", "Записано.");
     run.i += 1;
     a1WriteRun = run;
     if (run.i >= bank.length) {
@@ -7380,6 +7389,13 @@ function examAction(action) {
   }
   if (action === "a1exam-speak-stop" && stage === "a1-exam-speak") {
     a1SpeakStop();
+    return;
+  }
+  if (action === "a1exam-speak-skip" && stage === "a1-exam-speak") {
+    /* If the grader cannot be reached the paper must still finish: the speaking
+       half scores zero and the paper cannot pass without it. */
+    a1SpeakRun = { ...(a1SpeakRun || {}), state: "skipped", score: 0 };
+    a1ExamFinish();
     return;
   }
   if (action === "a1exam-speak-submit" && stage === "a1-exam-speak") {
@@ -9960,7 +9976,7 @@ function b1ExamSpeakView() {
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${s.state === "failed" ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
       s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
@@ -10066,6 +10082,12 @@ function b1Action(a) {
   }
   if (stage === "b1-exam-speak" && a === "b1-exam-speak-stop") {
     a1SpeakStop();
+    return;
+  }
+  if (stage === "b1-exam-speak" && a === "b1-exam-speak-skip") {
+    b1SpeakRun = { state: "skipped", score: 0 };
+    b1GradeExam();
+    render({ move: true });
     return;
   }
   if (stage === "b1-exam-speak" && a === "b1-exam-speak-submit") {

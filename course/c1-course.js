@@ -365,7 +365,7 @@ function c1Final() {
 function c1Exam() {
   const missing=!c1Track().exam;
   const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_EXAM), full=window.LISAN_MARKS.MARK_EXAM;
-  return c1Wrap(`${a2Top(c1Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t(`في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ${intl(half)} من ${intl(full)}. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.`, `Для выполнения автоматической части нужно не менее ${intl(half)} из ${intl(full)}. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.`)}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c1Button(c1Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c1Draft()?(c1Restart?c1Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c1Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c1Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  return c1Wrap(`${a2Top(c1Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("العلامة الكاملة ٦٠: ٤٠ سؤالًا + ١٠ كتابة + ١٠ محادثة، والنجاح من ٣٠.", "Полный балл 60: 40 заданий + 10 письмо + 10 устная часть, для зачёта 30.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c1Button(c1Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c1Draft()?(c1Restart?c1Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c1Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c1Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function c1Confirm() {
   const r=c1Run;
@@ -391,7 +391,7 @@ function c1ExamWriteView() {
   const run = c1WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return c1Wrap(
-    `${a2Top(c1Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c1Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    `${a2Top(c1Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `${target === "ar" ? "Напишите по-арабски" : "Напишите по-русски"} · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c1Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
     "exam",
   );
 }
@@ -406,7 +406,7 @@ function c1ExamSpeakView() {
       s.state === "recording"
         ? c1Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : c1Button(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? c1Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+    }${ready ? c1Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${s.state==="failed"?c1Button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline"):""}</div>${
       s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
@@ -424,7 +424,7 @@ function c1ExamWriteCheck() {
   const ok = writeAnswerOk(q.answers, value);
   run.values[run.i] = value;
   if (ok) run.score += 1;
-  run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+  run.said = t("تم التسجيل.", "Записано.");
   run.i += 1;
   c1WriteRun = run;
   if (run.i >= bank.length) {
@@ -603,10 +603,18 @@ function c1Back() {
   a1stop();stage=dest;render({move:true});
 }
 function c1Action(action) {
-  if (stage === "c1-exam-write" && action === "exam-write-check") return c1ExamWriteCheck();
-  if (stage === "c1-exam-speak" && action === "exam-speak-record") return c1ExamSpeakRecord();
-  if (stage === "c1-exam-speak" && action === "exam-speak-stop") return a1SpeakStop();
-  if (stage === "c1-exam-speak" && action === "exam-speak-submit") return c1ExamSpeakSubmit();
+  /* The router passes the prefixed data-action, so these four compare the full
+     name. They used to compare the bare names and every writing and speaking
+     button on the C1 exam did nothing. */
+  if (stage === "c1-exam-write" && action === "c1-exam-write-check") return c1ExamWriteCheck();
+  if (stage === "c1-exam-speak" && action === "c1-exam-speak-record") return c1ExamSpeakRecord();
+  if (stage === "c1-exam-speak" && action === "c1-exam-speak-stop") return a1SpeakStop();
+  if (stage === "c1-exam-speak" && action === "c1-exam-speak-submit") return c1ExamSpeakSubmit();
+  if (stage === "c1-exam-speak" && action === "c1-exam-speak-skip") {
+    c1SpeakRun = { state: "skipped", score: 0 };
+    c1FinishRun();
+    return;
+  }
   const a=action.slice(3),r=c1Run;
   if(a==="map"&&stage==="course-levels")return c1Go("map");
   if(stage==="course-levels")return;

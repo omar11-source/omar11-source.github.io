@@ -316,7 +316,7 @@ function b2Final() {
 }
 function b2Exam() {
   const missing=!b2Track().exam || b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip));
-  return b2Wrap(`${a2Top(b2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("في الجزء المصحَّح تلقائيًّا، الحدّ الأدنى ٢٠ من ٤٠. الكتابة والمحادثة للمراجعة الذاتية ولا تدخُلان في العلامة.", "Для выполнения автоматической части нужно не менее 20 из 40. Письмо и устная речь предназначены для самопроверки и не входят в этот балл.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${b2Button(b2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${b2Draft()?(b2Restart?b2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+b2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):b2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  return b2Wrap(`${a2Top(b2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><p>${t("العلامة الكاملة ٦٠: ٤٠ سؤالًا + ١٠ كتابة + ١٠ محادثة، والنجاح من ٣٠.", "Полный балл 60: 40 заданий + 10 письмо + 10 устная часть, для зачёта 30.")}</p>${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${b2Button(b2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${b2Draft()?(b2Restart?b2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+b2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):b2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function b2Confirm() {
   const r=b2Run;
@@ -341,7 +341,7 @@ function b2ExamWriteView() {
   const run = b2WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return b2Wrap(
-    `${a2Top(b2Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `Напишите по-русски · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="b2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${b2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    `${a2Top(b2Label(), t("الاختبار الختامي · الكتابة", "Итоговый экзамен · Письмо"), t(`اكتب بالروسية · ${intl(run.i + 1)} من ${intl(bank.length)}`, `${target === "ar" ? "Напишите по-арабски" : "Напишите по-русски"} · ${run.i + 1} из ${bank.length}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="b2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${b2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
     "exam",
   );
 }
@@ -356,7 +356,7 @@ function b2ExamSpeakView() {
       s.state === "recording"
         ? b2Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b2Button(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b2Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}</div>${
+    }${ready ? b2Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${s.state==="failed"?b2Button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline"):""}</div>${
       s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
@@ -374,7 +374,7 @@ function b2ExamWriteCheck() {
   const ok = writeAnswerOk(q.answers, value);
   run.values[run.i] = value;
   if (ok) run.score += 1;
-  run.said = ok ? t("إجابة صحيحة.", "Верно.") : t(`الصواب: ${q.answers[0]}`, `Верно: ${q.answers[0]}`);
+  run.said = t("تم التسجيل.", "Записано.");
   run.i += 1;
   b2WriteRun = run;
   if (run.i >= bank.length) {
@@ -655,6 +655,11 @@ function b2Action(action) {
   if(stage==="b2-exam-speak"&&a==="exam-speak-record")return b2ExamSpeakRecord();
   if(stage==="b2-exam-speak"&&a==="exam-speak-stop")return a1SpeakStop();
   if(stage==="b2-exam-speak"&&a==="exam-speak-submit")return b2ExamSpeakSubmit();
+  if(stage==="b2-exam-speak"&&a==="exam-speak-skip"){
+    b2SpeakRun={state:"skipped",score:0};
+    b2FinishRun();
+    return;
+  }
   if(a==="last-score"&&b2State().best){b2Run=null;return b2Go("score");}
   if(a==="exam-readback"&&stage==="b2-score"&&b2State().lastProduction)return b2Go("exam-readback");
   if(a==="score"&&stage==="b2-exam-readback")return b2Go("score");
