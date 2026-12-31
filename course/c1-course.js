@@ -33,10 +33,6 @@ const c1Wrap = (html, extra = "") => `<section class="a1-page stack b1-page c1-p
    used as the pre-answer clue: that is `hint`. */
 /* The pre-answer clue is `hint`; `why` is the post-answer explanation and is
    only used as a clue where no hint has been authored yet. */
-const c1ClueText = (q) => {
-  const pick = (v) => (typeof v === "string" ? v : v && typeof v === "object" ? v[target] || v.ar || v.ru || "" : "");
-  return pick(q && q.hint) || pick(q && q.why);
-};
 /* Authored post-answer explanations, keyed by lesson and question index. */
 const C1_WHY = (() => {
   try {
