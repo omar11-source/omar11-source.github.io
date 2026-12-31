@@ -441,6 +441,60 @@ function unitStatistics() {
 }
 const buzzPatterns = { good: [14, 28, 28], retry: 35, complete: [20, 35, 35] };
 let effects = true;
+/* Omar asked for a living background on the level screen: small gold and pale
+   stars drifting down. One canvas, ~15 fps, DPR-aware, and it stops itself the
+   moment the screen is replaced. With reduced motion on it draws once and stays
+   still, so nothing moves for anyone who asked for that. */
+let starsRaf = 0;
+function startStars() {
+  const canvas = mount.querySelector(".stars-bg");
+  if (!canvas || canvas.dataset.live === "1") return;
+  canvas.dataset.live = "1";
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const fit = () => {
+    canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  };
+  fit();
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const stars = Array.from({ length: 46 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.6 + Math.random() * 1.5,
+    v: 0.0004 + Math.random() * 0.0012,
+    a: 0.22 + Math.random() * 0.5,
+    gold: Math.random() < 0.45,
+  }));
+  let last = 0;
+  const draw = () => {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      if (!reduced) {
+        s.y += s.v;
+        if (s.y > 1.02) { s.y = -0.02; s.x = Math.random(); }
+      }
+      const x = s.x * w, y = s.y * h, r = Math.max(0.8, s.r * dpr);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+      const col = s.gold ? "255, 209, 112" : "242, 247, 245";
+      g.addColorStop(0, `rgba(${col}, ${s.a})`);
+      g.addColorStop(1, `rgba(${col}, 0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  const step = (t) => {
+    if (!canvas.isConnected) { starsRaf = 0; return; }
+    if (t - last > 66) { last = t; draw(); }
+    starsRaf = requestAnimationFrame(step);
+  };
+  draw();
+  if (!reduced) starsRaf = requestAnimationFrame(step);
+}
 function buzz(event) {
   if (effects && typeof navigator.vibrate === "function")
     try {
@@ -3827,7 +3881,7 @@ function a2Unlocked() {
 function courseLevels() {
   const ready = a2Unlocked(),
     a1Done = examPassed();
-  return `<section class="a1-page stack course-levels"><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("مستويات تعلم اللغة الروسية", "Уровни курса арабского языка"))}<p class="note muted">${t("اختر مستوى لفتح وحداته.", "Выберите уровень, чтобы открыть список модулей.")}</p></div><div class="unit-path"><button type="button" class="outline row path-row${a1Done ? " complete" : ""}" data-action="course-open-a1"><span class="path-node">${officialIcon(a1Done ? "check" : "book")}</span><span class="path-text fill">${e(levelCaption("A1"))}<small>${a1Done ? t("اجتزت الاختبار", "Экзамен сдан") : t("افتح وحدات A1", "Открыть модули A1")}</small></span>${officialArrow()}</button><button class="outline row path-row" type="button" data-action="a2map"${ready ? "" : ' disabled aria-describedby="a2-locked-note"'}><span class="path-node">${officialIcon(ready ? "book" : "lock")}</span><span class="path-text fill">${e(levelCaption("A2"))}<small>${ready ? t("افتح وحدات A2", "Открыть модули A2") : t("مغلق", "Закрыт")}</small></span>${ready ? officialArrow() : ""}</button>${b1.trialLevelsOpen ? b1LevelCard() : ""}${b2LevelCard()}${c1LevelCard()}${c2LevelCard()}</div>${a2.trialLevelsOpen ? `<p class="note">${t("في هذه النسخة التجريبية، يمكنك فتح المستويات الستة مباشرة.", "В пробной версии все шесть уровней доступны сразу.")}</p>` : ready ? "" : `<p class="note" id="a2-locked-note">${t("يُفتح A2 تلقائيًّا بعد اجتياز اختبار A1 في هذا المسار.", "A2 откроется автоматически после сдачи экзамена A1 по этому курсу.")}</p>`}${plannedLevelNames()}</section>`;
+  return `<section class="a1-page stack course-levels"><canvas class="stars-bg" aria-hidden="true"></canvas><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("مستويات تعلم اللغة الروسية", "Уровни курса арабского языка"))}<p class="note muted">${t("اختر مستوى لفتح وحداته.", "Выберите уровень, чтобы открыть список модулей.")}</p></div><div class="unit-path"><button type="button" class="outline row path-row${a1Done ? " complete" : ""}" data-action="course-open-a1"><span class="path-node">${officialIcon(a1Done ? "check" : "book")}</span><span class="path-text fill">${e(levelCaption("A1"))}<small>${a1Done ? t("اجتزت الاختبار", "Экзамен сдан") : t("افتح وحدات A1", "Открыть модули A1")}</small></span>${officialArrow()}</button><button class="outline row path-row" type="button" data-action="a2map"${ready ? "" : ' disabled aria-describedby="a2-locked-note"'}><span class="path-node">${officialIcon(ready ? "book" : "lock")}</span><span class="path-text fill">${e(levelCaption("A2"))}<small>${ready ? t("افتح وحدات A2", "Открыть модули A2") : t("مغلق", "Закрыт")}</small></span>${ready ? officialArrow() : ""}</button>${b1.trialLevelsOpen ? b1LevelCard() : ""}${b2LevelCard()}${c1LevelCard()}${c2LevelCard()}</div>${a2.trialLevelsOpen ? `<p class="note">${t("في هذه النسخة التجريبية، يمكنك فتح المستويات الستة مباشرة.", "В пробной версии все шесть уровней доступны сразу.")}</p>` : ready ? "" : `<p class="note" id="a2-locked-note">${t("يُفتح A2 تلقائيًّا بعد اجتياز اختبار A1 في هذا المسار.", "A2 откроется автоматически после сдачи экзамена A1 по этому курсу.")}</p>`}${plannedLevelNames()}</section>`;
 }
 function plannedLevelNames() { return ""; }
 function a2OpenRoute() {
@@ -10087,6 +10141,9 @@ function render(opts = {}) {
     try {
       warmClips();
     } catch (_) {}
+    try {
+      startStars();
+    } catch (_) {}
     return out;
   } catch (err) {
     try {
@@ -10905,6 +10962,10 @@ window.addEventListener("message", (event) => {
          load with the parameter the course may not have one yet. */
       if (typeof target === "undefined" || !target) target = "ru";
       if (typeof track !== "undefined" && !track) track = target;
+      /* Opened straight from a link there is no shell to send init, and every
+         click is ignored until the course is marked ready - the page looked
+         alive and answered nothing. The testing link is its own shell. */
+      shellReady = true;
       /* B2, C1 and C2 route through their own navigator, which also sets the
          level the page belongs to; setting the stage alone bounced to the level
          list. */

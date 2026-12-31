@@ -5060,3 +5060,23 @@ details.lesson-vocab:not([open]) > *:not(summary) {
 details.lesson-vocab > summary {
   cursor: pointer;
 }
+
+/* The level screen's living background: a canvas of slow gold and pale stars
+   behind the route. Fixed to the frame, never interactive, and dim enough that
+   the level names keep their contrast. */
+.course-levels {
+  position: relative;
+}
+.course-levels .stars-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .6;
+}
+.course-levels > *:not(.stars-bg) {
+  position: relative;
+  z-index: 1;
+}
