@@ -97,6 +97,17 @@
       color: #f2f7f5;
     }
     #lisan-boot-note span { display: block; margin-top: 4px; font-size: .8rem; color: rgba(242,247,245,.75); }
+    /* The Flutter view paints its own background before the first frame, and
+       the browser default is white - that is the white page Omar sees between
+       the splash and the home. The brand colour sits behind it, so any gap is
+       the app's own dark teal instead of a flash of white. */
+    flutter-view,
+    flt-glass-pane,
+    flt-scene-host,
+    flt-glass-pane canvas,
+    flutter-view canvas {
+      background-color: #0c3a38 !important;
+    }
     #lisan-boot-retry {
       min-height: 44px;
       padding: 10px 20px;
@@ -127,7 +138,9 @@
         if (note) note.hidden = false;
         if (retry) retry.hidden = false;
       }
-      window.addEventListener('flutter-first-frame', clear);
+      /* The splash fades over .35s, so the handover is covered: the first frame
+         is already painted underneath when the fade starts. */
+      window.addEventListener('flutter-first-frame', function () { setTimeout(clear, 120); });
       var poll = setInterval(function () {
         if (document.querySelector('flutter-view, flt-glass-pane, flt-scene-host')) {
           clearInterval(poll);
