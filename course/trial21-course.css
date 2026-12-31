@@ -2535,6 +2535,17 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 5px;
 }
+.exam-jump-soon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1em;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
+  color: rgba(242, 247, 245, 0.55);
+  font-size: 0.85rem;
+}
 .exam-jumps button {
   padding: 4px;
   text-align: center;

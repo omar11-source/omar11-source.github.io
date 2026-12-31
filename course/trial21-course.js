@@ -7233,6 +7233,27 @@ function examQuestion() {
   const optionLanguage = passage ? (ar() ? "ar" : "ru") : target;
   return `<section class="a1-page stack exam">${a1head(`${examLabel()} · ${examTitles()[at.sec]}`, q.p)}${segs(r.answers.filter((x) => x !== null).length, examTotalN())}<p class="note exam-index">${t("السؤال", "Вопрос")} ${examScore(r.i + 1, examTotalN())}</p>${q.text ? `<div class="panel exam-context" lang="${target}" dir="${studyDir()}">${targetText(q.text)}</div>` : ""}${q.audio ? `<div class="panel stack exam-audio"><p>${t("استمع إلى التسجيل، ثم اختر الإجابة.", "Послушайте запись и выберите ответ.")}</p>${a1listen(q.audio)}<p id="a1-play-status" class="note" role="status" hidden></p></div>` : ""}<div class="exam-options stack" role="group" aria-label="${t("خيارات الإجابة", "Варианты ответа")}">${q.options.map((v, i) => `<button type="button" data-action="a1exam-pick-${i}" class="outline exam-option" aria-pressed="${i === selected}" dir="${direction}" lang="${optionLanguage}">${direction === studyDir() && optionLanguage === target ? targetText(v) : e(v)}</button>`).join("")}</div><div class="a1-nav">${button(t("السابق", "Назад"), "a1exam-prev", "outline", r.i === 0 ? "disabled" : "")}${button(r.i === examTotalN() - 1 ? t("راجع إجاباتك", "Проверить ответы") : t("التالي", "Далее"), "a1exam-next", "primary", selected === null ? "disabled" : "")}</div><p class="note">${t("الأسئلة المجاب عنها", "Дано ответов")}: ${examScore(r.answers.filter((x) => x !== null).length, examTotalN())}</p></section>`;
 }
+/* The review list used to stop at the fifth objective section, so a 60-point
+   paper read like a 40-point one. Writing and speaking are listed as their own
+   ten items, numbered on from the objective paper and marked as coming after
+   the hand-in, because they cannot be jumped to yet. */
+const examExtraBlocks = () => {
+  let n = examTotalN();
+  return [
+    a1WritingBank().length ? { title: t("الكتابة", "Письмо"), len: a1WritingBank().length } : null,
+    a1SpeakingOn() ? { title: t("المحادثة", "Говорение"), len: 10 } : null,
+  ]
+    .filter(Boolean)
+    .map((b) => {
+      const start = n;
+      n += b.len;
+      return `<div><p class="bold">${e(b.title)}</p><div class="exam-jumps">${Array.from(
+        { length: b.len },
+        (_, j) => `<span class="exam-jump-soon">${examN(start + j + 1)}</span>`,
+      ).join("")}</div><p class="note">${t("بعد التسليم", "После сдачи")}</p></div>`;
+    })
+    .join("");
+};
 function examConfirm() {
   const r = examRun;
   return `<section class="a1-page stack exam">${a1head(examLabel(), t("راجع إجاباتك قبل التسليم", "Проверьте ответы перед завершением"))}<div class="panel stack">${examTitles()
@@ -7251,7 +7272,7 @@ function examConfirm() {
     )
     .join(
       "",
-    )}</div>${button(t("سلّم الاختبار", "Завершить экзамен"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
+    )}${examExtraBlocks()}</div>${button(t("سلّم الاختبار", "Завершить экзамен"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
 }
 /* The A1 final exam keeps its picks in the live run, so its result can list
    the misses with the answer that was right. */
