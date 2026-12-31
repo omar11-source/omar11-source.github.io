@@ -908,19 +908,22 @@ html { background: #0b3d47 !important; }
 #app .course-levels .unit-path .path-row .path-node { padding-bottom: 0; }
 
 /* the level the app marks as the current one reads as the cream card in the mock */
+/* the chosen design has six equal stations: no level is singled out as
+   "current" until the app can say which one that is */
 #app .course-levels .unit-path .path-row.b1-level-card {
-  width: calc(100cqw * 52 / 390);
-  height: calc(100cqw * 52 / 390);
-  left: calc(100cqw * (var(--jx) - 26) / 390);
-  top: calc(100cqw * (var(--jy) - 26) / 390);
-  border-radius: calc(100cqw * 16 / 390);
-  background: linear-gradient(160deg, #fffdf6, #f4ecd9) !important;
-  border-color: rgba(255, 255, 255, .8) !important;
+  width: calc(100cqw * 44 / 390);
+  height: calc(100cqw * 44 / 390);
+  left: calc(100cqw * (var(--jx) - 22) / 390);
+  top: calc(100cqw * (var(--jy) - 22) / 390);
+  border-radius: calc(100cqw * 13 / 390);
+  background: rgba(255, 255, 255, .07) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
   overflow: visible;
-  color: #17342f;
+  color: rgba(242, 247, 245, .82);
   box-shadow: 0 26px 44px -20px rgba(0, 0, 0, .8), inset 0 2px 0 rgba(255, 255, 255, .9);
 }
-#app .course-levels .unit-path .path-row.b1-level-card .path-node { color: #17342f; }
+#app .course-levels .unit-path .path-row.b1-level-card .path-node { color: rgba(242, 247, 245, .82); }
 #app .course-levels .unit-path .path-row.b1-level-card .journey-caption { color: #fffdf6; }
 
 /* the summit badge */
@@ -1085,6 +1088,30 @@ html { background: #0b3d47 !important; }
 #app .lisan-week-col.is-today small { color: var(--gold); font-weight: 700; }
 #app .lisan-week-col.is-future small { opacity: .38; }
 
+/* the exercise screen has to fit one question, its feedback and the way
+   forward on a phone: every question used to need a scroll to reach «Далее» */
+#app .practice-page .b1-task { padding: 8px 10px; gap: 6px; }
+#app .practice-page .b1-task h2 { font-size: .98rem; line-height: 1.3; margin: 0; }
+#app .practice-page .b1-choices { gap: 4px; }
+#app .practice-page .b1-choice { min-height: 34px; padding: 5px 10px; font-size: .95rem; }
+#app .practice-page .a1-feedback { padding: 6px 8px; gap: 4px; }
+#app .practice-page .a1-feedback p { margin: 1px 0 0; font-size: .88rem; }
+#app .practice-page .a1-tag, #app .practice-page .transfer-tag { font-size: .78rem; }
+/* The way forward never leaves the screen: on a phone the feedback pushed it
+   under the fold on every single question. Sticky keeps it one tap away. */
+#app .practice-page { padding-bottom: 92px; }
+#app .practice-page > .primary,
+#app .practice-page > button.primary,
+#app .practice-page > .official-action {
+  position: sticky;
+  bottom: 10px;
+  z-index: 6;
+  box-shadow: 0 -8px 24px -6px rgba(6, 40, 44, .95), 0 10px 24px -12px rgba(0, 0, 0, .8);
+}
+#app .practice-page .a1-guide { padding: 8px 10px; }
+#app .practice-page .transfer-tag { margin: 0; }
+#app .practice-page .note.muted { margin: 0; }
+
 /* ---------- the ground: one static layer of silk, bloom and sparkle ---------- */
 body {
   background-color: #0b3d47;
@@ -1220,19 +1247,22 @@ body {
 #app .course-levels .unit-path .path-row .path-node { padding-bottom: 0; }
 
 /* the level the app marks as the current one reads as the cream card in the mock */
+/* the chosen design has six equal stations: no level is singled out as
+   "current" until the app can say which one that is */
 #app .course-levels .unit-path .path-row.b1-level-card {
-  width: calc(100cqw * 52 / 390);
-  height: calc(100cqw * 52 / 390);
-  left: calc(100cqw * (var(--jx) - 26) / 390);
-  top: calc(100cqw * (var(--jy) - 26) / 390);
-  border-radius: calc(100cqw * 16 / 390);
-  background: linear-gradient(160deg, #fffdf6, #f4ecd9) !important;
-  border-color: rgba(255, 255, 255, .8) !important;
+  width: calc(100cqw * 44 / 390);
+  height: calc(100cqw * 44 / 390);
+  left: calc(100cqw * (var(--jx) - 22) / 390);
+  top: calc(100cqw * (var(--jy) - 22) / 390);
+  border-radius: calc(100cqw * 13 / 390);
+  background: rgba(255, 255, 255, .07) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
   overflow: visible;
-  color: #17342f;
+  color: rgba(242, 247, 245, .82);
   box-shadow: 0 26px 44px -20px rgba(0, 0, 0, .8), inset 0 2px 0 rgba(255, 255, 255, .9);
 }
-#app .course-levels .unit-path .path-row.b1-level-card .path-node { color: #17342f; }
+#app .course-levels .unit-path .path-row.b1-level-card .path-node { color: rgba(242, 247, 245, .82); }
 #app .course-levels .unit-path .path-row.b1-level-card .journey-caption { color: #fffdf6; }
 
 /* the summit badge */
