@@ -3979,7 +3979,10 @@ const journeyPlace = (html, level) => {
   /* The two tracks are mirrored, so the label follows the track's own
      convention: the Russian course names the level in Russian, the Arabic
      course keeps its Arabic label. */
-  const name = target === "ar" ? levelFamily[level].ru : t(`مستوى ${level}`, `Уровень ${level}`);
+  /* The pill already carries the level code, so the Russian course shows the
+     code alone: «C2» over «مستوى C2» read as a duplicate. The Arabic course
+     keeps its names, which say something the code does not. */
+  const name = target === "ar" ? levelFamily[level].ru : "";
   /* The label sits beside its station, on the side away from the trail, so it
      never runs under the dashed line or into the next station. */
   const side = jx < 195 ? "journey-side-end" : "journey-side-start";
@@ -3987,7 +3990,7 @@ const journeyPlace = (html, level) => {
     .replace(/<button/, `<button style="--jx:${jx};--jy:${jy}"`)
     .replace(
       /<\/button>\s*$/,
-      `<span class="journey-caption ${side}" dir="auto"><b>${level}</b><span>${e(name)}</span></span></button>`,
+      `<span class="journey-caption ${side}" dir="auto"><b>${level}</b>${name ? `<span>${e(name)}</span>` : ""}</span></button>`,
     );
 };
 function courseLevels() {

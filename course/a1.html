@@ -407,6 +407,27 @@ body {
   text-align: center;
 }
 
+/* the unit cards carry the approved arc motif on their outer edge: soft
+   concentric curves that read as texture, not as an icon */
+#app .unit-path .path-row { position: relative; overflow: hidden; }
+#app .unit-path .path-row::after {
+  content: "";
+  position: absolute;
+  inset-block: -34%;
+  inset-inline-end: -14%;
+  width: 52%;
+  background:
+    repeating-radial-gradient(circle at 100% 50%,
+      rgba(157, 255, 176, .13) 0 9px,
+      rgba(157, 255, 176, .05) 9px 20px,
+      rgba(157, 255, 176, 0) 20px 32px);
+  pointer-events: none;
+  z-index: 0;
+}
+#app .unit-path .path-row > * { position: relative; z-index: 1; }
+/* the fixed bottom bar must not sit on the last rows */
+#app .a1-page .unit-path { padding-bottom: 84px; }
+
 /* ---------- unit map: same rail, on the dark ground ---------- */
 #app .a1-units .path-row,
 #app .a1-units .path-row.outline {
