@@ -8715,6 +8715,8 @@ function b1TargetOptions(rows, row) {
 }
 const b1WhichMeans = (meaning) =>
   t(`أيّ كلمة تعني «${meaning}»؟`, `Какое слово значит «${meaning}»?`);
+/* The B1 reviewer's twelve fixes land in this function; a later change here can
+   silently undo them. Re-check its list before shipping anything that touches it. */
 const b1PracticeItems = (l) => {
   const u = b1At(),
     words = l.words || [],
@@ -8882,13 +8884,19 @@ const b1PracticeItems = (l) => {
   /* An authored transfer item closes the lesson: it takes the place of the
      last generated question, so the generated part stays at ten marks. */
   const run = items.slice(0, 10);
+  /* Every authored transfer item used to overwrite the same last slot, so a
+     lesson with seven of them kept one. One transfer still replaces the last
+     generated question, but when a lesson has several they all follow it. */
+  const transfers = [];
   (l.tasks || []).forEach((x, ti) => {
-    if (x.beat !== "transfer" || !run.length) return;
+    if (x.beat !== "transfer" || !x.prompt || !Array.isArray(x.options) || !x.options.length) return;
     /* The authored explanation for this task wins; the lesson's own text is
        the fallback. */
     const why = b1Why(l, "t" + ti) || x.why;
-    run[run.length - 1] = { kind: "choice", prompt: x.prompt, options: x.options, answerIndex: x.answerIndex ?? 0, why, beat: "transfer" };
+    transfers.push({ kind: "choice", prompt: x.prompt, options: x.options, answerIndex: x.answerIndex ?? 0, why, beat: "transfer" });
   });
+  if (transfers.length === 1 && run.length) run[run.length - 1] = transfers[0];
+  else run.push(...transfers);
   /* The lesson's own written sentence is the eleventh item: it comes after the
      transfer item so it is never the question the transfer replaces, and the
      ten generated marks keep their shape. */
@@ -9106,6 +9114,8 @@ function b1Start(mode, items) {
   stage = "b1-task";
 }
 const b1Type = (q) => !!q.answers || q.kind === "word" || q.kind === "sentence";
+/* The B1 reviewer's twelve fixes land in this function; a later change here can
+   silently undo them. Re-check its list before shipping anything that touches it. */
 const b1Check = (q, s) => {
   const item = { kind: q.kind, answers: q.answers || [q.answer] };
   const result = a2WriteCheck(item, s, target, "ignore-harakat");
