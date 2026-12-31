@@ -443,6 +443,25 @@ html[dir="rtl"] #app .unit-path .path-row::after {
 }
 #app .unit-path .path-row > * { position: relative; z-index: 1; }
 /* the fixed bottom bar must not sit on the last rows */
+/* the letter row is a grid so the chips fill their rows instead of leaving a
+   hole on the last one; the column count comes from the lesson (--letter-cols) */
+#app .a1-page .letters {
+  display: grid;
+  grid-template-columns: repeat(var(--letter-cols, 6), minmax(0, 1fr));
+  gap: 8px;
+  justify-content: stretch;
+}
+#app .a1-page .letters .chip {
+  min-width: 0;
+  width: 100%;
+  /* the Cyrillic glyph is the whole point of the row: a heavier stroke and a
+     bright value so it reads at arm's length on the dark chip */
+  font-weight: 800;
+  color: #f7fffb !important;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+#app .a1-page .letters .chip[aria-pressed="true"] { color: #06231f !important; text-shadow: none; }
 #app .a1-page .unit-path { padding-bottom: 84px; }
 
 /* ---------- unit map: same rail, on the dark ground ---------- */
@@ -1751,6 +1770,79 @@ body {
 #app .path-row .path-text small { color: rgba(242, 247, 245, .78); }
 /* the stat cards are light surfaces, so their labels need dark ink, not white */
 #app .unit-stats span { color: var(--ink); }
+</style>
+<style id="a1-parity">
+/* ---------- A1 takes the other levels' system (A1 design catalog) ----------
+   The map header is the B1/C1 hero card, the unit list keeps the full-bleed row
+   geometry Omar approved, and the alphabet lesson sets Cyrillic in the app's own
+   Cyrillic stack. Presentation only: no markup behaviour changes here. */
+/* one tag component, the solid mint chip the other levels use */
+#app .a1-page .a1-tag {
+  border-radius: 9px;
+  background: #56edba;
+  color: #06231f;
+  border: 0;
+  padding: 4px 8px;
+  font-weight: 750;
+}
+/* every unit row is the full column, edge to edge, one width */
+#app .a1-units {
+  margin-inline: -16px;
+  padding-inline-start: 0;
+}
+#app .a1-units .path-row,
+#app .a1-units .path-row:nth-child(even) {
+  width: 100%;
+  margin-inline-start: 0;
+}
+@media (max-width: 380px) {
+  #app .a1-units { margin-inline: -12px; }
+}
+/* the map's two outline pills and the gold way-forward, as on B1 and C1 */
+#app .a1-page .b1-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+#app .a1-page .b1-links button { flex: none; }
+#app .a1-page .a1-cta { display: grid; }
+#app .a1-page .a1-cta .official-action.primary {
+  background: var(--gold);
+  color: #3d2c05;
+  border: 0;
+  width: 100%;
+  min-height: 45px;
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(255, 209, 112, .22);
+}
+/* the alphabet lesson: Cyrillic at reading size, in the app's Cyrillic stack.
+   The chip is a <button>, and the page's own "every button is 1rem" rule outranks
+   a bare class selector, so the chip is named as a button here. */
+#app .a1-page .letters { margin-inline: -16px; }
+#app .a1-page .letters button.chip {
+  font-size: 24px;
+  font-weight: 800;
+  min-height: 64px;
+  color: rgb(242, 247, 245) !important;
+}
+/* the current letter is the app's gold tile, so its dark ink stays legible */
+#app .a1-page .letters button.chip[aria-pressed="true"] {
+  background: var(--gold) !important;
+  background-image: none !important;
+  color: #3d2c05 !important;
+  border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(255, 209, 112, .22), 0 10px 22px -10px rgba(0, 0, 0, .8);
+}
+#app .a1-page .letter-headline h2 { font-size: 48px; font-weight: 700; line-height: 1.1; }
+#app .a1-page .marks .mark strong { font-size: 32px; font-weight: 700; }
+#app .a1-page .vocab-grid .study-word { font-size: 18px; }
+#app .a1-page :is(.letters button.chip bdi, .letter-headline h2 bdi, .marks .mark strong bdi, .vocab-grid .study-word)[lang="ru"] {
+  font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (max-width: 380px) {
+  #app .a1-page .letters { margin-inline: -12px; }
+}
 </style>
 </head>
 <body><div id="app"><div class="lisan-boot" role="status" aria-live="polite"><img src="mascot-blob.png" alt="" width="96" height="96"><p>جارٍ التحميل…</p><p class="lisan-boot-ru" dir="ltr">Загружаем курс…</p></div></div>

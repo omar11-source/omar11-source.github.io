@@ -863,6 +863,26 @@ function home() {
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${unit2Entry()}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
+/* The letter row wraps into as many rows as it needs, and a row that keeps two
+   chips while six fit above leaves a hole the learner reads as a missing letter.
+   The column count is chosen so the chips fill their rows: eight chips become
+   4 + 4, not 6 + 2. */
+function letterCols(n) {
+  const rows = Math.max(1, Math.ceil(n / 6));
+  return Math.max(1, Math.ceil(n / rows));
+}
+/* The word list above the letter row is the learner's to open or close, and it
+   stayed open on every «الحرف التالي» because the page re-renders it. Its state
+   is remembered here so the panel stays as he left it. */
+let alphaVocabOpen = true;
+document.addEventListener(
+  "toggle",
+  (ev) => {
+    const d = ev.target;
+    if (d && d.tagName === "DETAILS" && d.classList && d.classList.contains("lesson-vocab") && stage === "lesson") alphaVocabOpen = !!d.open;
+  },
+  true,
+);
 function lessonView() {
   const item = currentCard(),
     wordIsCore = vocabData[alphaVocab(lesson)][target].some(
@@ -873,8 +893,8 @@ function lessonView() {
   const formNames = ar() ? ["كبير", "صغير"] : ["Отдельно", "В конце", "В середине", "В начале"];
   /* The lesson wore the first layout: a bare head and muted copy. It takes the
      same frame as the lesson pages on the other levels. */
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), lesson.title, lesson.goal)}<p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), true)}
-   <div class="letters" dir="${studyDir()}">${lesson.cards.map((c, i) => `<button type="button" class="chip" data-action="card-${i}" aria-pressed="${i === card}">${targetText(c.glyph)}</button>`).join("")}</div>
+  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), lesson.title, lesson.goal)}<p class="panel soft note">${gramInline(lesson.intro)}</p>${studyVocab(alphaVocab(lesson), alphaVocabOpen)}
+   <div class="letters" dir="${studyDir()}" style="--letter-cols:${letterCols(lesson.cards.length)}">${lesson.cards.map((c, i) => `<button type="button" class="chip" data-action="card-${i}" aria-pressed="${i === card}">${targetText(c.glyph)}</button>`).join("")}</div>
    <article class="panel stack"><div class="row"><div class="letter-headline"><h2>${targetText(item.glyph, "target")}</h2>${letterControl(item.glyph)}</div><bdi dir="ltr" class="muted small numeric-counter">${intl(card + 1)} / ${intl(lesson.cards.length)}</bdi></div><p class="note" id="letter-play-status" role="status" hidden></p>
    <div class="marks">${item.forms.map((form, i) => (form == null ? "" : `<div class="mark"><strong>${targetText(form)}</strong><span>${e(formNames[i])}</span></div>`)).join("")}</div><p class="note">${e(item.note)}</p>${wordIsCore ? `<p class="words">${targetText(item.example, "target")} <span class="note">${e(item.gloss)}</span></p>${a1ListenAlphabet(item.glyph)}` : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p></article>
    ${lesson.cards.length > 1 ? `<div class="row navrow">${button(t("الحرف السابق", "Предыдущая"), "previous", "text", card === 0 ? "disabled" : "")}${button(t("الحرف التالي", "Следующая"), "following", "text", card === lesson.cards.length - 1 ? "disabled" : "")}</div>` : ""}
@@ -3735,7 +3755,7 @@ function studyVocab(k, open = false, skip = null) {
      list: the same line twice reads as a mistake. */
   const rows = (vocabData[k]?.[target] ?? []).filter((v) => !skip || !skip.has(vocabWordKey(v.text)));
   if (!rows.length) return "";
-  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}" open><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
+  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}"${open ? " open" : ""}><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
 }
 function gramExtra(n) {
   return `<section class="panel stack gram-extra"><h2>${e(n.title)}</h2><p class="note">${gramInline(n.note)}</p><table><thead><tr>${n.cols.map((c) => `<th scope="col">${e(c)}</th>`).join("")}</tr></thead><tbody>${n.rows.map(([tag, sense, gloss]) => `<tr><th scope="row">${gramInline(tag)}</th><td>${targetText(sense)}</td><td>${e(gloss)}</td></tr>`).join("")}</tbody></table></section>`;
@@ -3754,9 +3774,11 @@ const VWORD_STEP = 48;
 let vocabFilter = { text: "", unit: 0, limit: VWORD_STEP };
 function buildLevelVocabulary(groups) {
   const entries = new Map();
+  /* A lesson whose words are not authored for this track yet arrives as
+     undefined; the list skips it instead of taking the whole page down. */
   for (const group of groups)
-    for (const rows of group.lessons)
-      for (const word of rows) {
+    for (const rows of group.lessons || [])
+      if (rows) for (const word of rows) {
         const key = vocabWordKey(word.text),
           clip = vocabClipMap[target]?.[key] || word.audio;
         if (!entries.has(key))
@@ -3843,10 +3865,14 @@ function vocabMore(n) {
 function vocabResultLabel(n) {
   return t(`النتائج: ${intl(n)}`, `Результаты: ${n}`);
 }
+/* The count and the «more» control are part of the list itself, the way they are
+   on A2: one list, one composition, no extra lines around it. */
+const vocabBlock = (items) =>
+  `<p class="note" role="status">${e(vocabResultLabel(items.length))}</p>${vocabResults(items)}${vocabMore(items.length)}`;
 function levelVocabulary() {
   const n = levelVocabWords().length,
     items = vocabListed(),
-    filter = t("التصفية حسب الوحدة", "Фильтр по модулю"),
+    filter = t("الوحدة", "Модуль"),
     hint = t("ابحث بالروسية أو العربية", "Поиск по-арабски или по-русски");
   return `<section class="a1-page stack lisan-vocab-page"><header class="lisan-vocab-hero"><p>${e(levelCaption("A1"))}</p>${heading(vocabName())}<p class="note">${t(`${intl(n)} كلمة وصيغة في هذا المسار`, `Слов и форм в этом курсе: ${n}`)}</p></header><div class="lisan-vocab-search">${officialIcon("search")}<input id="lisan-vocab-search" type="search" value="${e(vocabFilter.text)}" placeholder="${e(hint)}" aria-label="${e(hint)}" inputmode="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></div><label class="lisan-vocab-filter"><span>${filter}</span><select id="lisan-vocab-unit"><option value="0">${t("كل الوحدات", "Все модули")}</option>${a1titles()
     .filter(([u]) => u !== FINAL_UNIT)
@@ -3856,7 +3882,7 @@ function levelVocabulary() {
     )
     .join(
       "",
-    )}</select></label><p id="lisan-vocab-count" class="note" role="status">${vocabResultLabel(items.length)}</p><div id="lisan-vocab-results" class="stack" tabindex="-1">${vocabResults(items)}</div><div id="lisan-vocab-more">${vocabMore(items.length)}</div><p class="note lisan-vocab-audio-status" id="a1-play-status" role="status" hidden></p></section>`;
+    )}</select></label><div id="lisan-vocab-results" class="stack" tabindex="-1">${vocabBlock(items)}</div><p id="a1-play-status" class="note" role="status" hidden></p></section>`;
 }
 function vocabRefresh() {
   const result = document.querySelector("#lisan-vocab-results");
@@ -3865,9 +3891,7 @@ function vocabRefresh() {
   const status = document.querySelector("#a1-play-status");
   if (status) status.hidden = true;
   const items = vocabListed();
-  result.innerHTML = vocabResults(items);
-  document.querySelector("#lisan-vocab-count").textContent = vocabResultLabel(items.length);
-  document.querySelector("#lisan-vocab-more").innerHTML = vocabMore(items.length);
+  result.innerHTML = vocabBlock(items);
 }
 mount.addEventListener("input", (ev) => {
   if (stage === "a1-vocab" && ev.target.id === "lisan-vocab-search") {
@@ -6269,16 +6293,15 @@ function a1Map() {
   const units = a1titles(),
     f = officialFocus(),
     available = f?.u;
-  const total = a1titles().reduce((n, [u]) => n + a1DoneCount(u), 0);
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${t("مسارك الحالي", "Текущий маршрут")}</p>${heading(t("تعلّم الروسية", "Учите арабский"))}<p class="note muted">${e(levelCaption("A1"))}</p></div>
- ${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(a1Number(f.u))} · ${e(units.find(([u]) => u === f.u)[1])}</small></div><h2>${e(f.title)}</h2><p class="note">${officialLast?.u === f.u && officialLast?.i === f.i ? t("آخر درس فتحته في هذه الجلسة", "Последний открытый урок в этой сессии") : t("درسك التالي", "Ваш следующий урок")}</p>${officialAction(t(total ? "أكمل الدرس" : "ابدأ الدرس", total ? "Продолжить урок" : "Начать урок"), "a1resume", ar() ? "left" : "right")}</div>` : ""}
- <div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag"><bdi class="numeric-counter">${intl(total)} / ${intl(lessonCount())}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+  return `<section class="a1-page stack">${a2Top(levelCaption("A1"), t("وحدات التأسيس", `Модули уровня «${levelName("A1")}»`), t("تتعلّم الحروف والقراءة الأولى، ثم العبارات والمواقف اليومية.", "Учитесь читать первые слова и фразы, а затем говорить в повседневных ситуациях."))}
+ <div class="b1-links">${button(t("مفردات المستوى", "Словарь уровня"), "a1vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a1progress", "outline")}</div>
+ ${f ? `<div class="a1-cta">${officialAction(t("تابع التعلّم", "Продолжить обучение"), "a1resume", ar() ? "left" : "right", "primary")}</div>` : ""}
  <div class="unit-path a1-units">${units
    .map(([u, title]) => {
      const locked = !a1open(u),
        done = a1passed(u),
        num = u === 1 ? alphaSize() : u === FINAL_UNIT ? 2 : 4;
-     return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small><bdi class="numeric-counter">${intl(a1DoneCount(u))} / ${intl(num)}</bdi> · ${done ? t("مجتاز", "Зачтено") : locked ? t("بعد اختبار الوحدة السابقة", "После проверки прошлого модуля") : t("متاحة للتجربة", "Доступно для пробы")}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
+     return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small>${t(`أكملت ${intl(a1DoneCount(u))} من ${intl(num)}`, `Пройдено ${intl(a1DoneCount(u))} из ${intl(num)}`)}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
  ${grammarBookEntry("A1")}${vocabEntryCard()}${officialAction(t("تقدّمي في هذا المستوى", "Мой прогресс на уровне"), "a1progress", "badge", "outline")}<p class="note muted">${t("نسخة التجربة: كل الوحدات والدروس مفتوحة بعد تسجيل الدخول. يتزامن تقدّم الدروس الأصلية مع حسابك. يُحفظ دفتر القواعد في هذا المتصفّح.", "Пробная версия: после входа открыты все модули и уроки. Пройденные уроки синхронизируются как обычно, а справочник и прогресс в дополнительных уроках чтения хранятся в этом браузере.")}</p>${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
@@ -6291,7 +6314,7 @@ function a1unit() {
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
   return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${bar(ls.length - (idx < 0 ? 0 : ls.filter((x) => !a1lessonDone(x.id)).length), ls.length)}
- ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(ls.filter((l) => a1lessonDone(l.id)).length)} / ${intl(ls.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
+ ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${ls
    .map((l, i) => {
      const locked = !openLessonsTrial() && idx >= 0 && i > idx;
@@ -6798,7 +6821,19 @@ function a1task() {
     q.hint && a1r.mode !== "test"
       ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${q.beat === "guided" ? t("الخطوة الأولى", "Первый шаг") : t("تلميح", "Подсказка")}</small><p>${a2BiText(q.hint)}</p></div>`
       : "";
-  return `<section class="a1-page stack">${a1r.mode === "test" ? "" : a1LessonRule()}${a1head(head, q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${guide}${segs(a1r.i, a1r.list.length)}<p class="small muted">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>
+  /* The question is the screen's copy, not its title: the title says what the
+     screen is for, the way it does on every other level. The lesson's rule card
+     left this page too: the rule lives in the lesson, one tap away, and a graded
+     run never handed it over. */
+  const label =
+    q.grammar
+      ? t("طبّق القاعدة", "Примените правило")
+      : q.type === "listen"
+        ? t("الاستماع", "Аудирование")
+        : q.type === "picture"
+          ? t("المفردات في الدرس", "Лексика урока")
+          : t("تحقّق من الفهم", "Проверьте понимание");
+  return `<section class="a1-page stack">${a1head(head, label)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(a1r.i, a1r.list.length)}<p class="small muted a2-question-count">${t(`السؤال ${intl(a1r.i + 1)} من ${intl(a1r.list.length)}`, `Задание ${intl(a1r.i + 1)} из ${intl(a1r.list.length)}`)}</p>${guide}<p class="a2-target-copy" dir="${promptDir(q.prompt)}">${dirPrompt(q.prompt)}</p>
  ${q.scene ? a1Scene(q.scene) : ""}${q.card ? `<div class="panel stack">${q.card.map(([label, v]) => `<div class="row"><small>${targetText(label)}</small><b>${targetText(v)}</b></div>`).join("")}</div>` : ""}${q.display ? `<p class="panel soft">${e(q.display)}</p>` : ""}${q.audio ? a1listen(q.audio, true, q.correct || "") : ""}<p id="a1-play-status" class="note muted" role="status" hidden></p>
  ${order ? `<div class="panel a1-answerline" dir="${studyDir()}" aria-live="polite">${a1r.order.length ? targetText(a1r.order.map((i) => q.options[i]).join(" ")) : e(t("رتّب هنا", "Соберите здесь"))}</div>` : ""}
  <div class="a1-options ${order ? "order" : ""}">${q.options.map((x, i) => `<button type="button" class="outline ${!order && i === a1r.select ? "picked" : ""}${answer && !order && i === (typeof q.answer === "number" ? q.answer : typeof q.answerIndex === "number" ? q.answerIndex : q.options.findIndex((v) => a1pickSame(q.correct, v))) ? " right" : ""}${!order && i === a1r.lastWrong ? " wrong" : ""}" data-action="a1opt-${i}" ${answer || (order && a1r.order.includes(i)) ? "disabled" : ""} aria-pressed="${!order && a1r.select === i}">${q.type === "listen" ? e(x) : targetText(x)}</button>`).join("")}</div>
