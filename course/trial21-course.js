@@ -8757,7 +8757,10 @@ const b1PracticeItems = (l) => {
     prompt: b1WhichMeans(recog.hint),
     options: b1TargetOptions(words, recog),
     answerIndex: 0,
-    hint: b1Clue(l, "w1"), why: b1Why(l, "w1"),
+    /* The clue belongs to the word this item actually asks about. It used to be
+       pinned to w1 while recog could be any word after the first, so five
+       lessons described a different word than the question. */
+    hint: b1Clue(l, "w" + words.indexOf(recog)), why: b1Why(l, "w" + words.indexOf(recog)),
   });
   /* 4 · reading: one line of the dialogue, read for meaning. */
   add({
@@ -10251,7 +10254,7 @@ function examStageVerdict() {
 }
 function cgExamVerdict(passed, ratio) {
   if (passed) return `<p class="exam-verdict">${cgPraise(ratio)}</p>`;
-  return `<p class="exam-verdict exam-verdict-retry">${t("قريب! جرّب مرة تانية وبتجيبها.", "Почти! Попробуйте ещё раз — получится.")}</p>`;
+  return `<p class="exam-verdict exam-verdict-retry">${t("قريب! جرّب مرة أخرى وستنجح.", "Почти! Попробуйте ещё раз — получится.")}</p>`;
 }
 /* One celebration per lesson: the cheer, the burst and the mascot's own sound. */
 let cgCelebratedFor = null;
