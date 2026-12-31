@@ -837,10 +837,10 @@ function home() {
   /* The two stat boxes are gone, and the progress line lives inside the
      completion card once every lesson is done: the card is the summary at that
      point, and a bar floating above it said the same thing twice. */
-  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${next >= 0 ? bar(n, lessons.length) : ""}
+  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}
  ${
    next >= 0
-     ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(1))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(next + 1)}</small></div><h2>${e(lessons[next].title)}</h2>${officialAction(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("أكمل الدرس", "Продолжить урок"), `lesson-${next}`, ar() ? "left" : "right")}</div>`
+     ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(1))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(next + 1)}</small></div><h2>${e(lessons[next].title)}</h2>${bar(n, lessons.length)}<p class="note muted">${t(`أكملت ${intl(n)} من ${intl(lessons.length)} دروس`, `Пройдено ${intl(n)} из ${intl(lessons.length)} уроков`)}</p>${officialAction(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("أكمل الدرس", "Продолжить урок"), `lesson-${next}`, ar() ? "left" : "right")}</div>`
      : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${bar(n, lessons.length)}${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
  }
  <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(lessons.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
@@ -6316,8 +6316,8 @@ function a1unit() {
     idx = ls.findIndex((l) => !a1lessonDone(l.id));
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${bar(ls.length - (idx < 0 ? 0 : ls.filter((x) => !a1lessonDone(x.id)).length), ls.length)}
- ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
+  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${idx < 0 ? bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length) : ""}
+ ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length)}<p class="note muted">${t(`أكملت ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} من ${intl(ls.length)} دروس`, `Пройдено ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} из ${intl(ls.length)} уроков`)}</p><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${ls
    .map((l, i) => {
      const locked = !openLessonsTrial() && idx >= 0 && i > idx;
