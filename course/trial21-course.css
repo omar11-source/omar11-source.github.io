@@ -5118,4 +5118,4 @@ button.is-blocked:active{
 }
 /* A quote and its Arabic gloss read as one line, never split across a wrap. */
 .u2-phrase .bi-pair{display:block;margin-block:.15em}
-.u2-phrase .bi-gloss{white-space:nowrap}
+.u2-phrase .bi-gloss{display:inline-block}
