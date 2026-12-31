@@ -8446,13 +8446,18 @@ function b1UnitView() {
     `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${u.rule ? ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), u.rule.title, `b1-rule-${u.id}`) : ""}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}`,
   );
 }
-/* The unit test sits on the unit page: ten questions from this unit's own
-   checks and its own rule, eight to pass, and the best score stays here. */
+/* The unit test sits on the unit page: its paper is built from this unit's own
+   lessons, it is marked out of the number of items actually served, half is a
+   pass, and the best score stays here. */
 function b1TestPanel(u) {
   const done = u.lessons.every((l) => b1Done(l)),
     last = (a1state[target].b1UnitTestsV1 || {})[u.id],
-    open = openLessonsTrial() || done;
-  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t("عشرون سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ١٠ من ٢٠.", "Двадцать заданий по урокам модуля. Для зачёта нужна половина: 10 из 20.")}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
+    open = openLessonsTrial() || done,
+    /* The paper is counted, not assumed: units serve different numbers of
+       items, so a fixed "twenty" was wrong on most of them. */
+    paper = b1TestItems(u).length,
+    pass = Math.ceil(paper / 2);
+  return `<section class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t(`اختبار الوحدة: ${intl(paper)} سؤالًا من دروس الوحدة. النجاح من نصف العلامة: ${intl(pass)} من ${intl(paper)}.`, `Проверка модуля: ${intl(paper)} заданий по урокам модуля. Для зачёта нужна половина: ${intl(pass)} из ${intl(paper)}.`)}</p>${last ? `<p class="note">${last.passed ? t("أفضل نتيجة:", "Лучший результат:") : t("آخر نتيجة:", "Последний результат:")} ${t(`${intl(last.correct)} من ${intl(last.total)}`, `${intl(last.correct)} из ${intl(last.total)}`)}</p>` : ""}${b1Btn(open ? t("ابدأ اختبار الوحدة", "Начать проверку модуля") : t("يتاح بعد دروس الوحدة", "Откроется после уроков модуля"), "test", "primary", !open)}</section>`;
 }
 function b1Vocab() {
   return b1Wrap(
