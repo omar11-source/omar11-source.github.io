@@ -243,7 +243,7 @@ function b2PracticeView() {
   const verified=old.checked;
   /* A listening item with no recording yet must not stop the lesson. */
   const blocked=q.kind==="listen"&&b2HasSound(q.clip)&&!r.heard.has(r.i)&&!old.checked;
-  const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&!silent?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):""}" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
+  const choices=b2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&!silent?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):old.pick===o?" picked":""}" data-action="b2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   /* The clue belongs to the question and the gem bar offers it on demand. It is
      the guided beat's scaffold at the one item where the rule is the point, and
      a plain hint everywhere else. Tests and the exam stay silent. */

@@ -241,7 +241,7 @@ function c1PracticeView() {
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
   const blocked=q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)&&!old.checked;
-  const choices=c1Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&r.mode!=="exam"&&r.mode!=="test"?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):""}" data-action="c1-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
+  const choices=c1Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&r.mode!=="exam"&&r.mode!=="test"?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):old.pick===o?" picked":""}" data-action="c1-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
   /* The clue is shown, not hidden: every question carries one in the learner's
      language, and the one guided beat per lesson is labelled as the first step. */

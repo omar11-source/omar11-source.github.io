@@ -5001,3 +5001,11 @@ details.b1-rule-card > summary {
     width: 100%;
   }
 }
+
+/* A graded paper says nothing about right or wrong until it is handed in, but
+   the learner still has to see which option they picked. Neutral gold, the same
+   selection colour the mock exam uses. */
+.b1-choice.picked {
+  border-color: rgba(237, 204, 125, .75) !important;
+  background: rgba(237, 204, 125, .13) !important;
+}
