@@ -268,7 +268,18 @@ function c2RunQuestions(mode) {
     /* The lesson's own sentence, written by the learner: it counts like any
        other question, so the lesson's writing is marked, not just collected. */
     if(l.writeSentence&&l.writeSentence.prompt) out.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
-    return out;
+    /* The same question sits in both the lesson's own tasks and its question
+       list in six lessons, so the learner used to answer it twice in one run.
+       The first occurrence stays, the repeat goes - the paper is shorter by
+       exactly the duplicates, not by a fixed number. */
+    const seen = new Set();
+    return out.filter((q) => {
+      const key = String(q.prompt || "").trim();
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
   /* Review: one item per unit, taken from that unit's rule, so the review asks
      for the rule itself instead of repeating a lesson question. */
