@@ -5442,10 +5442,10 @@ function a2Prompt(k) {
     : "";
 }
 function a2Exam() {
-  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t(`أقسام مصحّحة وكتابة ومحادثة محسوبة، ${intl(a2FullMax())} نقطة، ونقطة واحدة لكل سؤال.`, `Разделы с проверкой, письмо и устная часть: ${a2FullMax()} баллов, один балл за задание.`))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a2Sect()
+  return `<section class="a1-page stack exam">${a1head(levelCaption("A2"), t("الاختبار الختامي", "Итоговый экзамен"), t(`أقسام مصحّحة وكتابة ومحادثة محسوبة، ${intl(a2FullMax())} نقطة، ونقطة واحدة لكل سؤال.`, `Разделы с проверкой, письмо и устная часть: ${a2FullMax()} баллов, один балл за задание.`))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${a2Sect()
     .slice(0, 4)
-    .map((x, i) => `<li>${e(x)} — ${intl(a2ExamSectTotal(i))}</li>`)
-    .join("")}${a2WritingItems().length ? `<li>${e(t("الكتابة", "Письмо"))} — ${intl(a2WritingItems().length)}</li>` : ""}${a2SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} — ${intl(10)}</li>` : ""}</ol><p class="note">${a2PassRule()}</p></section>${a2ExamReady() ? button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary") : blockedButton(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", t("الاختبار غير متاح بعد: تنقص بعض تسجيلات الاستماع.", "Экзамен пока недоступен: не хватает аудиозаписей."))}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
+    .map((x, i) => `<li>${e(x)} ${markCount(a2ExamSectTotal(i))}</li>`)
+    .join("")}${a2WritingItems().length ? `<li>${e(t("الكتابة", "Письмо"))} ${markCount(a2WritingItems().length)}</li>` : ""}${a2SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} ${markCount(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(a2FullMax() / 2))} من ${intl(a2FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(a2FullMax() / 2)} из ${a2FullMax()} баллов.`)}</p></div>${a2ExamReady() ? button(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : a2Attempt || a2StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary") : blockedButton(a2Attempt?.result ? t("اعرض النتيجة", "Показать результат") : t("ابدأ الاختبار", "Начать экзамен"), "a2exam-start", "primary", t("الاختبار غير متاح بعد: تنقص بعض تسجيلات الاستماع.", "Экзамен пока недоступен: не хватает аудиозаписей."))}${a2ExamReady() && (a2Attempt || a2StoredExamDraft()) ? examRestartControls("a2exam", a2AskExamRestart) : ""}</section>`;
 }
 function a2ExamQ() {
   const q = a2ExamQuestions()[a2Attempt.i],
@@ -7337,11 +7337,13 @@ const examHelp = () =>
     "До завершения экзамена можно вернуться к любому вопросу. Результат появится после ответа на все вопросы.",
   );
 function examHome() {
-  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t(`${intl(a1ExamSections().length)} أقسام، ${intl(a1ExamMax())} نقطة، ولكل سؤال نقطة واحدة.`, `${a1ExamSections().length} разделов, ${a1ExamMax()} баллов, по одному баллу за каждый верный ответ.`))}<section class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ol class="exam-sections">${a1ExamSections()
-    .map((x) => `<li>${e(x)}</li>`)
-    .join(
-      "",
-    )}</ol><p class="note">${examPassMark()}</p><p class="note">${examHelp()}</p></section>${button(a1StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a1exam-start")}${a1StoredExamDraft() ? examRestartControls("a1exam", a1AskExamRestart) : ""}${examPassed() ? button(t("شهادتي", "Мой сертификат"), "a1exam-certificate", "outline") : ""}</section>`;
+  return `<section class="a1-page stack exam">${a1head(a1UnitLabel(FINAL_UNIT), t("الاختبار الختامي", "Итоговый экзамен"), t(`${intl(a1ExamSections().length)} أقسام، ${intl(a1ExamMax())} نقطة، ولكل سؤال نقطة واحدة.`, `${a1ExamSections().length} разделов, ${a1ExamMax()} баллов, по одному баллу за каждый верный ответ.`))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${a1ExamSections()
+    .map((x, i) => {
+      /* Each section carries its own count, the same bulleted breakdown B1 uses. */
+      const counts = [...examLens(), ...(a1WritingBank().length ? [a1WritingBank().length] : []), ...(a1SpeakingOn() ? [10] : [])];
+      return `<li>${e(x)} ${markCount(counts[i] || 0)}</li>`;
+    })
+    .join("")}</ul><p>${examPassMark()}</p><p class="note">${examHelp()}</p></div>${button(a1StoredExamDraft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "a1exam-start")}${a1StoredExamDraft() ? examRestartControls("a1exam", a1AskExamRestart) : ""}${examPassed() ? button(t("شهادتي", "Мой сертификат"), "a1exam-certificate", "outline") : ""}</section>`;
 }
 function examQuestion() {
   const r = examRun,
@@ -9965,7 +9967,7 @@ function b1ExamHome() {
   const groups = b1Data().exam,
     missing = groups.some((s) => s.items.some((q) => q.clip && !a1.audio[q.clip]));
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}${b1SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} · ${intl(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1FullMax() / 2))} من ${intl(b1FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1FullMax() / 2)} из ${b1FullMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || examUnlocked() ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : b1SpeakingOn() ? `<p class="note">${t("إذا كنت قد اجتزت الاختبار قبل إضافة المحادثة، فالنتيجة تحتاج خطوة المحادثة الجديدة لتعود. أعد الاختبار.", "Если вы сдали экзамен до появления устной части, для зачёта нужно пройти новое устное задание. Пройдите экзамен снова.")}</p>` : ""}`,
+    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} ${markCount(b1ExamGroupMax(g))}</li>`).join("")}${b1SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} ${markCount(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1FullMax() / 2))} من ${intl(b1FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1FullMax() / 2)} из ${b1FullMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || examUnlocked() ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : b1SpeakingOn() ? `<p class="note">${t("إذا كنت قد اجتزت الاختبار قبل إضافة المحادثة، فالنتيجة تحتاج خطوة المحادثة الجديدة لتعود. أعد الاختبار.", "Если вы сдали экзамен до появления устной части, для зачёта нужно пройти новое устное задание. Пройдите экзамен снова.")}</p>` : ""}`,
     "exam",
   );
 }
@@ -11106,6 +11108,41 @@ function examStageVerdict() {
   } catch (_) {
     return null;
   }
+}
+/* How a count of marks is written: Arabic takes the plural for 3-10 and the
+   singular from 11 up, Russian takes балл / балла / баллов. */
+function markCount(n) {
+  const k = Number(n) || 0;
+  if (ar()) {
+    if (k === 1) return t("علامة واحدة", "1 балл");
+    if (k === 2) return t("علامتان", "2 балла");
+    return k >= 3 && k <= 10 ? t(`${intl(k)} علامات`, `${k} баллов`) : t(`${intl(k)} علامة`, `${k} баллов`);
+  }
+  const mod100 = k % 100,
+    mod10 = k % 10;
+  const word = mod100 >= 11 && mod100 <= 14 ? "баллов" : mod10 === 1 ? "балл" : mod10 >= 2 && mod10 <= 4 ? "балла" : "баллов";
+  return t(`${intl(k)} علامة`, `${k} ${word}`);
+}
+/* The exam intro lists its sections with their marks, the shape B1 uses, so a
+   learner sees what the paper is made of instead of reading one prose line. */
+function examSectionList(paper, bucketOf, writeCount, speakCount, totalMax) {
+  const counts = { read: 0, listen: 0, use: 0 };
+  ((paper && paper.items) || []).forEach((q) => {
+    counts[bucketOf(q && q.kind)]++;
+  });
+  const rows = [];
+  if (counts.read) rows.push([t("القراءة", "Чтение"), counts.read]);
+  if (counts.listen) rows.push([t("الاستماع", "Аудирование"), counts.listen]);
+  if (counts.use) rows.push([t("اللغة في سياق", "Язык в контексте"), counts.use]);
+  if (writeCount) rows.push([t("الكتابة", "Письмо"), writeCount]);
+  if (speakCount) rows.push([t("المحادثة", "Говорение"), speakCount]);
+  const pass = window.LISAN_MARKS.markHalf(totalMax);
+  return `<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${rows
+    .map(([label, n]) => `<li>${e(label)} ${markCount(n)}</li>`)
+    .join("")}</ul><p>${t(
+    `للنجاح: ${intl(pass)} من ${intl(totalMax)} على الأقل.`,
+    `Для сдачи нужно не менее ${intl(pass)} из ${intl(totalMax)} баллов.`,
+  )}</p></div>`;
 }
 /* An ungraded speaking section is neither a pass nor a fail: the paper was
    never fully judged, so it must not read as a failure. */
