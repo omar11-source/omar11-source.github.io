@@ -1368,25 +1368,26 @@ body {
   gap: 10px;
   width: 100%;
 }
-/* The word-part task is a row, not a column: its parts are the word reversed,
-   so in a left-to-right row the part read first sits on the right. */
-#app .practice-page .tiles.order-row {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-}
-#app .practice-page .tiles.order-row .tile {
-  width: auto;
-  min-width: 64px;
-  padding-inline: 18px;
-}
 #app .practice-page .tiles:not(.selected-box) .tile {
   width: 100%;
   padding: 14px 16px;
   border-radius: 999px;
   font-size: 1.12rem;
   text-align: center;
+}
+/* The word-part task is a row, not a column: its parts are the word reversed,
+   so in a left-to-right row the part read first sits on the right. It has to
+   come after the full-width tile rule above, and match it on specificity. */
+#app .practice-page .tiles.order-row:not(.selected-box) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+#app .practice-page .tiles.order-row:not(.selected-box) .tile {
+  width: auto;
+  min-width: 64px;
+  padding-inline: 18px;
 }
 </style>
 <style id="lisan-exam-verdict">
