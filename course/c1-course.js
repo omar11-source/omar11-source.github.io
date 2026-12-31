@@ -35,9 +35,12 @@ const C1_SPEAK = () => ({
     "قارن بين نصّين عن الواقعة نفسها: تقرير رسميّ، ورسالة من الطرف الثاني. بيّن ما يقوله كلّ منهما، وأين يتعارضان، وعلى أيّهما يمكن الاستناد في القرار، ولماذا.",
     "Сравните два текста об одном и том же: официальный отчёт и письмо второй стороны. Скажите, что сказано в каждом, где они расходятся, на какое из них можно ссылаться при решении и почему.",
   ),
+  /* The stems are what the learner will actually say, so they follow the
+     language being spoken; the prompt and the follow-up are instructions and
+     stay in the learner's language. */
   moves: t(
-    ["يَقُولُ التَّقْرِيرُ…", "وَتَقُولُ الرِّسَالَةُ…", "يَتَعَارَضَانِ فِي…", "أَعْتَمِدُ عَلَى…"],
     ["В отчёте сказано…", "В письме сказано…", "Они расходятся в…", "Я опираюсь на…"],
+    ["يَقُولُ التَّقْرِيرُ…", "وَتَقُولُ الرِّسَالَةُ…", "يَتَعَارَضَانِ فِي…", "أَعْتَمِدُ عَلَى…"],
   ),
   follow: t(
     "وأيّهما كنت ستطلب أوّلًا لو كان القرار بيدك؟",
@@ -404,7 +407,7 @@ function c1ExamSpeakView() {
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return c1Wrap(
     `${a2Top(c1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ${intl(c1FullMax(40))}`, `Задание 51 из ${c1FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C1_SPEAK().prompt)}</p><ul class="exam-moves">${C1_SPEAK()
-      .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+      .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul><p class="note">${dirPrompt(C1_SPEAK().follow)}</p>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
         ? c1Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
