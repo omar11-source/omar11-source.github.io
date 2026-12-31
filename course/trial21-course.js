@@ -561,7 +561,7 @@ function unitStatistics() {
   const count = alphaSize(),
     left = mistakesFor(false).length,
     n = trackData().lessons.filter((l) => alphaDone(l.id)).length;
-  return `<div class="unit-stats"><div><bdi class="numeric-counter">${intl(n)} / ${intl(count)}</bdi><span>${t("دروس مكتملة", "Уроков пройдено")}</span></div><div><bdi>${intl(left)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>`;
+  return `<div class="unit-stats"><div><bdi class="numeric-counter" dir="ltr">${intl(n)} / ${intl(count)}</bdi><span>${t("دروس مكتملة", "Уроков пройдено")}</span></div><div><bdi>${intl(left)}</bdi><span>${t("أسئلة للمراجعة", "Заданий к повторению")}</span></div></div>`;
 }
 const buzzPatterns = { good: [14, 28, 28], retry: 35, complete: [20, 35, 35] };
 let effects = true;
@@ -1158,7 +1158,7 @@ function result() {
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
   return `<section class="a1-page stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
-  <div class="unit-stats"><div id="score"><bdi class="numeric-counter">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
+  <div class="unit-stats"><div id="score"><bdi class="numeric-counter" dir="ltr">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
   <div class="result-callout"><p class="note">${round.review ? (passed ? (shellAccount && shellAccount.seen ? t("حُفظ تقدّمك في حسابك ويتزامن بين أجهزتك.", "Прогресс сохранён в вашем аккаунте и синхронизируется между устройствами.") : t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.")) : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
 }
@@ -6302,7 +6302,7 @@ function gramExercise() {
   const label = r.review ? t("مراجعة مختلطة", "Повторение всех тем") : gramLabel(gramIndex);
   const checkReady = order ? r.order.length === q.options.length : r.selected !== null;
   return `<section class="a1-page stack gram">${a1head(label, order ? t("ركّب الجملة", "Соберите фразу") : t("اختر الإجابة", "Выберите ответ"))}
- <div class="gram-step"><bdi class="numeric-counter">${intl(r.i + 1)} / ${intl(r.tasks.length)}</bdi>${bar(r.i, r.tasks.length)}</div>
+ <div class="gram-step"><bdi class="numeric-counter" dir="ltr">${intl(r.i + 1)} / ${intl(r.tasks.length)}</bdi>${bar(r.i, r.tasks.length)}</div>
  <article class="panel stack gram-prompt">${gramArt(q.art)}<p>${gramInline(q.prompt)}</p></article>
  ${order ? `<div class="panel gram-answer stack"><p class="note muted">${t("جملتك: اضغط على أي كلمة لحذفها.", "Ваша фраза. Нажмите на слово, чтобы удалить его.")}</p><div class="gram-words" dir="${studyDir()}">${r.order.map((j, i) => `<button type="button" class="outline gram-chip" data-action="a1gram-remove-${i}" ${fb ? "disabled" : ""}>${targetText(q.options[j])}</button>`).join("") || `<span class="gram-placeholder" aria-hidden="true">···</span>`}</div></div>` : ""}
  <div class="${order ? "gram-words" : "stack gram-options"}" dir="${studyDir()}">${q.options.map((x, i) => `<button type="button" class="outline ${order ? "gram-chip" : "gram-option"}" data-action="a1gram-pick-${i}" ${order ? (r.order.includes(i) || fb ? "disabled" : "") : `aria-pressed="${r.selected === i}" ${fb ? `data-check="${q.options[i] === q.answer ? "correct" : r.selected === i ? "wrong" : "neutral"}" disabled` : ""}`}>${targetText(x)}</button>`).join("")}</div>
@@ -6319,7 +6319,7 @@ function gramResult() {
         "راجع القاعدة وحاول مرة أخرى. يمكنك أن تخطئ في سؤال واحد فقط لاجتياز التدريب.",
         "Вернитесь к правилу и попробуйте ещё раз. Допускается одна ошибка.",
       );
-  return `<section class="a1-page stack gram">${a1head(gramKey(), t("نتيجة التدريب", "Результат"), desc)}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(r.tasks.length)}</bdi><p>${t("إجابات صحيحة من المحاولة الأولى", "Верных ответов с первой попытки")}</p></div>
+  return `<section class="a1-page stack gram">${a1head(gramKey(), t("نتيجة التدريب", "Результат"), desc)}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(r.tasks.length)}</bdi><p>${t("إجابات صحيحة من المحاولة الأولى", "Верных ответов с первой попытки")}</p></div>
  ${officialAction(r.review ? t("العودة إلى مراجعة المستوى", "К повторению уровня") : t("العودة إلى القاعدة", "К правилу"), "a1unitback", ar() ? "right" : "left", "primary")}${officialAction(r.review ? t("أعد المراجعة", "Повторить ещё раз") : t("راجع القاعدة", "Вернуться к правилу"), r.review ? "a1gram-review" : `a1gram-lesson-${gramIndex}`, "review")}</section>`;
 }
 function gramStart(review) {
@@ -6993,7 +6993,7 @@ function a1Result() {
   const r = a1r,
     test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
   const passed = a1RunPassed(r);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="ltr">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="ltr">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     .filter((x) => !x.clean)
     .map(
       (x) =>
@@ -7460,7 +7460,7 @@ const markHalf = (out) => Math.ceil(out / 2);
 const examScore = (n, total, out) =>
   ar()
     ? `${examN(out ? markOf(n, total, out) : n)} من ${examN(out || total)}`
-    : `<bdi class="numeric-counter">${examN(out ? markOf(n, total, out) : n)} / ${examN(out || total)}</bdi>`;
+    : `<bdi class="numeric-counter" dir="ltr">${examN(out ? markOf(n, total, out) : n)} / ${examN(out || total)}</bdi>`;
 window.LISAN_MARKS = { MARK_EXERCISE, MARK_TEST, MARK_EXAM, markOf, markPassed, markHalf };
 const examSaved = () => a1state[target]?.examA1V1;
 const examPassed = () => {
