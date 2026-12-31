@@ -4297,7 +4297,8 @@ function a2SubmitSpelling() {
   if (!b.items.every((s) => s.status === "ok" || s.status === "bad-word")) return;
   a2Attempt.spellResult = b.items.map((s) => s.first);
   b.review = b.items.flatMap((s, i) => (s.status === "bad-word" ? [{ i, s: a2WriteValue() }] : []));
-  a2Grade();
+  a2SpeakRun = null;
+  stage = "a2-exam-speak";
   render({ move: true });
 }
 let a2LessonWriting = a2WriteValue(),
@@ -5273,7 +5274,13 @@ function a2EnterExam(restart = false) {
         };
   }
   a2AskExamRestart = false;
-  stage = a2Attempt.atWriting || a2Attempt.result ? "a2-exam-open" : "a2-exam-q";
+  stage = a2Attempt.result
+    ? "a2-exam-open"
+    : a2Attempt.atWriting
+      ? a2Attempt.spellResult
+        ? "a2-exam-speak"
+        : "a2-exam-open"
+      : "a2-exam-q";
   a2SaveExamDraft();
 }
 function examRestartControls(prefix, confirm) {
@@ -5288,7 +5295,24 @@ const a2Sect = () => [
   t("اللغة في موقف", "Лексика и грамматика"),
   t("القواعد", "Грамматика"),
   t("الكتابة: الترجمة", "Письмо: перевод"),
+  t("المحادثة", "Говорение"),
 ];
+const a2SpeakingOn = () => true;
+/* Prompt in the learner's language, cues in the learner's language, exactly as
+   the A1 speaking card does it. The scored ground is the A2 daily-routine and
+   food material plus one sequence connector. */
+const A2_SPEAK = () => ({
+  prompt: t(
+    "صِفْ يوم عملك: ماذا تفعل أوّلًا في الصباح، وماذا تفعل في العمل، وماذا تحبّ أن تأكل.",
+    "Опишите свой рабочий день: что вы делаете сначала утром, что делаете на работе и что любите есть.",
+  ),
+  moves: t(
+    ["أَوَّلًا…", "بَعْدَ ذَلِكَ…", "فِي العَمَلِ…", "أُحِبُّ…"],
+    ["Сначала…", "Потом…", "На работе…", "Я люблю…"],
+  ),
+});
+const a2FullMax = () =>
+  a2ExamTotalMax() + (a2WritingItems() || []).length + (a2SpeakingOn() ? 10 : 0);
 /* The A2 exam ends its questions on the grammar book: one item per A2 rule,
    built from the rule itself so the section can never fall behind the rules. */
 /* One authored item per A2 rule, per track: the ru bank asks in Arabic and
@@ -5412,8 +5436,8 @@ const A2_PASS_TOTAL = 12,
   A2_PASS_SECTION = 3;
 const a2PassRule = () =>
   t(
-    `للنجاح: نصف العلامة الكاملة (${intl(Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2))} من ${intl(a2ExamTotalMax() + (a2WritingItems() || []).length)}).`,
-    `Для сдачи нужна половина балла (${Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2)} из ${a2ExamTotalMax() + (a2WritingItems() || []).length}).`,
+    `للنجاح: نصف العلامة الكاملة (${intl(Math.ceil(a2FullMax() / 2))} من ${intl(a2FullMax())}).`,
+    `Для сдачи нужна половина балла (${Math.ceil(a2FullMax() / 2)} из ${a2FullMax()}).`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
 /* One number decides the paper: the 50-mark total, writing included. A section
@@ -5428,9 +5452,11 @@ const a2ExamPassed = () => {
     x &&
     x.track === target &&
     a2MeetsRule(x.scores) &&
-    /* the saved total is the objective score plus the writing points */
-    x.total === a2Total(x.scores) + (x.writing || 0) &&
-    x.total >= Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2) &&
+    /* the saved total is the objective score plus writing plus speaking, and a
+       paper only passes with a graded speaking run */
+    typeof x.speaking === "number" &&
+    x.total === a2Total(x.scores) + (x.writing || 0) + x.speaking &&
+    x.total >= Math.ceil(a2FullMax() / 2) &&
     typeof x.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(x.date) &&
     Number.isFinite(Date.parse(x.date + "T12:00:00"))
@@ -5448,11 +5474,25 @@ function a2Grade() {
     return;
   const scores = a2ExamScores(),
     writing = a2Total(x.spellResult),
-    /* Omar: the writing section is graded and counts, so the paper is the
-       objective questions plus the writing items, and the pass is half of it. */
-    total = a2Total(scores) + writing,
-    passed = total >= Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2);
-  x.result = { track: target, scores, total, passed, writing, date: examDate() };
+    speakingGraded = !!(a2SpeakRun && a2SpeakRun.state === "graded"),
+    speaking = speakingGraded ? a2SpeakRun.score : 0,
+    /* Omar: the writing and speaking sections are graded and count, so the
+       paper is the objective questions plus both, and the pass is half of it.
+       An ungraded speaking run never passes a paper. */
+    total = a2Total(scores) + writing + speaking,
+    passed = speakingGraded && total >= Math.ceil(a2FullMax() / 2);
+  x.result = {
+    track: target,
+    scores,
+    total,
+    passed,
+    writing,
+    speaking,
+    note: (a2SpeakRun && a2SpeakRun.note) || "",
+    strengths: a2SpeakRun && Array.isArray(a2SpeakRun.strengths) ? a2SpeakRun.strengths : [],
+    improvements: a2SpeakRun && Array.isArray(a2SpeakRun.improvements) ? a2SpeakRun.improvements : [],
+    date: examDate(),
+  };
   if (passed) a1state[target].examA2V1 = x.result;
   delete a1state[target].examA2DraftV1;
   a1save();
@@ -5482,7 +5522,7 @@ function a2ExamReviewBlock() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / (a2ExamTotalMax() + (a2WritingItems() || []).length)) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2ExamTotalMax() + (a2WritingItems() || []).length)}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div></div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2FullMax()) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2FullMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div>${a2SpeakingOn() ? `<div class="exam-result-line"><span>${e(a2Sect()[5])}</span><strong>${examScore(x.speaking || 0, 10)}</strong></div>${x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : ""}${Array.isArray(x.strengths) && x.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(x.improvements) && x.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -5505,6 +5545,18 @@ function a2PronView() {
   return `<section class="a1-page stack a2-page">${a2Top("A2", t("تدريب النطق", "Тренировка произношения"))}${a2PronPanel()}${a2Status()}</section>`;
 }
 function a2Assessment(action) {
+  if (stage === "a2-exam-speak" && action === "a2exam-speak-record") {
+    a2SpeakRecord();
+    return;
+  }
+  if (stage === "a2-exam-speak" && action === "a2exam-speak-stop") {
+    a2SpeakStop();
+    return;
+  }
+  if (stage === "a2-exam-speak" && action === "a2exam-speak-submit") {
+    a2SpeakSubmit();
+    return;
+  }
   if (action === "a2pron-open" && stage === "a2-unit" && a2u === A2_FINAL) {
     stage = "a2-pron";
   } else if (
@@ -6845,6 +6897,12 @@ function a1ExamSpeakView() {
   }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
 }
 
+/* One recorder serves both the A1 and the A2 speaking card; the page sets the
+   target run before it starts. */
+let speakSet = (v) => {
+  a1SpeakRun = v;
+  render({ move: true });
+};
 async function a1SpeakRecord() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -6859,22 +6917,19 @@ async function a1SpeakRecord() {
       stream.getTracks().forEach((t2) => t2.stop());
       const reader = new FileReader();
       reader.onload = () => {
-        a1SpeakRun = { state: "ready", url: String(reader.result || ""), mime: type };
-        render({ move: true });
+        speakSet({ state: "ready", url: String(reader.result || ""), mime: type });
       };
       reader.readAsDataURL(blob);
     };
     a1Rec.start();
-    a1SpeakRun = { state: "recording" };
-    render({ move: true });
+    speakSet({ state: "recording" });
     setTimeout(() => {
       try {
         if (a1Rec && a1Rec.state === "recording") a1Rec.stop();
       } catch {}
     }, 60000);
   } catch (err) {
-    a1SpeakRun = { state: "error" };
-    render({ move: true });
+    speakSet({ state: "error" });
   }
 }
 function a1SpeakStop() {
@@ -6916,6 +6971,76 @@ async function a1SpeakSubmit() {
     render({ move: true });
   }
 }
+/* ---- A2 speaking card: same shape as A1, its own run and its own prompt ---- */
+let a2SpeakRun = null;
+function a2SpeakRecord() {
+  speakSet = (v) => {
+    a2SpeakRun = v;
+    render({ move: true });
+  };
+  a1SpeakRecord();
+}
+function a2SpeakStop() {
+  a1SpeakStop();
+}
+async function a2SpeakSubmit() {
+  const s = a2SpeakRun;
+  if (!s || !s.url || s.state === "grading") return;
+  a2SpeakRun = { ...s, state: "grading" };
+  render({ move: true });
+  try {
+    const res = await fetch(LISAN_GRADER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        learner_id: a1LearnerId(),
+        level: "A2",
+        track: target,
+        audio: String(s.url).split(",")[1] || "",
+        mime: s.mime || "audio/webm",
+        duration_ms: 90000,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || typeof data.score !== "number") throw new Error(String(data.error || res.status));
+    a2SpeakRun = {
+      ...s,
+      state: "graded",
+      score: Math.max(0, Math.min(10, Math.round(data.score))),
+      note: String(data.teacher_note || ""),
+      strengths: Array.isArray(data.strengths) ? data.strengths : [],
+      improvements: Array.isArray(data.improvements) ? data.improvements : [],
+    };
+    a2Grade();
+    stage = "a2-exam-open";
+    render({ move: true });
+  } catch (err) {
+    a2SpeakRun = { ...s, state: "failed" };
+    render({ move: true });
+  }
+}
+function a2ExamSpeakView() {
+  const s = a2SpeakRun || { state: "idle" };
+  const busy = s.state === "recording" || s.state === "grading";
+  const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
+  return `<section class="a1-page stack a2-page exam">${a1head(
+    t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"),
+    t("دقيقة واحدة · نصف دقيقة للتحضير", "Одна минута · тридцать секунд на подготовку"),
+  )}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(A2_SPEAK().prompt)}</p><ul class="exam-moves">${A2_SPEAK()
+    .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
+    .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
+    s.state === "recording"
+      ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
+      : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}</div>${
+    s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
+  }${
+    s.state === "failed"
+      ? `<p class="note" role="status">${t("تعذّر التصحيح الآن. أعد المحاولة.", "Не удалось проверить сейчас. Попробуйте ещё раз.")}</p>`
+      : ""
+  }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
+}
+
 function a1ExamFinish() {
   const p = a1ExamPending;
   if (!p) return;
@@ -10032,6 +10157,7 @@ const views = {
   "a2-vocab": a2Vocabulary,
   "a2-exam-q": a2ExamQ,
   "a2-exam-open": a2ExamOpen,
+  "a2-exam-speak": a2ExamSpeakView,
   "a2-pron": a2PronView,
   "a2-role": a2RoleView,
   "a2-exam-certificate": examCert,
