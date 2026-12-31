@@ -6907,11 +6907,16 @@ function a1ExamSpeakView() {
 
 /* One recorder serves both the A1 and the A2 speaking card; the page sets the
    target run before it starts. */
+/* The recorder used to stop at one minute whatever the level asked for, so a
+   B1 answer was cut mid-sentence with no warning. The limit now travels with
+   the card and matches the duration the submit sends. */
+let speakLimit = 60000;
 let speakSet = (v) => {
   a1SpeakRun = v;
   render({ move: true });
 };
-async function a1SpeakRecord() {
+async function a1SpeakRecord(limit = 60000) {
+  speakLimit = limit;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     a1RecChunks = [];
@@ -6935,7 +6940,7 @@ async function a1SpeakRecord() {
       try {
         if (a1Rec && a1Rec.state === "recording") a1Rec.stop();
       } catch {}
-    }, 60000);
+    }, speakLimit);
   } catch (err) {
     speakSet({ state: "error" });
   }
@@ -6994,7 +6999,7 @@ function a2SpeakRecord() {
     a2SpeakRun = v;
     render({ move: true });
   };
-  a1SpeakRecord();
+  a1SpeakRecord(60000);
 }
 function a2SpeakStop() {
   a1SpeakStop();
@@ -7014,7 +7019,7 @@ async function a2SpeakSubmit() {
         track: target,
         audio: String(s.url).split(",")[1] || "",
         mime: s.mime || "audio/webm",
-        duration_ms: 90000,
+        duration_ms: 60000,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -7116,6 +7121,16 @@ function writeAnswerOk(answers, value) {
       .normalize("NFD")
       .replace(/[\u0300-\u036f\u0483-\u0489\u064b-\u0655]/g, "")
       .replace(/ё/g, "е")
+      /* Arabic answers are authored unaccented, but a learner types the same
+         word with a different hamza seat, a ta-marbuta, an alef maqsura or
+         Arabic-Indic digits. Folding these is a spelling convention, not a
+         loosening of the key: the words still have to be the same words. */
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/[ىی]/g, "ي")
+      .replace(/ـ/g, "")
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
       .replace(/[.,!?;:،؛؟«»"'()\-–—]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
@@ -8839,8 +8854,8 @@ const B1_SPEAK = () => ({
     "Расскажите о случае, который с вами произошёл: где вы были, что случилось, что вы решили сделать и что вы об этом думаете теперь.",
   ),
   moves: t(
-    ["كُنْتُ فِي…", "حَدَثَ أَنَّ…", "قَرَّرْتُ أَنْ…", "فِي رَأْيِي…"],
-    ["Я был в…", "Случилось, что…", "Я решил…", "По-моему…"],
+    ["كُنْتُ فِي…", "فِي البِدَايَةِ…", "قَرَّرْتُ أَنْ…", "أَظُنُّ أَنَّ…"],
+    ["Я был в…", "Сначала…", "Я решил…", "Я думаю, что…"],
   ),
 });
 const b1FullMax = () => b1ExamMax() + (b1SpeakingOn() ? 10 : 0);
@@ -9832,7 +9847,7 @@ function b1ExamHome() {
   const groups = b1Data().exam,
     missing = groups.some((s) => s.items.some((q) => q.clip && !a1.audio[q.clip]));
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}${b1SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} · ${intl(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1FullMax() / 2))} من ${intl(b1FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1FullMax() / 2)} из ${b1FullMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || window.LISAN_EXAM_LINK ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : ""}`,
+    `${b1Top(b1Label(), t("الاختبار الختامي", "Итоговый экзамен"), t("أجب عن كلّ الأسئلة قبل الإرسال. تظهر النتائج بعد الانتهاء.", "Ответьте на все вопросы. Результат появится после отправки."))}<div class="panel stack"><h2>${t("أقسام الاختبار", "Разделы экзамена")}</h2><ul>${groups.map((g) => `<li>${e(g.title)} · ${intl(b1ExamGroupMax(g))}</li>`).join("")}${b1SpeakingOn() ? `<li>${e(t("المحادثة", "Говорение"))} · ${intl(10)}</li>` : ""}</ul><p>${t(`للنجاح: ${intl(Math.ceil(b1FullMax() / 2))} من ${intl(b1FullMax())} على الأقل.`, `Для сдачи нужно не менее ${Math.ceil(b1FullMax() / 2)} из ${b1FullMax()} баллов.`)}</p></div>${missing ? `<p class="note">${t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")}</p>` : ""}${missing ? blockedButton(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("لا يمكن فتح الاختبار دون تسجيلات الاستماع.", "Экзамен недоступен без аудиозаписей.")) : b1Read()?.review || window.LISAN_EXAM_LINK ? b1Btn(b1Draft() ? t("تابع الاختبار", "Продолжить экзамен") : t("ابدأ الاختبار", "Начать экзамен"), "exam-start", "primary", false) : blockedButton(t("ابدأ الاختبار", "Начать экзамен"), "b1-exam-start", "primary", t("أكمل المراجعة أولًا ليُفتح الاختبار.", "Сначала пройдите повторение, чтобы открыть экзамен."))}${b1Draft() && !missing ? (b1AskRestart ? `<p class="note" role="status">${t("البدء من جديد يحذف إجابات المحاولة الحالية فقط.", "При перезапуске удалятся только ответы текущей попытки.")}</p>${b1Btn(t("احذف الإجابات وابدأ من جديد", "Удалить ответы и начать заново"), "exam-restart-confirm", "outline")}${b1Btn(t("إلغاء", "Отмена"), "exam-restart-cancel", "outline")}` : b1Btn(t("ابدأ محاولة جديدة", "Начать новую попытку"), "exam-restart", "outline")) : ""}${b1ExamPassed() ? b1Btn(t("شهادتي", "Мой сертификат"), "cert", "outline") : b1SpeakingOn() ? `<p class="note">${t("إذا كنت قد اجتزت الاختبار قبل إضافة المحادثة، فالنتيجة تحتاج خطوة المحادثة الجديدة لتعود. أعد الاختبار.", "Если вы сдали экзамен до появления устной части, для зачёта нужно пройти новое устное задание. Пройдите экзамен снова.")}</p>` : ""}`,
     "exam",
   );
 }
@@ -9892,7 +9907,7 @@ function b1SpeakRecord() {
     b1SpeakRun = v;
     render({ move: true });
   };
-  a1SpeakRecord();
+  a1SpeakRecord(90000);
 }
 async function b1SpeakSubmit() {
   const s = b1SpeakRun;
@@ -9939,7 +9954,7 @@ function b1ExamSpeakView() {
   const busy = s.state === "recording" || s.state === "grading";
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
-    `${b1Top(b1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
+    `${b1Top(b1Label(), t("الاختبار الختامي · المحادثة", "Итоговый экзамен · Говорение"), t("دقيقة ونصف · نصف دقيقة للتحضير", "Полторы минуты · тридцать секунд на подготовку"))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
       .moves.map((m) => `<li><bdi dir="${uiDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
