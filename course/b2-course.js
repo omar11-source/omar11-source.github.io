@@ -294,6 +294,9 @@ function b2ScoreView() {
   return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} من ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST))} из ${intl(result.mode==="exam"?window.LISAN_MARKS.MARK_EXAM:window.LISAN_MARKS.MARK_TEST)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,6)}</li>`).join("")}</ul>`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):b2State().lastProduction?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function b2FinishRun() {
+  /* The fanfare the A1-B1 result screens play. It was never wired on this
+     level, so finishing a run here was silent. */
+  try { buzz("complete"); } catch (_) {}
   const r=b2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0};

@@ -308,6 +308,9 @@ function c2ScoreView() {
   return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):c2ObjectiveLabel()}</h2><p>${review?c2Score(result.total,result.max):c2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены.")}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,maxima[k])}</li>`).join("")}</ul>`}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?"":c2ReviewBlock()}${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):c2State().lastProduction?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c2FinishRun() {
+  /* The fanfare the A1-B1 result screens play. It was never wired on this
+     level, so finishing a run here was silent. */
+  try { buzz("complete"); } catch (_) {}
   const r=c2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0};

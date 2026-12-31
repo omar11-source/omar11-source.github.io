@@ -444,6 +444,9 @@ function buzz(event) {
      the short low pair for a miss. Both are the sounds he picked. */
   if (event === "good") cgCheer();
   if (event === "retry") cgPlay("wrong-answer.ogg");
+  /* A finished run plays the fanfare on every level. Until now only the A1-B1
+     result screens asked for it, so B2, C1 and C2 ended in silence. */
+  if (event === "complete") cgFanfare();
   /* The hearts belong to the same moment as the sound: a miss costs one, a hit
      gives one back, and the game layer paints the bar. */
   try {
