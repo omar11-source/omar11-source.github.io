@@ -5050,3 +5050,13 @@ details.b1-rule-card > summary {
   justify-self: center;
   position: static !important;
 }
+
+/* A collapsed block must actually be collapsed. The panel styles paint every
+   child of the card, which beat the browser's own rule that hides a closed
+   details, so «النماذج» stayed fully open while reporting itself closed. */
+details.lesson-vocab:not([open]) > *:not(summary) {
+  display: none !important;
+}
+details.lesson-vocab > summary {
+  cursor: pointer;
+}
