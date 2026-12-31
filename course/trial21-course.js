@@ -237,7 +237,7 @@ function audioCredits() {
   const rows = allLetterAudio.ru;
   const originals = rows.filter((r) => r.kind !== "generated");
   const generated = rows.some((r) => r.kind === "generated");
-  return `<details class="panel stack"><summary>مصادر تسجيلات أسماء الحروف</summary>${generated ? '<p class="note">Gemini TTS · Iapetus</p>' : ""}${originals.length ? `<ul class="clip-credits">${originals.map((r) => `<li><bdi>${e(r.glyph)}</bdi> · <a href="${e(r.lesson)}" target="_blank" rel="noopener noreferrer">${e(r.credit)}</a> · <a href="${e(r.license)}" target="_blank" rel="noopener noreferrer">${e(r.terms)}</a> · <a href="${e(r.original)}" target="_blank" rel="noopener noreferrer">التسجيل الأصلي</a></li>`).join("")}</ul>` : ""}</details>`;
+  return `<details class="panel stack"><summary>${t("مصادر تسجيلات أسماء الحروف", "Источники записей названий букв")}</summary>${generated ? '<p class="note">Gemini TTS · Iapetus</p>' : ""}${originals.length ? `<ul class="clip-credits">${originals.map((r) => `<li><bdi>${e(r.glyph)}</bdi> · <a href="${e(r.lesson)}" target="_blank" rel="noopener noreferrer">${e(r.credit)}</a> · <a href="${e(r.license)}" target="_blank" rel="noopener noreferrer">${e(r.terms)}</a> · <a href="${e(r.original)}" target="_blank" rel="noopener noreferrer">التسجيل الأصلي</a></li>`).join("")}</ul>` : ""}</details>`;
 }
 
 const unitSentenceAudio = JSON.parse(document.querySelector("#sentence-audio-data").textContent);
@@ -6863,7 +6863,7 @@ function a1LessonRule() {
   if (!r) return "";
   return gEntry(
     gText(r).title,
-    t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — целиком с примерами"),
+    t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — прочитайте целиком, вместе с примерами"),
     "g-open-" + r.id,
   );
 }
@@ -8748,7 +8748,7 @@ function grammarLessonLink(level, u, id) {
   if (!r) return "";
   const a = gText(r);
   if (!same(r.anchor)) {
-    return gEntry(a.title, t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — целиком с примерами"), "g-open-" + r.id);
+    return gEntry(a.title, t("قاعدة هذا الدرس — اقرأها كاملة مع أمثلتها", "Правило этого урока — прочитайте целиком, вместе с примерами"), "g-open-" + r.id);
   }
   return `<details class="panel g-lesson-tip"><summary>${e(a.title)}</summary><p>${a2BiText(a.rule[0])}</p>${button(t("أمثلة وتدريب قصير", "Примеры и короткая практика"), "g-open-" + r.id, "outline")}</details>`;
 }
@@ -11577,7 +11577,7 @@ function renderInner({ move = false, focus } = {}) {
                     : stage === "a1-vocab"
                       ? t("العودة إلى المسار", "К маршруту")
                       : up === "a1-map"
-                        ? t("العودة إلى قائمة الوحدات", "Ко всем модулям")
+                        ? t("العودة إلى قائمة الوحدات", "К списку модулей")
                         : stage === "grammar-rule" && gTrail.length
                           ? t("القاعدة السابقة", "К предыдущему правилу")
                           : up === "grammar-book"
