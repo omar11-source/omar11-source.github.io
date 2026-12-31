@@ -9406,10 +9406,15 @@ function b1Action(a) {
     b1RulePick = null;
     stage = "b1-rule";
   } else if (/^b1-rulepick-[0-2]$/.test(a) && (stage === "b1-rule" || stage === "b1-lesson")) {
-    const g = b1Units()[b1RuleUnit - 1].rule.check;
+    /* A lesson shows the rule card of the unit being studied, and the card
+       grades against that unit. The handler used the last rule page opened, so
+       a correct tap in a lesson showed «صحيح» and saved nothing (or credited
+       another unit). Grade and save against the same unit the card does. */
+    const ruleU = stage === "b1-lesson" ? b1At() : b1Units()[b1RuleUnit - 1];
+    const g = ruleU.rule.check;
     b1RulePick = Number(a.at(-1));
-    if (b1RulePick === b1Correct(g, b1RuleUnit + 1))
-      b1Save("rules", { ...(b1Read()?.rules || {}), [b1RuleUnit]: 1 });
+    if (b1RulePick === b1Correct(g, ruleU.id + 1))
+      b1Save("rules", { ...(b1Read()?.rules || {}), [ruleU.id]: 1 });
     render({ focus: a });
     return;
   } else if (/^b1-lesson-\d+$/.test(a) && stage === "b1-unit") {
