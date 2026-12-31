@@ -5968,7 +5968,7 @@ function a2Route() {
   const f = a2RouteFocus(),
     unit = a2.units.find((u) => u.id === f?.u),
     total = a2.units.reduce((n, u) => n + a2DoneCount(u), 0);
-  return `<section id="a2-level" class="stack a2-level-inline" aria-labelledby="a2-level-title"><div class="official-section-title"><h2 id="a2-level-title" tabindex="-1">${e(levelCaption("A2"))}</h2><span class="a1-tag">${t("متاح", "Открыт")}</span></div>${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(f.u)} · ${e(a2Ui(unit.title))}</small></div><h2>${e(f.title)}</h2><p class="note">${t("الدرس", "Урок")} ${intl(f.n)}</p>${officialAction(t("تابع من هنا", "Продолжить"), "a2resume", ar() ? "left" : "right", "primary")}</div>` : ""}<div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag">${t(`أكملت ${intl(total)} من ${intl(a2PathTotal)}`, `Пройдено ${intl(total)} из ${intl(a2PathTotal)}`)}</span></div><div class="unit-path a2-units">${a2.units
+  return `<section id="a2-level" class="stack a2-level-inline" aria-labelledby="a2-level-title"><div class="official-section-title"><h2 id="a2-level-title" tabindex="-1">${e(levelCaption("A2"))}</h2><span class="a1-tag">${t("متاح", "Открыт")}</span></div><div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("A2"), "outline")}${button(t("مفردات المستوى", "Словарь уровня"), "a2vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a2progress", "outline")}</div>${f ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(f.u))}</span><small>${t("الوحدة", "Модуль")} ${intl(f.u)} · ${e(a2Ui(unit.title))}</small></div><h2>${e(f.title)}</h2><p class="note">${t("الدرس", "Урок")} ${intl(f.n)}</p>${officialAction(t("تابع من هنا", "Продолжить"), "a2resume", ar() ? "left" : "right", "primary")}</div>` : ""}<div class="official-section-title"><h2>${t("وحدات المستوى", "Модули уровня")}</h2><span class="a1-tag">${t(`أكملت ${intl(total)} من ${intl(a2PathTotal)}`, `Пройдено ${intl(total)} из ${intl(a2PathTotal)}`)}</span></div><div class="unit-path a2-units">${a2.units
     .map((u) => {
       const current = f?.u === u.id,
         passed = a2UnitDone(u);
@@ -5976,7 +5976,7 @@ function a2Route() {
     })
     .join(
       "",
-    )}</div>${grammarBookEntry("A2")}${officialAction(t("تقدّمي في هذا المستوى", "Мой прогресс на уровне"), "a2progress", "badge", "outline")}<button type="button" class="outline lisan-vocab-entry" data-action="a2vocab"><span class="official-node">${officialIcon("book")}</span><span><strong>${t("مفردات المستوى A2", "Слова уровня A2")}</strong><small>${t("كلمات A2 الجديدة ومعانيها", "Новые слова A2 и их значения")}</small></span>${officialArrow()}</button><p class="note muted">${t("يحفظ هذا المتصفّح تقدّم A2 لحسابك.", "Прогресс A2 хранится в этом браузере для вашей учётной записи.")}</p></section>`;
+    )}</div></section>`;
 }
 const a2UnitHeader = (u) =>
   a1head(
@@ -6384,7 +6384,7 @@ function a1Map() {
     f = officialFocus(),
     available = f?.u;
   return `<section class="a1-page stack">${a2Top(levelCaption("A1"), t("وحدات التأسيس", `Модули уровня «${levelName("A1")}»`), t("تتعلّم الحروف والقراءة الأولى، ثم العبارات والمواقف اليومية.", "Учитесь читать первые слова и фразы, а затем говорить в повседневных ситуациях."))}
- <div class="b1-links">${button(t("مفردات المستوى", "Словарь уровня"), "a1vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a1progress", "outline")}</div>
+ <div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("A1"), "outline")}${button(t("مفردات المستوى", "Словарь уровня"), "a1vocab", "outline")}${button(t("التقدّم", "Прогресс"), "a1progress", "outline")}</div>
  ${f ? `<div class="a1-cta">${officialAction(t("تابع التعلّم", "Продолжить обучение"), "a1resume", ar() ? "left" : "right", "primary")}</div>` : ""}
  <div class="unit-path a1-units">${units
    .map(([u, title]) => {
@@ -6394,7 +6394,7 @@ function a1Map() {
      return `<button type="button" class="outline row path-row${done ? " complete" : ""}${u === available ? " current" : ""}" data-action="a1unit-${u}" ${u === available ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${officialIcon(done ? "check" : officialKind(u))}</span><span class="path-text fill">${e(title)}<small>${t(`أكملت ${intl(a1DoneCount(u))} من ${intl(num)}`, `Пройдено ${intl(a1DoneCount(u))} из ${intl(num)}`)}</small></span><bdi class="official-lesson-number">${intl(a1Number(u))}</bdi>${locked ? officialIcon("lock") : officialArrow()}</button>`;
    })
    .join("")}</div>
- ${grammarBookEntry("A1")}${vocabEntryCard()}${officialAction(t("تقدّمي في هذا المستوى", "Мой прогресс на уровне"), "a1progress", "badge", "outline")}<p class="note muted">${t("نسخة التجربة: كل الوحدات والدروس مفتوحة بعد تسجيل الدخول. يتزامن تقدّم الدروس الأصلية مع حسابك. يُحفظ دفتر القواعد في هذا المتصفّح.", "Пробная версия: после входа открыты все модули и уроки. Пройденные уроки синхронизируются как обычно, а справочник и прогресс в дополнительных уроках чтения хранятся в этом браузере.")}</p>${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
+${button(t("مصادر الصوت والمعاينة", "Источники аудио и примечания"), "a1credits", "text")}${button(t("غيّر لغة التعلّم", "Сменить язык обучения"), "change", "text")}</section>`;
 }
 function a1unit() {
   if (a1u === FINAL_UNIT) return a1FinalHub();
@@ -8856,6 +8856,14 @@ function gLegacyBookRow() {
 /* One book per level page. A level whose rules all live in the per-unit
    explanation page shows that page under the same button, because the shared
    grammar book has nothing in it for that level and track. */
+/* Which action opens a level's rulebook. Levels whose rules live in the
+   curriculum open the shared book; B2, C1 and C2 have no curriculum rules yet
+   and keep their own book, so the pill and the old card must not disagree. */
+function levelBookAction(level) {
+  const hasRows = curriculum.grammar.some((r) => r.level === level && !!r.tracks[target]);
+  if (hasRows) return "g-book-" + level;
+  return { B2: "b2-book", C1: "c1-book", C2: "c2-book" }[level] || "g-book-" + level;
+}
 function levelBookEntry(level) {
   const hasRows = curriculum.grammar.some((r) => r.level === level && !!r.tracks[target]);
   if (hasRows) return grammarBookEntry(level);
@@ -9202,11 +9210,11 @@ function b1Map() {
     .flatMap((u) => u.lessons.map((l, i) => ({ u, l, i })))
     .find((x) => !b1Done(x.l));
   return b1Wrap(
-    `${b1Top(b1Label(), t("وحدات الانطلاق", "Модули уровня «Самостоятельность»"), t("تدرّب على التصرّف في المواقف اليومية بالكلام والاستماع والكتابة.", "Учитесь справляться с повседневными ситуациями: говорить, слушать и писать."))}<div class="b1-links">${b1Btn(t("مفردات المستوى", "Словарь уровня"), "vocab", "outline")}${b1Btn(t("التقدّم", "Прогресс"), "progress", "outline")}</div>${first ? b1Btn(t("تابع التعلّم", "Продолжить обучение"), "resume") : ""}<div class="unit-path b1-flat-units">${b1Units().map((u) => {
+    `${b1Top(b1Label(), t("وحدات الانطلاق", "Модули уровня «Самостоятельность»"), t("تدرّب على التصرّف في المواقف اليومية بالكلام والاستماع والكتابة.", "Учитесь справляться с повседневными ситуациями: говорить, слушать и писать."))}<div class="b1-links level-tools">${button(t("دفتر القواعد", "Тетрадь правил"), levelBookAction("B1"), "outline")}${b1Btn(t("مفردات المستوى", "Словарь уровня"), "vocab", "outline")}${b1Btn(t("التقدّم", "Прогресс"), "progress", "outline")}</div>${first ? b1Btn(t("تابع التعلّم", "Продолжить обучение"), "resume") : ""}<div class="unit-path b1-flat-units">${b1Units().map((u) => {
       const count = b1DoneCount(u);
       const done = u.id === b1ReviewId() ? b1ExamPassed() : count === u.lessons.length && count > 0;
       return b1Path(`${intl(u.id)} · ${u.title}`, u.goal, `unit-${u.id}`, done);
-    }).join("")}</div>${grammarBookEntry("B1")}`,
+    }).join("")}</div>`,
   );
 }
 /* A unit that carries a rule says so at the top of the page, not only in a row

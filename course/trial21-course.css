@@ -5173,3 +5173,21 @@ button.is-blocked:active{
 /* A quote and its Arabic gloss read as one line, never split across a wrap. */
 .u2-phrase .bi-pair{display:block;margin-block:.15em}
 .u2-phrase .bi-gloss{display:inline-block}
+
+/* The three tools of a level - rulebook, level vocabulary, progress - sit in one
+   row under the level header on every level. Three Arabic labels do not fit the
+   generic link row at 390, so this row keeps them on one line and lets the pills
+   share the width; the per-level stylesheets pin flex:none on those buttons, so
+   the row has to say otherwise here. */
+.b1-links.level-tools {
+  flex-wrap: nowrap !important;
+  gap: 6px;
+}
+.b1-links.level-tools > button {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  padding-inline: 10px !important;
+  font-size: 0.8rem !important;
+  white-space: nowrap;
+  justify-content: center;
+}
