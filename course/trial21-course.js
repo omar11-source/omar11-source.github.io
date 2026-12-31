@@ -9956,7 +9956,7 @@ function b1ExamSpeakView() {
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
-    `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1ExamMax())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1ExamMax())}</p><ul>${b1Data()
+    `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`).concat(
         b1SpeakingOn()
           ? [
