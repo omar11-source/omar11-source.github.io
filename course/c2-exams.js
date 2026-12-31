@@ -142,7 +142,14 @@
 
   const title = (p) => (ui === "ar" ? p.titleAr : p.titleRu);
   const unitTitle = (u) => (ui === "ar" ? u.titleAr : u.titleRu);
-  const taskPrompt = (task) => (ui === "ar" ? task.prompt_learner || task.prompt_ar || task.prompt : task.prompt_ru || task.prompt || task.prompt_learner);
+  /* A speaking task carries its brief in its own fields rather than a single
+     prompt string, so the row has to fall back to them or it prints nothing. */
+  const taskBrief = (task) =>
+    task.intentions || task.situation || task.cue || task.card || task.topic || "";
+  const taskPrompt = (task) =>
+    (ui === "ar"
+      ? task.prompt_learner || task.prompt_ar || task.prompt || taskBrief(task)
+      : task.prompt_ru || task.prompt || task.prompt_learner || taskBrief(task));
   const partInstr = (part) => (ui === "ar" ? part.instruction_learner || part.instruction : part.instruction);
 
   /* A recorded text plays; a text with no recording yet is shown as its transcript,
