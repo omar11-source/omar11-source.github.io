@@ -455,7 +455,6 @@ html[dir="rtl"] #app .unit-path .path-row::after {
   color: var(--text);
 }
 #app .a1-units .path-row:hover { border-color: rgba(86, 237, 186, .5); background: var(--glass-strong); }
-#app .a1-units .path-node,
 #app .course-levels .unit-path .path-node {
   border-radius: 18px;
   width: 54px;
@@ -465,24 +464,37 @@ html[dir="rtl"] #app .unit-path .path-row::after {
   border: 1px solid var(--edge);
   color: var(--text-dim);
 }
+/* The A1 unit badges read like the A2 ones the product owner locked: a solid
+   mint rounded square with a thin dark glyph, gold on the unit the learner is
+   on. Only the badge changes; the row, its rail and its text stay as they are. */
+#app .a1-units .path-node {
+  border-radius: 14px;
+  width: 50px;
+  height: 50px;
+  font-size: .95rem;
+  background: linear-gradient(180deg, #7cf3c6, #45d9a4);
+  border: 0;
+  color: #0b3d47;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .75);
+}
+#app .a1-units .path-row.current .path-node,
+#app .a1-units .path-node.on {
+  background: linear-gradient(180deg, #ffe08a, #ffb43d);
+  border: 0;
+  color: #3a2a05;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .75);
+}
 #app .a1-units .path-row.done .path-node,
 #app .course-levels .unit-path .path-row.done .path-node {
   background: linear-gradient(180deg, #7cf3c6, #45d9a4);
   border-color: transparent;
   color: #0b3d47;
 }
-#app .a1-units .path-row.current .path-node,
 #app .course-levels .unit-path .path-row:first-child .path-node {
   background: #fdfdf8;
   border-color: transparent;
   color: #0b3d47;
   box-shadow: 0 0 0 4px rgba(255, 255, 255, .18), 0 0 26px rgba(255, 209, 112, .45);
-}
-#app .a1-units .path-row.current .path-node,
-#app .a1-units .path-node.on {
-  border-color: var(--gold);
-  color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(255, 209, 112, .16), 0 0 18px rgba(255, 209, 112, .4);
 }
 #app .a1-units .path-text, #app .a1-units .path-text b { color: var(--text); }
 
