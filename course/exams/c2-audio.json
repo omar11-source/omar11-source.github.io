@@ -21,5 +21,15 @@
   "al1": "c2-exam-audio/c2-arabiyya-al1.ogg",
   "al2": "c2-exam-audio/c2-arabiyya-al2.ogg",
   "al3": "c2-exam-audio/c2-arabiyya-al3.ogg"
+ },
+ "trki4ar": {
+  "l1": "c2-exam-audio/ar-c2t-l1.ogg",
+  "l2": "c2-exam-audio/ar-c2t-l2.ogg",
+  "l3": "c2-exam-audio/ar-c2t-l3.ogg",
+  "l4": "c2-exam-audio/ar-c2t-l4.ogg",
+  "ar-c2t-l1": "c2-exam-audio/ar-c2t-l1.ogg",
+  "ar-c2t-l2": "c2-exam-audio/ar-c2t-l2.ogg",
+  "ar-c2t-l3": "c2-exam-audio/ar-c2t-l3.ogg",
+  "ar-c2t-l4": "c2-exam-audio/ar-c2t-l4.ogg"
  }
 }

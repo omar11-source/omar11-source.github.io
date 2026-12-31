@@ -158,7 +158,7 @@
     }
     const note = ui === "ar" ? x.note.ar || x.note.ru : x.note.ru;
     const paras = x.paras.map((y) => `<div class="para"><span class="plabel">${esc(y.label)}</span><div dir="auto">${esc(y.body)}</div></div>`).join("");
-    return `<div class="texts" dir="auto">${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${paras || esc(x.body)}</div>`;
+    return `<div class="texts" dir="auto"><p class="note">${esc(t(`النصّ ${n}`, `текст ${n}`))}</p>${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${paras || esc(x.body)}</div>`;
   }
 
   function header(backTo, heading, sub) {
@@ -180,6 +180,24 @@
     )}</p>`;
   }
 
+  /* The certificate's rule, not a flat threshold: 66% in every subtest, with ONE
+     subtest allowed down to 60% provided the other four clear 66%. A paper is
+     only judged once every section has been finished. */
+  function paperVerdict(p) {
+    const rows = p.units.map((u) => {
+      const st = storeRead(p, u);
+      const total = st && st.total ? st.total : 0;
+      return { u, total, done: !!(st && st.done), pct: total ? Math.round((st.right / total) * 100) : null };
+    });
+    if (!rows.length || rows.some((r) => !r.done || r.pct === null)) return null;
+    const weak = rows.filter((r) => r.pct < 66);
+    const under60 = weak.filter((r) => r.pct < 60);
+    if (under60.length) return { pass: false, rows, allowed: null, reason: "under60" };
+    if (!weak.length) return { pass: true, rows, allowed: null };
+    if (weak.length === 1) return { pass: true, rows, allowed: weak[0] };
+    return { pass: false, rows, allowed: null, reason: "many" };
+  }
+
   function paperScreen(p) {
     const rows = p.units
       .map((u, i) => {
@@ -199,7 +217,25 @@
         ? `<p class="note">${esc(ui === "ar" ? p.scoring.note_ar : p.scoring.note_ru)}</p>`
         : "";
     const who = p.audience ? `<p class="note">${esc(ui === "ar" ? p.audience.ar || p.audience.ru : p.audience.ru)}</p>` : "";
-    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule || who ? `<div class="card">${label}${who}${rule}</div>` : ""}<div class="card">${rows}</div>`;
+    const v = paperVerdict(p);
+    const allowedName = v && v.allowed ? unitTitle(v.allowed.u) : "";
+    const verdict = !v
+      ? ""
+      : `<div class="card"><b>${esc(
+          v.pass ? t("النموذج ناجح", "Вариант сдан") : t("النموذج غير ناجح", "Вариант не сдан"),
+        )}</b><p class="note">${esc(
+          v.pass
+            ? v.allowed
+              ? t(
+                  `سُمح بقسم واحد بين ٦٠٪ و٦٦٪: «${allowedName}»، والأربعة الأخرى ٦٦٪ أو أعلى.`,
+                  `Допуск использован одной частью: «${allowedName}» на 60-66%, остальные четыре не ниже 66%.`,
+                )
+              : t("كلّ الأجزاء ٦٦٪ أو أعلى.", "Все части не ниже 66%.")
+            : v.reason === "under60"
+              ? t("قسم واحد تحت ٦٠٪: الدخول غير ممكن.", "Одна из частей ниже 60%: допуск не применяется.")
+              : t("أكثر من قسم واحد تحت ٦٦٪: الدخول غير ممكن.", "Больше одной части ниже 66%: допуск не применяется."),
+        )}</p></div>`;
+    return `${header(true, title(p), t("اختر القسم", "Выберите часть"))}${label || rule || who ? `<div class="card">${label}${who}${rule}</div>` : ""}<div class="card">${rows}</div>${verdict}`;
   }
 
   function unitScreen(p, ui2, unit, i) {
