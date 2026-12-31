@@ -924,11 +924,11 @@ function home() {
   /* The two stat boxes are gone, and the progress line lives inside the
      completion card once every lesson is done: the card is the summary at that
      point, and a bar floating above it said the same thing twice. */
-  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}
+  return `<section class="a1-page stack">${a2Top(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}
  ${
    next >= 0
-     ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(1))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(next + 1)}</small></div><h2>${e(lessons[next].title)}</h2>${bar(n, lessons.length)}<p class="note muted">${t(`أكملت ${intl(n)} من ${intl(lessons.length)} دروس`, `Пройдено ${intl(n)} из ${intl(lessons.length)} уроков`)}</p>${officialAction(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("أكمل الدرس", "Продолжить урок"), `lesson-${next}`, ar() ? "left" : "right")}</div>`
-     : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${bar(n, lessons.length)}${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
+     ? ""
+     : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
  }
  <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(lessons.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path">${lessons
@@ -5979,7 +5979,7 @@ function a2Route() {
     )}</div></section>`;
 }
 const a2UnitHeader = (u) =>
-  a1head(
+  a2Top(
     t(`الوحدة ${intl(u.id)} · ${levelName("A2")}`, `МОДУЛЬ ${u.id} · ${levelCaption("A2")}`),
     a2Ui(u.title),
     a2Ui(u.goal),
@@ -5989,7 +5989,7 @@ function a2UnitPage() {
     s = a2State();
   if (u.id === A2_FINAL) return a2FinalHub();
   const i = u.lessons.findIndex((l) => !s.done.includes(l.id));
-  return `<section class="a1-page stack">${a2UnitHeader(u)}${unitRuleNotice(u.lessons.map((l) => l.id), u.id)}${bar(a2DoneCount(u), u.lessons.length)}${i < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(a2Kind(u.id))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(a2LessonSeq(u.id, i))}</small></div><h2>${e(a2Ui(u.lessons[i].title))}</h2>${officialAction(t("أكمل الدرس", "Продолжить урок"), `a2lesson-${i}`, ar() ? "left" : "right", "primary")}</div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div><div class="unit-path a2-unit-lessons">${u.lessons
+  return `<section class="a1-page stack">${a2UnitHeader(u)}${bar(a2DoneCount(u), u.lessons.length)}${unitRuleNotice(u.lessons.map((l) => l.id), u.id)}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div><div class="unit-path a2-unit-lessons">${u.lessons
     .map((l, j) => {
       const done = s.done.includes(l.id);
       return `<button type="button" class="outline row path-row${done ? " complete" : ""}${j === i ? " current" : ""}" data-action="a2lesson-${j}"${j === i ? ' aria-current="step"' : ""}><bdi class="path-node">${officialIcon(done ? "check" : j === i ? "play" : a2Kind(u.id))}</bdi><span class="path-text fill">${e(a2Ui(l.title))}<small>${t("الدرس", "Урок")} ${intl(a2LessonSeq(u.id, j))} · ${intl(l.slots)} ${t("كلمة أو عبارة", "слов и выражений")}</small></span>${officialArrow()}</button>`;
@@ -6403,8 +6403,7 @@ function a1unit() {
     idx = ls.findIndex((l) => !a1lessonDone(l.id));
   const unitSet = new Set(ls.map((l) => l.id));
   const due = a1reva().filter(([k]) => unitSet.has(Number(k.split("-")[1]))).length;
-  return `<section class="a1-page stack">${a1head(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${unitRuleNotice(ls.map((x) => x.id), a1u)}${idx < 0 ? bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length) : ""}
- ${idx < 0 ? "" : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(a1u))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${lessonNum(ls[idx].id)}</small></div><h2>${e(ls[idx].title)}</h2>${bar(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length, ls.length)}<p class="note muted">${t(`أكملت ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} من ${intl(ls.length)} دروس`, `Пройдено ${intl(ls.length - ls.filter((x) => !a1lessonDone(x.id)).length)} из ${intl(ls.length)} уроков`)}</p><div class="a1-cta">${officialAction(t("أكمل الدرس", "Продолжить урок"), `a1lesson-${idx}`, ar() ? "left" : "right", "primary")}</div></div>`}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
+  return `<section class="a1-page stack">${a2Top(a1UnitLabel(a1u), a1Title(a1u), tr.goal)}${bar(a1DoneCount(a1u), ls.length)}${unitRuleNotice(ls.map((x) => x.id), a1u)}<div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${ls
    .map((l, i) => {
      const locked = !openLessonsTrial() && idx >= 0 && i > idx;
@@ -9245,7 +9244,7 @@ const ruleNotice = (label, title, action) =>
 function b1UnitView() {
   const u = b1At();
   return b1Wrap(
-    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${u.rule ? ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), u.rule.title, `b1-rule-${u.id}`) : ""}${bar(b1DoneCount(u), u.lessons.length)}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}${b1NextUnitCard(u.id)}`,
+    `${b1Top(b1UnitLabel(u.id), u.title, u.goal)}${bar(b1DoneCount(u), u.lessons.length)}${u.rule ? ruleNotice(t("هذه الوحدة فيها قاعدة", "В этом модуле есть правило"), u.rule.title, `b1-rule-${u.id}`) : ""}<div class="unit-path">${u.lessons.map((l, i) => b1Path(`${intl(i + 1)} · ${l.title}`, l.goal, `lesson-${i}`, b1Done(l))).join("")}</div><p class="note muted">${t("القاعدة في أول بطاقة من الدرس الأول، ويمكنك الرجوع إليها من دفتر القواعد.", "Правило теперь в первой карточке первого урока; вернуться к нему можно из тетради правил.")}</p>${b1TestPanel(u)}${b1NextUnitCard(u.id)}`,
   );
 }
 /* The unit test sits on the unit page: its paper is built from this unit's own
