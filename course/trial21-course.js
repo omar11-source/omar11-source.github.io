@@ -4154,6 +4154,19 @@ function a2SentencePoints(actual, expected, lang, mode, marks) {
   return 0;
 }
 /* Word-order- and «что»-insensitive comparison used by the write items. */
+/* A past-tense verb carries the speaker's gender, and the learner answers about
+   himself. «Я купи́ла пальто́» and «Я купи́л пальто́» are the same answer, so the
+   other ending is accepted when it is the only difference. */
+function a2GenderVariant(actual, answers, lang, mode) {
+  if (lang !== "ru") return false;
+  const flip = (value) =>
+    a2SentenceWords(String(value ?? ""), lang, mode)
+      .map((w) => (w.endsWith("ла") ? w.slice(0, -1) : w))
+      .join(" ");
+  const got = flip(actual);
+  if (!got) return false;
+  return (answers || []).some((x) => flip(x) === got);
+}
 function a2SameWords(actual, answers, lang, mode) {
   const words = (value) => a2SentenceWords(String(value ?? ""), lang, mode);
   const got = words(actual);
@@ -4202,6 +4215,8 @@ function a2WriteCheck(item, text, lang, mode) {
      authored answer word for word except for one «что» is accepted. Word order
      and word choice are NOT free: a reordered clause can swap the two entities
      in it and mean the opposite, so those need an authored variant instead. */
+  if (best.marks.distance !== 0 && a2GenderVariant(text, item.answers, lang, mode))
+    return { ...best, ok: true, points: 1, genderVariant: true };
   if (best.marks.distance !== 0 && a2SameWords(text, item.answers, lang, mode))
     return { ...best, ok: true, points: 1, sameWords: true };
   return { ...best, ok: best.marks.distance === 0 };
