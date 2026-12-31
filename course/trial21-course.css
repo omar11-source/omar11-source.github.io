@@ -5088,3 +5088,16 @@ details.lesson-vocab > summary {
 @keyframes blockedFlash{0%,100%{opacity:1}50%{opacity:.35}}
 
 .is-blocked{opacity:.55;cursor:not-allowed}
+
+/* ---------- exam writing card: the tag must stay readable ----------
+   The card face is a 5.5% white veil over the dark page, but .a2-write-tag kept
+   the light theme's dark ink (#386468) and disappeared against it. Omar
+   reported the label as unreadable on the A2 exam writing screen. */
+.a2-write-card .a2-write-tag {
+  color: #cfe6ea !important;
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+}
+.a2-write-card .a2-write-prompt {
+  color: #ffffff !important;
+}
