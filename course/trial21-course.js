@@ -5310,7 +5310,9 @@ function a2GrammarBankItems() {
   const start = ((Number(a2State().examTurn) || 0) * 5) % bank.length;
   return Array.from({ length: Math.min(10, bank.length) }, (_, k) => {
     const it = bank[(start + k) % bank.length];
-    return { question: it.question, choices: it.choices };
+    /* The authored reason travels with the item: the paper says nothing while it
+       is being solved, and the review after it explains each miss. */
+    return { question: it.question, choices: it.choices, why: it.why };
   });
 }
 function a2GrammarItems() {
