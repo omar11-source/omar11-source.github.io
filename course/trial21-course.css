@@ -1291,6 +1291,18 @@ details[open] > summary::before {
 .a1-options.order {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+/* The parts of a word are stored left to right, which is the reverse of the
+   order they are read in. Each part is a pill of its own width in one row, and
+   the row keeps that stored order, which puts the part a reader meets first on
+   the right. */
+.a1-options.order button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 64px;
+  padding-inline: 18px;
 }
 .a1-options .picked {
   border-color: #367b61;
