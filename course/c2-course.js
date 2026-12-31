@@ -426,7 +426,7 @@ function c2ExamWriteView() {
   const run = c2WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return c2Wrap(
-    `${a2Top(c2Label(), t("قسم الكتابة", "Раздел «Письмо»"), t(`السؤال ${intl(40 + run.i + 1)} من ${intl(c2FullMax(40))}`, `Задание ${40 + run.i + 1} из ${c2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    `${a2Top(c2Label(), t("قسم الكتابة", "Раздел «Письмо»"), t(`السؤال ${intl(40 + run.i + 1)} من ${intl(c2FullMax(40))}`, `Задание ${40 + run.i + 1} из ${c2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c2write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said && run.saidFor === run.i ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c2Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
     "exam",
   );
 }
@@ -462,7 +462,10 @@ function c2ExamWriteCheck() {
   const ok = writeAnswerOk(q.answers, value);
   run.values[run.i] = value;
   if (ok) run.score += 1;
+  /* The note belongs to the item that was just recorded: without the index it
+     rode along to the next, empty item and read as if that one were saved. */
   run.said = t("تم التسجيل.", "Записано.");
+  run.saidFor = run.i;
   run.i += 1;
   c2WriteRun = run;
   if (run.i >= bank.length) {
