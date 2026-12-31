@@ -395,7 +395,7 @@ function c2Final() {
 function c2Exam() {
   const missing=!c2Track().exam || c2Track().exam.items.some((q)=>q.kind==="listen"&&q.clip&&!c2HasSound(q.clip));
   const half=window.LISAN_MARKS.markHalf(window.LISAN_MARKS.MARK_EXAM), full=window.LISAN_MARKS.MARK_EXAM;
-  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><h2>${t("النماذج الكاملة بصيغة الامتحان", "Полные варианты в формате экзамена")}</h2><p>${t("نماذج على صيغها الحقيقية، بالوقت والحدّ لكل قسم.", "Варианты в их настоящих форматах, со временем и порогом для каждой части.")}</p><a class="c2x-open" href="c2-exams.html?ui=${target === "ru" ? "ar" : "ru"}">${t("افتح النماذج", "Открыть варианты")}</a></article>${examSectionList(c2Track().exam, c2Bucket, c2WriteBank().length ? 10 : 0, c2SpeakingOn() ? 10 : 0, c2FullMax((c2Track().exam?.items || []).length))}<article class="panel stack">${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?c2Button(t("تابع الاختبار", "Продолжить экзамен"),"exam-resume","outline",missing):""}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
+  return c2Wrap(`${a2Top(c2Label(),t("الاختبار الختامي", "Итоговый экзамен"),t("أجب عن الأسئلة كلّها قبل الإرسال.", "Ответьте на все задания перед отправкой."))}<article class="panel stack"><h2>${t("النماذج الكاملة بصيغة الامتحان", "Полные варианты в формате экзамена")}</h2><p>${t("نماذج على صيغها الحقيقية، بالوقت والحدّ لكل قسم.", "Варианты в их настоящих форматах, со временем и порогом для каждой части.")}</p><a class="c2x-open" href="c2-exams.html?ui=${target === "ru" ? "ar" : "ru"}">${t("افتح النماذج", "Открыть варианты")}</a></article>${examSectionList(c2Track().exam, c2Bucket, c2WriteBank().length ? 10 : 0, c2SpeakingOn() ? 10 : 0, c2FullMax((c2Track().exam?.items || []).length))}<article class="panel stack">${missing?`<p class="note">${t("الاختبار غير متاح قبل اكتمال تسجيلاته.", "Экзамен недоступен до добавления записей.")}</p>`:""}${c2Button(c2Draft()?t("تابع الاختبار", "Продолжить экзамен"):t("ابدأ الاختبار", "Начать экзамен"),"exam-start","primary",missing)}${c2Draft()?(c2Restart?c2Button(t("احذف مسوّدة هذه المحاولة فقط", "Удалить только черновик этой попытки"),"exam-clear","outline")+c2Button(t("إلغاء", "Отмена"),"exam-cancel","outline"):c2Button(t("ابدأ محاولة جديدة", "Начать новую попытку"),"exam-restart","outline")):""}</article>`);
 }
 function c2Confirm() {
   const r=c2Run;
@@ -736,11 +736,7 @@ function c2Action(action) {
   if(a==="test-back"&&stage==="c2-score")return c2Go("unit");
   if(a==="review"&&c2RunQuestions("review").length>0){c2Fresh("review");return c2Go("practice");}
   if(a==="exam"&&(c2State().review||examUnlocked())&&c2Track().exam){c2Restart=false;return c2Go("exam");}
-  /* «Начать экзамен» always starts a fresh paper: a restored draft is what a
-     learner cannot see, and a paper that opens part-answered reads as a dead
-     answer area. The draft comes back only through its own button. */
-  if(a==="exam-start"&&stage==="c2-exam"&&c2Track().exam){c2NewAttempt();c2Fresh("exam",false);return c2Go("practice");}
-  if(a==="exam-resume"&&stage==="c2-exam"&&c2Track().exam){c2Fresh("exam",true);return c2Go("practice");}
+  if(a==="exam-start"&&stage==="c2-exam"&&c2Track().exam){c2Fresh("exam",true);return c2Go("practice");}
   if(stage==="c2-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
     if(a==="exam-clear"&&c2Restart){c2NewAttempt(); a1save();}
     c2Restart=a==="exam-restart";return render();

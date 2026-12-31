@@ -594,7 +594,8 @@ body {
 /* An answered option is disabled, and at .4 the right/wrong colour and the
    picked state were nearly invisible. The verdict has to be readable. */
 #app .a1-page .b1-choice:disabled { opacity: .92; }
-#app .a1-page .b1-choice.picked { border-color: rgba(237, 204, 125, .75) !important; background: rgba(237, 204, 125, .13) !important; }
+#app .a1-page .b1-choice.picked,
+#app .a1-page .b1-choice[aria-pressed="true"] { border-color: rgba(237, 204, 125, .75) !important; background: rgba(237, 204, 125, .13) !important; }
 
 /* ---------- feedback ---------- */
 #app .a1-page .panel.ok,
