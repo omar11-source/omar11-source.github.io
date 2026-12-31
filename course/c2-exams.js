@@ -563,7 +563,26 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === "paper") {
-      const p = papers[Number(el.dataset.i)];
+      const i = Number(el.dataset.i);
+      const p = papers[i];
+      if (p && p.lite) {
+        if (el.disabled) return;
+        el.disabled = true;
+        const was = el.textContent;
+        el.textContent = t("جارٍ الفتح…", "Открываем…");
+        fetch(p.file, { cache: "no-cache" })
+          .then((r) => r.json())
+          .then((d) => {
+            papers[i] = norm(d, p.id);
+            view = { name: "paper", paper: papers[i] };
+            paint();
+          })
+          .catch(() => {
+            el.disabled = false;
+            el.textContent = was;
+          });
+        return;
+      }
       view = { name: "paper", paper: p };
       paint();
     } else if (act === "unit") {
@@ -589,8 +608,11 @@
     } else if (act === "submit") {
       submit();
     } else if (act === "exit") {
-      if (history.length > 1) history.back();
-      else location.href = "a1.html";
+      /* Leaving must always land on the course. history.back() did nothing when
+         the page had been reached without a history entry of its own (opened
+         from the app icon, or after the player rewrote the URL), which left the
+         learner trapped on this page. */
+      location.href = "a1.html";
     } else if (act === "back") {
       save();
       if (timer) clearInterval(timer);
@@ -610,31 +632,43 @@
     save();
   });
 
-  fetch("exams/c2-audio.json", { cache: "no-cache" })
-    .then((r) => (r.ok ? r.json() : {}))
-    .then((m) => Object.assign(CLIPS, m || {}))
-    .catch(() => {})
-    .then(() =>
-      Promise.all(
-        PAPERS.map((p) =>
-          fetch(p.file, { cache: "no-cache" })
-            .then((r) => r.json())
-            .then((d) => norm(d, p.id))
-            .catch(() => null),
-        ),
-      ),
-    )
-    .then((list) => {
-      papers = list.filter(Boolean);
+  /* The list is drawn from a small index (titles, labels, section names). A
+     paper's own JSON, which is the heavy file, is fetched only when the learner
+     opens it. Fetching all four up front made the page feel dead on a phone. */
+  fetch("exams/c2-index.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((index) => {
+      if (!Array.isArray(index)) throw new Error("index");
       /* Only this track's own exam models are listed. The other track's cards
          are hidden, not translated: a Russian-track learner never sees the
          Arabic-exam models and the reverse. */
-      const own = papers.filter((p) => p.language === examLang);
-      if (own.length) papers = own;
+      const own = index.filter((p) => p.language === examLang);
+      papers = (own.length ? own : index).map((p) => ({
+        id: p.id,
+        file: p.file,
+        language: p.language,
+        titleAr: p.titleAr,
+        titleRu: p.titleRu,
+        levelLabel: p.levelLabel || null,
+        audience: p.audience || null,
+        units: (p.units || []).map((u) => ({ titleAr: u.titleAr, titleRu: u.titleRu, items: [], tasks: [] })),
+        lite: true,
+      }));
       if (!papers.length) {
         root.innerHTML = `<div class="card">${esc(t("تعذّر تحميل النماذج.", "Не удалось загрузить варианты."))}</div>`;
         return;
       }
       paint();
-    });
+    })
+    .catch(() => {
+      root.innerHTML = `<div class="card">${esc(t("تعذّر تحميل النماذج.", "Не удалось загрузить варианты."))}</div>`;
+    })
+    /* The audio clip map is small and every paper needs it, so it can load
+       alongside the list instead of blocking it. */
+    .then(() =>
+      fetch("exams/c2-audio.json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((m) => Object.assign(CLIPS, m || {}))
+        .catch(() => {}),
+    );
 })();
