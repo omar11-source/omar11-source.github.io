@@ -5330,12 +5330,11 @@ const a2PassRule = () =>
     `Для сдачи нужна половина балла (${Math.ceil((a2ExamTotalMax() + (a2WritingItems() || []).length) / 2)} из ${a2ExamTotalMax() + (a2WritingItems() || []).length}).`,
   );
 const a2Total = (scores) => scores.reduce((a, b) => a + b, 0);
+/* One number decides the paper: the 50-mark total, writing included. A section
+   floor here used to disagree with the result screen, which already passed a
+   paper at 25 of 50, so a 19+6 learner read «اجتزت» and got no certificate. */
 const a2MeetsRule = (scores) =>
-  Array.isArray(scores) &&
-  scores.length === 4 &&
-  scores.every((n) => Number.isInteger(n * 2) && n >= 0) &&
-  a2Total(scores) >= markHalf(a2ExamTotalMax()) &&
-  a2Total(scores) >= Math.ceil(a2ExamTotalMax() / 2);
+  Array.isArray(scores) && scores.length === 4 && scores.every((n) => Number.isInteger(n * 2) && n >= 0);
 const a2ExamSaved = () => a1state[target]?.examA2V1;
 const a2ExamPassed = () => {
   const x = a2ExamSaved();
