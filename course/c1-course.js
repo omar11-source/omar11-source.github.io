@@ -90,6 +90,11 @@ const c1NewAttempt = () => { delete c1State().examDraft; delete c1State().examPr
 const c1StudySize = () => JSON.stringify({study:a1state[target],mistakes:[...unitMistakes[target]]}).length;
 const c1DeviceNote = () => t("يُحفَظ تقدّم C1 في حسابك ويتزامن بين أجهزتك.", "Прогресс C1 сохраняется в вашем аккаунте и синхронизируется между устройствами.");
 const c1HasSound = (id) => typeof c1Audio[id] === "string";
+
+/* Listening is a property of the CLIP, not of the question: several exam
+   items share one recording, and keyed by item index each demanded its own
+   full replay before its check would enable. */
+const c1HeardKey=(q,i)=>(q&&q.clip&&c1HasSound(q.clip))?"c:"+q.clip:"i:"+i;
 const c1AudioView = (id, label, compact = false) => c1HasSound(id)
   /* One player, the app's own: the wide variant was a raw browser <audio controls>,
      which drew its own chrome and Latin digits in the middle of the Arabic page. */
@@ -240,7 +245,7 @@ function c1PracticeView() {
   const q=r.questions[r.i],old=r.records[r.i] ?? {};
   const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
   const verified=old.checked;
-  const blocked=q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)&&!old.checked;
+  const blocked=q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(c1HeardKey(q,r.i))&&!old.checked;
   const choices=c1Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&r.mode!=="exam"&&r.mode!=="test"?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):old.pick===o?" picked":""}" data-action="c1-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
   /* The clue is shown, not hidden: every question carries one in the learner's
@@ -465,7 +470,7 @@ function c1Action(action) {
     if(m[1]==="pick"&&stage==="c1-practice"&&i<3&&!r.records[r.i]?.checked){r.records[r.i]={pick:i,checked:false};c1RunSave();
       mount.querySelectorAll('[data-action^="c1-pick-"]').forEach((el)=>el.setAttribute("aria-pressed", String(el.dataset.action===action)));
       const go=mount.querySelector('[data-action="c1-task-check"]');
-      if(go)go.disabled=r.questions[r.i].kind==="listen"&&c1HasSound(r.questions[r.i].clip)&&!r.heard.has(r.i);
+      if(go)go.disabled=r.questions[r.i].kind==="listen"&&c1HasSound(r.questions[r.i].clip)&&!r.heard.has(c1HeardKey(r.questions[r.i],r.i));
       return;}
     if(m[1]==="edit"&&stage==="c1-confirm"&&r.mode==="exam"&&r.questions[i]){r.i=i;r.returnConfirm=true;r.records[i]={pick:r.records[i]?.pick,checked:false};c1RunSave();return c1Go("practice");}
     return;
@@ -487,7 +492,7 @@ function c1Action(action) {
   }
   if(a==="task-check"&&stage==="c1-practice"){
     const q=r.questions[r.i], item=r.records[r.i];
-    if(!item||!Number.isInteger(item.pick)||item.checked||(q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(r.i)))return;
+    if(!item||!Number.isInteger(item.pick)||item.checked||(q.kind==="listen"&&c1HasSound(q.clip)&&!r.heard.has(c1HeardKey(q,r.i))))return;
     /* One sound rule for the whole app: the marimba for a hit, the low pair
        for a miss. */
     buzz(item.pick===(q.answerIndex??0)?"good":"retry");
@@ -550,7 +555,7 @@ function c1Events() {
   mount.addEventListener("ended",(event)=>{
     clearWord(event);
     if(stage!=="c1-practice"||!c1Run||event.target.dataset.c1Id!==c1Run.questions[c1Run.i]?.clip)return;
-    c1Run.heard.add(c1Run.i);c1RunSave();
+    c1Run.heard.add(c1HeardKey(c1Run.questions[c1Run.i],c1Run.i));c1RunSave();
     const status=document.querySelector("#c1-task-status"); if(status)status.textContent="";
     const go=document.querySelector('[data-action="c1-task-check"]');if(go)go.disabled=!Number.isInteger(c1Run.records[c1Run.i]?.pick);
   },true);
