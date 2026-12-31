@@ -7155,6 +7155,8 @@ function a1ExamFinish() {
     improvements: (a1SpeakRun && Array.isArray(a1SpeakRun.improvements) ? a1SpeakRun.improvements : []),
     passed,
     speakingUnscored: !speakingGraded,
+    /* Kept for the post-submit walk: examRun is cleared below. */
+    answers: [...((examRun && examRun.answers) || [])],
     date: examDate(),
   };
   if (passed) {
@@ -7396,11 +7398,12 @@ function examConfirm() {
       "",
     )}${examExtraBlocks()}</div>${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a1exam-submit", "primary", r.answers.includes(null) ? "disabled" : "")}${r.answers.includes(null) ? `<p class="note">${t("أجب عن جميع الأسئلة قبل التسليم.", "Перед завершением ответьте на все вопросы.")}</p>` : ""}</section>`;
 }
-/* The A1 final exam keeps its picks in the live run, so its result can list
-   the misses with the answer that was right. */
+/* The A1 final exam keeps its picks on the attempt, so its result can list the
+   misses with the answer that was right, and the writing items by their text.
+   This block existed but was never rendered; the result screen now shows it. */
 function a1ExamReviewBlock() {
-  const run = examRun;
-  if (!run || !Array.isArray(run.answers)) return "";
+  const answers = (examAttempt && examAttempt.answers) || (examRun && examRun.answers) || [];
+  if (!answers.length) return "";
   const items = examBook()
     .flat()
     .map((q) => ({
@@ -7409,8 +7412,9 @@ function a1ExamReviewBlock() {
       options: (q.options || []).map((o) => (typeof o === "string" ? o : String((o && (o.text || o.label)) || ""))),
       answerIndex: Number.isInteger(q.answer) ? q.answer : 0,
     }));
-  const records = run.answers.map((a) => ({ pick: Number.isInteger(a) ? a : -1, checked: true }));
-  return runReviewBlock(items, records, (q) => q.why || "");
+  const records = answers.map((a) => ({ pick: Number.isInteger(a) ? a : -1, checked: true }));
+  const w = writeReviewItems(a1WritingBank(), a1WriteRun && a1WriteRun.values);
+  return runReviewBlock([...items, ...w.items], [...records, ...w.recs], (q) => (q && q.why) || "");
 }
 function examResults() {
   const r = examAttempt;
@@ -7421,7 +7425,7 @@ function examResults() {
     )
     .join(
       "",
-    )}${Number.isFinite(r.writing) ? `<div class="exam-result-line"><span>${e(t("الكتابة", "Письмо"))}</span><strong>${examScore(r.writing, 10)}</strong></div>` : ""}${Number.isFinite(r.speaking) ? `<div class="exam-result-line"><span>${e(t("المحادثة", "Говорение"))}</span><strong>${examScore(r.speaking, 10)}</strong></div>${r.note ? `<p class="note exam-teacher">${dirPrompt(r.note)}</p>` : ""}${Array.isArray(r.strengths) && r.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${r.strengths.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(r.improvements) && r.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${r.improvements.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}${Number.isFinite(r.writing) ? `<div class="exam-result-line"><span>${e(t("الكتابة", "Письмо"))}</span><strong>${examScore(r.writing, 10)}</strong></div>` : ""}${Number.isFinite(r.speaking) ? `<div class="exam-result-line"><span>${e(t("المحادثة", "Говорение"))}</span><strong>${examScore(r.speaking, 10)}</strong></div>${r.note ? `<p class="note exam-teacher">${dirPrompt(r.note)}</p>` : ""}${Array.isArray(r.strengths) && r.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${r.strengths.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(r.improvements) && r.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${r.improvements.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${a1ExamReviewBlock()}${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",
@@ -10088,6 +10092,13 @@ function b1ExamSpeakView() {
     "exam b1-result",
   );
 }
+/* B1's exam misses, the same walk the other levels show after submit. Its
+   writing items live in the same run as the objective ones, so they come along
+   with their text. */
+function b1ExamReviewBlock() {
+  if (!b1Run || !b1Run.result || !Array.isArray(b1Run.items)) return "";
+  return runReviewBlock(b1Run.items, b1Run.records || [], (q) => (q && (q.why || "")) || "");
+}
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
@@ -10108,7 +10119,7 @@ function b1ExamResult() {
       )
       .join(
         "",
-      )}</ul></article>${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), `unit-${b1ReviewId()}`)}`,
+      )}</ul></article>${b1ExamReviewBlock()}${x.passed ? b1Btn(t("افتح شهادتي", "Открыть сертификат"), "cert") : b1Btn(t("راجع ثم أعد المحاولة", "Повторить и попробовать снова"), `unit-${b1ReviewId()}`)}`,
     "exam b1-result",
   );
 }
