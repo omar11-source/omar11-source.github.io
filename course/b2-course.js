@@ -644,7 +644,13 @@ function b2Action(action) {
   if(a==="task-next"&&stage==="b2-practice"&&r.records[r.i]?.checked){
     if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return b2Go("confirm");}
     if(r.i<r.questions.length-1){r.i++;b2RunSave();return b2Go("practice");}
-    if(r.mode==="exam")return b2Go("exam-production");
+    if(r.mode==="exam"){
+      /* One continuous exam: the last question opens the writing section, and
+         the paper is graded once, after the speaking task. */
+      b2WriteRun={i:0,values:[],score:0,said:""};
+      b2SpeakRun=null;
+      return b2Go("exam-write");
+    }
     if(r.mode==="review"||r.mode==="test")return b2FinishRun();
     return b2Go("write");
   }
