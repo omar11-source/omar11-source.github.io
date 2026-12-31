@@ -11916,6 +11916,28 @@ if (parent !== window) {
      page (the C2 models page, for one) reloads this frame, no init arrives, and
      the course sat on its loading placeholder forever. Boot from the local state
      instead, with the track the shell last used. */
+  /* Coming back from the C2 models page the frame is rebuilt and the shell
+     sends no init, so the learner used to wait out the three seconds below and
+     then land on the app Home. The exams page leaves the page it came from in
+     sessionStorage; boot straight into it instead. */
+  if (!shellReady) {
+    let back = null;
+    try {
+      back = sessionStorage.getItem("lisan.course.return");
+      if (back) sessionStorage.removeItem("lisan.course.return");
+    } catch (_) {}
+    if (back && /^c2-(exam|final|map|unit|lesson)$/.test(back)) {
+      try {
+        target = localStorage.getItem("lisan.lastTrack") === "ar" ? "ar" : "ru";
+        if (typeof track !== "undefined") track = target;
+        grammarReset();
+        document.title = t("لسان", "ЯЗЫК");
+        stage = back;
+        shellReady = true;
+        render({ move: true });
+      } catch (_) {}
+    }
+  }
   setTimeout(() => {
     if (shellReady) return;
     try {

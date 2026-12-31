@@ -778,6 +778,12 @@
         framed = true;
       }
       if (framed) {
+        /* The course frame is rebuilt on the way back and the shell sends it no
+           second init, so the course has to know which page to come back to.
+           The models are opened from the C2 exam page, so that is the page. */
+        try {
+          sessionStorage.setItem("lisan.course.return", "c2-exam");
+        } catch (_) {}
         /* In the app the course is the previous entry in the frame's own
            history, so going back restores it with its state intact. If the
            frame is still on this page a moment later, the entry was not there
