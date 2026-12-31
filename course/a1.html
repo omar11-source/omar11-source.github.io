@@ -802,7 +802,7 @@ html { background: #0b3d47 !important; }
   container-type: inline-size;
   position: relative;
   display: block;
-  aspect-ratio: 390 / 676;      /* the map art ends at y=676; the stage cannot read its own cqw for its height */
+  aspect-ratio: 390 / 560;      /* the trail ends just under the start badge */
   height: auto;
   margin: 2px 0 0;
   padding: 0;
@@ -831,10 +831,12 @@ html { background: #0b3d47 !important; }
 /* the six level buttons become stations */
 #app .course-levels .unit-path .path-row {
   position: absolute;
-  width: calc(100cqw * 86 / 390);
-  height: calc(100cqw * 86 / 390);
-  left: calc(100cqw * (var(--jx) - 43) / 390);
-  top: calc(100cqw * (var(--jy) - 43) / 390);
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: calc(100cqw * 44 / 390);
+  height: calc(100cqw * 44 / 390);
+  left: calc(100cqw * (var(--jx) - 22) / 390);
+  top: calc(100cqw * (var(--jy) - 22) / 390);
   padding: 0;
   margin: 0;
   display: grid;
@@ -852,7 +854,7 @@ html { background: #0b3d47 !important; }
   height: 100%;
   color: rgba(242, 247, 245, .82);
 }
-#app .course-levels .unit-path .path-row .path-node svg { width: calc(100cqw * 26 / 390); height: calc(100cqw * 26 / 390); }
+#app .course-levels .unit-path .path-row .path-node svg { width: calc(100cqw * 18 / 390); height: calc(100cqw * 18 / 390); }
 #app .course-levels .unit-path .path-row > svg { display: none; }   /* the row's trailing arrow; the book icon lives inside .path-node */
 #app .course-levels .unit-path .path-row .path-text {
   position: absolute;
@@ -862,22 +864,34 @@ html { background: #0b3d47 !important; }
   white-space: nowrap;                 /* still the button's accessible name */
 }
 #app .course-levels .unit-path .path-row .journey-caption {
-  /* the label rides inside the station: six of them down a 676-tall trail leave
-     no room under the tiles, and a label that collides with the next station
-     reads as noise */
   position: absolute;
-  bottom: calc(100cqw * 8 / 390);
-  left: 0;
-  right: 0;
-  display: grid;
-  justify-items: center;
-  gap: calc(100cqw * 1 / 390);
-  line-height: 1.05;
-  color: rgba(242, 247, 245, .95);
+  top: 50%;
+  left: auto;
+  right: auto;
+  transform: translateY(-50%);
+  display: block;
+  width: max-content;
+  padding: 3px 7px;
+  border-radius: 9px;
+  background: rgba(9, 52, 58, .92);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06);
   white-space: nowrap;
+  line-height: 1.1;
+  color: rgba(242, 247, 245, .95);
   direction: inherit;
-  text-align: center;
 }
+#app .course-levels .unit-path .path-row .journey-caption.journey-side-end { left: calc(100cqw * 52 / 390) !important; right: auto !important; text-align: start; }
+#app .course-levels .unit-path .path-row .journey-caption.journey-side-start { right: calc(100cqw * 52 / 390) !important; left: auto !important; text-align: end; }
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption b,
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption span { color: #f2f7f5 !important; }
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption.journey-side-end { left: calc(100cqw * 64 / 390) !important; }
+#app .course-levels .unit-path .path-row .journey-caption { background: #0a343a; }
+#app .course-levels .unit-path .path-row .journey-caption b { display: block; font-size: calc(100cqw * 12 / 390); font-weight: 800; }
+#app .course-levels .unit-path .path-row .journey-caption span { display: block; font-size: calc(100cqw * 10 / 390); font-weight: 600; color: rgba(242, 247, 245, .74); }
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption b,
+#app .course-levels .unit-path .path-row.b1-level-card .journey-caption span { color: #f2f7f5; }
+#app .course-levels .unit-path .path-row { overflow: visible; }
+
 #app .course-levels .unit-path .path-row .journey-caption b {
   font-size: calc(100cqw * 12 / 390);
   font-weight: 800;
@@ -895,11 +909,11 @@ html { background: #0b3d47 !important; }
 
 /* the level the app marks as the current one reads as the cream card in the mock */
 #app .course-levels .unit-path .path-row.b1-level-card {
-  width: calc(100cqw * 116 / 390);
-  height: calc(100cqw * 116 / 390);
-  left: calc(100cqw * (var(--jx) - 58) / 390);
-  top: calc(100cqw * (var(--jy) - 58) / 390);
-  border-radius: calc(100cqw * 30 / 390);
+  width: calc(100cqw * 52 / 390);
+  height: calc(100cqw * 52 / 390);
+  left: calc(100cqw * (var(--jx) - 26) / 390);
+  top: calc(100cqw * (var(--jy) - 26) / 390);
+  border-radius: calc(100cqw * 16 / 390);
   background: linear-gradient(160deg, #fffdf6, #f4ecd9) !important;
   border-color: rgba(255, 255, 255, .8) !important;
   overflow: visible;
@@ -912,9 +926,9 @@ html { background: #0b3d47 !important; }
 /* the summit badge */
 #app .course-levels .journey-badge {
   position: absolute;
-  width: calc(100cqw * 98 / 390);
-  height: calc(100cqw * 98 / 390);
-  border-radius: calc(100cqw * 32 / 390);
+  width: calc(100cqw * 48 / 390);
+  height: calc(100cqw * 48 / 390);
+  border-radius: calc(100cqw * 15 / 390);
   display: grid;
   place-items: center;
   z-index: 2;
@@ -927,8 +941,8 @@ html { background: #0b3d47 !important; }
   z-index: -1;
 }
 #app .course-levels .journey-badge--goal {
-  left: calc(100cqw * (200 - 49) / 390);
-  top: calc(100cqw * 4 / 390);
+  left: calc(100cqw * (195 - 24) / 390);
+  top: calc(100cqw * (40 - 24) / 390);
   background: linear-gradient(150deg, #2fe3c0, #9dffb0);
   color: #04322b;
 }
@@ -937,8 +951,8 @@ html { background: #0b3d47 !important; }
   background: radial-gradient(circle, rgba(47, 227, 192, .5), transparent 70%);
 }
 #app .course-levels .journey-badge--start {
-  left: calc(100cqw * (100 - 49) / 390);
-  top: calc(100cqw * 548 / 390);
+  left: calc(100cqw * (195 - 24) / 390);
+  top: calc(100cqw * (510 - 24) / 390);
   background: linear-gradient(150deg, #ffe08a, #ffb43d);
   color: #3a2a05;
 }
@@ -948,29 +962,29 @@ html { background: #0b3d47 !important; }
 }
 #app .course-levels .journey-badge__glyph {
   font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(100cqw * 52 / 390);
+  font-size: calc(100cqw * 26 / 390);
   font-weight: 700;
   line-height: 1;
 }
 #app .course-levels .journey-badge__glyph.journey-glyph-ya {
   font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(100cqw * 52 / 390);
+  font-size: calc(100cqw * 26 / 390);
   font-weight: 700;
 }
 #app .course-levels .journey-badge__glyph.journey-glyph-ain {
   font-family: AppArabic, AppSans, system-ui, sans-serif;
-  font-size: calc(100cqw * 64 / 390);
+  font-size: calc(100cqw * 30 / 390);
   font-weight: 600;
 }
 #app .course-levels .journey-badge--goal .journey-badge__glyph {
   font-family: AppArabic, AppSans, system-ui, sans-serif;
-  font-size: calc(100cqw * 64 / 390);
+  font-size: calc(100cqw * 30 / 390);
   font-weight: 600;
 }
 #app .course-levels .journey-chip {
   position: absolute;
-  left: calc(100cqw * 100 / 390);
-  top: calc(100cqw * 648 / 390);
+  left: calc(100cqw * 195 / 390);
+  top: calc(100cqw * 538 / 390);
   transform: translateX(-50%);
   padding: calc(100cqw * 7 / 390) calc(100cqw * 16 / 390);
   border-radius: calc(100cqw * 14 / 390);
@@ -1112,7 +1126,7 @@ body {
   container-type: inline-size;
   position: relative;
   display: block;
-  aspect-ratio: 390 / 676;      /* the map art ends at y=676; the stage cannot read its own cqw for its height */
+  aspect-ratio: 390 / 560;      /* the trail ends just under the start badge */
   height: auto;
   margin: 2px 0 0;
   padding: 0;
@@ -1141,10 +1155,12 @@ body {
 /* the six level buttons become stations */
 #app .course-levels .unit-path .path-row {
   position: absolute;
-  width: calc(100cqw * 86 / 390);
-  height: calc(100cqw * 86 / 390);
-  left: calc(100cqw * (var(--jx) - 43) / 390);
-  top: calc(100cqw * (var(--jy) - 43) / 390);
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: calc(100cqw * 44 / 390);
+  height: calc(100cqw * 44 / 390);
+  left: calc(100cqw * (var(--jx) - 22) / 390);
+  top: calc(100cqw * (var(--jy) - 22) / 390);
   padding: 0;
   margin: 0;
   display: grid;
@@ -1162,7 +1178,7 @@ body {
   height: 100%;
   color: rgba(242, 247, 245, .82);
 }
-#app .course-levels .unit-path .path-row .path-node svg { width: calc(100cqw * 26 / 390); height: calc(100cqw * 26 / 390); }
+#app .course-levels .unit-path .path-row .path-node svg { width: calc(100cqw * 18 / 390); height: calc(100cqw * 18 / 390); }
 #app .course-levels .unit-path .path-row > svg { display: none; }   /* the row's trailing arrow; the book icon lives inside .path-node */
 #app .course-levels .unit-path .path-row .path-text {
   position: absolute;
@@ -1205,11 +1221,11 @@ body {
 
 /* the level the app marks as the current one reads as the cream card in the mock */
 #app .course-levels .unit-path .path-row.b1-level-card {
-  width: calc(100cqw * 116 / 390);
-  height: calc(100cqw * 116 / 390);
-  left: calc(100cqw * (var(--jx) - 58) / 390);
-  top: calc(100cqw * (var(--jy) - 58) / 390);
-  border-radius: calc(100cqw * 30 / 390);
+  width: calc(100cqw * 52 / 390);
+  height: calc(100cqw * 52 / 390);
+  left: calc(100cqw * (var(--jx) - 26) / 390);
+  top: calc(100cqw * (var(--jy) - 26) / 390);
+  border-radius: calc(100cqw * 16 / 390);
   background: linear-gradient(160deg, #fffdf6, #f4ecd9) !important;
   border-color: rgba(255, 255, 255, .8) !important;
   overflow: visible;
@@ -1222,9 +1238,9 @@ body {
 /* the summit badge */
 #app .course-levels .journey-badge {
   position: absolute;
-  width: calc(100cqw * 98 / 390);
-  height: calc(100cqw * 98 / 390);
-  border-radius: calc(100cqw * 32 / 390);
+  width: calc(100cqw * 48 / 390);
+  height: calc(100cqw * 48 / 390);
+  border-radius: calc(100cqw * 15 / 390);
   display: grid;
   place-items: center;
   z-index: 2;
@@ -1237,8 +1253,8 @@ body {
   z-index: -1;
 }
 #app .course-levels .journey-badge--goal {
-  left: calc(100cqw * (200 - 49) / 390);
-  top: calc(100cqw * 4 / 390);
+  left: calc(100cqw * (195 - 24) / 390);
+  top: calc(100cqw * (40 - 24) / 390);
   background: linear-gradient(150deg, #2fe3c0, #9dffb0);
   color: #04322b;
 }
@@ -1247,8 +1263,8 @@ body {
   background: radial-gradient(circle, rgba(47, 227, 192, .5), transparent 70%);
 }
 #app .course-levels .journey-badge--start {
-  left: calc(100cqw * (100 - 49) / 390);
-  top: calc(100cqw * 548 / 390);
+  left: calc(100cqw * (195 - 24) / 390);
+  top: calc(100cqw * (510 - 24) / 390);
   background: linear-gradient(150deg, #ffe08a, #ffb43d);
   color: #3a2a05;
 }
@@ -1258,29 +1274,29 @@ body {
 }
 #app .course-levels .journey-badge__glyph {
   font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(100cqw * 52 / 390);
+  font-size: calc(100cqw * 26 / 390);
   font-weight: 700;
   line-height: 1;
 }
 #app .course-levels .journey-badge__glyph.journey-glyph-ya {
   font-family: AppSans, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(100cqw * 52 / 390);
+  font-size: calc(100cqw * 26 / 390);
   font-weight: 700;
 }
 #app .course-levels .journey-badge__glyph.journey-glyph-ain {
   font-family: AppArabic, AppSans, system-ui, sans-serif;
-  font-size: calc(100cqw * 64 / 390);
+  font-size: calc(100cqw * 30 / 390);
   font-weight: 600;
 }
 #app .course-levels .journey-badge--goal .journey-badge__glyph {
   font-family: AppArabic, AppSans, system-ui, sans-serif;
-  font-size: calc(100cqw * 64 / 390);
+  font-size: calc(100cqw * 30 / 390);
   font-weight: 600;
 }
 #app .course-levels .journey-chip {
   position: absolute;
-  left: calc(100cqw * 100 / 390);
-  top: calc(100cqw * 648 / 390);
+  left: calc(100cqw * 195 / 390);
+  top: calc(100cqw * 538 / 390);
   transform: translateX(-50%);
   padding: calc(100cqw * 7 / 390) calc(100cqw * 16 / 390);
   border-radius: calc(100cqw * 14 / 390);

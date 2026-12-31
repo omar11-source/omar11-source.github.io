@@ -3955,14 +3955,14 @@ function a2Unlocked() {
    from --jx/--jy, its centre in the designer's 390-wide space, so each level
    button carries its own pair and the drawing does the rest. */
 const JOURNEY_STATIONS = {
-  A1: [138, 505],
-  A2: [262, 430],
-  B1: [140, 352],
-  B2: [264, 276],
-  C1: [142, 200],
-  C2: [258, 130],
+  A1: [82, 434],
+  A2: [308, 364],
+  B1: [91, 294],
+  B2: [313, 224],
+  C1: [98, 154],
+  C2: [301, 89],
 };
-const JOURNEY_TRAIL = "M100 597 C106.3 581.7 111.0 532.8 138 505 C165.0 477.2 261.7 455.5 262 430 C262.3 404.5 139.7 377.7 140 352 C140.3 326.3 263.7 301.3 264 276 C264.3 250.7 143.0 224.3 142 200 C141.0 175.7 248.3 154.5 258 130 C267.7 105.5 209.7 65.8 200 53";
+const JOURNEY_TRAIL = "M195 510 L82 434 L308 364 L91 294 L313 224 L98 154 L301 89 L195 40";
 /* The end badges are the two scripts: the journey starts in the learner's own
    script and ends in the one being learned. The ar track (Russian interface,
    Arabic being learned) starts on «Я» and ends on «ع»; the ru track is its
@@ -3980,11 +3980,14 @@ const journeyPlace = (html, level) => {
      convention: the Russian course names the level in Russian, the Arabic
      course keeps its Arabic label. */
   const name = target === "ar" ? levelFamily[level].ru : t(`مستوى ${level}`, `Уровень ${level}`);
+  /* The label sits beside its station, on the side away from the trail, so it
+     never runs under the dashed line or into the next station. */
+  const side = jx < 195 ? "journey-side-end" : "journey-side-start";
   return String(html)
     .replace(/<button/, `<button style="--jx:${jx};--jy:${jy}"`)
     .replace(
       /<\/button>\s*$/,
-      `<span class="journey-caption" dir="auto"><b>${level}</b><span>${e(name)}</span></span></button>`,
+      `<span class="journey-caption ${side}" dir="auto"><b>${level}</b><span>${e(name)}</span></span></button>`,
     );
 };
 function courseLevels() {
