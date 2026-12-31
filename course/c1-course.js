@@ -415,9 +415,19 @@ function c1Action(action) {
   if(stage==="course-levels")return;
   if(a.startsWith("word-")&&["c1-lesson","c1-vocab"].includes(stage)){
     const id=a.slice(5);
-    if(!/^(ru|ar)-c1-\d{2}-[1-4]-v[1-4]$/.test(id)||!c1HasSound(id))return;
-    const audio=mount.querySelector(`audio[data-c1-id="${id}"]`);
-    if(!audio)return;
+    if(!c1HasSound(id))return;
+    /* The clip map is the only source of truth: the player element used to be
+       expected in the page and never rendered, so every speaker button on this
+       level was silent. It is created on first tap from the clip for this id. */
+    let audio=mount.querySelector(`audio[data-c1-id="${id}"]`);
+    if(!audio){
+      audio=document.createElement("audio");
+      audio.dataset.c1Id=id;
+      audio.preload="auto";
+      audio.setAttribute("playsinline","");
+      audio.src=c1Audio[id];
+      mount.appendChild(audio);
+    }
     if(!audio.paused){audio.pause();return;}
     audio.currentTime=0;
     return audio.play().catch(()=>{
