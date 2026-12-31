@@ -6659,7 +6659,20 @@ function writeAnswerOk(answers, value) {
       .trim();
   const v = norm(value);
   if (!v) return false;
-  return (answers || []).some((a) => norm(a) === v);
+  if ((answers || []).some((a) => norm(a) === v)) return true;
+  /* A correct sentence is correct in another word order, and an added «что»
+     does not change it. The words themselves must still match an authored
+     answer: tolerance for shape, never for content. */
+  const words = (x) => norm(x).split(" ").filter(Boolean);
+  const key = (list) => list.slice().sort().join(" ");
+  const got = words(value);
+  const gotNoChto = got.filter((w) => w !== "что");
+  return (answers || []).some((a) => {
+    const want = words(a);
+    if (!want.length) return false;
+    if (want.includes("что")) return key(want) === key(got);
+    return key(want) === key(gotNoChto);
+  });
 }
 window.LISAN_WRITE_OK = writeAnswerOk;
 
