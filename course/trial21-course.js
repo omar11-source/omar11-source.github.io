@@ -9930,7 +9930,7 @@ function a1Home() {
        } catch (_) {}
      }
      const state = total && finished >= total ? "done" : n === a1u ? "now" : "next";
-     return `<button type="button" class="home-unit ${state}" data-action="a1unit-${n}">${state === "now" ? `<span class="home-unit-badge">${t("الحالية", "Сейчас")}</span>` : ""}<span class="home-unit-icon">${officialIcon(HOME_UNIT_ICON[i % HOME_UNIT_ICON.length])}</span><span class="home-unit-t">${e(title)}</span><small>${total ? `${cgNum(total)} ${t("دروس", "уроков")}` : ""}</small></button>`;
+     return `<button type="button" class="home-unit ${state}" data-action="a1unit-${n}"${state === "now" ? ' aria-current="true"' : ""}><span class="home-unit-icon">${officialIcon(HOME_UNIT_ICON[i % HOME_UNIT_ICON.length])}</span><span class="home-unit-t">${e(title)}</span><small>${total ? `${cgNum(total)} ${t("دروس", "уроков")}` : ""}</small>${state === "now" ? `<span class="home-unit-badge">${t("الحالية", "Сейчас")}</span>` : ""}</button>`;
    })
    .join("")}</div>
 </section>`;
