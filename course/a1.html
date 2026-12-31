@@ -408,21 +408,38 @@ body {
 }
 
 /* the unit cards carry the approved arc motif on their outer edge: soft
-   concentric curves that read as texture, not as an icon */
-#app .unit-path .path-row { position: relative; overflow: hidden; }
+   concentric curves that read as texture, not as an icon.
+   The row must not clip: the unit node hangs off the card's start edge on the
+   rail, and clipping it left a cream half-disc cut by the card edge. The rings
+   are drawn inside the card's own rounded shape instead, so they stop where the
+   card stops instead of ending in a straight cut through the middle of it. */
+#app .unit-path .path-row { position: relative; min-width: 0; }
 #app .unit-path .path-row::after {
   content: "";
   position: absolute;
-  inset-block: -34%;
-  inset-inline-end: -14%;
-  width: 52%;
+  inset: 0;
+  border-radius: inherit;
   background:
-    repeating-radial-gradient(circle at 100% 50%,
-      rgba(157, 255, 176, .13) 0 9px,
-      rgba(157, 255, 176, .05) 9px 20px,
-      rgba(157, 255, 176, 0) 20px 32px);
+    radial-gradient(circle at 108% 50%,
+      rgba(157, 255, 176, .13) 0 58px,
+      rgba(157, 255, 176, .045) 58px 92px,
+      rgba(157, 255, 176, .10) 92px 126px,
+      rgba(157, 255, 176, 0) 168px);
   pointer-events: none;
   z-index: 0;
+}
+/* the level map's stations are not unit cards: the approved map has no rings
+   inside them, and a ring behind a 44px station read as a stray pale patch. */
+#app .course-levels .unit-path .path-row::after,
+html[dir="rtl"] #app .course-levels .unit-path .path-row::after { background: none; }
+/* the same rings, anchored to the edge the text reads from */
+html[dir="rtl"] #app .unit-path .path-row::after {
+  background:
+    radial-gradient(circle at -8% 50%,
+      rgba(157, 255, 176, .13) 0 58px,
+      rgba(157, 255, 176, .045) 58px 92px,
+      rgba(157, 255, 176, .10) 92px 126px,
+      rgba(157, 255, 176, 0) 168px);
 }
 #app .unit-path .path-row > * { position: relative; z-index: 1; }
 /* the fixed bottom bar must not sit on the last rows */

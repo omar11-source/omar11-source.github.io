@@ -5884,10 +5884,12 @@ function a2UnitPage() {
       "",
     )}</div>${a2UnitDone(u) ? button(a2TestPassed(u.id) ? t("اختبار الوحدة · مجتاز", "Проверка модуля · зачтено") : t("اختبار الوحدة · ١٠ أسئلة", "Проверка модуля · 10 заданий"), "a2test-start", "outline") : `<p class="note muted">${t("يتاح الاختبار بعد إكمال دروس الوحدة.", "Проверка откроется после завершения уроков модуля.")}</p>`}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
-function a2StudyVocab(l) {
-  return `<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${a2NewWords(
-    l,
-  )
+function a2StudyVocab(l, skip = null) {
+  /* A word the models card above already shows is not repeated in the word list:
+     the same line twice reads as a mistake. Same rule as the A1 lesson page. */
+  const rows = a2NewWords(l).filter((w) => !skip || !skip.has(vocabWordKey(w[target])));
+  if (!rows.length) return "";
+  return `<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${rows
     .map(
       (w) =>
         `<li>${targetText(w[target], "study-word")}<span class="note muted">${e(a2Ui(w))}</span>${a1listen(w.clip[target])}</li>`,
@@ -5926,7 +5928,7 @@ function a2LessonModel() {
     rows = a2NewWords(l).slice(0, a2ModelCount(l)),
     total = rows.length;
   if (a2Seen < total - 1) a2Seen = total - 1;
-  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${intl(a2LessonSeq(a2u, a2l))} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${lessonRuleCard(l.id)}${grammarLessonLink("A2", a2u, l.id)}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${rows.map((m) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(m[target], "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(a2Ui(m))}</span></span>${a2WordAudio(m.clip[target], m[target])}</li>`).join("")}</ul>${a2Status()}</article>${a2StudyVocab(l)}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}${button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue")}</section>`;
+  return `<section class="a1-page stack">${a1head(t(`الدرس ${intl(a2LessonSeq(a2u, a2l))} · انظر واستمع`, `УРОК ${intl(a2LessonSeq(a2u, a2l))} · СМОТРИТЕ И СЛУШАЙТЕ`), a2Ui(l.title), a2Ui(l.intent))}${lessonRuleCard(l.id)}${grammarLessonLink("A2", a2u, l.id)}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${rows.map((m) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(m[target], "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(a2Ui(m))}</span></span>${a2WordAudio(m.clip[target], m[target])}</li>`).join("")}</ul>${a2Status()}</article>${a2StudyVocab(l, new Set(rows.map((m) => vocabWordKey(m[target]))))}${d.tip ? `<details class="panel"${a2ExpandedIds.has(l.id) ? " open" : ""}><summary>${t("ملاحظة لغوية", "Обратите внимание")}</summary><p>${a2BiText(a2Ui(d.tip))}</p></details>` : ""}${button(t("استمع إلى الحوار وابدأ التمارين", "Послушать диалог и перейти к упражнениям"), "a2dialogue")}</section>`;
 }
 function a2DialoguePage() {
   const l = a2LessonNow(),
@@ -9226,7 +9228,7 @@ function b1LessonView() {
     ? `<details class="panel stack b1-rule-card"><summary>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</summary><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${targetText(b1Rule.example)}</p><p>${e(b1Rule.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(b1Rule.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(b1Rule.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${dirPrompt(b1Rule.check.prompt)}</p>${b1Choices(b1Options(b1Rule.check, b1RuleUnitNow.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<div class="panel a1-feedback ${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "check" : "review")}</span><div><b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "" : `<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(b1Options(b1Rule.check, b1RuleUnitNow.id + 1)[b1Correct(b1Rule.check, b1RuleUnitNow.id + 1)])}</p>`}</div></div>`}</details>`
     : "";
   return b1Wrap(
-    `${a1head(t(`الدرس ${intl(seq)} · انظر واستمع`, `УРОК ${seq} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${b1RuleCard}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${l.words.map((r) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(r.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(r.hint)}</span></span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul>${a2Status()}</article><details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${l.words.map((r) => `<li>${targetText(r.text, "study-word")}<span class="note muted" dir="${uiDir()}">${e(r.hint)}</span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul></details>${grammarLessonLink("B1", b1u, l.id)}${b1Btn(t("استمع إلى الحوار", "Послушать диалог"), "dialogue")}`,
+    `${a1head(t(`الدرس ${intl(seq)} · انظر واستمع`, `УРОК ${seq} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${b1RuleCard}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${l.words.map((r) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(r.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(r.hint)}</span></span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul>${a2Status()}</article>${grammarLessonLink("B1", b1u, l.id)}${b1Btn(t("استمع إلى الحوار", "Послушать диалог"), "dialogue")}`,
     "b1-lesson-flow",
   );
 }
