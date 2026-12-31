@@ -259,8 +259,8 @@ function c2RunQuestions(mode) {
      rule is the point, and the fresh ones hand the same move to the learner. */
   if(mode==="lesson") {
     const l=c2Lesson();
-    const pilot=(l.tasks||[]).map((x,i)=>({...x,i})).filter((x)=>x.beat!=="transfer").map((x)=>({kind:"choice",prompt:x.prompt,options:x.options,answerIndex:x.correct,why:x.why,beat:x.beat,whyKey:`${l.id}|t${x.i}`,reading:l.reading}));
-    const out=[...pilot, ...l.q.map((q,i)=>({...q,reading:l.reading,clip:`${c2LessonId}-l`,whyKey:`${l.id}|q${i}`}))];
+    const pilot=(l.tasks||[]).map((x,i)=>({...x,i})).filter((x)=>x.beat!=="transfer"&&!x.retired).map((x)=>({kind:"choice",prompt:x.prompt,options:x.options,answerIndex:x.correct,why:x.why,beat:x.beat,whyKey:`${l.id}|t${x.i}`,reading:l.reading}));
+    const out=[...pilot, ...l.q.map((q,i)=>({...q,reading:l.reading,clip:`${c2LessonId}-l`,whyKey:`${l.id}|q${i}`}))].filter((q)=>!q.retired);
     /* The authored transfer item takes the last slot: the same rule, a new
        situation, and the lesson keeps its count. */
     const tr=(l.tasks||[]).find((x)=>x.beat==="transfer");

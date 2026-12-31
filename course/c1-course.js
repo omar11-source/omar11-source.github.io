@@ -231,7 +231,7 @@ function c1RunQuestions(mode) {
     const l=c1Lesson();
     /* The authored key is the question's own index in the lesson, so it is
        fixed before the transfer item takes the last slot. */
-    const keyed=(l.q||[]).map((q,i)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`,whyKey:`${l.id}|c${i}`}));
+    const keyed=(l.q||[]).map((q,i)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`,whyKey:`${l.id}|c${i}`})).filter((q)=>!q.retired);
     const base=keyed.filter((q)=>q.beat!=="transfer");
     const tr=keyed.find((q)=>q.beat==="transfer");
     if(tr&&base.length) base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`};
