@@ -834,11 +834,14 @@ function home() {
   /* Same frame as every other unit page: the head, the next-step card, the
      lesson rows and the test panel. This screen kept the first layout, so A1
      was the one level that still looked older than the rest. */
-  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}${unitStatistics()}
+  /* The two stat boxes are gone, and the progress line lives inside the
+     completion card once every lesson is done: the card is the summary at that
+     point, and a bar floating above it said the same thing twice. */
+  return `<section class="a1-page stack">${a1head(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${next >= 0 ? bar(n, lessons.length) : ""}
  ${
    next >= 0
      ? `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon(officialKind(1))}</span><small>${t("الدرس التالي", "Следующий урок")} · ${intl(next + 1)}</small></div><h2>${e(lessons[next].title)}</h2>${officialAction(n === 0 ? t("ابدأ أول درس", "Начать первый урок") : t("أكمل الدرس", "Продолжить урок"), `lesson-${next}`, ar() ? "left" : "right")}</div>`
-     : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
+     : `<div class="hero official-focus stack"><div class="official-headrow"><span class="official-node">${officialIcon("check")}</span><small>${t("الوحدة مكتملة", "Модуль пройден")}</small></div><h2>${t("كل دروس الوحدة مكتملة", "Все уроки модуля пройдены")}</h2>${bar(n, lessons.length)}${officialAction(t("ابدأ اختبار الوحدة", "Начать проверку модуля"), "review", ar() ? "left" : "right")}</div>`
  }
  <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2><span class="a1-tag"><bdi>${intl(n)} / ${intl(lessons.length)}</bdi> ${t("مكتمل", "пройдено")}</span></div>
  <div class="unit-path">${lessons
