@@ -7466,7 +7466,21 @@ function examAction(action) {
     /* Omar: one continuous exam. The fortieth answer opens the writing section;
        there is no intermediate submit screen, and the paper is graded once, at
        the end, after the speaking task. */
-    if (r.i >= examTotalN() - 1) stage = "a1-exam-confirm";
+    /* Omar: one continuous exam. The last objective answer opens the writing
+       section; there is no intermediate submit screen, and the paper is graded
+       once, at the end, after the speaking task. */
+    if (r.i >= examTotalN() - 1) {
+      if (a1WritingBank().length || a1SpeakingOn()) {
+        const book = examBook();
+        const scores = book.map((rows, gi) =>
+          rows.reduce((n, q, gj) => n + Number(r.answers[examStartOf(gi) + gj] === q.answer), 0),
+        );
+        a1ExamPending = { scores, total: scores.reduce((a, b) => a + b, 0) };
+        a1WriteRun = { i: 0, values: [], score: 0, said: "" };
+        a1SpeakRun = null;
+        stage = "a1-exam-write";
+      } else stage = "a1-exam-confirm";
+    }
     else r.i++;
     a1SaveExamDraft();
   } else if (action.startsWith("a1exam-jump-")) {
