@@ -234,7 +234,13 @@ function c1RunQuestions(mode) {
     const keyed=(l.q||[]).map((q,i)=>({...q,reading:l.reading,clip:`${c1LessonId}-l`,whyKey:`${l.id}|c${i}`})).filter((q)=>!q.retired);
     const base=keyed.filter((q)=>q.beat!=="transfer");
     const tr=keyed.find((q)=>q.beat==="transfer");
-    if(tr&&base.length) base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`};
+    if(tr&&base.length){
+      /* The transfer item takes the last slot, and the clue authored for the
+         question it displaces would otherwise never be shown: keep it when the
+         transfer item has no clue of its own. */
+      const displaced=base[base.length-1];
+      base[base.length-1]={...tr,reading:l.reading,clip:`${c1LessonId}-l`,hint:tr.hint||displaced.hint};
+    }
     /* The lesson's own sentence, written by the learner: it counts like any
        other question, so the lesson's writing is marked, not just collected. */
     if(l.writeSentence&&l.writeSentence.prompt) base.push({kind:"write",prompt:l.writeSentence.prompt,answers:l.writeSentence.answers||[l.writeSentence.answer]});
