@@ -9099,7 +9099,11 @@ const b1Type = (q) => !!q.answers || q.kind === "word" || q.kind === "sentence";
 const b1Check = (q, s) => {
   const item = { kind: q.kind, answers: q.answers || [q.answer] };
   const result = a2WriteCheck(item, s, target, "ignore-harakat");
-  if (result.ok || target !== "ru" || q.allowYoKeyboard !== true || !/[ёЁ]/u.test(item.answers.join(""))) return result;
+  /* A phone keyboard hides ё behind a long press, so е is accepted for ё on
+     every Russian write item - lessons, unit tests and the exam alike. The old
+     gate needed a q.allowYoKeyboard flag that nothing ever set, so the
+     tolerance never applied and a correct answer without the dots scored zero. */
+  if (result.ok || target !== "ru" || !/[ёЁ]/u.test(item.answers.join(""))) return result;
   // Accept a keyboard е for expected ё in new B1 lesson writing only; keep existing partial marks and exam grading.
   const keyboardItem = { ...item, answers: item.answers.map((a) => a.replace(/ё/gu, "е").replace(/Ё/gu, "Е")) };
   const keyboardResult = a2WriteCheck(keyboardItem, s, target, "ignore-harakat");
