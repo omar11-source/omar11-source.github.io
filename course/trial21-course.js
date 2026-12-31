@@ -5518,6 +5518,7 @@ function a2Grade() {
     note: (a2SpeakRun && a2SpeakRun.note) || "",
     strengths: a2SpeakRun && Array.isArray(a2SpeakRun.strengths) ? a2SpeakRun.strengths : [],
     improvements: a2SpeakRun && Array.isArray(a2SpeakRun.improvements) ? a2SpeakRun.improvements : [],
+    speakingUnscored: !speakingGraded,
     date: examDate(),
   };
   if (passed) a1state[target].examA2V1 = x.result;
@@ -7144,6 +7145,7 @@ function a1ExamFinish() {
     strengths: (a1SpeakRun && Array.isArray(a1SpeakRun.strengths) ? a1SpeakRun.strengths : []),
     improvements: (a1SpeakRun && Array.isArray(a1SpeakRun.improvements) ? a1SpeakRun.improvements : []),
     passed,
+    speakingUnscored: !speakingGraded,
     date: examDate(),
   };
   if (passed) {
@@ -7386,7 +7388,7 @@ function a1ExamReviewBlock() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()))}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.speakingUnscored ? speakUnscoredTitle() : r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()), r.speakingUnscored)}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
@@ -9980,6 +9982,7 @@ function b1GradeExam() {
     note: (b1SpeakRun && b1SpeakRun.note) || "",
     strengths: b1SpeakRun && Array.isArray(b1SpeakRun.strengths) ? b1SpeakRun.strengths : [],
     improvements: b1SpeakRun && Array.isArray(b1SpeakRun.improvements) ? b1SpeakRun.improvements : [],
+    speakingUnscored: !graded,
     date: examDate(),
   };
   if (passed) {
@@ -10062,7 +10065,7 @@ function b1ExamSpeakView() {
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
-    `${b1Top(b1Label(), x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
+    `${b1Top(b1Label(), x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax(), x.speakingUnscored)}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`).concat(
         b1SpeakingOn()
           ? [
@@ -11080,7 +11083,16 @@ function examStageVerdict() {
     return null;
   }
 }
-function cgExamVerdict(passed, ratio) {
+/* An ungraded speaking section is neither a pass nor a fail: the paper was
+   never fully judged, so it must not read as a failure. */
+const speakUnscoredNote = () =>
+  t(
+    "لم تُصحَّح المحادثة، فلا يُحسب الاختبار ناجحًا ولا راسبًا.",
+    "Устная часть не проверена, поэтому экзамен не считается ни сданным, ни несданным.",
+  );
+const speakUnscoredTitle = () => t("لم تُصحَّح المحادثة", "Устная часть не проверена");
+function cgExamVerdict(passed, ratio, unscored) {
+  if (unscored) return `<p class="exam-verdict exam-verdict-unscored">${speakUnscoredNote()}</p>`;
   if (passed) return `<p class="exam-verdict">${cgPraise(ratio)}</p>`;
   return `<p class="exam-verdict exam-verdict-retry">${t("قريب! جرّب مرة أخرى وستنجح.", "Почти! Попробуйте ещё раз — получится.")}</p>`;
 }

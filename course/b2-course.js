@@ -334,7 +334,7 @@ function b2ScoreView() {
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
-  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?t("نتيجتك في الاختبار", "Результат экзамена"):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан.")):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${b2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${b2Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(b2State().lastProduction&&String(b2State().lastProduction.text||"").trim())?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?(result.speakingUnscored?speakUnscoredTitle():t("نتيجتك في الاختبار", "Результат экзамена")):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.speakingUnscored?speakUnscoredNote():(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан."))):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${b2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${b2Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${result.mode==="exam"&&result.speakingUnscored&&b2Run?b2Button(t("أعد المحادثة", "Повторить устную часть"),"exam-retry-speak"):""}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(b2State().lastProduction&&String(b2State().lastProduction.text||"").trim())?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 /* Writing and speaking run after the objective paper and before it is graded. */
 function b2ExamWriteView() {
@@ -448,7 +448,7 @@ function b2FinishRun() {
      printed every band "out of 6", so a 12-point reading section read as
      «٨ من ٦» - impossible on its face. */
   const max=scored?b2FullMax(r.questions.length):r.questions.length;
-  r.result={scores,maxes,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
+  r.result={speakingUnscored:scored&&!speakingGraded,scores,maxes,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
     note:scored?((b2SpeakRun&&b2SpeakRun.note)||""):"",
     strengths:scored&&b2SpeakRun&&Array.isArray(b2SpeakRun.strengths)?b2SpeakRun.strengths:[],
     improvements:scored&&b2SpeakRun&&Array.isArray(b2SpeakRun.improvements)?b2SpeakRun.improvements:[]};
@@ -553,6 +553,14 @@ function b2Back() {
   a1stop();stage=dest;render({move:true});
 }
 function b2Action(action) {
+  /* An ungraded speaking section is not a fail: the learner can record it again
+     and the paper is judged again with the writing score it already earned. */
+  if (action === "b2-exam-retry-speak") {
+    b2SpeakRun = null;
+    stage = "b2-exam-speak";
+    render({ move: true });
+    return;
+  }
   const a=action.slice(3),r=b2Run;
   if(a==="map"&&stage==="course-levels")return b2Go("map");
   if(stage==="course-levels")return;
