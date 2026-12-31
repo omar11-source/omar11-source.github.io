@@ -428,6 +428,7 @@
     else if (view.name === "paper") root.innerHTML = paperScreen(p);
     else if (view.name === "unit") root.innerHTML = unitScreen(p, null, view.unit, view.unitIndex);
     else if (view.name === "result") root.innerHTML = resultScreen();
+    else if (view.name === "confirm") root.innerHTML = confirmScreen();
     document.documentElement.dir = ui === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = ui;
     tick();
@@ -448,7 +449,7 @@
     if (left <= 0) {
       clearInterval(timer);
       timer = null;
-      submit();
+      submit(true);
     }
   }
 
@@ -536,8 +537,41 @@
     });
   }
 
-  function submit() {
+  /* What the section still has empty. A paper is handed in once, so the learner
+     sees what is missing before it goes; the time running out submits without
+     asking, because there is nothing left to answer. */
+  function missingCounts(u) {
+    const all = u.items || u.choices || [];
+    const answers = run.answers;
+    const unanswered = all.filter((q) => (q.kind === "typed" ? !normWord(answers.get(q.n)) : answers.get(q.n) == null)).length;
+    const tasks = u.tasks || [];
+    const emptyTasks = tasks.filter((task) => !String(answers.get(`${u.key}:task:${task.n}`) || "").trim()).length;
+    return { unanswered, total: all.length, emptyTasks, tasks: tasks.length };
+  }
+  function confirmScreen() {
+    const u = run.unit;
+    const c = missingCounts(u);
+    const lines = [];
+    if (c.unanswered) lines.push(t(`بلا إجابة: ${c.unanswered} من ${c.total}.`, `Без ответа: ${c.unanswered} из ${c.total}.`));
+    if (c.emptyTasks) lines.push(t(`مهام كتابة فارغة: ${c.emptyTasks} من ${c.tasks}.`, `Пустых письменных заданий: ${c.emptyTasks} из ${c.tasks}.`));
+    return `${header(false, t("قبل الإرسال", "Перед отправкой"), unitTitle(u))}<div class="card"><p>${esc(
+      t("بعد الإرسال لا يمكن تعديل الإجابات.", "После отправки ответы изменить нельзя."),
+    )}</p>${lines.map((x) => `<p class="note" dir="auto">• ${esc(x)}</p>`).join("")}</div><div class="nav"><button class="pill ghost" data-act="confirm-back">${esc(
+      t("عُد إلى القسم", "Вернуться к части"),
+    )}</button><button class="pill" data-act="submit-anyway">${esc(t("أرسل على أي حال", "Всё равно отправить"))}</button></div>`;
+  }
+  function submit(force = false) {
     if (!run) return;
+    if (!force) {
+      const c = missingCounts(run.unit);
+      if (c.unanswered || c.emptyTasks) {
+        if (timer) clearInterval(timer);
+        timer = null;
+        view = { name: "confirm", paper: view.paper, unit: run.unit, unitIndex: view.unitIndex };
+        paint();
+        return;
+      }
+    }
     if (timer) clearInterval(timer);
     timer = null;
     view = { name: "result", paper: view.paper, unit: run.unit, unitIndex: view.unitIndex };
@@ -622,6 +656,12 @@
       save();
     } else if (act === "submit") {
       submit();
+    } else if (act === "submit-anyway") {
+      submit(true);
+    } else if (act === "confirm-back") {
+      view = { name: "unit", paper: view.paper, unit: run.unit, unitIndex: view.unitIndex };
+      paint();
+      if (run.endsAt) timer = setInterval(tick, 1000);
     } else if (act === "exit") {
       /* Leaving must always land on the course, and it must not reload the app
          shell: that shell comes up with its loading spinner and waits for a
