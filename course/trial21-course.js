@@ -6911,9 +6911,10 @@ function a1ExamFinish() {
   const p = a1ExamPending;
   if (!p) return;
   const writing = a1WriteRun ? a1WriteRun.score : 0;
-  const speaking = a1SpeakRun && a1SpeakRun.state === "graded" ? a1SpeakRun.score : 0;
+  const speakingGraded = !!(a1SpeakRun && a1SpeakRun.state === "graded");
+  const speaking = speakingGraded ? a1SpeakRun.score : 0;
   const grand = p.total + writing + speaking;
-  const passed = grand >= Math.ceil(a1ExamMax() / 2);
+  const passed = speakingGraded && grand >= Math.ceil(a1ExamMax() / 2);
   examAttempt = {
     scores: p.scores,
     total: p.total,
@@ -6922,6 +6923,8 @@ function a1ExamFinish() {
     grand,
     max: a1ExamMax(),
     note: (a1SpeakRun && a1SpeakRun.note) || "",
+    strengths: (a1SpeakRun && Array.isArray(a1SpeakRun.strengths) ? a1SpeakRun.strengths : []),
+    improvements: (a1SpeakRun && Array.isArray(a1SpeakRun.improvements) ? a1SpeakRun.improvements : []),
     passed,
     date: examDate(),
   };
@@ -7141,7 +7144,7 @@ function examResults() {
     )
     .join(
       "",
-    )}${Number.isFinite(r.writing) ? `<div class="exam-result-line"><span>${e(t("الكتابة", "Письмо"))}</span><strong>${examScore(r.writing, 10)}</strong></div>` : ""}${Number.isFinite(r.speaking) ? `<div class="exam-result-line"><span>${e(t("المحادثة", "Говорение"))}</span><strong>${examScore(r.speaking, 10)}</strong></div>${r.note ? `<p class="note exam-teacher">${dirPrompt(r.note)}</p>` : ""}` : ""}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
+    )}${Number.isFinite(r.writing) ? `<div class="exam-result-line"><span>${e(t("الكتابة", "Письмо"))}</span><strong>${examScore(r.writing, 10)}</strong></div>` : ""}${Number.isFinite(r.speaking) ? `<div class="exam-result-line"><span>${e(t("المحادثة", "Говорение"))}</span><strong>${examScore(r.speaking, 10)}</strong></div>${r.note ? `<p class="note exam-teacher">${dirPrompt(r.note)}</p>` : ""}${Array.isArray(r.strengths) && r.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${r.strengths.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(r.improvements) && r.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${r.improvements.map((x) => `<li>${dirPrompt(String(x))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${r.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a1exam-certificate") : button(t("أعد المحاولة", "Попробовать снова"), "a1exam-again")}${button(t("العودة إلى الوحدة", "К модулю"), "a1unitback", "outline")}</section>`;
 }
 function examCert() {
   const forB1 = stage === "b1-certificate",

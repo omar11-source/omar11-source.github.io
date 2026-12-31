@@ -2494,6 +2494,37 @@ html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 .exam-result-line:last-child {
   border: 0;
 }
+.exam-fb {
+  margin-block-start: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.exam-fb h4 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--mint, #7fe0c8);
+}
+.exam-fb ul {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  list-style: disc;
+  display: block;
+  gap: 0;
+}
+.exam-fb ul li {
+  display: list-item;
+  margin-block: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
 .exam-total {
   font-size: 2.1rem;
   color: #006d76;
