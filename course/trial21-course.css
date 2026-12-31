@@ -5009,3 +5009,44 @@ details.b1-rule-card > summary {
   border-color: rgba(237, 204, 125, .75) !important;
   background: rgba(237, 204, 125, .13) !important;
 }
+
+/* A1 home: the unit tiles read as the single-column rows the newer levels use.
+   Presentation only - markup, states and the a1unit- wiring are untouched, so
+   deleting this block restores the two-column tiles exactly. */
+.home-units {
+  grid-template-columns: minmax(0, 1fr) !important;
+  row-gap: 10px !important;
+}
+.home-units > button {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 2px !important;
+  min-height: 64px !important;
+  padding: 10px 16px !important;
+}
+.home-units .home-unit-t {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: start !important;
+}
+.home-units > button > small {
+  grid-column: 1;
+  grid-row: 2;
+  text-align: start !important;
+  opacity: .82;
+}
+.home-units .home-unit-icon {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+/* The «now» badge used to sit over the unit name once the row became a grid. */
+.home-units .home-unit-badge {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  position: static !important;
+}
