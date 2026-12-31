@@ -699,7 +699,7 @@ function c1Action(action) {
   if(a==="transcript"&&stage==="c1-dialogue"){c1ListeningText=!c1ListeningText;return render();}
   if(a==="practice"&&stage==="c1-dialogue"){c1Fresh("lesson",true);return c1Go("practice");}
   if(a==="review"&&c1RunQuestions("review").length>0){c1Fresh("review");return c1Go("practice");}
-  if(a==="exam"&&c1State().review&&c1Track().exam){c1Restart=false;return c1Go("exam");}
+  if(a==="exam"&&(c1State().review||examUnlocked())&&c1Track().exam){c1Restart=false;return c1Go("exam");}
   if(a==="exam-start"&&stage==="c1-exam"&&c1Track().exam){c1Fresh("exam",true);return c1Go("practice");}
   if(stage==="c1-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
     if(a==="exam-clear"&&c1Restart){c1NewAttempt(); a1save();}

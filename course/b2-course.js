@@ -618,7 +618,7 @@ function b2Action(action) {
   if(a==="test-retry"&&b2Run?.mode==="test"){b2Fresh("test");return b2Go("practice");}
   if(a==="test-back"&&stage==="b2-score"){b2Run=null;return b2Go("unit");}
   if(a==="review"&&b2RunQuestions("review").length>0){b2Fresh("review");return b2Go("practice");}
-  if(a==="exam"&&b2State().review&&b2Track().exam){b2Restart=false;return b2Go("exam");}
+  if(a==="exam"&&(b2State().review||examUnlocked())&&b2Track().exam){b2Restart=false;return b2Go("exam");}
   if(a==="exam-start"&&stage==="b2-exam"&&b2Track().exam&&!b2Track().exam.items.some((q)=>q.kind==="listen"&&!b2HasSound(q.clip))){b2Fresh("exam",true);return b2Go("practice");}
   if(stage==="b2-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
     if(a==="exam-clear"&&b2Restart){b2NewAttempt(); a1save();}

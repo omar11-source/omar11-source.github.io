@@ -732,7 +732,7 @@ function c2Action(action) {
   if(a==="test-retry"&&stage==="c2-score"){c2Fresh("test");return c2Go("practice");}
   if(a==="test-back"&&stage==="c2-score")return c2Go("unit");
   if(a==="review"&&c2RunQuestions("review").length>0){c2Fresh("review");return c2Go("practice");}
-  if(a==="exam"&&c2State().review&&c2Track().exam){c2Restart=false;return c2Go("exam");}
+  if(a==="exam"&&(c2State().review||examUnlocked())&&c2Track().exam){c2Restart=false;return c2Go("exam");}
   if(a==="exam-start"&&stage==="c2-exam"&&c2Track().exam){c2Fresh("exam",true);return c2Go("practice");}
   if(stage==="c2-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
     if(a==="exam-clear"&&c2Restart){c2NewAttempt(); a1save();}
