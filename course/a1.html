@@ -1368,6 +1368,19 @@ body {
   gap: 10px;
   width: 100%;
 }
+/* The word-part task is a row, not a column: its parts are the word reversed,
+   so in a left-to-right row the part read first sits on the right. */
+#app .practice-page .tiles.order-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+#app .practice-page .tiles.order-row .tile {
+  width: auto;
+  min-width: 64px;
+  padding-inline: 18px;
+}
 #app .practice-page .tiles:not(.selected-box) .tile {
   width: 100%;
   padding: 14px 16px;
