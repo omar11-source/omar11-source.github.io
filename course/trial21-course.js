@@ -9901,7 +9901,7 @@ function b1TestResult() {
   const x = b1Run?.result || {},
     u = b1At();
   return b1Wrap(
-    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${t("عشر إجابات من عشرين تكفي للنجاح.", "Для зачёта достаточно десяти из двадцати.")}</p></article>${b1ReviewBlock()}<div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${(() => { const tot = x.total ?? 20, half = Math.ceil(tot / 2); return t(`${intl(half)} إجابات من ${intl(tot)} تكفي للنجاح.`, `Для зачёта достаточно ${intl(half)} из ${intl(tot)}.`); })()}</p></article>${b1ReviewBlock()}<div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
     "b1-test",
   );
 }
