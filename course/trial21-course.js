@@ -9869,7 +9869,7 @@ function b1ExamHome() {
 }
 function b1ExamConfirm() {
   return b1Wrap(
-    `${b1Top(b1Label(), t("أرسل الإجابات", "Отправка ответов"), t("يمكنك العودة لتعديل أيّ إجابة قبل الإرسال.", "До отправки можно вернуться к любому заданию."))}<div class="b1-links">${b1Run.items.map((q, i) => b1Btn(String(intl(i + 1)), `exam-edit-${i}`, "outline")).join("")}</div>${b1Btn(t("أرسل الاختبار", "Отправить экзамен"), "exam-submit")}`,
+    `${b1Top(b1Label(), t("أرسل الإجابات", "Отправка ответов"), t("يمكنك العودة لتعديل أيّ إجابة قبل الإرسال.", "До отправки можно вернуться к любому заданию."))}<div class="b1-links">${b1Run.items.map((q, i) => b1Btn(String(intl(i + 1)), `exam-edit-${i}`, "outline")).join("")}</div>${b1Btn(t("سلّم وكمّل للمحادثة", "Сдать и продолжить к устной части"), "exam-submit")}`,
     "exam",
   );
 }
