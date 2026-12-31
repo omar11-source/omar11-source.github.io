@@ -71,6 +71,11 @@ const bar = (num, den) =>
 const segs = (num, den) => `<div class="bar-seg" role="progressbar" aria-label="${e(t("التقدّم", "Прогресс"))}" aria-valuemin="0" aria-valuemax="${den}" aria-valuenow="${num}">${Array.from({length: Math.max(1, Math.min(den, 24))}, (_, i) => `<i class="${i < num ? "on" : ""}"></i>`).join("")}</div>`;
 const targetText = (text, cls = "") =>
   `<bdi dir="${studyDir()}" lang="${target}" class="${cls}">${e(text)}</bdi>`;
+/* A question prompt is written in the learner's own language, which runs the
+   other way from the target on the ar track: a Russian prompt there needs LTR
+   inside the RTL page, or the sentence's full stop jumps to the wrong end when
+   it wraps. dir="auto" reads the direction off the text itself. */
+const promptText = (text, cls = "") => `<bdi dir="auto" class="${cls}">${e(text)}</bdi>`;
 const trackData = () => db.tracks[target];
 const currentCard = () => lesson.cards[card];
 const allLetterAudio = JSON.parse(document.getElementById("letter-audio-data").textContent);
@@ -5389,7 +5394,7 @@ function a2ExamQ() {
     name = a2Sect()[q.section],
     key = ["listen", "read", "use"][q.section],
     opts = a2ExamOptions(q, i);
-  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ${intl(a2ExamQuestions().length)}`, `Вопрос ${intl(i + 1)} из ${intl(a2ExamQuestions().length)}`))}<div class="panel stack">${q.section < 3 ? a2Prompt(key) : ""}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}${"" /* Omar: no hints inside a final exam («شيلها»). The authored reason stays in the content and shows after the paper, never as a pre-answer hint. */}<h2>${targetText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === a2ExamQuestions().length - 1 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
+  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ${intl(a2ExamQuestions().length)}`, `Вопрос ${intl(i + 1)} из ${intl(a2ExamQuestions().length)}`))}<div class="panel stack">${q.section < 3 ? a2Prompt(key) : ""}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}${"" /* Omar: no hints inside a final exam («شيلها»). The authored reason stays in the content and shows after the paper, never as a pre-answer hint. */}<h2>${promptText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === a2ExamQuestions().length - 1 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
 }
 function a2ExamScores() {
   const qs = a2ExamQuestions();
