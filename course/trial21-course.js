@@ -24,6 +24,26 @@ const inShell = () => {
     return true;
   }
 };
+/* The track picker comes back after a week of inactivity, so the course keeps
+   a last-active timestamp beside the saved track and refreshes it on use. */
+const ACTIVE_KEY = "lisan.lastActive";
+const ACTIVE_GAP = 7 * 24 * 60 * 60 * 1000;
+const sinceActive = () => {
+  let at = 0;
+  try {
+    at = Number(localStorage.getItem(ACTIVE_KEY)) || 0;
+  } catch (_) {}
+  return at ? Date.now() - at : Infinity;
+};
+let activeTouched = 0;
+const touchActive = () => {
+  const now = Date.now();
+  if (now - activeTouched < 60000) return;
+  activeTouched = now;
+  try {
+    localStorage.setItem(ACTIVE_KEY, String(now));
+  } catch (_) {}
+};
 let shellReady = false;
 // This separate trial version relaxes course sequencing only after the existing signed-in shell starts the course.
 const openLessonsTrial = () => shellReady;
@@ -12141,6 +12161,7 @@ mount.addEventListener("click", (ev) => {
   const control = ev.target.closest("button[data-action]");
   if (!control || control.disabled) return;
   const action = control.dataset.action;
+  touchActive();
   let move = true,
     focus;
   if (!shellReady) return;
@@ -12233,7 +12254,19 @@ mount.addEventListener("click", (ev) => {
   if (letterActive) stopLetter();
   if (action.startsWith("select-")) {
     target = action.slice(7);
-    stage = "gate";
+    if (inShell()) {
+      stage = "gate";
+    } else {
+      /* Standalone has no parent to answer the sign-in gate, so the choice is
+         remembered here and the learner goes straight to the level map. */
+      try {
+        localStorage.setItem("lisan.lastTrack", target);
+      } catch (_) {}
+      touchActive();
+      grammarReset();
+      document.title = t("لسان", "ЯЗЫК");
+      stage = "course-levels";
+    }
   } else if (action === "back") {
     back();
   } else if (action === "guest") {
@@ -12568,11 +12601,22 @@ if (parent !== window) {
      and never paint a course, which is what made the bare link look like a page
      that never loads. Boot it here, on the saved track, at the level list. */
   try {
-    target = localStorage.getItem("lisan.lastTrack") === "ar" ? "ar" : "ru";
+    let saved = null;
+    try {
+      saved = localStorage.getItem("lisan.lastTrack");
+    } catch (_) {}
+    target = saved === "ar" ? "ar" : "ru";
     if (typeof track !== "undefined") track = target;
     grammarReset();
     document.title = t("لسان", "ЯЗЫК");
-    stage = "course-levels";
+    /* A visitor with no saved track lands on the picker, the same screen the
+       shell shows, instead of being dropped into a track they never chose.
+       A returning learner keeps the direct entry. */
+    stage =
+      (saved === "ar" || saved === "ru") && sinceActive() < ACTIVE_GAP
+        ? "course-levels"
+        : "pick";
+    touchActive();
     shellReady = true;
     render({ move: true });
   } catch (_) {
