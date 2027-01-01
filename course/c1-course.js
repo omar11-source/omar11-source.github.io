@@ -657,6 +657,7 @@ function c1Action(action) {
     }
     if(!audio.paused){audio.pause();return;}
     audio.currentTime=0;
+    if(window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(mount.querySelector('button[data-action="c1-word-${id}"]'),true);
     return audio.play().catch(()=>{
       const live=mount.querySelector(`button[data-action="c1-word-${id}"]`);
       if(live)live.setAttribute("aria-pressed","false");
@@ -776,6 +777,7 @@ function c1Events() {
     if(!current.closest(".c1-page"))return;
     mount.querySelectorAll('.c1-page audio').forEach((a)=>{if(a!==current&&!a.paused)a.pause();});
     if(current.classList.contains("c1-inline"))mount.querySelector(`button[data-action="c1-word-${current.dataset.c1Id}"]`)?.setAttribute("aria-pressed","true");
+    if(current.classList.contains("c1-inline")&&window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(mount.querySelector(`button[data-action="c1-word-${current.dataset.c1Id}"]`),false);
   },true);
   function clearWord(event){
     if(event.target.classList.contains("c1-inline"))mount.querySelector(`button[data-action="c1-word-${event.target.dataset.c1Id}"]`)?.setAttribute("aria-pressed","false");

@@ -3848,7 +3848,7 @@ function officialProgress() {
     .map(([u, title]) => {
       const done = a1DoneCount(u),
         count = a1UnitTotal(u);
-      return `<button type="button" class="outline row path-row${done && done >= count ? " complete" : ""}" data-action="a1unit-${u}"><bdi class="path-node">${officialIcon(done && done >= count ? "check" : officialKind(u))}</bdi><span class="path-text fill">${intl(u)} · ${e(title)}<small>${t(`${intl(done)} من ${intl(count)}`, `${done} из ${count}`)}</small></span>${officialArrow()}</button>`;
+      return `<button type="button" class="outline row path-row${done && done >= count ? " complete" : ""}" data-action="a1unit-${u}"><bdi class="path-node">${officialIcon(done && done >= count ? "check" : officialKind(u))}</bdi><span class="path-text fill">${intl(a1Number(u))} · ${e(title)}<small>${t(`${intl(done)} من ${intl(count)}`, `${done} из ${count}`)}</small></span>${officialArrow()}</button>`;
     })
     .join("");
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}</div>${bar(total, lessonCount())}<div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div><div class="panel stack"><b>${t("ما أنجزته", "Что пройдено")}</b><p class="note muted">${t(`أكملت ${intl(pct)}٪ من دروس المستوى.`, `Пройдено ${pct}% уроков уровня.`)}</p><p class="note">${t(`اختبارات الوحدات المجتازة: ${intl(tests)} من ${intl(2)} · الاختبار النهائي: ${examPassed() ? "مجتاز" : "لم يُؤدَّ بعد"}`, `Проверки модулей: ${tests} из 2 · Итоговый экзамен: ${examPassed() ? "сдан" : "ещё не сдавался"}`)}</p></div><div class="official-section-title"><h2>${t("الوحدات", "Модули")}</h2></div><div class="unit-path">${rows}</div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${a1AccountView()}</section>`;
@@ -8298,6 +8298,31 @@ player.addEventListener("ended", () => {
 });
 /* His spec: a clip that has not been downloaded yet shows a ring turning inside
    the audio button, and the button keeps its shape and its words. */
+/* One ring for every audio button, whichever level draws it: the C1, B2 and C2
+   players build their own buttons and their own hidden <audio>, so they call
+   this directly. */
+window.LISAN_AUDIO_RING = (b, on) => {
+  if (!b) return;
+  const ring = () => b.querySelector(".a1-spin");
+  if (on) {
+    b.classList.add("is-loading");
+    b.setAttribute("aria-busy", "true");
+    if (!ring()) {
+      const i = document.createElement("i");
+      i.className = "a1-spin";
+      i.setAttribute("aria-hidden", "true");
+      b.appendChild(i);
+    }
+    clearTimeout(b._loadTimer);
+    b._loadTimer = setTimeout(() => window.LISAN_AUDIO_RING(b, false), 8000);
+  } else {
+    clearTimeout(b._loadTimer);
+    b.classList.remove("is-loading");
+    b.removeAttribute("aria-busy");
+    const i = ring();
+    if (i) i.remove();
+  }
+};
 function a1Loading(on, b = a1playId) {
   if (!b) return;
   const ring = () => b.querySelector(".a1-spin");
