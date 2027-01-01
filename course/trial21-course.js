@@ -3826,13 +3826,32 @@ function lisanWeekPanel() {
     "</div></div>"
   );
 }
+function a1UnitTotal(u) {
+  if (u === 1) return trackData().lessons.length;
+  if (u === 2) return u2Lessons().length;
+  if (u === FINAL_UNIT) return 2;
+  return a1track(u).lessons.length;
+}
 function officialProgress() {
   const all = a1titles(),
     total = all.reduce((n, [u]) => n + a1DoneCount(u), 0);
   const first = a1.units.some((u) =>
     u.tracks[target].lessons.some((l) => l.dialogue.length >= 2 && a1lessonDone(l.id)),
   );
-  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}<p class="note muted">${t("اطّلع على ما أنجزته وما تبقّى لك.", "Посмотрите, что уже пройдено и что осталось.")}</p></div><div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${a1AccountView()}</section>`;
+  /* The page keeps what it had - the ring, the week, the achievements and the
+     account - and adds the two things every other level shows: a completion
+     bar under the head, and a panel plus one row per unit. The head note is
+     gone: it pushed the head to 107 and said nothing the rows do not. */
+  const pct = Math.round((total / Math.max(1, lessonCount())) * 100);
+  const tests = [1, 2].filter((u) => a1UnitTestPassed(u)).length;
+  const rows = all
+    .map(([u, title]) => {
+      const done = a1DoneCount(u),
+        count = a1UnitTotal(u);
+      return `<button type="button" class="outline row path-row${done && done >= count ? " complete" : ""}" data-action="a1unit-${u}"><bdi class="path-node">${officialIcon(done && done >= count ? "check" : officialKind(u))}</bdi><span class="path-text fill">${intl(u)} · ${e(title)}<small>${t(`${intl(done)} من ${intl(count)}`, `${done} из ${count}`)}</small></span>${officialArrow()}</button>`;
+    })
+    .join("");
+  return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A1"))}</p>${heading(t("تقدّمك", "Ваш прогресс"))}</div>${bar(total, lessonCount())}<div class="official-progress"><div class="official-dial" style="--percent:${(total / lessonCount()) * 100}%"><div><strong>${intl(total)}</strong><small>${t(`من ${intl(lessonCount())}`, `из ${lessonCount()}`)}</small></div></div><div><b>${t("خطوات مكتملة", "Пройденные шаги")}</b><p class="note">${t("تقدّمك في مسار التعلّم الحالي", "Прогресс в текущем направлении")}</p></div></div><div class="panel stack"><b>${t("ما أنجزته", "Что пройдено")}</b><p class="note muted">${t(`أكملت ${intl(pct)}٪ من دروس المستوى.`, `Пройдено ${pct}% уроков уровня.`)}</p><p class="note">${t(`اختبارات الوحدات المجتازة: ${intl(tests)} من ${intl(2)} · الاختبار النهائي: ${examPassed() ? "مجتاز" : "لم يُؤدَّ بعد"}`, `Проверки модулей: ${tests} из 2 · Итоговый экзамен: ${examPassed() ? "сдан" : "ещё не сдавался"}`)}</p></div><div class="official-section-title"><h2>${t("الوحدات", "Модули")}</h2></div><div class="unit-path">${rows}</div>${lisanWeekPanel()}<h2>${t("الإنجازات", "Достижения")}</h2><div class="panel official-achievement"><span class="official-node ${first ? "achieved" : ""}">${officialIcon(first ? "badge" : "lock")}</span><div><b>${t("أول محادثة", "Первый диалог")}</b><p class="note muted">${first ? t("أنهيت درسًا فيه حوار.", "Вы завершили урок с диалогом.") : t("أكمل درسًا يتضمّن حوارًا لتحصل على الوسام.", "Завершите урок с диалогом, чтобы получить значок.")}</p></div></div><h2>${t("الحساب", "Профиль")}</h2>${a1AccountView()}</section>`;
 }
 let a1ReviewEmpty = false;
 function officialReview() {
