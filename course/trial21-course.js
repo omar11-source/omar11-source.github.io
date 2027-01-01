@@ -11935,6 +11935,15 @@ function cgExamMoment(run) {
   cgExamBurstedFor = run;
   cgBurst();
 }
+/* Omar: «طول ما هو علامته ناجح اه يطلع» - the burst belongs to any passing
+   result, not only a flawless run. A pass is whatever the screen itself calls
+   a pass: a1RunPassed() on the A1 result page, and the half-mark rule the
+   track's own tests use on the older result page. */
+function cgPassMoment(run) {
+  if (!run || cgExamBurstedFor === run) return;
+  cgExamBurstedFor = run;
+  cgBurst();
+}
 /* Did the exam whose result screen is up end in a pass? null when the screen
    carries no verdict (a unit test, a saved score with no attempt). */
 function examStageVerdict() {
@@ -12137,6 +12146,14 @@ function renderInner({ move = false, focus } = {}) {
     cgExamMoment(a1r);
   }
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
+  else if (stage === "a1-result" && a1r && a1RunPassed(a1r)) cgPassMoment(a1r);
+  else if (
+    stage === "result" &&
+    round &&
+    round.mode !== "mistakes" &&
+    round.score >= Math.ceil((round.originalCount || 1) / 2)
+  )
+    cgPassMoment(round);
   /* A finished set ends on the finish sound, the same one the exam plays; a
      perfect set gets its own celebration above instead. */
   if (stage === "a1-result" && !cgPerfect()) {
