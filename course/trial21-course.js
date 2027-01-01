@@ -10289,7 +10289,7 @@ function b1ExamSpeakView() {
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${s.state === "failed" ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
+    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
       busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""

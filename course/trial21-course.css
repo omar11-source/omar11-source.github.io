@@ -2444,7 +2444,11 @@ bdi:lang(ar) {
 }
 bdi.numeric-counter {
   direction: ltr;
-  unicode-bidi: isolate;
+  /* isolate keeps the run in one piece but still resolves the Arabic-Indic
+     digits by their own bidi class, which paints «٧ / ٢٠» as «٢٠ / ٧». An
+     override lays the run out in the element's own direction, so the number
+     written first is the number read first. */
+  unicode-bidi: isolate-override;
 }
 html[lang="ar"] :is(.wordmark, .badge, .tag, .kicker, .u2-kicker),
 [lang="ar"]:is(.wordmark, .badge, .tag, .kicker, .u2-kicker) {

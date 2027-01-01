@@ -227,6 +227,9 @@
     /* B2, C1 and C2 play a unit test on their practice screen, with the paper
        in a run object and the mode saying which paper it is. The stage name says
        nothing there, so the mode decides. */
+    /* The A1 unit test finishes on the shared result screen, which carries no
+       test in its name: the run it belongs to says what it is. */
+    try { if (typeof a1r !== 'undefined' && a1r && (a1r.mode === 'test' || a1r.mode === 'review47' || a1r.mode === 'final48')) return true; } catch (e) {}
     try { if (typeof b2Run !== 'undefined' && b2Run && b2Run.mode === 'test') return true; } catch (e) {}
     try { if (typeof c1Run !== 'undefined' && c1Run && c1Run.mode === 'test') return true; } catch (e) {}
     try { if (typeof c2Run !== 'undefined' && c2Run && c2Run.mode === 'test') return true; } catch (e) {}
