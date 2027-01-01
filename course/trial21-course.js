@@ -3707,7 +3707,8 @@ function officialResume() {
 }
 /* Simple MSA counts: one lesson, two lessons, then the plain plural. */
 function lessonDonePhrase(n, ru) {
-  if (ru) return n === 1 ? "1 урок пройден" : n + " уроков пройдено";
+  if (ru)
+    return n === 1 ? "1 урок пройден" : `${n} ${ruPlural(n, "урок", "урока", "уроков")} пройдено`;
   if (n === 1) return "درس واحد مكتمل";
   if (n === 2) return "درسان مكتملان";
   if (n >= 3 && n <= 10) return intl(n) + " دروس مكتملة";
@@ -3717,28 +3718,38 @@ function lessonDonePhrase(n, ru) {
    dual, three to ten the plural, eleven and up the singular accusative. */
 /* Russian counts take the same three shapes Arabic has, and «слов» was being
    used for every number: «4 слов» where Russian wants «4 слова». */
+function ruPlural(n, one, few, many) {
+  const m100 = n % 100,
+    m10 = n % 10;
+  if (m100 >= 11 && m100 <= 14) return many;
+  if (m10 === 1) return one;
+  if (m10 >= 2 && m10 <= 4) return few;
+  return many;
+}
 function wordPhrase(n, ru) {
-  if (ru) {
-    const m100 = n % 100,
-      m10 = n % 10,
-      w =
-        m100 >= 11 && m100 <= 14 ? "слов" : m10 === 1 ? "слово" : m10 >= 2 && m10 <= 4 ? "слова" : "слов";
-    return `${n} ${w}`;
-  }
+  if (ru) return `${n} ${ruPlural(n, "слово", "слова", "слов")}`;
   if (n === 1) return "كلمة واحدة";
   if (n === 2) return "كلمتان";
   if (n >= 3 && n <= 10) return intl(n) + " كلمات";
   return intl(n) + " كلمة";
 }
+/* The same count with «new» attached: the adjective takes the same shape, so
+   two words are «كلمتان جديدتان», not «كلمتان جديدة». */
+function newWordsPhrase(n) {
+  if (n === 1) return "كلمة واحدة جديدة";
+  if (n === 2) return "كلمتان جديدتان";
+  if (n >= 3 && n <= 10) return intl(n) + " كلمات جديدة";
+  return intl(n) + " كلمة جديدة";
+}
 function lessonShortPhrase(n, ru) {
-  if (ru) return n === 1 ? "1 короткий урок" : n + " коротких уроков";
+  if (ru) return `${n} ${ruPlural(n, "короткий урок", "коротких урока", "коротких уроков")}`;
   if (n === 1) return "درس واحد قصير";
   if (n === 2) return "درسان قصيران";
   if (n >= 3 && n <= 10) return intl(n) + " دروس قصيرة";
   return intl(n) + " درسًا قصيرًا";
 }
 function lessonPhrase(n, ru) {
-  if (ru) return n === 1 ? "1 урок" : n + " уроков";
+  if (ru) return `${n} ${ruPlural(n, "урок", "урока", "уроков")}`;
   if (n === 1) return "درس واحد";
   if (n === 2) return "درسان";
   if (n >= 3 && n <= 10) return intl(n) + " دروس";
@@ -3942,7 +3953,7 @@ function studyVocab(k, open = false, skip = null) {
      list: the same line twice reads as a mistake. */
   const rows = (vocabData[k]?.[target] ?? []).filter((v) => !skip || !skip.has(vocabWordKey(v.text)));
   if (!rows.length) return "";
-  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}"${open ? " open" : ""}><summary>${t(`المفردات · ${intl(rows.length)} كلمات`, `Слова урока · ${rows.length}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
+  return `<details class="panel lesson-vocab${open ? " letter-vocab lead" : ""}"${open ? " open" : ""}><summary>${t(`المفردات · ${wordPhrase(rows.length)}`, `Слова урока · ${wordPhrase(rows.length, true)}`)}</summary><ul class="vocab-grid">${rows.map((v) => `<li>${targetText(v.text, "study-word")}<span class="note muted">${e(v.meaning)}</span>${a1VocabClip(v) ? a1listen(a1VocabClip(v)) : ""}</li>`).join("")}</ul><p class="note muted vocab-audio-status" role="status" hidden></p></details>`;
 }
 function gramExtra(n) {
   return `<section class="panel stack gram-extra"><h2>${e(n.title)}</h2><p class="note">${gramInline(n.note)}</p><table><thead><tr>${n.cols.map((c) => `<th scope="col">${e(c)}</th>`).join("")}</tr></thead><tbody>${n.rows.map(([tag, sense, gloss]) => `<tr><th scope="row">${gramInline(tag)}</th><td>${targetText(sense)}</td><td>${e(gloss)}</td></tr>`).join("")}</tbody></table></section>`;
@@ -11489,7 +11500,7 @@ function a1Cards() {
     position = (k) => t(`كلمة ${cgNum(k)} من ${cgNum(total)}`, `Слово ${cgNum(k)} из ${cgNum(total)}`);
   if (!total) return `<section class="a1-page cards-page stack"><p class="cards-empty">${t("لا توجد كلمات جديدة في هذا الدرس.", "В этом уроке нет новых слов.")}</p>${button(t("تابع", "Далее"), "a1card-know", "cards-know")}</section>`;
   return `<section class="a1-page cards-page stack">
- <header class="cards-top"><div><h1 class="cards-title">${t("المفردات", "Слова")}</h1><p class="cards-sub">${t(`${cgNum(total)} كلمات جديدة · الدرس ${lessonNum(l.id)}`, `${cgNum(total)} новых слов · урок ${lessonNum(l.id)}`)}</p></div></header>
+ <header class="cards-top"><div><h1 class="cards-title">${t("المفردات", "Слова")}</h1><p class="cards-sub">${t(`${newWordsPhrase(total)} · الدرس ${lessonNum(l.id)}`, `${cgNum(total)} ${ruPlural(total, "новое слово", "новых слова", "новых слов")} · урок ${lessonNum(l.id)}`)}</p></div></header>
  ${segs(i + 1, total)}
  <article class="cards-deck">
   <p class="cards-count">${position(i + 1)}</p>
