@@ -7,6 +7,14 @@
    Presentation only: it observes the course page and never rewrites course state. */
 (function () {
   var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000, KEY = 'lisan.game.v1';
+  /* QA only: ?hearts=off on the URL, or lisan.hearts.off in storage, keeps the
+     heart economy out of the way so a walker can reach a fail layer, a retake or
+     a lock-free run without waiting out the five-minute refill. It defaults off,
+     it changes nothing a learner sees unless they ask for it, and the bar says
+     so in plain sight while it is on. */
+  var QA_NO_HEARTS = /[?&]hearts=off(&|$)/.test(location.search) || (function () {
+    try { return localStorage.getItem('lisan.hearts.off') === '1'; } catch (_) { return false; }
+  })();
   /* A learner arrives with enough gems for six clues, so the bulb in the bar is
      never a dead control on the first screens. The owner's rule (Dec 30): the
      clue keeps its 5-gem price, and the opening balance is 30. */
@@ -24,6 +32,9 @@
      <base> element, and it came out dark in the bar. */
   /* the faceted gem the home screen draws, so the bar and the home match */
   var GEM = '<svg class="game-gem" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8.2 3h7.6l4.2 5.6L12 21 4 8.6z" fill="currentColor"/><path d="M4 8.6h16" stroke="rgba(6,42,40,.45)" stroke-width="1.1"/></svg>';
+  /* Omar: a level-exam pass pays points as well as gems, so the bar carries a
+     points counter for them to land on. Same flat-fill rule as the gem. */
+  var POINTS = '<svg class="game-point" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor"/></svg>';
   var FLAME = '<svg class="game-flame" viewBox="0 0 36 36" width="15" height="15" aria-hidden="true" focusable="false">' +
     '<path fill="#f4900c" d="M35 19c0-2.062-.367-4.039-1.04-5.868-.46 5.389-3.333 8.157-6.335 6.868-2.812-1.208-.917-5.917-.777-8.164.236-3.809-.012-8.169-6.931-11.794 2.875 5.5.333 8.917-2.333 9.125-2.958.231-5.667-2.542-4.667-7.042-3.238 2.386-3.332 6.402-2.333 9 1.042 2.708-.042 4.958-2.583 5.208-2.84.28-4.418-3.041-2.963-8.333C2.52 10.965 1 14.805 1 19c0 9.389 7.611 17 17 17s17-7.611 17-17z"/>' +
     '<path fill="#ffcc4d" d="M28.394 23.999c.148 3.084-2.561 4.293-4.019 3.709-2.106-.843-1.541-2.291-2.083-5.291s-2.625-5.083-5.708-6c2.25 6.333-1.247 8.667-3.08 9.084-1.872.426-3.753-.001-3.968-4.007C7.352 23.668 6 26.676 6 30c0 .368.023.73.055 1.09C9.125 34.124 13.342 36 18 36s8.875-1.876 11.945-4.91c.032-.36.055-.722.055-1.09 0-2.187-.584-4.236-1.606-6.001z"/>' +
@@ -34,6 +45,10 @@
   /* The clue belongs to the question, so the question renders it hidden and the
      bar offers it on demand. Reading it costs gems, once per question. */
   function hintEl() {
+    /* An exam and a unit test show nothing and spend nothing: the bulb was the
+       one control that could still take gems on a scored paper, so it is not
+       offered there at all. */
+    if (examPage()) return null;
     return document.querySelector('#app [data-hint]');
   }
   function hintUsed(el) {
@@ -64,19 +79,22 @@
       return {
         hearts: typeof s.hearts === 'number' ? s.hearts : MAX_HEARTS,
         gems: typeof s.gems === 'number' ? s.gems : START_GEMS,
+        points: typeof s.points === 'number' ? s.points : 0,
         streak: s.streak && typeof s.streak.count === 'number' ? s.streak : { count: 0, lastDay: null },
         lockedUntil: typeof s.lockedUntil === 'number' ? s.lockedUntil : 0,
         deficitDay: typeof s.deficitDay === 'string' ? s.deficitDay : null,
+        examPaid: s.examPaid && typeof s.examPaid === 'object' && !Array.isArray(s.examPaid) ? s.examPaid : {},
         seeded: s.seeded === true,
         days: s.days && typeof s.days === 'object' ? s.days : {},
         log: Array.isArray(s.log) ? s.log : [],
       };
     } catch (_) {
-      return { hearts: MAX_HEARTS, gems: START_GEMS, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, seeded: true, days: {}, log: [] };
+      return { hearts: MAX_HEARTS, gems: START_GEMS, points: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, seeded: true, days: {}, log: [] };
     }
   }
   var state = load();
   var syncedGems = state.gems;
+  var syncedPoints = state.points || 0;
   /* One-time seeding. A device that was already in use before the opening
      balance existed carries a saved state with 0 gems, so the rule is applied
      once per device (the `seeded` flag) rather than only to a brand-new one:
@@ -95,6 +113,7 @@
     var stored = load();
     var out = stored;
     out.gems = (typeof stored.gems === 'number' ? stored.gems : state.gems) + (state.gems - syncedGems);
+    out.points = (typeof stored.points === 'number' ? stored.points : (state.points || 0)) + ((state.points || 0) - syncedPoints);
     out.hearts = state.hearts;
     out.lockedUntil = state.lockedUntil;
     out.deficitDay = state.deficitDay;
@@ -119,14 +138,17 @@
     out.log = (stored.log || []).concat(state.log || []).slice(-200);
     state = out;
     syncedGems = out.gems;
+    syncedPoints = out.points || 0;
     try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (_) {}
   }
   /* The approved rule, corrected by Omar: a lost heart stays lost. Only when
      all five are gone does the five-minute timer start, and when it runs out
      all five come back together. Settled on load and on every repaint so it
      survives a closed tab. */
+  var autoShown = false;
   function settle() {
     var changed = false;
+    if (state.hearts > 0) autoShown = false;
     if (state.hearts === 0 && state.lockedUntil && Date.now() >= state.lockedUntil) {
       state.hearts = MAX_HEARTS;
       state.lockedUntil = 0;
@@ -141,7 +163,7 @@
     if (state.hearts >= MAX_HEARTS && state.deficitDay) { state.deficitDay = null; changed = true; }
     if (changed) save();
   }
-  function locked() { return Date.now() < state.lockedUntil; }
+  function locked() { return !QA_NO_HEARTS && Date.now() < state.lockedUntil; }
   function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
   /* Numerals follow the interface language, exactly as the course text does:
      Arabic-Indic digits under the Arabic UI, Latin digits under the Russian one.
@@ -176,12 +198,20 @@
        paid there, whoever calls this - the click handler, the course modules'
        buzz(), or anything added later. */
     if (examPage()) return;
+    if (QA_NO_HEARTS) return;
     state.hearts = Math.max(0, state.hearts - 1);
     /* The timer starts only when the last heart is gone; the day of the first
        loss is what the daily refill counts from. */
     if (state.hearts === 0) state.lockedUntil = Date.now() + LOCK_MS;
     if (!state.deficitDay) state.deficitDay = today();
     markDay(false); save(); paint();
+    /* Omar: the moment the last heart goes, the offer comes to the learner
+       instead of waiting behind a link. Once per depletion - the flag clears as
+       soon as a heart is back, so a second run out offers again. */
+    if (state.hearts === 0 && !autoShown) {
+      autoShown = true;
+      setTimeout(openShop, 420);
+    }
   }
   function onRight() {
     /* An exam is a scored paper, not a game round: no heart moves and no gem is
@@ -194,7 +224,167 @@
     markDay(true); save(); paint();
   }
 
+  /* Omar: points buy hearts. One price in one place - a level-exam pass refills
+     the hearts for free, so this is the only way points turn back into a heart.
+     The price is a single constant so it can move without hunting the code. */
+  var HEART_PRICE = 100;
+  function arUI() { return document.documentElement.lang === 'ar'; }
+  function say(a, r) { return arUI() ? a : r; }
+  function heartsRow() {
+    var out = '';
+    for (var i = 0; i < MAX_HEARTS; i++) {
+      out += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
+    }
+    return out;
+  }
+  function canBuy() { return state.hearts < MAX_HEARTS && (state.points || 0) >= HEART_PRICE; }
+  function closeShop() { var el = document.getElementById('game-shop'); if (el) el.remove(); }
+  /* Both entries - the hearts in the bar and the locked note - open this one
+     dialog, so there is a single place that shows the balance and the price. */
+  function openShop() {
+    /* Omar: the purchase exists only when the hearts are all gone. Tapping the
+       hearts in the bar does nothing at any count, and there is no other door:
+       the locked note is the sole way in. */
+    if (state.hearts > 0) return;
+    closeShop();
+    var el = document.createElement('div');
+    el.id = 'game-shop';
+    el.className = 'game-shop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML =
+      '<div class="game-shop-card">' +
+      '<h2 class="game-shop-title">' + say('اشترِ قلبًا', 'Купить сердце') + '</h2>' +
+      '<p class="game-shop-hearts">' + heartsRow() + '</p>' +
+      '<p class="game-shop-line">' + say('رصيدك', 'Ваш баланс') + ': <b>' + POINTS + dn(state.points || 0) + '</b></p>' +
+      '<p class="game-shop-line">' + say('سعر القلب', 'Цена сердца') + ': <b>' + POINTS + dn(HEART_PRICE) + '</b></p>' +
+      '<div class="game-shop-actions">' +
+      '<button type="button" class="game-shop-buy" data-game-buy="1"' + (canBuy() ? '' : ' disabled') + '>' + say('اشترِ', 'Купить') + '</button>' +
+      '<button type="button" class="game-shop-close" data-game-shop-close="1">' + say('إغلاق', 'Закрыть') + '</button>' +
+      '</div></div>';
+    el.addEventListener('click', function (ev) { if (ev.target === el) closeShop(); });
+    document.body.appendChild(el);
+  }
+  function buyHeart() {
+    /* Read the record again before spending: the course page writes the same
+       one, and a stale snapshot would walk its points back. */
+    var live = load();
+    state.points = typeof live.points === 'number' ? live.points : 0;
+    state.hearts = live.hearts;
+    syncedGems = live.gems;
+    syncedPoints = state.points;
+    if (state.hearts >= MAX_HEARTS) { closeShop(); toast(say('قلوبك ممتلئة', 'Сердца уже полны')); return; }
+    if (state.points < HEART_PRICE) { toast(say('لا يوجد لديك نقاط كافية', 'Недостаточно очков')); return; }
+    state.points -= HEART_PRICE;
+    state.hearts = Math.min(MAX_HEARTS, state.hearts + 1);
+    /* A bought heart has to be usable: the lock is what stops a learner at zero,
+       so one heart clears it. */
+    if (state.hearts > 0) state.lockedUntil = 0;
+    if (state.hearts >= MAX_HEARTS) state.deficitDay = null;
+    save();
+    paint();
+    closeShop();
+    toast(say('صار عندك قلب زيادة', 'Сердце куплено'));
+  }
+
   var bar = null, lastHtml = null;
+  /* Gems and points that have been paid but have not landed in the bar yet.
+     paint() shows the balance minus this, so the counter goes up when the
+     fly-in arrives instead of being right before anything moves. */
+  var hold = { gems: 0, points: 0 };
+  /* A level-exam pass pays once, ever. The layer's own Set lasts a page
+     session, so the flag lives in the record: reopening the result, or
+     reloading and opening it again, pays nothing and animates nothing. */
+  function payExam(key, gems, points, refill) {
+    var stored = load();
+    var paid = stored.examPaid || {};
+    if (paid[key]) return null;
+    paid[key] = Date.now();
+    stored.examPaid = paid;
+    stored.gems = (stored.gems || 0) + gems;
+    stored.points = (stored.points || 0) + points;
+    /* Only the final exam puts the hearts back. A unit exam or the exercises
+       test pays its purse and leaves the hearts exactly where they were. */
+    if (refill) {
+      stored.hearts = MAX_HEARTS;
+      stored.lockedUntil = 0;
+      stored.deficitDay = null;
+    }
+    stored.seeded = true;
+    state = stored;
+    syncedGems = stored.gems;
+    syncedPoints = stored.points;
+    try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (_) {}
+    return { gems: gems, points: points };
+  }
+  /* Omar: the reward lands in the bar, not on the tile. The course page pays
+     first, then calls this with the amounts it paid; the dots leave the reward
+     tile and arrive on the counter, and the counter ticks up as they land. */
+  function flyReward(opts) {
+    var gems = Math.max(0, Number(opts && opts.gems) || 0);
+    var points = Math.max(0, Number(opts && opts.points) || 0);
+    if (!gems && !points) return;
+    var DUR = 820;
+    var flyer = document.createElement('div');
+    flyer.className = 'game-fly-layer';
+    document.body.appendChild(flyer);
+    var last = 0;
+    /* Omar: no small dots. What travels is the value itself - one clear chip
+       carrying the gem (or the star) and the +50, from the tile to its counter,
+       and it is gone the instant it arrives. */
+    function flyChip(src, cls, destSel, amount, icon) {
+      var dest = bar && bar.querySelector(destSel);
+      if (!src || !dest || !amount) return 0;
+      var a = src.getBoundingClientRect(), b = dest.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+      var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      var chip = document.createElement('span');
+      chip.className = 'game-fly-chip ' + cls;
+      chip.innerHTML = icon + '<bdi>+' + dn(amount) + '</bdi>';
+      chip.style.left = (a.left + a.width / 2) + 'px';
+      chip.style.top = (a.top + a.height / 2) + 'px';
+      chip.style.setProperty('--dx', dx + 'px');
+      chip.style.setProperty('--dy', dy + 'px');
+      chip.style.setProperty('--dur', DUR + 'ms');
+      flyer.appendChild(chip);
+      last = Math.max(last, DUR);
+      return 1;
+    }
+    var any = flyChip(document.querySelector('[data-fly-gems]'), 'gem', '[data-game-gems]', gems, GEM) +
+      flyChip(document.querySelector('[data-fly-points]'), 'point', '[data-game-points]', points, POINTS);
+    if (!any) { flyer.remove(); hold.gems = 0; hold.points = 0; paint(); return; }
+    /* The layer holds nothing but the dots, and it goes the moment the last one
+       lands - not after the counter finishes, which left them resting on the
+       numbers for a third of a second. */
+    setTimeout(function () { if (flyer.parentNode) flyer.remove(); }, last + 60);
+    var t0 = 0, TICK = 340;
+    function frame(now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, Math.max(0, (now - t0 - last) / TICK));
+      var e = k * k * (3 - 2 * k);
+      hold.gems = Math.round(gems * (1 - e));
+      hold.points = Math.round(points * (1 - e));
+      paint();
+      if (k < 1) requestAnimationFrame(frame);
+      else { hold.gems = 0; hold.points = 0; paint(); flyer.remove(); }
+    }
+    hold.gems = gems;
+    hold.points = points;
+    paint();
+    /* A hidden tab - or a browser that never gives us a frame - stops
+       requestAnimationFrame dead. The hold would then stay on, and the bar would
+       show a balance the learner does not have for the rest of the session. This
+       lands the real numbers on a timer whatever the frame loop does; when the
+       loop is running it has already finished by then and this is a no-op. */
+    setTimeout(function () {
+      if (!hold.gems && !hold.points && !flyer.parentNode) return;
+      hold.gems = 0;
+      hold.points = 0;
+      try { paint(); } catch (_) {}
+      if (flyer.parentNode) flyer.remove();
+    }, last + TICK + 450);
+    requestAnimationFrame(frame);
+  }
   /* At most one bar may exist at any time. A re-render can leave the old bar
      behind (or re-attach a cached page with the bar inside it), and the learner
      then sees the same row twice. Every paint enforces the invariant. */
@@ -203,11 +393,15 @@
     for (var i = 0; i < all.length; i++) if (all[i] !== keep) all[i].remove();
   }
   function ensureBar() {
-    /* An assessment screen carries no game chrome at all. Hearts already left
-       the tests, and the leftover gem-and-streak pill above a result read as an
-       error rather than a reward. */
-    if (examPage()) { if (bar) { bar.remove(); bar = null; } return null; }
-    var page = document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page');
+    /* Omar: the full bar belongs on every page, exams included. A paper is a
+       scored round, but the learner still has a balance, and hiding it made the
+       result screens look like a different app. What stays out of a paper is
+       the economy (no heart moves, no gem is paid) and the lock note - not the
+       status row. */
+    /* A finish layer is a full-screen screen of its own, painted over the page
+       underneath: a bar put into the page would sit behind it and never be
+       seen. The layer comes first when it is on screen. */
+    var page = document.querySelector('#app #cg-celebrate-layer') || document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page');
     if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
     /* Lesson screens swap actions as they advance: a1next on the model cards,
        a1check while answering, a1advance on the feedback card. The bar must
@@ -217,7 +411,7 @@
        on the unit map and the level list, and the bar must not be inserted there:
        the map is a flex column of path rows, and putting the bar at its top made
        the page re-lay-out against the observer without settling. */
-    var isLesson = page.matches('.practice-page, .u2-page') || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
+    var isLesson = page.matches('.practice-page, .u2-page, .celebrate-page') || examPage() || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
@@ -226,11 +420,31 @@
     bar.className = 'game-bar';
     bar.setAttribute('role', 'status');
     page.insertBefore(bar, page.firstChild);
+    /* A finish layer is a full-screen page whose content is centred: a bar left
+       in that flow floats in the middle of the screen. Pinned to the top edge
+       here, inline, because the layer is a stacking context of its own and a
+       stylesheet rule kept losing to the page's own layout. */
+    if (page.id === 'cg-celebrate-layer') {
+      bar.style.position = 'fixed';
+      bar.style.top = '0';
+      bar.style.left = '0';
+      bar.style.right = '0';
+      bar.style.margin = '0';
+      bar.style.zIndex = '70';
+      bar.style.borderRadius = '0 0 18px 18px';
+      bar.style.paddingTop = 'max(10px, env(safe-area-inset-top))';
+    } else if (bar.getAttribute('style')) {
+      bar.removeAttribute('style');
+    }
     return bar;
   }
   document.addEventListener('click', function (event) {
     var target = event.target;
-    var btn = target && target.closest ? target.closest('[data-game-hint]') : null;
+    var pick = function (sel) { return target && target.closest ? target.closest(sel) : null; };
+    if (pick('[data-game-buy-open]')) { event.preventDefault(); openShop(); return; }
+    if (pick('[data-game-buy]')) { event.preventDefault(); buyHeart(); return; }
+    if (pick('[data-game-shop-close]')) { event.preventDefault(); closeShop(); return; }
+    var btn = pick('[data-game-hint]');
     if (!btn) return;
     event.preventDefault();
     /* The button stays tappable without enough gems so the learner is told why
@@ -279,6 +493,12 @@
     try {
       var live = load();
       state.gems = live.gems;
+      state.points = typeof live.points === 'number' ? live.points : 0;
+      /* The delta baseline has to move with the snapshot, exactly as the gems
+         do. Without this the next save counted the whole balance as a fresh
+         delta and paid it in again - a seeded 250 came back as 500 after one
+         wrong answer. */
+      syncedPoints = state.points;
       state.hearts = live.hearts;
       state.streak = live.streak;
       state.lockedUntil = live.lockedUntil;
@@ -292,10 +512,8 @@
     var isExam = examPage();
     lastExamPaint = isExam;
     var hearts = '';
-    if (!isExam) {
-      for (var i = 0; i < MAX_HEARTS; i++) {
-        hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
-      }
+    for (var i = 0; i < MAX_HEARTS; i++) {
+      hearts += '<span class="game-heart' + (i < state.hearts ? ' on' : '') + '">♥</span>';
     }
     var lock = !isExam && locked()
       ? '<span class="game-lock" title="hearts refill">&#9203; ' + fmt(lockLeft()) + '</span>'
@@ -310,11 +528,13 @@
     /* Spread across the bar: hearts at one edge, the streak at the far edge,
        the hint and the gems between them. */
     var html =
-      (isExam ? '' : '<span class="game-group" aria-label="hearts">' + hearts + '</span>') +
+      '<span class="game-group" aria-label="' + say('القلوب', 'Сердца') + '">' + hearts + '</span>' +
       hintBtn +
-      '<span class="game-group game-gems" aria-label="gems">' + GEM + dn(state.gems) + '</span>' +
+      '<span class="game-group game-gems" aria-label="gems" data-game-gems>' + GEM + dn(state.gems - hold.gems) + '</span>' +
+      '<span class="game-group game-points" aria-label="points" data-game-points>' + POINTS + dn((state.points || 0) - hold.points) + '</span>' +
       '<span class="game-group game-streak" aria-label="streak">' + FLAME + dn(state.streak.count) + '</span>' +
-      lock;
+      lock +
+      (QA_NO_HEARTS ? '<span class="game-group game-qa" aria-label="QA mode">QA</span>' : '');
     /* Compare against what we last wrote, not against innerHTML: the browser
        re-serialises the flame's <path/> as <path></path>, so an innerHTML
        comparison never matches and every repaint writes again, which feeds the
@@ -340,7 +560,15 @@
         document.documentElement.lang === 'ar'
           ? 'نفدت القلوب. تعود كلها بعد ' + fmt(lockLeft()) + ' وتكمل من هنا.'
           : 'Сердца закончились. Они вернутся через ' + fmt(lockLeft()) + ' — и вы продолжите отсюда.';
-      if (lockNote.textContent !== lockMsg) lockNote.textContent = lockMsg;
+      /* The wait has a second way out now: points buy a heart. The button is
+         rebuilt only when the message changes, or the countdown would replace
+         it every second. */
+      if (lockNote.dataset.msg !== lockMsg) {
+        lockNote.dataset.msg = lockMsg;
+        lockNote.innerHTML =
+          '<span>' + lockMsg + '</span><button type="button" class="game-lock-buy" data-game-buy-open="1">' +
+          say('اشترِ قلبًا', 'Купить сердце') + '</button>';
+      }
     } else if (lockNote) lockNote.remove();
   }
 
@@ -412,7 +640,18 @@
     right: onRight,
     hearts: function () { return state.hearts; },
     gems: function () { return state.gems; },
+    points: function () { return state.points || 0; },
     refresh: function () { paint(); },
+    payExam: payExam,
+    flyReward: flyReward,
+    openShop: openShop,
+    heartPrice: function () { return HEART_PRICE; },
+    /* The course page sets the hold before it writes the reward, so the bar
+       never paints the new balance for a frame before the dots leave. */
+    hold: function (gems, points) {
+      hold.gems = Math.max(0, Number(gems) || 0);
+      hold.points = Math.max(0, Number(points) || 0);
+    },
   };
   /* The bar's own repaint must not trigger another pass, but any other change
      must: a stray bar can only be removed by a paint that runs after it appears. */

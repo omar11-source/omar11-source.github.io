@@ -261,3 +261,41 @@
 }
 .cg-sad-layer .celebrate-kicker.cg-sad-kicker { color: #ffd2c6; }
 .cg-sad-layer .cg-sad-mascot { width: clamp(150px, 44vw, 208px); }
+
+/* Omar: the mascot moves — joyfully on a pass, sadly on a fail. Both are gentle
+   and loop in place; neither leaves its feet, and the fail gets no burst. */
+.celebrate-mascot.cg-happy-move {
+  transform-origin: 50% 96%;
+  animation: cg-happy-bob 1.7s infinite;
+  backface-visibility: hidden;
+}
+/* One clean hop: crouch, push off, stretch on the way up, hang at the top, land
+   with a squash, one small rebound, then a short settle. No tilt, and no dead
+   stretch at the end: an earlier cut twisted mid-air and then sat still for a
+   third of the loop, which read as a stutter rather than a jump. */
+@keyframes cg-happy-bob {
+  0%   { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.4, 0, .7, .4); }
+  10%  { transform: translateY(3px) scale(1.045, .94); animation-timing-function: cubic-bezier(.15, .6, .35, 1); }
+  22%  { transform: translateY(-11px) scale(.97, 1.05); animation-timing-function: cubic-bezier(.3, .35, .45, 1); }
+  34%  { transform: translateY(-18px) scale(1, 1); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
+  46%  { transform: translateY(-9px) scale(.985, 1.02); animation-timing-function: cubic-bezier(.4, 0, .75, .5); }
+  56%  { transform: translateY(3px) scale(1.05, .945); animation-timing-function: cubic-bezier(.2, .65, .4, 1); }
+  67%  { transform: translateY(-5px) scale(.99, 1.015); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  78%  { transform: translateY(2px) scale(1.02, .975); animation-timing-function: cubic-bezier(.25, .6, .4, 1); }
+  88%  { transform: translateY(0) scale(1, 1); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.celebrate-mascot.cg-sad-move {
+  transform-origin: 50% 96%;
+  animation: cg-sad-sway 3.6s ease-in-out infinite;
+}
+@keyframes cg-sad-sway {
+  0%   { transform: translateY(0) rotate(-1.4deg) scale(1, 1); }
+  35%  { transform: translateY(3px) rotate(.8deg) scale(1.004, .996); }
+  70%  { transform: translateY(1px) rotate(1.6deg) scale(1, 1); }
+  100% { transform: translateY(0) rotate(-1.4deg) scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate-mascot.cg-happy-move,
+  .celebrate-mascot.cg-sad-move { animation: none; }
+}

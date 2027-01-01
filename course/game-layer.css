@@ -15,7 +15,7 @@
 .game-group { display: inline-flex; align-items: center; gap: 3px; }
 .game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; line-height: 1; }
 .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
-.game-gems { color: var(--gold, #ffd170); }
+.game-gems { color: #f4efe6; }
 .game-streak { color: var(--accentline, #56edba); }
 .game-lock {
   margin-inline-start: auto;
@@ -66,7 +66,7 @@
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-group { gap: 3px; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart { color: rgba(242, 247, 245, .28); font-size: 1.05rem; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
-#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gems { color: #ffd170; }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gems { color: #f4efe6; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-streak { color: #56edba; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
@@ -163,7 +163,7 @@
    and the flame take the home screen's sizes so nothing reads as a second
    design. */
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gems,
-.game-bar .game-gems { color: #ffd170; }
+.game-bar .game-gems { color: #f4efe6; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-gem,
 .game-bar .game-gem { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-streak,
@@ -185,3 +185,97 @@
   line-height: 1.45;
   text-align: center;
 }
+
+/* Omar: a level-exam pass pays points as well as gems, so the bar carries a
+   points counter for them to land on. Same weight as the gem and the flame. */
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-points,
+.game-bar .game-points { color: var(--text, #f2f7f5); }
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-point,
+.game-bar .game-point { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
+
+/* The reward flies from its tile to the counter. Kept outside the bar on
+   purpose: the bar rewrites its own markup on every paint, and a dot inside it
+   would be destroyed mid-flight. */
+.game-fly-layer { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+.game-fly-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+  color: #0b3a33;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .55);
+  will-change: transform, opacity;
+  animation: game-fly var(--dur, 820ms) cubic-bezier(.42, .05, .4, 1) both;
+}
+.game-fly-chip svg { width: 17px; height: 17px; display: block; }
+.game-fly-chip bdi { font-variant-numeric: tabular-nums; }
+/* The gem is pearl now, so its chip is the dark one: a near-white gem needs a
+   dark ground to read against, and the star keeps the light chip. */
+.game-fly-chip.gem { background: rgba(18, 44, 40, .94); border: 1px solid rgba(244, 239, 230, .38); color: #f4efe6; }
+.game-fly-chip.point { background: linear-gradient(180deg, #ffffff, #d8ecff 60%, #b9dcf5); }
+@keyframes game-fly {
+  0% { transform: translate(-50%, -50%) translate(0, 0) scale(.7); opacity: 0; }
+  12% { transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * .1), calc(var(--dy, 0px) * .1 - 14px)) scale(1.06); opacity: 1; }
+  58% { transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * .58), calc(var(--dy, 0px) * .6 - 34px)) scale(1.12); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(.42); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .game-fly-chip { animation-duration: 1ms; } }
+}
+
+/* The finish layer is fixed and full-screen with its content centred, so a bar
+   in the flow would float in the middle of the page. Pinned to the top edge of
+   the screen instead: the row sits where it sits on every other page. */
+#app .cg-celebrate-layer .game-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  border-radius: 0 0 18px 18px;
+  z-index: 70;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+
+/* Omar: points buy hearts. The hearts in the bar are the second way in, so they
+   are a button now, dressed as the row they already were. */
+#app :is(.a1-page, .u2-page, .practice-page) .game-bar button.game-hearts,
+.game-bar button.game-hearts {
+  background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit;
+  cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+/* Omar: with the hearts depleted this is the only way back in, so it is the
+   loud control on the screen rather than a quiet link under the countdown. */
+.game-lock-buy {
+  display: block; width: 100%; margin: 10px 0 0; padding: 12px 14px; border-radius: 14px;
+  border: 0; background: linear-gradient(180deg, #ffe9b8, #ffd170 62%, #f0b93f);
+  color: #3d2c05; font-weight: 800; font-size: 15px; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
+}
+.game-shop {
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(4, 26, 24, .62);
+}
+.game-shop-card {
+  width: 100%; max-width: 320px; border-radius: 22px; padding: 20px 18px 16px;
+  background: linear-gradient(180deg, #10514c, #0f4c4f);
+  border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  color: #f2f7f5; text-align: center;
+}
+.game-shop-title { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+.game-shop-hearts { display: flex; justify-content: center; gap: 4px; margin: 0 0 14px; font-size: 22px; line-height: 1; }
+.game-shop-hearts .game-heart { color: rgba(242, 247, 245, .22); }
+.game-shop-hearts .game-heart.on { color: #ff6b81; text-shadow: 0 0 10px rgba(255, 107, 129, .55); }
+.game-shop-line { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-size: 14px; color: rgba(242, 247, 245, .85); }
+.game-shop-line b { display: inline-flex; align-items: center; gap: 4px; color: #ffd170; font-size: 15px; }
+.game-shop-actions { display: flex; gap: 10px; margin-top: 16px; }
+.game-shop-buy, .game-shop-close { flex: 1; padding: 12px 10px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; border: 0; }
+.game-shop-buy { background: linear-gradient(180deg, #ffe9b8, #ffd170); color: #3d2c05; }
+.game-shop-buy[disabled] { opacity: .45; cursor: default; }
+.game-shop-close { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #f2f7f5; }
