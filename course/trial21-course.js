@@ -7118,8 +7118,21 @@ function a1LessonRule() {
    isolated so it reads in its own direction inside the Arabic line. */
 function bidiPrompt(text) {
   const raw = String(text == null ? "" : text);
-  return raw.replace(/[\u0400-\u04FF](?:[\u0400-\u04FF\u0300-\u036F]|[\s\u2026.,!?;:«»"'()\-\u2013\u2014\u2019]+(?=[\u0400-\u04FF]))*/g, (m) => `<bdi dir="ltr">${e(m.trim())}</bdi>`);
+  /* A Russian phrase is a run of Cyrillic words, joined only by spaces or a
+     hyphen. Punctuation between two phrases (a colon, a comma, a full stop) ends
+     the run: letting it continue merged two quoted phrases into one left-to-right
+     isolate, and the Arabic sentence around them broke across lines. */
+  const cyr = "[\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*(?:[ \\u00A0][\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*)*";
+  return raw.replace(new RegExp(`(«)?(${cyr})(»)?`, 'g'), (m, open, body, close) => {
+    const phrase = (open || "") + body.trim() + (close || "");
+    /* A quoted phrase that wraps leaves its opening or closing guillemet on the
+       other line, so a short phrase is kept on one line and a long one is left
+       free to wrap rather than overflow the card. */
+    const nowrap = phrase.split(/\s+/).length <= 5 ? "white-space:nowrap;" : "";
+    return `<bdi dir="ltr" style="unicode-bidi:isolate;${nowrap}">${e(phrase)}</bdi>`;
+  });
 }
+
 /* A prompt is either pure Russian (the ar track) or Arabic carrying a Russian
    term (the ru track). dir="auto" takes the paragraph direction from the text
    itself, and bidiPrompt isolates each Cyrillic run so the term reads LTR
@@ -11465,6 +11478,10 @@ function cgElement(src) {
 const cgUnlocked = new Set();
 function cgUnlock(el) {
   if (!el || cgUnlocked.has(el)) return;
+  /* With an AudioContext on the page, resuming that context inside the tap is
+     the unlock. The muted element play is only for browsers without one, so a
+     normal session never starts the four clips just to unlock them. */
+  if (cgAudioContext()) return;
   cgUnlocked.add(el);
   try {
     el.muted = true;

@@ -397,7 +397,7 @@ function c1ExamWriteView() {
   const run = c1WriteRun || { i: 0, values: [], score: 0, said: "" };
   const q = bank[Math.min(run.i, bank.length - 1)] || { p: "", answers: [] };
   return c1Wrap(
-    `${a2Top(c1Label(), t("قسم الكتابة", "Раздел «Письмо»"), t(`السؤال ${intl(40 + run.i + 1)} من ${intl(c1FullMax(40))}`, `Задание ${40 + run.i + 1} из ${c1FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c1Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
+    `${a2Top(c1Label(), t("قسم الكتابة", "Раздел «Письмо»"), t(`السؤال ${intl(40 + run.i + 1)} من ${intl(c1FullMax(40))}`, `Задание ${40 + run.i + 1} из ${c1FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(q.p)}</p><input id="c1write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="none" spellcheck="false">${run.said && run.saidFor === run.i ? `<p class="note" role="status">${e(run.said)}</p>` : ""}${c1Button(t("تحقّق", "Проверить"), "exam-write-check", "primary")}</article>`,
     "exam",
   );
 }
@@ -436,7 +436,10 @@ function c1ExamWriteCheck() {
   const ok = writeAnswerOk(q.answers, value);
   run.values[run.i] = value;
   if (ok) run.score += 1;
-  run.said = t("تم التسجيل.", "Записано.");
+  /* The confirmation belongs to the item that was just submitted. It used to
+     ride along into the next item and show under an empty input. */
+  run.said = "";
+  run.saidFor = run.i;
   run.i += 1;
   c1WriteRun = run;
   if (run.i >= bank.length) {
