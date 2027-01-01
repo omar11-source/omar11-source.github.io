@@ -672,9 +672,11 @@ const examQuiet = () => {
   if (st === "b1-task") return typeof b1Run !== "undefined" && b1Run && b1Run.mode === "exam";
   /* C2 runs its unit test at the same stage as a lesson, so the stage name
      alone let every C2 check blip through. The run's own mode decides. */
-  if (st === "c2-practice") return typeof c2Run !== "undefined" && !!c2Run && c2Run.mode !== "lesson";
-  if (st === "b2-practice") return typeof b2Run !== "undefined" && b2Run && b2Run.mode === "exam";
-  if (st === "c1-practice") return typeof c1Run !== "undefined" && c1Run && c1Run.mode === "exam";
+  if (st === "c2-practice") return typeof c2Run !== "undefined" && !!c2Run && c2Run.mode !== "lesson" && c2Run.mode !== "review";
+  /* A unit test runs at the practice stage on B2, C1 and C2, so the run's own
+     mode has to decide: only a lesson or a review may sound its answers. */
+  if (st === "b2-practice") return typeof b2Run !== "undefined" && !!b2Run && b2Run.mode !== "lesson" && b2Run.mode !== "review";
+  if (st === "c1-practice") return typeof c1Run !== "undefined" && !!c1Run && c1Run.mode !== "lesson" && c1Run.mode !== "review";
   return false;
 };
 /* Omar: the last answer of a round stays silent, so the result screen's own
