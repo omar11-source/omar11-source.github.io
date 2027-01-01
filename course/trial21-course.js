@@ -664,6 +664,11 @@ const examQuiet = () => {
   const st = String(stage);
   if (/-exam-(question|write|speak|confirm|open|q)$/.test(st)) return true;
   if (st === "b2-confirm" || st === "c1-confirm") return true;
+  /* A unit test is a paper, not practice. A2's own test stage and the older
+     track's test round both sounded their answers; Omar's rule is that the
+     feedback sounds belong to the exercises and never to an exam. */
+  if (st === "a2-test") return true;
+  if (st === "practice" && round && round.mode === "test") return true;
   if (st === "b1-task") return typeof b1Run !== "undefined" && b1Run && b1Run.mode === "exam";
   if (st === "b2-practice") return typeof b2Run !== "undefined" && b2Run && b2Run.mode === "exam";
   if (st === "c1-practice") return typeof c1Run !== "undefined" && c1Run && c1Run.mode === "exam";
@@ -11427,14 +11432,48 @@ function cgElement(src) {
   cgAudio.set(src, el);
   return el;
 }
+/* iOS only lets a page - or a frame inside one - start a sound after it has
+   played one on a real tap. Loading the clips is not enough, so the first tap
+   of the session plays each one muted and stops it again; that allowed play is
+   what unlocks the answer sounds that come later. A guest who lands straight
+   in a lesson never fired that first tap before, which is why the cheer was
+   silent for him and fine on a signed-in run. */
+const cgUnlocked = new Set();
+function cgUnlock(el) {
+  if (!el || cgUnlocked.has(el)) return;
+  cgUnlocked.add(el);
+  try {
+    el.muted = true;
+    const p = el.play();
+    const done = () => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch (_) {}
+      el.muted = false;
+    };
+    if (p && p.then)
+      p.then(done, () => {
+        el.muted = false;
+        cgUnlocked.delete(el);
+      });
+    else done();
+  } catch (_) {
+    el.muted = false;
+    cgUnlocked.delete(el);
+  }
+}
 function cgWarm() {
   for (const src of [CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg", "wrong-answer.ogg"]) {
     try {
       const el = cgElement(src);
       if (el.readyState === 0) el.load();
+      if (cgUnlockOn) cgUnlock(el);
     } catch (_) {}
   }
 }
+/* The preload at parse time must not try to play: no tap has happened yet. */
+let cgUnlockOn = false;
 /* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
 const CG_FINISH = new Set([CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg"]);
 const CG_MISS = "wrong-answer.ogg";
@@ -11468,16 +11507,44 @@ function cgPlay(src) {
     if (Date.now() - (cgPlayed[src] || 0) < (src === "wrong-answer.ogg" ? 700 : 3000)) return;
     cgPlayed[src] = Date.now();
     const el = cgElement(src);
-    el.currentTime = 0;
+    /* A clip that has not loaded yet has no seekable range, and setting
+       currentTime on it throws before play() is ever reached: the answer went
+       silent and the guard above then blocked every retry for three seconds.
+       The seek gets its own attempt so a cold element still plays. */
+    try {
+      el.currentTime = 0;
+    } catch (_) {}
+    el.muted = false;
     const played = el.play();
-    if (played && played.catch) played.catch(() => {});
+    if (played && played.catch)
+      played.catch(() => {
+        /* One retry, once the clip can actually play: iOS refuses a play that
+           arrives before the element holds data, and a learner's first answer
+           on a cold page is exactly that. Clearing the guard lets it through. */
+        delete cgPlayed[src];
+        const again = () => {
+          try {
+            el.currentTime = 0;
+          } catch (_) {}
+          el.muted = false;
+          const second = el.play();
+          if (second && second.catch) second.catch(() => {});
+        };
+        if (el.readyState >= 2) again();
+        else el.addEventListener("canplay", again, { once: true });
+      });
   } catch (_) {}
 }
 cgWarm();
 /* iOS only starts audio after a gesture, so the first tap of a session warms
    the same elements again: by the time an answer is checked, they are decoded. */
-document.addEventListener("pointerdown", cgWarm, { once: true, passive: true });
-document.addEventListener("touchstart", cgWarm, { once: true, passive: true });
+const cgFirstTap = () => {
+  cgUnlockOn = true;
+  cgWarm();
+  cgUnlockOn = false;
+};
+document.addEventListener("pointerdown", cgFirstTap, { once: true, passive: true });
+document.addEventListener("touchstart", cgFirstTap, { once: true, passive: true });
 const cgCheer = () => cgPlay(CHEER_SRC);
 const cgFanfare = () => cgPlay("cheer-fanfare.ogg");
 /* The streak line has to read naturally in both languages, so the plural is picked
