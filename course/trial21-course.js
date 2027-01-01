@@ -11449,7 +11449,7 @@ function a1Home() {
   </div>
  </header>
  <article class="home-card home-unit-card">
-  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${safeText(() => a1UnitLabel(a1u), t("هذه الوحدة", "этом модуле"))}`, `Прогресс в модуле ${safeText(() => String(a1u), "")}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
+  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${safeText(() => a1UnitLabel(a1u), t("هذه الوحدة", "этом модуле"))}`, `Прогресс в модуле ${safeText(() => String(a1u), "")}`)}</span><bdi class="home-figure">${t(`${cgNum(done)} / ${lessonPhrase(ls.length)}`, `${done} / ${lessonPhrase(ls.length, true)}`)}</bdi></div>
   <ol class="home-steps">${circles}</ol>
   ${next
     ? `<div class="home-next">
