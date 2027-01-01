@@ -628,7 +628,7 @@ function b2Action(action) {
   if(a==="dialogue"&&stage==="b2-lesson")return b2Go("dialogue");
   if(a==="transcript"&&stage==="b2-dialogue"){b2ListeningText=!b2ListeningText;return render();}
   if(a==="practice"&&stage==="b2-dialogue"){b2Fresh("lesson",true);return b2Go("practice");}
-  if(a==="test"&&stage==="b2-unit"&&b2Unit().lessons.every((l)=>b2State().lessons[l.id]?.complete)){b2Fresh("test");return b2Go("practice");}
+  if(a==="test"&&stage==="b2-unit"&&unitTestOpen(b2Unit().lessons.every((l)=>b2State().lessons[l.id]?.complete))){b2Fresh("test");return b2Go("practice");}
   if(a==="test-retry"&&b2Run?.mode==="test"){b2Fresh("test");return b2Go("practice");}
   if(a==="test-back"&&stage==="b2-score"){b2Run=null;return b2Go("unit");}
   if(a==="review"&&b2RunQuestions("review").length>0){b2Fresh("review");return b2Go("practice");}
