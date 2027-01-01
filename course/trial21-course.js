@@ -7338,7 +7338,10 @@ function a1ExamSpeakView() {
   /* A submit that never answers must not leave the record button dead:
      a grading state older than 45 s is treated as finished so the learner can
      record again. */
-  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
+  const busy =
+    s.state === "pending" ||
+    s.state === "recording" ||
+    (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack exam">${a1head(
     t("قسم المحادثة", "Раздел «Устная часть»"),
@@ -7349,13 +7352,13 @@ function a1ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
       ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
       : ""
-  }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
+  }${s.state === "pending" ? `<p class="note" role="status">${t("بانتظار إذن الميكروفون…", "Ждём разрешения на микрофон…")}</p>` : ""}${s.state === "error" ? `<p class="note" role="status">${s.why === "denied" ? t("لم تسمح باستخدام الميكروفون. اسمح به ثم أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Вы не разрешили микрофон. Разрешите и попробуйте снова или завершите без оценки устной части.") : s.why === "timeout" ? t("لم يصل ردّ من الميكروفون. أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Микрофон не ответил. Попробуйте снова или завершите без оценки устной части.") : t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
 }
 
 /* One recorder serves both the A1 and the A2 speaking card; the page sets the
@@ -7370,8 +7373,20 @@ let speakSet = (v) => {
 };
 async function a1SpeakRecord(limit = 60000) {
   speakLimit = limit;
+  /* A dismissed or ignored permission prompt can leave getUserMedia pending for
+     ever: the record button then looks alive, does nothing, and offers no way
+     out. The wait is bounded, and both ways out are always on screen. */
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    speakSet({ state: "error", why: "unsupported" });
+    return;
+  }
+  speakSet({ state: "pending", at: Date.now() });
+  const wait = setTimeout(() => {
+    if (a1SpeakRun && a1SpeakRun.state === "pending") speakSet({ state: "error", why: "timeout" });
+  }, 8000);
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    clearTimeout(wait);
     a1RecChunks = [];
     a1Rec = new MediaRecorder(stream);
     a1Rec.ondataavailable = (ev) => {
@@ -7395,7 +7410,8 @@ async function a1SpeakRecord(limit = 60000) {
       } catch {}
     }, speakLimit);
   } catch (err) {
-    speakSet({ state: "error" });
+    clearTimeout(wait);
+    speakSet({ state: "error", why: err && err.name === "NotAllowedError" ? "denied" : "failed" });
   }
 }
 function a1SpeakStop() {
@@ -7495,7 +7511,10 @@ function a2ExamSpeakView() {
   /* A submit that never answers must not leave the record button dead:
      a grading state older than 45 s is treated as finished so the learner can
      record again. */
-  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
+  const busy =
+    s.state === "pending" ||
+    s.state === "recording" ||
+    (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return `<section class="a1-page stack a2-page exam">${a1head(
     t("قسم المحادثة", "Раздел «Устная часть»"),
@@ -7506,13 +7525,13 @@ function a2ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
       ? `<p class="note" role="status">${speakFailNote(s.why)}</p>`
       : ""
-  }${s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
+  }${s.state === "pending" ? `<p class="note" role="status">${t("بانتظار إذن الميكروفون…", "Ждём разрешения на микрофон…")}</p>` : ""}${s.state === "error" ? `<p class="note" role="status">${s.why === "denied" ? t("لم تسمح باستخدام الميكروفون. اسمح به ثم أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Вы не разрешили микрофон. Разрешите и попробуйте снова или завершите без оценки устной части.") : s.why === "timeout" ? t("لم يصل ردّ من الميكروفون. أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Микрофон не ответил. Попробуйте снова или завершите без оценки устной части.") : t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""}</div></section>`;
 }
 
 function a1ExamFinish() {
@@ -10530,7 +10549,10 @@ function b1ExamSpeakView() {
   /* A submit that never answers must not leave the record button dead:
      a grading state older than 45 s is treated as finished so the learner can
      record again. */
-  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
+  const busy =
+    s.state === "pending" ||
+    s.state === "recording" ||
+    (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
     `${b1Top(b1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ${intl(b1ExamMax() + 1)} من ${intl(b1FullMax())}`, `Задание ${b1ExamMax() + 1} из ${b1FullMax()}`))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
@@ -10539,7 +10561,7 @@ function b1ExamSpeakView() {
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error") ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
+    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
       busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
