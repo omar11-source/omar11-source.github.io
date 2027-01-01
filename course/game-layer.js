@@ -323,6 +323,25 @@
       el.innerHTML = html;
       lastHtml = html;
     }
+    /* The check button greys out the moment the last heart goes, and a grey
+       button explains nothing. Whenever the lock is on, the reason and the
+       return time sit right under the bar in the learner's own language, and
+       the one-second repaint keeps the countdown honest. */
+    var lockNote = document.getElementById('game-lock-note');
+    if (!isExam && locked() && bar && bar.isConnected) {
+      if (!lockNote) {
+        lockNote = document.createElement('p');
+        lockNote.id = 'game-lock-note';
+        lockNote.className = 'game-lock-note';
+        lockNote.setAttribute('role', 'status');
+        bar.parentNode.insertBefore(lockNote, bar.nextSibling);
+      }
+      var lockMsg =
+        document.documentElement.lang === 'ar'
+          ? 'نفدت القلوب. تعود كلها بعد ' + fmt(lockLeft()) + ' وتكمل من هنا.'
+          : 'Сердца закончились. Они вернутся через ' + fmt(lockLeft()) + ' — и вы продолжите отсюда.';
+      if (lockNote.textContent !== lockMsg) lockNote.textContent = lockMsg;
+    } else if (lockNote) lockNote.remove();
   }
 
   function toast(msg) {

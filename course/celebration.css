@@ -208,7 +208,7 @@
 .cg-burst {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 70;
   pointer-events: none;
 }
 
@@ -220,7 +220,7 @@
 #app .a1-page.cg-celebrate-layer {
   position: fixed;
   inset: 0;
-  z-index: 58;
+  z-index: 62;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -238,9 +238,11 @@
   gap: 10px;
   margin: 4px 0 2px;
 }
+/* Omar's call: on a failed run the mascot just stands there, sad. No topple,
+   no fall, no motion at all — the sad face and the miss sound carry it. */
 .cg-sad-mascot {
   flex: 0 0 auto;
-  width: 84px;
+  width: 112px;
   height: auto;
 }
 .cg-sad-line {
@@ -249,3 +251,13 @@
   font-weight: 700;
   line-height: 1.45;
 }
+
+/* The failed run opens that same layer, sad: a colder ground, the big mascot in
+   the middle falling toward the camera, the boxes under it, no burst. */
+#app .a1-page.cg-celebrate-layer.cg-sad-layer {
+  background:
+    radial-gradient(74% 44% at 50% 2%, rgba(126, 186, 204, .13), transparent 66%),
+    linear-gradient(180deg, #123c44 0%, #143a40 42%, #16333a 74%, #182f34 100%);
+}
+.cg-sad-layer .celebrate-kicker.cg-sad-kicker { color: #ffd2c6; }
+.cg-sad-layer .cg-sad-mascot { width: clamp(150px, 44vw, 208px); }

@@ -5946,7 +5946,7 @@ function a2ExamReviewBlock() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2FullMax(), x.speakingUnscored) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2FullMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div>${a2SpeakingOn() ? `<div class="exam-result-line"><span>${e(a2Sect()[5])}</span><strong>${examScore(x.speaking || 0, 10)}</strong></div>${x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : ""}${Array.isArray(x.strengths) && x.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(x.improvements) && x.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${x ? a2ExamReviewBlock() : ""}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2FullMax(), x.speakingUnscored) : ""}${x ? cgExamLayer("A2", x.passed, x.total, a2FullMax(), t("اختبار A2", "Экзамен A2")) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2FullMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div>${a2SpeakingOn() ? `<div class="exam-result-line"><span>${e(a2Sect()[5])}</span><strong>${examScore(x.speaking || 0, 10)}</strong></div>${x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : ""}${Array.isArray(x.strengths) && x.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(x.improvements) && x.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${x ? a2ExamReviewBlock() : ""}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -6332,7 +6332,7 @@ function a2LessonResult() {
   const d = a2LessonNow().lesson,
     next = a2UnitNow().lessons[a2l + 1],
     score = (a2LessonWord.first ?? 0) + (a2LessonWriting.first ?? 0);
-  return `<section class="a1-page stack">${a1head(t("نتيجة الدرس", "РЕЗУЛЬТАТ УРОКА"), t("أكملت الدرس", "Урок пройден"), a2Ui(a2LessonNow().title))}${cgCelebrateLayer("A2", a2Score, a2PracticeTasks.length, a2Ui(a2LessonNow().title))}${cgSadMascot(a2Score, a2PracticeTasks.length)}${a2PracticeTasks.at(-1)?.type === "write" ? `<div class="panel stack"><h2>${t("نتيجة الدرس", "Результат урока")}</h2><p><bdi dir="ltr">${intl(a2Score)} / ${intl(a2PracticeTasks.length)}</bdi></p><p class="note muted">${t("الكتابة هي السؤال الأخير، وتُحسب مثل بقية الأسئلة.", "Письменное задание — последний вопрос и считается как остальные.")}</p></div>` : `<div class="panel stack"><h2>${t("علامة الكتابة في المحاولة الأولى", "Баллы за письмо с первой попытки")}</h2><p><bdi dir="ltr">${intl(score)} / ${intl(2)}</bdi></p></div>`}${a2LessonWordRetry ? `<section class="panel stack" id="a2-lesson-word-review"><h2>${t("أعد كتابة الكلمة التي أخطأت فيها", "Повторите слово, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p>${a2WritingCard(a2LessonWordItem(), a2LessonWordRetry, "lesson-word-retry", "a2write-lesson-word-retry", t("ترجم الكلمة مرة أخرى", "Переведите слово ещё раз"))}</section>` : ""}<details class="panel"><summary>${t("تدرّب على التعبير", "Практика устной речи")}</summary><p>${e(a2Ui(d.make))}</p><p class="a2-model-answer">${targetText(d.model[target])}</p>${whyCard({ why: a2WhyFor(a2LessonNow().id, d.make[target]) })}</details>${a2NumbersPanel()}${a2Score * 2 < a2PracticeTasks.length ? button(t("إعادة الدرس", "Пройти урок заново"), "a2retrylesson") : next ? button(t("الدرس التالي", "Следующий урок"), "a2nextlesson") : button(t("الوحدة التالية", "Слеدующий модуль"), "a2nextunit")}${button(t("العودة إلى الوحدة", "К модулю"), "a1up", "outline")}</section>`;
+  return `<section class="a1-page stack">${a1head(t("نتيجة الدرس", "РЕЗУЛЬТАТ УРОКА"), t("أكملت الدرس", "Урок пройден"), a2Ui(a2LessonNow().title))}${cgCelebrateLayer("A2", a2Score, a2PracticeTasks.length, a2Ui(a2LessonNow().title), "a2retrylesson")}${a2PracticeTasks.at(-1)?.type === "write" ? `<div class="panel stack"><h2>${t("نتيجة الدرس", "Результат урока")}</h2><p><bdi dir="ltr">${intl(a2Score)} / ${intl(a2PracticeTasks.length)}</bdi></p><p class="note muted">${t("الكتابة هي السؤال الأخير، وتُحسب مثل بقية الأسئلة.", "Письменное задание — последний вопрос и считается как остальные.")}</p></div>` : `<div class="panel stack"><h2>${t("علامة الكتابة في المحاولة الأولى", "Баллы за письмо с первой попытки")}</h2><p><bdi dir="ltr">${intl(score)} / ${intl(2)}</bdi></p></div>`}${a2LessonWordRetry ? `<section class="panel stack" id="a2-lesson-word-review"><h2>${t("أعد كتابة الكلمة التي أخطأت فيها", "Повторите слово, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p>${a2WritingCard(a2LessonWordItem(), a2LessonWordRetry, "lesson-word-retry", "a2write-lesson-word-retry", t("ترجم الكلمة مرة أخرى", "Переведите слово ещё раз"))}</section>` : ""}<details class="panel"><summary>${t("تدرّب على التعبير", "Практика устной речи")}</summary><p>${e(a2Ui(d.make))}</p><p class="a2-model-answer">${targetText(d.model[target])}</p>${whyCard({ why: a2WhyFor(a2LessonNow().id, d.make[target]) })}</details>${a2NumbersPanel()}${a2Score * 2 < a2PracticeTasks.length ? button(t("إعادة الدرس", "Пройти урок заново"), "a2retrylesson") : next ? button(t("الدرس التالي", "Следующий урок"), "a2nextlesson") : button(t("الوحدة التالية", "Слеدующий модуль"), "a2nextunit")}${button(t("العودة إلى الوحدة", "К модулю"), "a1up", "outline")}</section>`;
 }
 function a2FinalHub() {
   const u = a2UnitNow();
@@ -7255,7 +7255,7 @@ function a1Result() {
   const r = a1r,
     test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
   const passed = a1RunPassed(r);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}${cgSadMascot(r.score, r.list.length || 1, a1RunPassed(r))}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="ltr">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="ltr">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}${r.mode === "lesson" ? cgCelebrateLayer("A1", r.score, r.list.length || 1, a1Title(a1u), "a1exercises") : r.mode === "test" ? cgExamLayer("A1", passed, r.score, MARK_TEST, a1Title(a1u)) : cgSadMascot(r.score, r.list.length || 1, a1RunPassed(r))}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="ltr">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="ltr">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     /* A question with nothing to print used to leave an empty card on the
        result screen - the blank box Omar marked. The lesson's writing question
        has no prompt and no target answer, so it is left out of this list
@@ -7897,7 +7897,7 @@ function a1ExamReviewBlock() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.speakingUnscored ? speakUnscoredTitle() : r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()), r.speakingUnscored)}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.speakingUnscored ? speakUnscoredTitle() : r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()), r.speakingUnscored)}${cgExamLayer("A1", r.passed, Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN(), examLabel())}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
@@ -10504,7 +10504,7 @@ function b1ResultView(isReview) {
     max = r.items.reduce((n, q) => n + 1, 0),
     retry = !isReview ? r.items.findIndex((q, i) => q.kind === "word" && !r.records[i].ok) : -1;
   return b1Wrap(
-    `${b1Top(b1Label(), isReview ? t("أكملت المراجعة", "Повторение завершено") : t("أكملت الدرس", "Урок пройден"), isReview ? "" : b1Lesson().title)}${isReview ? "" : cgCelebrateLayer("B1", m, max, b1Lesson().title)}${isReview ? "" : cgSadMascot(m, max)}<article class="panel stack"><h2>${t("نتيجة المحاولة الأولى", "Результат с первой попытки")}</h2><p>${b1Score(m, max)}</p></article>${retry < 0 ? "" : `<article class="panel stack"><h2>${t("أعد كتابة الكلمة أو العبارة التي أخطأت فيها", "Повторите слово или выражение, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p><label for="b1-retry">${dirPrompt(r.items[retry].prompt)}</label><input id="b1-retry" dir="${studyDir()}" lang="${target}" maxlength="100" autocomplete="off" spellcheck="false">${b1Btn(t("تحقّق", "Проверить"), "retry-word", "outline")}<p id="b1-retry-status" class="note" role="status"></p></article>`}${!isReview && m * 2 < max ? b1Btn(t("إعادة الدرس", "Пройти урок заново"), "retry-lesson") : isReview ? b1Btn(t("انتقل إلى الاختبار", "К итоговому экзамену"), "exam-home") : b1Lesson() && b1i + 1 < b1At().lessons.length ? b1Btn(t("الدرس التالي", "Следующий урок"), "next-lesson") : b1Btn(t("العودة إلى الوحدة", "К модулю"), "unit-" + b1u)}`,
+    `${b1Top(b1Label(), isReview ? t("أكملت المراجعة", "Повторение завершено") : t("أكملت الدرس", "Урок пройден"), isReview ? "" : b1Lesson().title)}${isReview ? "" : cgCelebrateLayer("B1", m, max, b1Lesson().title, "b1-retry-lesson")}<article class="panel stack"><h2>${t("نتيجة المحاولة الأولى", "Результат с первой попытки")}</h2><p>${b1Score(m, max)}</p></article>${retry < 0 ? "" : `<article class="panel stack"><h2>${t("أعد كتابة الكلمة أو العبارة التي أخطأت فيها", "Повторите слово или выражение, в котором ошиблись")}</h2><p>${t("هذا التدريب لا يغيّر العلامة.", "Повторение не меняет результат.")}</p><label for="b1-retry">${dirPrompt(r.items[retry].prompt)}</label><input id="b1-retry" dir="${studyDir()}" lang="${target}" maxlength="100" autocomplete="off" spellcheck="false">${b1Btn(t("تحقّق", "Проверить"), "retry-word", "outline")}<p id="b1-retry-status" class="note" role="status"></p></article>`}${!isReview && m * 2 < max ? b1Btn(t("إعادة الدرس", "Пройти урок заново"), "retry-lesson") : isReview ? b1Btn(t("انتقل إلى الاختبار", "К итоговому экзамену"), "exam-home") : b1Lesson() && b1i + 1 < b1At().lessons.length ? b1Btn(t("الدرس التالي", "Следующий урок"), "next-lesson") : b1Btn(t("العودة إلى الوحدة", "К модулю"), "unit-" + b1u)}`,
     "b1-result",
   );
 }
@@ -10662,7 +10662,7 @@ function b1ExamReviewBlock() {
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
-    `${b1Top(b1Label(), x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax(), x.speakingUnscored)}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
+    `${b1Top(b1Label(), x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax(), x.speakingUnscored)}${cgExamLayer("B1", x.passed, x.total, b1FullMax(), b1Label())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`).concat(
         b1SpeakingOn()
           ? [
@@ -11627,10 +11627,12 @@ function cgPlaying(src) {
   const el = cgAudio.get(src);
   return !!el && !el.paused && !el.ended && el.currentTime > 0;
 }
-function cgPlay(src) {
+function cgPlay(src, force) {
   /* The one choke point for every sound the course makes: inside an exam it
-     stays silent until the result screen. */
-  if (examQuiet()) return;
+     stays silent until the result screen. The result screen is the layer, and
+     it can sit on a stage whose name still says -open, so the layer asks for
+     its own sound with force. */
+  if (!force && examQuiet()) return;
   try {
     if (localStorage.getItem("lisan.sound") === "off") return;
     /* The finish sound and an answer sound must never overlap: a finished
@@ -11691,7 +11693,7 @@ const cgFirstTap = () => {
 };
 document.addEventListener("pointerdown", cgFirstTap, { passive: true });
 document.addEventListener("touchstart", cgFirstTap, { passive: true });
-const cgCheer = () => cgPlay(CHEER_SRC);
+const cgCheer = (force) => cgPlay(CHEER_SRC, force);
 const cgFanfare = () => cgPlay("cheer-fanfare.ogg");
 /* The streak line has to read naturally in both languages, so the plural is picked
    by number: 2 is dual in Arabic, and Russian needs its own three forms. */
@@ -12114,20 +12116,68 @@ function a1Celebrate() {
    learner already earned. A run under half gets no confetti, only the mascot's
    sad face on the result itself. */
 const cgFinishShown = new Set();
-function cgCelebrateLayer(level, score, total, title) {
+function cgCelebrateLayer(level, score, total, title, retryAction) {
   const key = `${level}|${title}|${total}`;
-  if (!total || score / total < 0.5 || cgFinishShown.has(key)) return "";
+  if (!total || cgFinishShown.has(key)) return "";
   cgFinishShown.add(key);
+  const ratio = score / total;
+  const tiles = cgRewardTiles(level, score);
+  const sub = `<p class="celebrate-sub">${e(title)} · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi></p>`;
+  /* Under half the layer still opens, with the sad face on it: no confetti, the
+     almost line where the praise goes, the boxes still showing what was earned,
+     and the retry as the one thing to press. */
+  if (ratio < 0.5)
+    return `<div class="a1-page celebrate-page cg-celebrate-layer cg-sad-layer" id="cg-celebrate-layer" role="dialog" aria-modal="true">
+ <p class="celebrate-kicker cg-sad-kicker">${t("قريب! جرّب مرة أخرى وستنجح.", "Почти! Попробуйте ещё раз — получится.")}</p>
+ <h1 class="celebrate-title">${t("لم تُكمل الدرس", "Урок не пройден")}</h1>
+ ${sub}
+ <div class="celebrate-stage cg-sad-stage"><img class="celebrate-mascot cg-sad-mascot" src="mascot-blob-sad.png" alt="" width="481" height="486" decoding="async"></div>
+ ${tiles}
+ <div class="celebrate-actions">${button(t("إعادة الدرس", "Пройти урок заново"), retryAction, "celebrate-go")}${button(t("راجع الإجابات", "Разобрать ответы"), "cg-celebrate-close", "outline")}</div>
+</div>`;
   return `<div class="a1-page celebrate-page cg-celebrate-layer" id="cg-celebrate-layer" role="dialog" aria-modal="true">
- <p class="celebrate-kicker">${cgPraise(score / total)}</p>
+ <p class="celebrate-kicker">${cgPraise(ratio)}</p>
  <h1 class="celebrate-title">${t("أتممت الدرس!", "Урок пройден!")}</h1>
- <p class="celebrate-sub">${e(title)} · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi></p>
+ ${sub}
  <div class="celebrate-stage"><img class="celebrate-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"></div>
- ${cgRewardTiles(level, score)}
+ ${tiles}
  <div class="celebrate-actions">${button(t("تابع", "Далее"), "cg-celebrate-close", "celebrate-go")}</div>
 </div>`;
 }
 /* The same mascot with its mouth turned down, for a run that did not pass. */
+const cgExamShown = new Set();
+/* Unit tests and level exams finish on the same layer the lessons do, with the
+   exam's own words. A pass gets the happy face and the burst; a fail gets the
+   sad face standing there, the boxes, and the way back to the result. No gems
+   are paid here: an exam is not a lesson and cgAward would count it as one. */
+function cgExamLayer(level, passed, score, total, title) {
+  const key = `${level}|exam|${title}|${total}`;
+  if (!total || cgExamShown.has(key)) return "";
+  cgExamShown.add(key);
+  const s = cgStore();
+  const tile = (icon, value, label) =>
+    `<div class="celebrate-tile"><span class="celebrate-icon">${icon}</span><bdi class="celebrate-value">${cgNum(value)}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
+  const tiles = `<div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, s.gems, t("جواهر", "Кристаллы"))}${tile(CG_STAR, score * 10, t("نقاط", "Очки"))}</div>`;
+  const sub = `<p class="celebrate-sub">${e(title)} · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi></p>`;
+  if (!passed)
+    return `<div class="a1-page celebrate-page cg-celebrate-layer cg-sad-layer" id="cg-celebrate-layer" role="dialog" aria-modal="true">
+ <p class="celebrate-kicker cg-sad-kicker">${t("قريب! جرّب مرة أخرى وستنجح.", "Почти! Попробуйте ещё раз — получится.")}</p>
+ <h1 class="celebrate-title">${t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан")}</h1>
+ ${sub}
+ <div class="celebrate-stage"><img class="celebrate-mascot cg-sad-mascot" src="mascot-blob-sad.png" alt="" width="481" height="486" decoding="async"></div>
+ ${tiles}
+ <div class="celebrate-actions">${button(t("راجع النتيجة", "Разобрать результат"), "cg-celebrate-close", "celebrate-go")}</div>
+</div>`;
+  return `<div class="a1-page celebrate-page cg-celebrate-layer" id="cg-celebrate-layer" role="dialog" aria-modal="true">
+ <p class="celebrate-kicker">${cgPraise(score / total)}</p>
+ <h1 class="celebrate-title">${t("اجتزت الاختبار", "Экзамен сдан")}</h1>
+ ${sub}
+ <div class="celebrate-stage"><img class="celebrate-mascot" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"></div>
+ ${tiles}
+ <div class="celebrate-actions">${button(t("تابع", "Далее"), "cg-celebrate-close", "celebrate-go")}</div>
+</div>`;
+}
+
 function cgSadMascot(score, total, passed) {
   const ok = typeof passed === "boolean" ? passed : total ? score / total >= 0.5 : true;
   if (ok) return "";
@@ -12351,9 +12401,14 @@ function renderInner({ move = false, focus } = {}) {
     finishLayer.dataset.burst = "1";
     cgStop(CG_MISS);
     delete cgPlayed[CHEER_SRC];
-    cgCheer();
+    if (finishLayer.classList.contains("cg-sad-layer")) {
+      /* a failed run gets no party: the miss sound is the moment */
+      cgPlay(CG_MISS, true);
+      return;
+    }
+    cgCheer(true);
     cgBurst();
-    setTimeout(() => cgPlay("cheer-whoosh.ogg"), 240);
+    setTimeout(() => cgPlay("cheer-whoosh.ogg", true), 240);
   }
   announcer.setAttribute("lang", ar() ? "ar" : "ru");
   if (

@@ -170,3 +170,18 @@
 .game-bar .game-streak { color: #ffb066; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-flame,
 .game-bar .game-flame { color: #ff6a1a; filter: drop-shadow(0 0 4px rgba(255, 106, 26, .45)); }
+
+/* Why the check button went grey: the hearts are empty and the lock is on.
+   Sits under the bar, where the hearts were, and counts down with them. */
+#app .game-lock-note {
+  margin: 6px 2px 0;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(255, 176, 122, .15);
+  border: 1px solid rgba(255, 176, 122, .36);
+  color: #ffd9bd;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
