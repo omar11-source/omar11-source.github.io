@@ -43,6 +43,9 @@
   let timer = null;
   const CLIPS = {};
   const t = (ar, ru) => (ui === "ar" ? ar : ru);
+  /* Every count on this page printed Latin digits beside Arabic words. The
+     course pages put their numbers through a formatter; this page has its own. */
+  const num = (n) => (ui === "ar" ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : String(n));
   const normWord = (v) => String(v == null ? "" : v).trim().toLowerCase().replace(/\u0451/g, "\u0435").replace(/\s+/g, " ");
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -199,7 +202,7 @@
     }
     const note = ui === "ar" ? x.note.ar || x.note.ru : x.note.ru;
     const paras = x.paras.map((y) => `<div class="para"><span class="plabel">${esc(y.label)}</span><div dir="auto">${esc(y.body)}</div></div>`).join("");
-    return `<div class="texts" dir="auto"><p class="note">${esc(t(`النصّ ${n}`, `текст ${n}`))}</p>${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${paras || esc(x.body)}</div>`;
+    return `<div class="texts" dir="auto"><p class="note">${esc(t(`النصّ ${num(n)}`, `текст ${n}`))}</p>${x.title ? `<b>${esc(x.title)}</b>${x.mode ? ` <small>${esc(x.mode)}</small>` : ""}<br>` : ""}${note ? `<p class="note">${esc(note)}</p>` : ""}${paras || esc(x.body)}</div>`;
   }
 
   function header(backTo, heading, sub) {
@@ -243,9 +246,9 @@
     const rows = p.units
       .map((u, i) => {
         const st = storeRead(p, u);
-        const state = st ? (st.done ? `${st.right} / ${st.total}` : t("قيد التقدّم", "в работе")) : "";
+        const state = st ? (st.done ? `${num(st.right)} / ${num(st.total)}` : t("قيد التقدّم", "в работе")) : "";
         return `<div class="row"><div><b>${esc(unitTitle(u))}</b><small>${esc(
-          [u.time ? t(`${u.time} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${(u.items || u.choices).length} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${u.tasks.length} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${u.points}` : "", state]
+          [u.time ? t(`${num(u.time)} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${num((u.items || u.choices).length)} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${num(u.tasks.length)} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${num(u.points)}` : "", state]
             .filter(Boolean)
             .join(" · "),
         )}</small></div><button class="pill ghost" data-act="unit" data-i="${i}">${esc(st ? (st.done ? t("النتيجة", "Результат") : t("تابع", "Продолжить")) : t("ابدأ", "Начать"))}</button></div>`;
@@ -394,13 +397,13 @@
         : `<textarea dir="auto" data-act="write" data-key="${esc(key)}">${esc(answers.get(key) || "")}</textarea>`;
       blocks.push(
         `<div class="card"><p dir="auto">${esc(taskPrompt(task))}</p>${task.words ? `<p class="note">${esc(t(`الكلمات: ${task.words}`, `Слов: ${task.words}`))}</p>` : ""}${
-          task.time_min ? `<p class="note">${esc(t(`الزمن: ${task.time_min} دقيقة`, `Время: ${task.time_min} мин`))}</p>` : ""
+          task.time_min ? `<p class="note">${esc(t(`الزمن: ${num(task.time_min)} دقيقة`, `Время: ${task.time_min} мин`))}</p>` : ""
         }${field}${criteriaList(task.criteria)
           .map((c) => `<p class="note">• ${esc(c)}</p>`)
           .join("")}</div>`,
       );
     });
-    const head = u.time ? t(`القسم ${u.n} · ${u.time} دقيقة`, `Часть ${u.n} · ${u.time} мин`) : t(`القسم ${u.n}`, `Часть ${u.n}`);
+    const head = u.time ? t(`القسم ${num(u.n)} · ${num(u.time)} دقيقة`, `Часть ${u.n} · ${u.time} мин`) : t(`القسم ${num(u.n)}`, `Часть ${u.n}`);
     return `${header(true, unitTitle(u), head)}<div class="card row"><div><b>${esc(
       t("الوقت المتبقّي", "Осталось"),
     )}</b><small>${esc(u.time ? t("يتوقّف القسم عند الصفر", "Часть закрывается на нуле") : t("بلا وقت محدَّد", "Без ограничения времени"))}</small></div><span class="clock" id="c2x-clock">--:--</span></div><p class="note">${esc(
@@ -438,11 +441,11 @@
     if (q.kind === "typed") {
       const v = answers.get(q.n);
       if (skipped)
-        return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
-      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><input class="typed" dir="auto" data-act="type" data-q="${q.n}" value="${esc(v == null ? "" : v)}" placeholder="${esc(t("اكتب الكلمة", "Впишите слово"))}" autocomplete="off">${skipBtn(q, false)}</div>`;
+        return `<div class="card"><div class="q" dir="auto">${num(q.n)}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
+      return `<div class="card"><div class="q" dir="auto">${num(q.n)}. ${esc(q.prompt)}</div><input class="typed" dir="auto" data-act="type" data-q="${q.n}" value="${esc(v == null ? "" : v)}" placeholder="${esc(t("اكتب الكلمة", "Впишите слово"))}" autocomplete="off">${skipBtn(q, false)}</div>`;
     }
     if (skipped)
-      return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
+      return `<div class="card"><div class="q" dir="auto">${num(q.n)}. ${esc(q.prompt)}</div><p class="note">${esc(t("تُحسب خاطئة.", "Считается ошибкой."))}</p>${skipBtn(q, true)}</div>`;
     const key = q.n;
     const picked = answers.get(key);
     /* Options are rotated per item so the answer is not always the first one.
@@ -456,7 +459,7 @@
         return `<button class="opt${picked === k ? " on" : ""}" data-act="pick" data-q="${q.n}" data-k="${k}"><span class="k">${letter}</span><span dir="auto">${esc(q.options[k])}</span></button>`;
       })
       .join("");
-    return `<div class="card"><div class="q" dir="auto">${q.n}. ${esc(q.prompt)}</div><div class="opts">${opts}</div>${skipBtn(q, false)}</div>`;
+    return `<div class="card"><div class="q" dir="auto">${num(q.n)}. ${esc(q.prompt)}</div><div class="opts">${opts}</div>${skipBtn(q, false)}</div>`;
   }
 
   function resultScreen() {
@@ -472,7 +475,7 @@
       ? `<details class="scripts"><summary>${esc(t("النصّ", "Транскрипт"))}</summary>${clips
           .map(
             (x, k) =>
-              `<div class="texts" dir="auto"><b>${esc(x.title || x.mode || t(`المقطع ${k + 1}`, `Запись ${k + 1}`))}</b><br>${esc(x.body)}</div>`,
+              `<div class="texts" dir="auto"><b>${esc(x.title || x.mode || t(`المقطع ${num(k + 1)}`, `Запись ${k + 1}`))}</b><br>${esc(x.body)}</div>`,
           )
           .join("")}</details>`
       : "";
@@ -481,11 +484,11 @@
         if (q.kind === "typed") {
           const given = normWord(run.answers.get(q.n));
           const ok = !!given && given === normWord(q.answer);
-          return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${q.n}. ${esc(q.prompt)}</b><small dir="auto">${esc(t(`إجابتك: ${given || "—"}`, `Ваш ответ: ${given || "—"}`))}${ok ? "" : ` · ${esc(t("الصحيح: ", "Верно: "))}${esc(q.answer)}`}</small></div>`;
+          return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${num(q.n)}. ${esc(q.prompt)}</b><small dir="auto">${esc(t(`إجابتك: ${given || "—"}`, `Ваш ответ: ${given || "—"}`))}${ok ? "" : ` · ${esc(t("الصحيح: ", "Верно: "))}${esc(q.answer)}`}</small></div>`;
         }
         const picked = run.answers.get(q.n);
         const ok = picked === Number(q.answer);
-        return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${q.n}. ${esc(q.prompt)}</b><small dir="auto">${esc(
+        return `<div class="rev"><span class="mark ${ok ? "pass" : "fail"}">${ok ? "✓" : "✗"}</span><b dir="auto">${num(q.n)}. ${esc(q.prompt)}</b><small dir="auto">${esc(
           t(`إجابتك: ${picked == null ? "—" : q.options[picked]}`, `Ваш ответ: ${picked == null ? "—" : q.options[picked]}`),
         )}${ok ? "" : ` · ${esc(t("الصحيح: ", "Верно: "))}${esc(q.options[Number(q.answer)])}`}</small></div>`;
       })
@@ -534,7 +537,8 @@
     }
     const left = Math.max(0, run.endsAt - Date.now());
     const s = Math.floor(left / 1000);
-    el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    /* The clock is a count like any other on an Arabic screen. */
+    el.textContent = num(`${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
     el.classList.toggle("low", s <= 60);
     if (left <= 0) {
       clearInterval(timer);
