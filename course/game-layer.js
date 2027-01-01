@@ -76,6 +76,7 @@
     }
   }
   var state = load();
+  var syncedGems = state.gems;
   /* One-time seeding. A device that was already in use before the opening
      balance existed carries a saved state with 0 gems, so the rule is applied
      once per device (the `seeded` flag) rather than only to a brand-new one:
@@ -85,9 +86,40 @@
     state.seeded = true;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
+  /* The course page writes this same record: lesson gems and the daily
+     challenge buckets. Writing this page-load snapshot back erased them, so
+     the stored record is the base and only this layer's own fields are applied
+     on top of it, gems as a delta from what this layer last wrote. */
   function save() {
     state.log = state.log.slice(-200);
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    var stored = load();
+    var out = stored;
+    out.gems = (typeof stored.gems === 'number' ? stored.gems : state.gems) + (state.gems - syncedGems);
+    out.hearts = state.hearts;
+    out.lockedUntil = state.lockedUntil;
+    out.deficitDay = state.deficitDay;
+    out.seeded = true;
+    var sa = stored.streak || { count: 0, lastDay: null },
+      sb = state.streak || { count: 0, lastDay: null };
+    out.streak =
+      (sb.lastDay || '') > (sa.lastDay || '') || ((sb.lastDay || '') === (sa.lastDay || '') && sb.count >= sa.count) ? sb : sa;
+    var days = {};
+    Object.keys(stored.days || {}).forEach(function (k) { days[k] = Object.assign({}, stored.days[k]); });
+    Object.keys(state.days || {}).forEach(function (k) {
+      var prev = days[k] || {}, mine = state.days[k] || {};
+      /* The stored day wins for every key this layer does not own - the
+         challenge buckets, the lesson count - and the counters are the larger
+         of the two so neither side can walk the other back. */
+      days[k] = Object.assign({}, mine, prev, {
+        answers: Math.max(prev.answers || 0, mine.answers || 0),
+        correct: Math.max(prev.correct || 0, mine.correct || 0),
+      });
+    });
+    out.days = days;
+    out.log = (stored.log || []).concat(state.log || []).slice(-200);
+    state = out;
+    syncedGems = out.gems;
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (_) {}
   }
   /* The approved rule, corrected by Omar: a lost heart stays lost. Only when
      all five are gone does the five-minute timer start, and when it runs out
