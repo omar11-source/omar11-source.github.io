@@ -348,7 +348,7 @@ function b2ScoreView() {
   }
   const result=b2Run?.result??b2State().best;
   const review=b2Run?.mode==="review";
-  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?(result.speakingUnscored?speakUnscoredTitle():t("نتيجتك في الاختبار", "Результат экзамена")):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.speakingUnscored?speakUnscoredNote():(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан."))):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${b2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${b2Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${result.mode==="exam"&&result.speakingUnscored&&b2Run?b2Button(t("أعد المحادثة", "Повторить устную часть"),"exam-retry-speak"):""}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(b2State().lastProduction&&String(b2State().lastProduction.text||"").trim())?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return b2Wrap(`${a2Top(b2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):result.mode==="exam"?(result.speakingUnscored?speakUnscoredTitle():t("نتيجتك في الاختبار", "Результат экзамена")):b2ObjectiveLabel()}</h2><p>${review?b2Score(result.total,result.max):b2Score(result.total,result.max,result.max)}</p>${review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`}${review?"":`<p>${result.mode==="exam"?(result.speakingUnscored?speakUnscoredNote():(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан."))):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).map(([k,v])=>`<li>${b2Badge(k)}: ${b2Score(v,result.maxes?.[k]??v)}</li>`).join("")}${result.mode==="exam"?`<li>${e(t("الكتابة", "Письмо"))}: ${b2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${result.speakingUnscored ? t("— لم تُقيَّم", "— не проверено") : b2Score(result.speaking||0,10)}</li>`:""}</ul>${result.mode==="exam"&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${result.mode==="exam"&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${result.mode==="exam"&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`}<p class="note b2-device-note">${b2DeviceNote()}</p></article>${review?"":b2ReviewBlock()}${result.mode==="exam"&&result.speakingUnscored&&b2Run?b2Button(t("أعد المحادثة", "Повторить устную часть"),"exam-retry-speak"):""}${review?b2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(b2State().lastProduction&&String(b2State().lastProduction.text||"").trim())?b2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${b2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 /* Writing and speaking run after the objective paper and before it is graded. */
 function b2ExamWriteView() {
@@ -365,7 +365,10 @@ function b2ExamSpeakView() {
   /* A submit that never answers must not leave the record button dead:
      a grading state older than 45 s is treated as finished so the learner can
      record again. */
-  const busy = s.state === "recording" || (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
+  const busy =
+    s.state === "pending" ||
+    s.state === "recording" ||
+    (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b2Wrap(
     `${a2Top(b2Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ${intl(b2FullMax(40))}`, `Задание 51 из ${b2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(B2_SPEAK().prompt)}</p><ul class="exam-moves">${B2_SPEAK()
@@ -374,10 +377,10 @@ function b2ExamSpeakView() {
       s.state === "recording"
         ? b2Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b2Button(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b2Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state==="failed"||s.state==="error")?b2Button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline"):""}</div>${
+    }${ready ? b2Button(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state==="failed"||s.state==="error"||s.state==="pending")?b2Button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline"):""}</div>${
       busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
-      s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
+      s.state === "pending" ? `<p class="note" role="status">${t("بانتظار إذن الميكروفون…", "Ждём разрешения на микрофон…")}</p>` : s.state === "error" ? `<p class="note" role="status">${s.why === "denied" ? t("لم تسمح باستخدام الميكروفون. اسمح به ثم أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Вы не разрешили микрофон. Разрешите и попробуйте снова или завершите без оценки устной части.") : s.why === "timeout" ? t("لم يصل ردّ من الميكروفون. أعد المحاولة، أو أكمل بلا علامة للمحادثة.", "Микрофон не ответил. Попробуйте снова или завершите без оценки устной части.") : t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
     }</article>`,
     "exam",
   );
@@ -508,6 +511,16 @@ function b2Go(next, move=true) {
 }
 async function b2Record() {
   if(b2Mic?.state==="recording")return;
+  /* A dismissed permission prompt never rejects, it simply never answers: the
+     record button then looks alive and does nothing. The wait is bounded and
+     the card says what happened, so both ways out stay reachable. */
+  const speaking=stage==="b2-exam-speak";
+  let wait=0;
+  if(speaking){
+    b2SpeakRun={...(b2SpeakRun||{}),state:"pending",at:Date.now()};
+    render();
+    wait=setTimeout(()=>{if((b2SpeakRun||{}).state==="pending"){b2SpeakRun={...(b2SpeakRun||{}),state:"error",why:"timeout"};render();}},8000);
+  }
   b2StopMedia();
   const owner=b2MicOwner;
   const startStage=stage;
@@ -515,6 +528,7 @@ async function b2Record() {
   try {
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw Error("unsupported");
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    clearTimeout(wait);
     if(owner!==b2MicOwner||stage!==startStage){stream.getTracks().forEach((tr)=>tr.stop());return;}
     const rec=new MediaRecorder(stream), buffers=[];
     rec.addEventListener("dataavailable",(evt)=>{if(evt.data.size)buffers.push(evt.data);});
@@ -530,8 +544,13 @@ async function b2Record() {
     b2Mic=rec;rec.start();b2MicTimer=setTimeout(()=>{if(rec.state==="recording")rec.stop();},90000);
     render();
     document.querySelector("#b2-mic-note").textContent=t("التسجيل جارٍ. الحدّ الأقصى ٩٠ ثانية.", "Идёт запись. Не более 90 секунд.");
-  } catch {
+  } catch (err) {
+    clearTimeout(wait);
     stream?.getTracks().forEach((tr)=>tr.stop());
+    if(speaking&&owner===b2MicOwner&&stage===startStage){
+      b2SpeakRun={...(b2SpeakRun||{}),state:"error",why:err&&err.name==="NotAllowedError"?"denied":"failed"};
+      render();
+    }
     if(owner===b2MicOwner&&stage===startStage) {
       b2Mic=null;
       document.querySelector("#b2-mic-note").textContent=t("لم يُفتح الميكروفون. يمكنك الإجابة بصوتك دون تسجيل.", "Микрофон недоступен. Можно ответить вслух без записи.");

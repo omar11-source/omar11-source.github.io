@@ -7381,11 +7381,19 @@ async function a1SpeakRecord(limit = 60000) {
     return;
   }
   speakSet({ state: "pending", at: Date.now() });
+  /* The guard is local to this call, not read back from a1SpeakRun: C1, B2 and
+     C2 override speakSet to write their own run, so a state check here would
+     look at a null a1SpeakRun and never fire. */
+  let settled = false;
   const wait = setTimeout(() => {
-    if (a1SpeakRun && a1SpeakRun.state === "pending") speakSet({ state: "error", why: "timeout" });
+    if (!settled) {
+      settled = true;
+      speakSet({ state: "error", why: "timeout" });
+    }
   }, 8000);
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    settled = true;
     clearTimeout(wait);
     a1RecChunks = [];
     a1Rec = new MediaRecorder(stream);
@@ -7410,6 +7418,7 @@ async function a1SpeakRecord(limit = 60000) {
       } catch {}
     }, speakLimit);
   } catch (err) {
+    settled = true;
     clearTimeout(wait);
     speakSet({ state: "error", why: err && err.name === "NotAllowedError" ? "denied" : "failed" });
   }
