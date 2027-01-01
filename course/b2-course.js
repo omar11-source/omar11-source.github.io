@@ -550,7 +550,7 @@ function b2Up() {
   return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score","b2-exam-write":"b2-practice","b2-exam-speak":"b2-practice"})[stage]??null;
 }
 function b2UpLabel(dest) {
-  if(dest==="b2-map")return t("العودة إلى قائمة الوحدات", "К списку модулей");
+  if(dest==="b2-map")return t("العودة إلى وحدات B2", "К модулям B2");
   if(dest==="b2-dialogue")return t("العودة إلى الاستماع والقراءة", "К аудированию и чтению");
   if(dest==="b2-unit")return t("العودة إلى الوحدة", "К модулю");
   if(dest==="b2-lesson")return t("العودة إلى الدرس", "К уроку");

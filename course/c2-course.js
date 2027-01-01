@@ -640,7 +640,7 @@ function c2Up() {
   return ({"c2-map":"course-levels","c2-unit":"c2-map","c2-vocab":"c2-map","c2-book":"c2-map","c2-progress":"c2-map","c2-lesson":"c2-unit","c2-dialogue":"c2-lesson","c2-practice":c2Run?.mode==="exam"?"c2-exam":c2Run?.mode==="test"?"c2-unit":c2Run?.mode==="review"?"c2-final":"c2-dialogue","c2-write":"c2-practice","c2-result":"c2-unit","c2-final":"c2-map","c2-exam":"c2-final","c2-confirm":"c2-practice","c2-score":"c2-final","c2-exam-production":"c2-practice","c2-exam-readback":"c2-score","c2-exam-write":"c2-practice","c2-exam-speak":"c2-practice","c2-rule":c2RuleBack})[stage]??null;
 }
 function c2UpLabel(dest) {
-  if(dest==="c2-map")return t("العودة إلى قائمة الوحدات", "К списку модулей");
+  if(dest==="c2-map")return t("العودة إلى وحدات C2", "К модулям C2");
   if(dest==="c2-dialogue")return t("العودة إلى الاستماع والقراءة", "К аудированию и чтению");
   if(dest==="c2-lesson")return t("العودة إلى الدرس", "К уроку");
   if(dest==="c2-practice")return t("العودة إلى الأسئلة", "К заданиям");
