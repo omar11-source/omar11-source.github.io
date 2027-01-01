@@ -211,3 +211,41 @@
   z-index: 60;
   pointer-events: none;
 }
+
+/* The finish layer A2–C2 open over their own result screen: the celebrate page's
+   own look, pinned to the viewport so it reads as a screen. The burst canvas
+   sits above it (z-index 60) so the confetti falls over the mascot. */
+/* The page rule `#app .a1-page` carries an id, so it beats a bare class: the
+   layer has to name itself at the same weight or the page paints through it. */
+#app .a1-page.cg-celebrate-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The page underneath must not show through: the layer is a screen, so it
+     paints the celebrate page's own background rather than inheriting one. */
+  background:
+    radial-gradient(74% 44% at 50% 2%, rgba(86, 237, 186, .20), transparent 66%),
+    linear-gradient(180deg, #0f4c4f 0%, #10514c 42%, #12463f 74%, #17483a 100%);
+}
+
+/* A run that did not pass: the mascot's sad face beside the score, no party. */
+.cg-sad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+.cg-sad-mascot {
+  flex: 0 0 auto;
+  width: 84px;
+  height: auto;
+}
+.cg-sad-line {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}

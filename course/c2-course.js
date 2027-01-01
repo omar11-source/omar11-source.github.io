@@ -394,7 +394,7 @@ function c2Production(mode) {
 function c2LessonResult() {
   const l=c2Lesson(), p=c2LessonState(l);
   const next=c2Unit().lessons.findIndex((x)=>x.id===l.id)+1;
-  return c2Wrap(`${a2Top(c2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${c2ObjectiveLabel()}</h2><p>${c2Score(p.score??0,p.max??10)}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${c2Button(next<c2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c2Unit().lessons.length?`lesson-${next}`:`unit-${c2UnitId}`)}`);
+  return c2Wrap(`${a2Top(c2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}${cgCelebrateLayer("C2", p.score??0, (p.max??10), l.title)}${cgSadMascot(p.score??0, (p.max??10))}<article class="panel stack"><h2>${c2ObjectiveLabel()}</h2><p>${c2Score(p.score??0,p.max??10)}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${(p.score??0) * 2 < (p.max??10) ? c2Button(t("إعادة الدرس", "Пройти урок заново"), `lesson-${next-1}`) : c2Button(next<c2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<c2Unit().lessons.length?`lesson-${next}`:`unit-${c2UnitId}`)}`);
 }
 function c2Final() {
   const ready=c2Units().every((u)=>u.lessons.length>0);
