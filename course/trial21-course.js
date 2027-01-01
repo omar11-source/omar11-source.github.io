@@ -10633,8 +10633,11 @@ function b1ExamSpeakView() {
     (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return b1Wrap(
-    `${b1Top(b1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ${intl(b1ExamMax() + 1)} من ${intl(b1FullMax())}`, `Задание ${b1ExamMax() + 1} из ${b1FullMax()}`))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
-      .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
+    `${b1Top(b1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ${intl(b1ExamMax() + 1)} من ${intl(b1ExamMax() + 1)}`, `Задание ${b1ExamMax() + 1} из ${b1ExamMax() + 1}`))}<div class="panel stack"><p class="a2-target-copy">${dirPrompt(B1_SPEAK().prompt)}</p><ul class="exam-moves">${B1_SPEAK()
+      /* The stem is in the target language, so its own script decides the
+         direction: studyDir() follows the interface and rendered the Russian
+         stems right-to-left, putting the ellipsis at the wrong end. */
+      .moves.map((m) => `<li><bdi dir="${promptDir(m)}" style="unicode-bidi:isolate;direction:${promptDir(m)}">${e(m)}</bdi></li>`)
       .join("")}</ul>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")

@@ -449,7 +449,7 @@ function c2ExamSpeakView() {
     (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return c2Wrap(
-    `${a2Top(c2Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ${intl(c2FullMax(40))}`, `Задание 51 из ${c2FullMax(40)}`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C2_SPEAK().prompt)}</p><ul class="exam-moves">${C2_SPEAK()
+    `${a2Top(c2Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ٥١`, `Задание 51 из 51`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C2_SPEAK().prompt)}</p><ul class="exam-moves">${C2_SPEAK()
       .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
       .join("")}</ul><p class="note">${dirPrompt(C2_SPEAK().follow)}</p>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
