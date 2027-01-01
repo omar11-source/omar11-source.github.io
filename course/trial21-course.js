@@ -4487,7 +4487,7 @@ function a2WritingPanel() {
     )
     .join(
       "",
-    )}${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a2spell-submit", "primary", book.items.every((s) => s.status === "ok" || s.status === "bad-word") ? "" : "disabled")}</section>`;
+    )}${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a2spell-submit", "primary", book.items.every((s) => s.status === "ok" || s.status === "bad-word" || String(s.value ?? "").trim()) ? "" : "disabled")}</section>`;
 }
 function a2SubmitSpelling() {
   if (stage !== "a2-exam-open" || !a2Attempt || !a2WritingReady() || a2Attempt.spellResult) return;
@@ -5713,8 +5713,26 @@ function a2ExamReviewBlock() {
     };
   });
   const records = a2Attempt.a.map((pick) => ({ pick: Number.isInteger(pick) ? pick : -1, checked: true }));
-  /* A2's writing section is graded, so its misses belong in the same walk. */
-  const w = writeReviewItems(a2WritingItems(), a2Attempt.spellResult);
+  /* A2's writing section is graded, so its misses belong in the same walk.
+     spellResult holds the points each item earned, not what the learner typed:
+     passing it here listed every prompt as wrong with the score as the answer
+     («إجابتك: 1»). The typed text comes from the writing book, and the graded
+     points decide whether the row is a miss. */
+  const wBank = a2WritingItems() || [];
+  const wItems = wBank.map((q) => ({
+    kind: "write",
+    prompt: q.p || q.prompt || "",
+    answers: q.answers || [],
+  }));
+  const wBook = (a2Attempt.writing && a2Attempt.writing.items) || [];
+  const w = {
+    items: wItems,
+    recs: wItems.map((q, i) => {
+      const s = wBook[i] || {};
+      const text = String(s.value == null ? "" : s.value).trim();
+      return { text, ok: (s.first ?? 0) >= 1 || (!!text && writeAnswerOk(q.answers, text)) };
+    }),
+  };
   return runReviewBlock([...items, ...w.items], [...records, ...w.recs], (q) => {
     const w = q && q.why;
     return typeof w === "string" ? w : (w && (w[target] || w.ar || w.ru)) || "";
