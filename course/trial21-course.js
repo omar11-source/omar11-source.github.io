@@ -12397,7 +12397,11 @@ window.addEventListener("message", (event) => {
   if (!want) return;
   const u = Math.max(1, Number(qs.get("u") || 1) || 1);
   const l = Math.max(1, Number(qs.get("l") || 1) || 1);
-  const tr = qs.get("t") === "ar" ? "ar" : "ru";
+  /* An explicit &t= wins; without it the link follows the track the learner
+     last used, the same rule the plain boot uses. A saved ar-track learner who
+     opens a screen= link was landing on the ru course. */
+  const wantTrack = qs.get("t");
+  const tr = wantTrack === "ar" || wantTrack === "ru" ? wantTrack : localStorage.getItem("lisan.lastTrack") === "ar" ? "ar" : "ru";
   const jump = () => {
     try {
       if (typeof render !== "function") return false;
