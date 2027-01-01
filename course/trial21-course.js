@@ -3574,6 +3574,9 @@ function officialNav(lessonsAction = "a1map", practiceAction = "a1reviewhub") {
     ["practice", practiceAction, t("التمارين", "Задания")],
     ["me", "a1progress", t("ملفي", "Профиль")],
   ]
+    /* A level with no review flow of its own shows no practice tab: a tab that
+       opens another level's mistakes is worse than no tab at all. */
+    .filter(([i, a]) => i !== "practice" || !!a)
     .map(
       ([i, a, s]) =>
         `<button type="button" class="${i === current ? "on" : ""}" data-action="${a}" ${i === current ? 'aria-current="page"' : ""}><span>${officialIcon(i)}</span><b>${s}</b></button>`,
@@ -6127,10 +6130,10 @@ function a2Progress() {
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A2"))}</p>${heading(t("التقدّم", "Прогресс"))}</div><div class="hero official-focus stack"><h2>${t("الدروس المكتملة", "Пройденные уроки")}</h2><p><bdi dir="ltr">${intl(a2.units.reduce((n, u) => n + a2DoneCount(u), 0))} / ${intl(a2PathTotal)}</bdi></p></div>${a2.units.map((u) => `<div class="panel stack"><b>${e(a2Ui(u.title))}</b>${bar(a2DoneCount(u), u.id === A2_FINAL ? 1 : u.lessons.length)}</div>`).join("")}</section>`;
 }
 function a2Nav() {
-  /* A2 has no review hub of its own, and the shared tab was sending the
-     learner to the A1 one - letter and phrase mistakes from another level.
-     It opens the A2 units, which is where the level's exercises live. */
-  return officialNav("a2map", "a2map");
+  /* A2 has no mistakes/review flow (his ruling: «خلي بدونها خلص»), so it shows
+     three tabs. The shared practice tab was hardwired to the A1 review hub and
+     sent an A2 learner to another level's letter and phrase mistakes. */
+  return officialNav("a2map", null);
 }
 function a2LayoutAction(action) {
   /* The A2 level page is its own stage (`a2-map`); it used to answer only on
