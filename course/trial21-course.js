@@ -7219,7 +7219,11 @@ function a1Result() {
     test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
   const passed = a1RunPassed(r);
   return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="ltr">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="ltr">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
-    .filter((x) => !x.clean)
+    /* A question with nothing to print used to leave an empty card on the
+       result screen - the blank box Omar marked. The lesson's writing question
+       has no prompt and no target answer, so it is left out of this list
+       instead of rendering an empty panel. */
+    .filter((x) => !x.clean && (x.prompt || x.correct || x.word))
     .map(
       (x) =>
         `<li class="panel"><p>${dirPrompt(x.prompt)}</p><b>${x.type === "picture" ? `${targetText(x.word)} · <bdi>${e(x.meaning)}</bdi>` : x.type === "listen" ? e(x.correct) : targetText(x.correct)}</b></li>`,
@@ -12135,7 +12139,12 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-result" && cgPerfect()) cgPerfectMoment();
   /* A finished set ends on the finish sound, the same one the exam plays; a
      perfect set gets its own celebration above instead. */
-  if (stage === "a1-result" && !cgPerfect()) cgFanfare();
+  if (stage === "a1-result" && !cgPerfect()) {
+    /* The finish sound must never be swallowed by the guard that keeps two
+       celebrations apart: on a result screen there is nothing else to hear. */
+    delete cgPlayed[FANFARE_SRC];
+    cgFanfare();
+  }
   if (stage === "a1-celebrate") cgCelebrateMoment();
   /* A final exam ends on its verdict: the win sound for a pass, the lose sound
      for a fail. It used to play the fanfare on every result, pass or fail. */
