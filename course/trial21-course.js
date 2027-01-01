@@ -1064,12 +1064,42 @@ const a1pickSame = (answer, value) => {
   const list = Array.isArray(answer) ? answer : [answer];
   return list.some((x) => a1pickNorm(x) === want);
 };
+/* Option order. The content is authored with the right answer first far too
+   often (68% of the A1 items, every A2 practice item), and the screens used to
+   paint the list exactly as it was written. The order is now scrambled per
+   item from a stable seed, so the key is not always first and the same item
+   always shows the same order - a stored pick keeps pointing at its text. */
+function a1OptionSeed(text) {
+  let h = 2166136261;
+  const s = String(text ?? "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function a1ShuffleOptions(list, seedText) {
+  const out = (list || []).slice();
+  let s = a1OptionSeed(seedText);
+  for (let i = out.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const t = out[i];
+    out[i] = out[j];
+    out[j] = t;
+  }
+  return out;
+}
+/* The one place that decides which order a question's choices are shown in:
+   the tiles and the check read it, so they can never disagree. */
+const a1ShownOptions = (q) =>
+  q && q.type === "order" ? q.parts : a1ShuffleOptions(q && q.options, q && (q.id ?? q.prompt));
 function practiceView() {
   const q = round.tasks[round.i],
     order = q.type === "order",
     sentence = q.type === "sentence",
     listen = sentence || q.type === "listen",
-    all = order ? q.parts : q.options,
+    all = a1ShownOptions(q),
     filled = order ? round.order.length === all.length : round.selected !== null;
   const ended = round.solved || round.revealed;
   /* The rows say what happened instead of every tile fading to the same grey:
@@ -6122,7 +6152,12 @@ function a2WriteTaskPage() {
     left = Math.max(0, 3 - a2WriteTries);
   return `<section class="a1-page stack">${a1head(t("الكتابة · السؤال الأخير", "ПИСЬМО · ПОСЛЕДНЕЕ ЗАДАНИЕ"), t("ترجم واكتب", "Переведите и напишите"), t("اكتب بلغة التعلّم ما يعنيه هذا النص.", "Напишите на изучаемом языке то, что означает этот текст."))}${bar(a2PracticeStep, n)}<p class="small muted a2-question-count" dir="${uiDir()}">${t(`السؤال ${intl(a2PracticeStep + 1)} من ${intl(n)}`, `Вопрос ${a2PracticeStep + 1} из ${n}`)}</p><div class="panel stack a1-write-task"><p class="u2-meaning" dir="${uiDir()}">${e(item.prompt)}</p><label class="note muted" for="a2-write-input">${item.kind === "word" ? t("كلمة واحدة", "Одно слово") : t("جملة كاملة", "Целое предложение")}</label><input id="a2-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" ${a2WriteFeedback ? "disabled" : ""}></div>${a2WriteFeedback ? "" : `<p class="note muted">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة وتُخصم علامتها.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным и теряет балл.`)}</p>`}${a2WriteFeedback ? `<div class="panel a1-feedback ${a2WriteFeedback.solved ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(a2WriteFeedback.solved ? "check" : "review")}</span><div><b>${a2WriteFeedback.solved ? t("إجابة صحيحة.", "Верно.") : t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте написание и попробуйте ещё раз.")}</b>${a2WriteFeedback.solved ? "" : `<p class="note">${t(`الصواب: ${e(item.answers[0])}`, `Верно: ${e(item.answers[0])}`)}</p>`}</div></div>` : ""}${a2WriteFeedback ? button(t("تابع", "Далее"), "a2task-next") : button(t("تحقّق", "Проверить"), "a2task-write-check", "primary")}</section>`;
 }
-const a2PracticeOptions = () => a2CurrentExercise()?.options || [];
+const a2PracticeOptions = () => {
+  const q = a2CurrentExercise();
+  if (!q || !Array.isArray(q.options)) return [];
+  const seed = `${a2PracticeStep}:${typeof q.prompt === "string" ? q.prompt : (q.prompt && (q.prompt.ar || q.prompt.ru)) || q.kind}`;
+  return a1ShuffleOptions(q.options, seed);
+};
 /* The A2 lesson run scores its questions like A1: the writing question is the
    last one and it carries a mark. */
 let a2Score = 0,
@@ -11934,7 +11969,7 @@ mount.addEventListener("click", (ev) => {
     const correct =
       q.type === "order"
         ? round.order.map((i) => q.parts[i]).join("|") === q.answer.join("|")
-        : a1pickSame(q.answer, q.options[round.selected]);
+        : a1pickSame(q.answer, a1ShownOptions(q)[round.selected]);
     if (correct) {
       round.solved = true;
       round.lastWrong = -1;
