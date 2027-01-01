@@ -6093,12 +6093,23 @@ function a2UnitPage() {
       return `<div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${n ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}.`) : t("عشرون سؤالًا، والنجاح من نصفها: عشر من عشرين.", "Двадцать заданий, для зачёта половина: десять из двадцати.")}</p>${button(a2TestPassed(u.id) ? t("أعد الاختبار · مجتاز", "Пройти ещё раз · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "a2test-start", "outline", done ? "" : "disabled")}${done ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>`;
     })()}${a2NextUnitCard(u.id)}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
+let a2VocabOpen = true;
+document.addEventListener(
+  "toggle",
+  (ev) => {
+    const d = ev.target;
+    if (d && d.tagName === "DETAILS" && d.classList && d.classList.contains("a2-lesson-vocab")) a2VocabOpen = !!d.open;
+  },
+  true,
+);
 function a2StudyVocab(l, skip = null) {
   /* A word the models card above already shows is not repeated in the word list:
      the same line twice reads as a mistake. Same rule as the A1 lesson page. */
   const rows = a2NewWords(l).filter((w) => !skip || !skip.has(vocabWordKey(w[target])));
   if (!rows.length) return "";
-  return `<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${rows
+  /* The learner closes this list to get it out of the way, and every re-render
+     used to spring it open again. Its state is remembered here. */
+  return `<details class="panel lesson-vocab a2-lesson-vocab"${a2VocabOpen ? " open" : ""}><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="vocab-grid">${rows
     .map(
       (w) =>
         `<li>${targetText(w[target], "study-word")}<span class="note muted">${e(a2Ui(w))}</span>${a1listen(w.clip[target])}</li>`,
@@ -8222,6 +8233,7 @@ function a1stop() {
 player.addEventListener("ended", () => {
   if (a1playId) a1stop();
 });
+
 /* A B1 listening clip is cut from a word or a dialogue line of its lesson. When
    the recording will not play, that line is what the learner gets instead of
    silence - every one of B1's listening clips maps to a line (checked: 142 of
