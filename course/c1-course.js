@@ -661,6 +661,7 @@ function c1Action(action) {
     return audio.play().catch(()=>{
       const live=mount.querySelector(`button[data-action="c1-word-${id}"]`);
       if(live)live.setAttribute("aria-pressed","false");
+      if(live&&window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(live,false);
       announcer.textContent=t("تعذّر تشغيل التسجيل.", "Не удалось воспроизвести запись.");
     });
   }
