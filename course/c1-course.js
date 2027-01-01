@@ -412,8 +412,8 @@ function c1ExamSpeakView() {
     (s.state === "grading" && (!s.at || Date.now() - s.at < 45000));
   const ready = s.state === "ready" || s.state === "graded" || s.state === "failed";
   return c1Wrap(
-    `${a2Top(c1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t(`السؤال ٥١ من ٥١`, `Задание 51 из 51`))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C1_SPEAK().prompt)}</p><ul class="exam-moves">${C1_SPEAK()
-      .moves.map((m) => `<li><bdi dir="${studyDir()}">${e(m)}</bdi></li>`)
+    `${a2Top(c1Label(), t("قسم المحادثة", "Раздел «Устная часть»"), t("المهمة الشفوية", "Устное задание"))}<article class="panel stack"><p class="a2-target-copy">${dirPrompt(C1_SPEAK().prompt)}</p><ul class="exam-moves">${C1_SPEAK()
+      .moves.map((m) => `<li dir="${promptDir(m)}"><bdi dir="${promptDir(m)}" style="unicode-bidi:isolate;direction:${promptDir(m)}">${e(m)}</bdi></li>`)
       .join("")}</ul><p class="note">${dirPrompt(C1_SPEAK().follow)}</p>${s.url ? `<audio controls src="${s.url}" class="a1-speak-play"></audio>` : ""}<div class="rehearsal-actions">${
       s.state === "recording"
         ? c1Button(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
