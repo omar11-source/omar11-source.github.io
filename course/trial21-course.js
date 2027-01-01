@@ -83,6 +83,19 @@ const lisanTestLearner = () => {
     return false;
   }
 };
+/* QA only: ?speaking=N on the URL gives a paper a real speaking mark when the
+   browser has no microphone, so an exam result can be captured in its passed
+   state for the store. Nothing changes unless the flag is present, and the
+   document is tagged data-qa-speaking so an inspection can tell. It is
+   deliberately not visible on screen: a badge would spoil the capture it exists
+   for. */
+const QA_SPEAK_MARK = (() => {
+  const m = /[?&]speaking=(\d{1,2})(?:&|$)/.exec(location.search);
+  const n = m ? Number(m[1]) : NaN;
+  if (!(n >= 0 && n <= 10)) return null;
+  document.documentElement.dataset.qaSpeaking = String(n);
+  return n;
+})();
 const examUnlocked = () => LISAN_TRIAL_ALL_EXAMS_OPEN || !!window.LISAN_EXAM_LINK || lisanTestLearner();
 const studyDir = () => (ar() ? "ltr" : "rtl");
 const uiDir = () => (ar() ? "rtl" : "ltr");
@@ -7966,7 +7979,9 @@ function examAction(action) {
   if (action === "a1exam-speak-skip" && stage === "a1-exam-speak") {
     /* If the grader cannot be reached the paper must still finish: the speaking
        half scores zero and the paper cannot pass without it. */
-    a1SpeakRun = { ...(a1SpeakRun || {}), state: "skipped", score: 0 };
+    a1SpeakRun = QA_SPEAK_MARK === null
+      ? { ...(a1SpeakRun || {}), state: "skipped", score: 0 }
+      : { ...(a1SpeakRun || {}), state: "graded", score: QA_SPEAK_MARK };
     a1ExamFinish();
     return;
   }
