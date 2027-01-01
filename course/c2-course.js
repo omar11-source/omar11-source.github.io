@@ -103,7 +103,7 @@ const c2AudioView = (id, label, compact = false) => c2HasSound(id)
   /* One player, the app's own: the wide variant was a raw browser <audio controls>,
      which drew its own chrome and Latin digits in the middle of the Arabic page. */
   ? `<button type="button" class="outline b1-audio" data-action="c2-word-${e(id)}" aria-label="${e(label)}" aria-pressed="false">${officialIcon("speaker")}${t("اسمع", "Слушать")}</button><audio class="c2-inline" hidden preload="metadata" src="${e(c2Audio[id])}" data-c2-id="${e(id)}"></audio>`
-  : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В этой рабочей версии запись ещё не готова.")}</p>`;
+  : compact ? "" : `<p class="note" role="status">${t("التسجيل غير جاهز في هذه المعاينة.", "В демонстрационной версии запись ещё не готова.")}</p>`;
 const c2Badge = (k) => ({read:t("القراءة", "Чтение"), listen:t("الاستماع", "Аудирование"), use:t("اللغة", "Языковые средства")} [k]);
 /* The C2 items are tagged read, listen, use and lang. The score has three
    buckets, so lang is scored as the language-in-context bucket; without this
@@ -354,13 +354,13 @@ function c2RunSave() {
 function c2WriteView(){
   const r=c2Run,q=r.questions[r.i],old=r.records[r.i]??{};
   const tries=old.tries||0,left=Math.max(0,3-tries),done=!!old.checked,ok=!!old.ok;
-  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Попрактикуйте то, что выучили");
   const feedback=done
     ?ok
       ?`<div class="panel a1-feedback good" role="status"><span class="official-node">${officialIcon("check")}</span><div><b>${t("إجابة صحيحة.", "Верно.")}</b></div></div>`
       :`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("انتهت المحاولات، فتُحسب خاطئة.", "Попытки закончились, задание считается неверным.")}</b><p class="note">${t("الصواب:", "Верно:")} <bdi dir="${studyDir()}" lang="${target}">${e(q.answers[0])}</bdi></p></div></div>`
     :tries>0
-      ?`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте написание и попробуйте ещё раз.")}</b></div></div>`
+      ?`<div class="panel a1-feedback retry" role="status"><span class="official-node">${officialIcon("review")}</span><div><b>${t("ليست بعد. راجع الكتابة وحاول مرة أخرى.", "Пока нет. Проверьте, что написали, и попробуйте ещё раз.")}</b></div></div>`
       :"";
   return c2Wrap(`${a1head(title,t("الكتابة", "Письмо"))}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${bidiPrompt(q.prompt)}</h2><div class="panel stack a1-write-task"><label class="note muted" for="c2-write-input">${t("جملة كاملة", "Целое предложение")}</label><input id="c2-write-input" class="a1-write-input" type="text" dir="${studyDir()}" lang="${target}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${e(old.text||"")}"${done?" disabled":""}></div>${done?"":`<p class="note muted">${t(`بقيت ${intl(left)} محاولة من ٣. بعدها تُحسب خاطئة.`, `Осталось попыток: ${intl(left)} из 3. После них задание считается неверным.`)}</p>`}${feedback}</article>${done?c2Button(t("تابع", "Далее"),"task-next"):c2Button(t("تحقّق", "Проверить"),"write-check","primary")}`);
 }
@@ -368,7 +368,7 @@ function c2PracticeView() {
   const r=c2Run;
   if(r.questions[r.i]?.kind==="write")return c2WriteView();
   const q=r.questions[r.i],old=r.records[r.i] ?? {};
-  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Примените изученное");
+  const title=r.mode==="exam"?t("الاختبار الختامي", "Итоговый экзамен"):r.mode==="test"?t("اختبار الوحدة", "Проверка модуля"):r.mode==="review"?t("المراجعة", "Повторение"):t("تدرّب على ما تعلّمته", "Попрактикуйте то, что выучили");
   const verified=old.checked;
   /* A listening item with no recording yet must not stop the lesson: it blocks
      only while a clip exists and has not been heard. */
@@ -866,7 +866,7 @@ function c2Events() {
       const status=mount.querySelector("#c2-storage-note");
       if(p.text.length>previous.length&&c2StudySize()>56000){
         p.text=previous;event.target.value=previous;
-        status.textContent=t("مساحة حفظ الإجابات ممتلئة. يمكنك تفريغ جواب كتابيّ سابق لتوفير مساحة.", "Память ответов заполнена. Чтобы освободить место, можно удалить один из прежних письменных ответов.");
+        status.textContent=t("مساحة حفظ الإجابات ممتلئة. يمكنك تفريغ جواب كتابيّ سابق لتوفير مساحة.", "Место для ответов закончилось. Чтобы освободить место, можно удалить один из прежних письменных ответов.");
       } else status.textContent=c2DeviceNote();
     }
     else if(event.target.id==="c2-oral-check")p.oral=!!event.target.checked;
