@@ -4490,11 +4490,28 @@ function a2WritingPanel() {
     )
     .join(
       "",
-    )}${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a2spell-submit", "primary", book.items.every((s) => s.status === "ok" || s.status === "bad-word" || String(s.value ?? "").trim()) ? "" : "disabled")}</section>`;
+    )}${button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"), "a2spell-submit", "primary", a2WriteFilled(book) ? "" : "disabled")}</section>`;
+}
+/* A typed answer is an answer: the hand-in button waits for the ten fields to
+   be filled, not for the learner to press «تحقّق» on each card first. */
+const a2WriteFilled = (book) =>
+  book.items.every((s) => s.status === "ok" || s.status === "bad-word" || String(s.value || "").trim());
+/* Anything typed but not checked yet is judged at hand-in, so skipping the
+   per-card button costs the learner nothing. */
+function a2WriteSettle(book) {
+  book.items.forEach((s, i) => {
+    const item = a2WritingItems()[i];
+    if (!item || ["ok", "bad-word"].includes(s.status) || !String(s.value || "").trim()) return;
+    const x = a2WriteCheck(item, s.value, target, a2WritingMode());
+    s.first ??= x.points;
+    s.status = x.ok ? "ok" : "bad-word";
+    s.marks = null;
+  });
 }
 function a2SubmitSpelling() {
   if (stage !== "a2-exam-open" || !a2Attempt || !a2WritingReady() || a2Attempt.spellResult) return;
   const b = a2Attempt.writing;
+  a2WriteSettle(b);
   if (!b.items.every((s) => s.status === "ok" || s.status === "bad-word")) return;
   a2Attempt.spellResult = b.items.map((s) => s.first);
   b.review = b.items.flatMap((s, i) => (s.status === "bad-word" ? [{ i, s: a2WriteValue() }] : []));
@@ -4652,6 +4669,12 @@ function a2EditSpelling(ev) {
   if (mode === "exam") a2SaveExamDraft();
   const check = document.querySelector(`[data-action="a2write-${id}"]`);
   if (check) check.disabled = !s.value.trim();
+  /* The hand-in button is drawn with the panel, so typing alone left it grey
+     until something re-rendered. It follows the fields now. */
+  if (mode === "exam" && a2Attempt?.writing) {
+    const hand = document.querySelector('[data-action="a2spell-submit"]');
+    if (hand) hand.disabled = !a2WriteFilled(a2Attempt.writing);
+  }
   const feedback = document.querySelector(`#a2-write-status-${id}`);
   if (feedback) {
     feedback.hidden = true;
