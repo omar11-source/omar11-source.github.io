@@ -11507,6 +11507,10 @@ function cgUnlock(el) {
   }
 }
 function cgWarm() {
+  /* An exam never sounds an answer, so nothing is fetched or decoded inside one.
+     Warming on the first tap of an exam session pulled all four clips at the
+     writing submit, which read as four sounds going off at once. */
+  if (examQuiet()) return;
   for (const src of [CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg", "wrong-answer.ogg"]) {
     try {
       const el = cgElement(src);
@@ -11671,12 +11675,17 @@ cgWarm();
 /* iOS only starts audio after a gesture, so the first tap of a session warms
    the same elements again: by the time an answer is checked, they are decoded. */
 const cgFirstTap = () => {
+  /* Stay armed until a tap lands outside an exam, so a learner whose first tap
+     is inside a paper still gets the clips warmed before the first lesson. */
+  if (examQuiet()) return;
   cgUnlockOn = true;
   cgWarm();
   cgUnlockOn = false;
+  document.removeEventListener("pointerdown", cgFirstTap);
+  document.removeEventListener("touchstart", cgFirstTap);
 };
-document.addEventListener("pointerdown", cgFirstTap, { once: true, passive: true });
-document.addEventListener("touchstart", cgFirstTap, { once: true, passive: true });
+document.addEventListener("pointerdown", cgFirstTap, { passive: true });
+document.addEventListener("touchstart", cgFirstTap, { passive: true });
 const cgCheer = () => cgPlay(CHEER_SRC);
 const cgFanfare = () => cgPlay("cheer-fanfare.ogg");
 /* The streak line has to read naturally in both languages, so the plural is picked
