@@ -11469,15 +11469,100 @@ function cgWarm() {
       const el = cgElement(src);
       if (el.readyState === 0) el.load();
       if (cgUnlockOn) cgUnlock(el);
+      /* the Web Audio copy is decoded here, on the tap, so the first answer
+         already has a buffer to play instead of waiting for a fetch */
+      if (cgUnlockOn) {
+        const ctx = cgAudioContext();
+        if (ctx) {
+          try {
+            if (ctx.state === "suspended") ctx.resume();
+          } catch (_) {}
+          cgLoadBuffer(src);
+        }
+      }
     } catch (_) {}
   }
 }
 /* The preload at parse time must not try to play: no tap has happened yet. */
 let cgUnlockOn = false;
+/* iOS silences an <audio> element while the phone's ringer switch is off, and
+   it is stricter again inside a frame: Omar's guest on an iPhone heard nothing
+   from a build that plays on a desktop. Web Audio is not subject to that
+   switch, so every clip is played through one AudioContext and the element
+   stays as the fallback for a browser without it. The clips are decoded on the
+   first tap, before any answer needs them. */
+let cgCtx = null;
+const cgBuffers = new Map();
+const cgNodes = new Map();
+function cgAudioContext() {
+  if (cgCtx) return cgCtx;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  try {
+    cgCtx = new C();
+  } catch (_) {
+    cgCtx = null;
+  }
+  return cgCtx;
+}
+function cgLoadBuffer(src) {
+  const ctx = cgAudioContext();
+  if (!ctx || !ctx.decodeAudioData) return null;
+  const had = cgBuffers.get(src);
+  if (had) return had;
+  const grab = (url) =>
+    fetch(url, { cache: "force-cache" })
+      .then((r) => {
+        if (!r.ok) throw Error("http " + r.status);
+        return r.arrayBuffer();
+      })
+      .then((b) => ctx.decodeAudioData(b));
+  /* Ogg first, AAC if the browser cannot decode Ogg: the same pair the
+     element carries, so a phone that plays one of them plays both. */
+  const p = grab(src)
+    .catch(() => grab(src.replace(/\.ogg$/, ".m4a")))
+    .catch(() => null);
+  cgBuffers.set(src, p);
+  return p;
+}
+function cgWaPlaying(src) {
+  return cgNodes.has(src);
+}
+function cgWaStop(src) {
+  const node = cgNodes.get(src);
+  if (!node) return;
+  cgNodes.delete(src);
+  try {
+    node.stop();
+  } catch (_) {}
+}
+function cgWaPlay(src) {
+  const ctx = cgAudioContext();
+  if (!ctx) return false;
+  const cached = cgLoadBuffer(src);
+  if (!cached || !cached.then) return false;
+  cached.then((buf) => {
+    if (!buf) return;
+    try {
+      if (ctx.state === "suspended") ctx.resume();
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.connect(ctx.destination);
+      node.onended = () => {
+        if (cgNodes.get(src) === node) cgNodes.delete(src);
+      };
+      cgNodes.set(src, node);
+      node.start(0);
+    } catch (_) {}
+  });
+  return true;
+}
+
 /* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
 const CG_FINISH = new Set([CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg"]);
 const CG_MISS = "wrong-answer.ogg";
 function cgStop(src) {
+  cgWaStop(src);
   const el = cgAudio.get(src);
   if (!el) return;
   try {
@@ -11486,6 +11571,7 @@ function cgStop(src) {
   } catch (_) {}
 }
 function cgPlaying(src) {
+  if (cgWaPlaying(src)) return true;
   const el = cgAudio.get(src);
   return !!el && !el.paused && !el.ended && el.currentTime > 0;
 }
@@ -11506,6 +11592,9 @@ function cgPlay(src) {
        gets a much shorter guard than the celebrations. */
     if (Date.now() - (cgPlayed[src] || 0) < (src === "wrong-answer.ogg" ? 700 : 3000)) return;
     cgPlayed[src] = Date.now();
+    /* Web Audio first: it is the path a phone hears. The element below is the
+       fallback for a browser that has no AudioContext or could not decode. */
+    if (cgWaPlay(src)) return;
     const el = cgElement(src);
     /* A clip that has not loaded yet has no seekable range, and setting
        currentTime on it throws before play() is ever reached: the answer went
