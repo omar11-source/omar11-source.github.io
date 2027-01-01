@@ -294,16 +294,20 @@ function c1RunQuestions(mode) {
 }
 function c1Fresh(mode, restore=false) {
   const questions=c1RunQuestions(mode);
-  const draft=restore ? (mode==="exam"?c1Draft():c1LessonState().quiz) : null;
+  const draft=restore ? (mode==="exam"?c1Draft():mode==="review"?c1State().reviewDraft:c1LessonState().quiz) : null;
   const usable=draft?.size===questions.length&&Array.isArray(draft.records);
   c1Run={mode,questions,i:usable?Math.min(Math.max(0,Number(draft.i)||0),questions.length-1):0,
     records:usable?draft.records.slice(0,questions.length):[], heard:new Set(usable&&Array.isArray(draft.heard)?draft.heard:[]), result:null};
 }
 function c1RunSave() {
   const r=c1Run;
-  if(!r||r.mode==="review"||r.mode==="test")return;
+  if(!r||r.mode==="test")return;
+  /* The drill keeps its place like a lesson does: the lock note under the bar
+     promises the learner carries on from here, and restarting at item one broke
+     that promise on every re-entry. */
   const val={size:r.questions.length,i:r.i,records:r.records,heard:[...r.heard]};
   if(r.mode==="exam") c1State().examDraft=val;
+  else if(r.mode==="review") c1State().reviewDraft=val;
   else c1LessonState().quiz=val;
   a1save();
 }
@@ -513,7 +517,7 @@ function c1FinishRun() {
     note:scored?((c1SpeakRun&&c1SpeakRun.note)||""):"",
     strengths:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.strengths)?c1SpeakRun.strengths:[],
     improvements:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.improvements)?c1SpeakRun.improvements:[]};
-  if(r.mode==="review")c1State().review=true;
+  if(r.mode==="review"){c1State().review=true;delete c1State().reviewDraft;}
   else if(r.mode==="test"){
     const all=c1State().tests??{};
     const old=all[c1Unit().id];
@@ -728,7 +732,7 @@ function c1Action(action) {
   if(a==="dialogue"&&stage==="c1-lesson")return c1Go("dialogue");
   if(a==="transcript"&&stage==="c1-dialogue"){c1ListeningText=!c1ListeningText;return render();}
   if(a==="practice"&&stage==="c1-dialogue"){c1Fresh("lesson",true);return c1Go("practice");}
-  if(a==="review"&&c1RunQuestions("review").length>0){c1Fresh("review");return c1Go("practice");}
+  if(a==="review"&&c1RunQuestions("review").length>0){c1Fresh("review",true);return c1Go("practice");}
   if(a==="exam"&&(c1State().review||examUnlocked())&&c1Track().exam){c1Restart=false;return c1Go("exam");}
   if(a==="exam-start"&&stage==="c1-exam"&&c1Track().exam){c1Fresh("exam",true);return c1Go("practice");}
   if(stage==="c1-exam"&&["exam-restart","exam-cancel","exam-clear"].includes(a)){
