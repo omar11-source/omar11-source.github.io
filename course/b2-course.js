@@ -566,7 +566,9 @@ function b2OpenLesson(l) {
   b2Go("lesson");
 }
 function b2Up() {
-  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson","b2-practice":b2Run?.mode==="exam"?"b2-exam":b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score","b2-exam-write":"b2-practice","b2-exam-speak":"b2-practice"})[stage]??null;
+  return ({"b2-map":"course-levels","b2-unit":"b2-map","b2-vocab":"b2-map","b2-book":"b2-map","b2-progress":"b2-map","b2-lesson":"b2-unit","b2-dialogue":"b2-lesson",/* Mid-paper, the way back is the review-and-send screen, not the exam intro:
+       landing on the intro parks the learner one tap from «ابدأ محاولة جديدة». */
+"b2-practice":b2Run?.mode==="exam"?(b2Draft()?"b2-confirm":"b2-exam"):b2Run?.mode==="test"?"b2-unit":b2Run?.mode==="review"?"b2-final":"b2-dialogue","b2-write":"b2-practice","b2-result":"b2-unit","b2-final":"b2-map","b2-exam":"b2-final","b2-confirm":"b2-practice","b2-score":"b2-final","b2-exam-production":"b2-practice","b2-exam-readback":"b2-score","b2-exam-write":"b2-practice","b2-exam-speak":"b2-practice"})[stage]??null;
 }
 function b2UpLabel(dest) {
   if(dest==="b2-map")return t("العودة إلى وحدات B2", "К модулям B2");
@@ -575,6 +577,7 @@ function b2UpLabel(dest) {
   if(dest==="b2-lesson")return t("العودة إلى الدرس", "К уроку");
   if(dest==="b2-practice")return t("العودة إلى الأسئلة", "К заданиям");
   if(dest==="b2-exam")return t("العودة إلى الاختبار", "К экзамену");
+  if(dest==="b2-confirm")return t("العودة إلى الإرسال", "К отправке");
   if(dest==="b2-final")return t("العودة إلى المراجعة والاختبار", "К повторению и экзамену");
   if(dest==="b2-score")return t("العودة إلى النتيجة", "К результатам");
   return null;
