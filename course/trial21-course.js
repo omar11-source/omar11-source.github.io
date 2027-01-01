@@ -5823,7 +5823,7 @@ function a2ExamQ() {
     name = a2Sect()[q.section],
     key = ["listen", "read", "use"][q.section],
     opts = a2ExamOptions(q, i);
-  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ${intl(a2ExamQuestions().length)}`, `Вопрос ${intl(i + 1)} из ${intl(a2ExamQuestions().length)}`))}<div class="panel stack">${q.section < 3 ? a2Prompt(key) : ""}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}${"" /* Omar: no hints inside a final exam («شيلها»). The authored reason stays in the content and shows after the paper, never as a pre-answer hint. */}<h2>${promptText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === a2ExamQuestions().length - 1 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
+  return `<section class="a1-page stack a2-page">${a2Top("A2", name, t(`السؤال ${intl(i + 1)} من ${intl(a2ExamQuestions().length)}`, `Вопрос ${intl(i + 1)} из ${intl(a2ExamQuestions().length)}`))}<div class="panel stack">${q.section < 3 ? a2Prompt(key) : ""}${q.section === 0 ? a2ExamAudio(q.text.clip[target], t("تسجيل السؤال", "Запись для задания")) : q.section === 1 ? `<p class="a2-reading">${targetText(q.text[target])}</p>` : ""}${a2Status()}${"" /* Omar: no hints inside a final exam («شيلها»). The authored reason stays in the content and shows after the paper, never as a pre-answer hint. */}<h2>${promptText(q.question[target])}</h2>${opts.map((o, j) => `<button class="outline a2-option${c === j ? " picked" : ""}" type="button" data-action="a2exam-option-${j}" aria-pressed="${c === j}">${targetText(o[target])}</button>`).join("")}${button(i === a2ExamQuestions().length - 1 ? t("تابع إلى الكتابة", "Перейти к письму") : t("السؤال التالي", "Следующий вопрос"), "a2exam-next", "primary", c == null ? "disabled" : "")}${i ? button(t("السؤال السابق", "Предыдущий вопрос"), "a2exam-prev", "outline") : ""}</div></section>`;
 }
 function a2ExamScores() {
   const qs = a2ExamQuestions();
@@ -7127,11 +7127,11 @@ function bidiPrompt(text) {
   const cyr = "[\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*(?:[ \\u00A0][\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*)*";
   return raw.replace(new RegExp(`(«)?(${cyr})(»)?`, 'g'), (m, open, body, close) => {
     const phrase = (open || "") + body.trim() + (close || "");
-    /* A quoted phrase that wraps leaves its opening or closing guillemet on the
-       other line, so a short phrase is kept on one line and a long one is left
-       free to wrap rather than overflow the card. */
-    const nowrap = phrase.split(/\s+/).length <= 5 ? "white-space:nowrap;" : "";
-    return `<bdi dir="ltr" style="unicode-bidi:isolate;${nowrap}">${e(phrase)}</bdi>`;
+    /* The isolate keeps the quote with its phrase; the run must still be free
+       to wrap. Keeping a short phrase on one line (an earlier attempt) blew the
+       layout out on 58 of the 462 Arabic-track items, where the Russian prompt
+       itself is longer than the card. */
+    return `<bdi dir="ltr" style="unicode-bidi:isolate">${e(phrase)}</bdi>`;
   });
 }
 

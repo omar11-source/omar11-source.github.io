@@ -884,9 +884,24 @@ html[dir="rtl"] .badge {
   flex: 1;
   min-width: 0;
 }
+/* A Russian prompt inside an Arabic card can carry a run longer than the card:
+   it must wrap inside itself rather than push the page wider than the phone. */
+#app .a1-page h2,
+#app .a1-page h3,
+#app .a1-page .a2-target-copy,
+#app .a1-page .question,
+#app .a1-page .a1-guide p,
+#app .a1-page .panel p {
+  overflow-wrap: anywhere;
+}
 .unit-result {
   max-width: 100%;
   text-align: start;
+  /* The page is a card here, and the shell stretches every page to the viewport
+     height, which painted ~220px of empty card below the buttons. A result hugs
+     its content instead. */
+  flex-grow: 0;
+  min-height: 0;
 }
 .unit-result h1 {
   margin-block: 0;
