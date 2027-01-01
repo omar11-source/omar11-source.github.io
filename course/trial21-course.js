@@ -3715,6 +3715,21 @@ function lessonDonePhrase(n, ru) {
 }
 /* The same count, with the adjective agreeing: two short lessons take the
    dual, three to ten the plural, eleven and up the singular accusative. */
+/* Russian counts take the same three shapes Arabic has, and «слов» was being
+   used for every number: «4 слов» where Russian wants «4 слова». */
+function wordPhrase(n, ru) {
+  if (ru) {
+    const m100 = n % 100,
+      m10 = n % 10,
+      w =
+        m100 >= 11 && m100 <= 14 ? "слов" : m10 === 1 ? "слово" : m10 >= 2 && m10 <= 4 ? "слова" : "слов";
+    return `${n} ${w}`;
+  }
+  if (n === 1) return "كلمة واحدة";
+  if (n === 2) return "كلمتان";
+  if (n >= 3 && n <= 10) return intl(n) + " كلمات";
+  return intl(n) + " كلمة";
+}
 function lessonShortPhrase(n, ru) {
   if (ru) return n === 1 ? "1 короткий урок" : n + " коротких уроков";
   if (n === 1) return "درس واحد قصير";
@@ -11349,12 +11364,12 @@ function a1Home() {
   </div>
  </header>
  <article class="home-card home-unit-card">
-  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${safeText(() => a1UnitLabel(a1u), t("هذه الوحدة", "этом модуле"))}`, `Прогресс в ${safeText(() => a1UnitLabel(a1u), "этом модуле")}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
+  <div class="home-card-top"><span class="home-tag">${t(`تقدّمك في ${safeText(() => a1UnitLabel(a1u), t("هذه الوحدة", "этом модуле"))}`, `Прогресс в модуле ${safeText(() => String(a1u), "")}`)}</span><bdi class="home-figure">${cgNum(done)} / ${cgNum(ls.length)} ${t("دروس", "уроков")}</bdi></div>
   <ol class="home-steps">${circles}</ol>
   ${next
     ? `<div class="home-next">
    <img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async">
-   <div class="home-next-text"><b>${e(next.title)}</b><small>${t(`الدرس ${cgNum(idx + 1)} من ${cgNum(ls.length)}`, `урок ${cgNum(idx + 1)} из ${cgNum(ls.length)}`)}${words ? ` · ${t(`${cgNum(words)} كلمات`, `${cgNum(words)} слов`)}` : ""}</small></div>
+   <div class="home-next-text"><b>${e(next.title)}</b><small>${t(`الدرس ${cgNum(idx + 1)} من ${cgNum(ls.length)}`, `урок ${cgNum(idx + 1)} из ${cgNum(ls.length)}`)}${words ? ` · ${wordPhrase(words, !ar())}` : ""}</small></div>
    ${button(t("أكمل", "Продолжить"), `a1lesson-${idx}`, "home-go")}
   </div>`
     : `<div class="home-next"><img class="home-avatar" src="mascot-blob.png" alt="" width="481" height="486" decoding="async"><div class="home-next-text"><b>${t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")}</b><small>${t("راجع ما تعلّمته قبل الاختبار.", "Повторите пройденное перед экзаменом.")}</small></div>${button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}</div>`}
@@ -11409,7 +11424,7 @@ function a1Cards() {
   ${clip ? `<div class="cards-speak">${a1listen(clip)}</div>` : ""}
   <div class="cards-dots">${samples.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
  </article>
- <div class="cards-chips-head"><h2>${t("كلمات الدرس", "Слова урока")}</h2><span>${t(`${cgNum(total)} كلمات`, `${cgNum(total)} слов`)}</span></div>
+ <div class="cards-chips-head"><h2>${t("كلمات الدرس", "Слова урока")}</h2><span>${wordPhrase(total, !ar())}</span></div>
  <div class="cards-chips">${samples.map((x, k) => `<button type="button" class="cards-chip${k === i ? " on" : ""}" data-action="a1card-${k}" aria-pressed="${k === i}">${targetText(x.text)}</button>`).join("")}</div>
  <div class="cards-quote-slot">${ex ? `<article class="cards-quote"><p class="cards-quote-label">${t("مثال من الحوار", "Пример из диалога")}</p><p class="cards-quote-line">${targetText(ex.text)}</p><p class="cards-quote-meaning">${e(ex.meaning)}</p></article>` : ""}</div>
  <div class="cards-actions">${button(t("فهمتها", "Понятно"), "a1card-know", "cards-know")}</div>
