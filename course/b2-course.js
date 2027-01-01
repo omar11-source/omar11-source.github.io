@@ -317,7 +317,7 @@ function b2Production(mode) {
 function b2LessonResult() {
   const l=b2Lesson(), p=b2LessonState(l);
   const next=b2Unit().lessons.findIndex((x)=>x.id===l.id)+1;
-  return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,(b2Lesson().q||[]).length+((b2Lesson().tasks||[]).length))}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
+  return b2Wrap(`${a2Top(b2Label(),t("أكملت الدرس", "Урок завершён"),l.title)}<article class="panel stack"><h2>${b2ObjectiveLabel()}</h2><p>${b2Score(p.score??0,b2RunQuestions("lesson").length)}</p><p>${t("الجملة المترجمة تُحتسب في العلامة. المهمّة الكتابية المفتوحة والمحادثة للتدريب، بلا علامة آلية.", "Переведённое предложение входит в балл. Открытое письменное задание и устная часть — для практики, без автоматической оценки.")}</p></article>${b2Button(next<b2Unit().lessons.length?t("الدرس التالي", "Следующий урок"):t("العودة إلى الوحدة", "К модулю"),next<b2Unit().lessons.length?`lesson-${next}`:`unit-${b2UnitId}`)}`);
 }
 function b2Final() {
   /* Every unit that has lessons can be reviewed. The old count only accepted

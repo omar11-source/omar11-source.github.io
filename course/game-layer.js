@@ -273,6 +273,18 @@
   var lastExamPaint = null;
 
   function paint() {
+    /* The course page pays lesson gems and the daily challenge straight into
+       the record, so the bar shows the stored balance rather than this layer's
+       page-load snapshot; the delta baseline moves with it. */
+    try {
+      var live = load();
+      state.gems = live.gems;
+      state.hearts = live.hearts;
+      state.streak = live.streak;
+      state.lockedUntil = live.lockedUntil;
+      state.deficitDay = live.deficitDay;
+      syncedGems = live.gems;
+    } catch (_) {}
     settle();
     var el = ensureBar();
     dropStrays(el);
@@ -380,6 +392,8 @@
     wrong: onWrong,
     right: onRight,
     hearts: function () { return state.hearts; },
+    gems: function () { return state.gems; },
+    refresh: function () { paint(); },
   };
   /* The bar's own repaint must not trigger another pass, but any other change
      must: a stray bar can only be removed by a paint that runs after it appears. */
