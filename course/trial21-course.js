@@ -1058,6 +1058,9 @@ function lessonView() {
    </section>`;
 }
 function play(tasks, id, review = false, mode = "lesson") {
+  /* A new run earns its finish layer again: the guard below only exists to keep
+     one render from showing the layer twice, not to spend it for the session. */
+  cgFinishShown.clear();
   round = {
     tasks: [...tasks],
     originalCount: tasks.length,
@@ -1255,7 +1258,14 @@ function result() {
     : isMistakes
       ? t("انتهت جولة المراجعة", "Повторение завершено")
       : t("أنهيت تدريب الدرس", "Упражнения пройдены");
-  return `<section class="a1-page stack unit-result"><p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
+  /* The ordinary A1 lesson finishes here, not on a1Result, so the mascot has to
+     be drawn here too or a real lesson pass ends with no layer at all. Tests,
+     the unit check and the mistakes round keep the surface they had. */
+  const finishLayer =
+    round.mode === "lesson"
+      ? cgCelebrateLayer("A1", round.score, round.originalCount || 1, title, "start", t("يحتاج هذا الدرس مراجعة", "Этот урок стоит повторить"))
+      : "";
+  return `<section class="a1-page stack unit-result">${finishLayer}<p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
   <div class="unit-stats"><div id="score"><bdi class="numeric-counter" dir="ltr">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
   <div class="result-callout"><p class="note">${round.review ? (passed ? (shellAccount && shellAccount.seen ? t("حُفظ تقدّمك في حسابك ويتزامن بين أجهزتك.", "Прогресс сохранён в вашем аккаунте и синхронизируется между устройствами.") : t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.")) : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
@@ -12116,7 +12126,7 @@ function a1Celebrate() {
    learner already earned. A run under half gets no confetti, only the mascot's
    sad face on the result itself. */
 const cgFinishShown = new Set();
-function cgCelebrateLayer(level, score, total, title, retryAction) {
+function cgCelebrateLayer(level, score, total, title, retryAction, sadTitle) {
   const key = `${level}|${title}|${total}`;
   if (!total || cgFinishShown.has(key)) return "";
   cgFinishShown.add(key);
@@ -12129,7 +12139,7 @@ function cgCelebrateLayer(level, score, total, title, retryAction) {
   if (ratio < 0.5)
     return `<div class="a1-page celebrate-page cg-celebrate-layer cg-sad-layer" id="cg-celebrate-layer" role="dialog" aria-modal="true">
  <p class="celebrate-kicker cg-sad-kicker">${t("قريب! جرّب مرة أخرى وستنجح.", "Почти! Попробуйте ещё раз — получится.")}</p>
- <h1 class="celebrate-title">${t("لم تُكمل الدرس", "Урок не пройден")}</h1>
+ <h1 class="celebrate-title">${sadTitle || t("لم تُكمل الدرس", "Урок не пройден")}</h1>
  ${sub}
  <div class="celebrate-stage cg-sad-stage"><img class="celebrate-mascot cg-sad-mascot" src="mascot-blob-sad.png" alt="" width="481" height="486" decoding="async"></div>
  ${tiles}
@@ -12304,6 +12314,20 @@ function renderInner({ move = false, focus } = {}) {
        celebrations apart: on a result screen there is nothing else to hear. */
     delete cgPlayed[FANFARE_SRC];
     cgFanfare();
+  }
+  /* A lesson practice under half ends on the sad layer, and the layer has to
+     sound: the last wrong answer already stopped the miss, so clear its guard. */
+  if (
+    stage === "result" &&
+    round &&
+    round.mode === "lesson" &&
+    round.score < Math.ceil((round.originalCount || 1) / 2)
+  ) {
+    /* Any finish sound still ringing would suppress the miss, so clear them all:
+       a failed lesson must not end on the tail of a celebration. */
+    for (const src of CG_FINISH) cgStop(src);
+    delete cgPlayed[CG_MISS];
+    cgPlay(CG_MISS);
   }
   if (stage === "a1-celebrate") cgCelebrateMoment();
   /* A final exam ends on its verdict: the win sound for a pass, the lose sound
