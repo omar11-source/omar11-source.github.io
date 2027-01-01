@@ -294,7 +294,7 @@ function a1NextUnitCard(u) {
   return nextUnitCard({
     tag: t(`التالي في ${levelName("A1")} · الوحدة ${intl(a1Number(next))}`, `СЛЕДУЮЩИЙ МОДУЛЬ · ${a1Number(next)}`),
     title: a1Title(next),
-    desc: tr?.goal || (count ? t(`${intl(count)} دروس في هذه الوحدة.`, `Уроков в этом модуле: ${count}.`) : ""),
+    desc: tr?.goal || (count ? t(`${lessonPhrase(count)} في هذه الوحدة.`, `Уроков в этом модуле: ${count}.`) : ""),
     action: `a1unit-${next}`,
     cta: t(`افتح الوحدة ${intl(a1Number(next))}`, `Открыть модуль ${a1Number(next)}`),
   });
@@ -935,7 +935,7 @@ function home() {
   /* The two stat boxes are gone, and the progress line lives inside the
      completion card once every lesson is done: the card is the summary at that
      point, and a bar floating above it said the same thing twice. */
-  return `<section class="a1-page stack">${a2Top(label, a1Title(1), t(`${intl(lessons.length)} دروس قصيرة: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}
+  return `<section class="a1-page stack">${a2Top(label, a1Title(1), t(`${lessonShortPhrase(lessons.length)}: استمع واقرأ وتدرّب.`, `Короткие уроки: ${lessons.length}. Слушайте, читайте и отвечайте.`))}${bar(n, lessons.length)}
  <div class="official-section-title"><h2>${t("دروس الوحدة", "Уроки модуля")}</h2></div>
  <div class="unit-path">${lessons
    .map((l, i) => {
@@ -3712,6 +3712,15 @@ function lessonDonePhrase(n, ru) {
   if (n === 2) return "درسان مكتملان";
   if (n >= 3 && n <= 10) return intl(n) + " دروس مكتملة";
   return intl(n) + " درسًا مكتملًا";
+}
+/* The same count, with the adjective agreeing: two short lessons take the
+   dual, three to ten the plural, eleven and up the singular accusative. */
+function lessonShortPhrase(n, ru) {
+  if (ru) return n === 1 ? "1 короткий урок" : n + " коротких уроков";
+  if (n === 1) return "درس واحد قصير";
+  if (n === 2) return "درسان قصيران";
+  if (n >= 3 && n <= 10) return intl(n) + " دروس قصيرة";
+  return intl(n) + " درسًا قصيرًا";
 }
 function lessonPhrase(n, ru) {
   if (ru) return n === 1 ? "1 урок" : n + " уроков";
@@ -11703,7 +11712,7 @@ function renderInner({ move = false, focus } = {}) {
                     : stage === "a1-vocab"
                       ? t("العودة إلى المسار", "К маршруту")
                       : up === "a1-map"
-                        ? t("العودة إلى قائمة الوحدات", "К списку модулей")
+                        ? t("العودة إلى وحدات A1", "К модулям A1")
                         : stage === "grammar-rule" && gTrail.length
                           ? t("القاعدة السابقة", "К предыдущему правилу")
                           : up === "grammar-book"
