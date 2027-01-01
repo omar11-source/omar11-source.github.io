@@ -243,10 +243,20 @@
   }
 
   function paperScreen(p) {
+    /* Omar's rule is that the grade is seen only when the whole paper is done.
+       A finished section therefore reads as done, without its numbers, until
+       every section of that paper is finished. */
+    const paperDone = p.units.every((u) => !!storeRead(p, u)?.done);
     const rows = p.units
       .map((u, i) => {
         const st = storeRead(p, u);
-        const state = st ? (st.done ? `${num(st.right)} / ${num(st.total)}` : t("قيد التقدّم", "в работе")) : "";
+        const state = st
+          ? st.done
+            ? paperDone
+              ? `${num(st.right)} / ${num(st.total)}`
+              : t("مكتمل", "выполнено")
+            : t("قيد التقدّم", "в работе")
+          : "";
         return `<div class="row"><div><b>${esc(unitTitle(u))}</b><small>${esc(
           [u.time ? t(`${num(u.time)} دقيقة`, `${u.time} мин`) : "", (u.items || u.choices).length ? t(`${num((u.items || u.choices).length)} سؤالًا`, `${(u.items || u.choices).length} заданий`) : "", u.tasks.length ? t(`${num(u.tasks.length)} مهام`, `${u.tasks.length} задания`) : "", u.points ? `${num(u.points)}` : "", state]
             .filter(Boolean)
