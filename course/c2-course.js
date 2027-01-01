@@ -698,6 +698,7 @@ function c2Action(action) {
     if(!audio){
       audio=document.createElement("audio");
       audio.dataset.c2Id=id;
+      audio.className="c2-inline";
       audio.preload="auto";
       audio.setAttribute("playsinline","");
       audio.src=c2Audio[id];
@@ -705,7 +706,7 @@ function c2Action(action) {
     }
     if(!audio.paused){audio.pause();return;}
     audio.currentTime=0;
-    if(window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(mount.querySelector('button[data-action="c2-word-${id}"]'),true);
+    if(window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(mount.querySelector(`button[data-action="c2-word-${id}"]`),true);
     return audio.play().catch(()=>{
       const live=mount.querySelector(`button[data-action="c2-word-${id}"]`);
       if(live)live.setAttribute("aria-pressed","false");
@@ -847,7 +848,14 @@ function c2Events() {
     if(!current.closest(".c2-page"))return;
     mount.querySelectorAll('.c2-page audio').forEach((a)=>{if(a!==current&&!a.paused)a.pause();});
     if(current.classList.contains("c2-inline"))mount.querySelector(`button[data-action="c2-word-${current.dataset.c2Id}"]`)?.setAttribute("aria-pressed","true");
-    if(current.classList.contains("c2-inline")&&window.LISAN_AUDIO_RING)window.LISAN_AUDIO_RING(mount.querySelector(`button[data-action="c2-word-${current.dataset.c2Id}"]`),false);
+  },true);
+  /* The ring turns until the sound actually starts. «play» fires the moment
+     playback is requested, which for a clip still downloading is at once; the
+     first bytes arrive with «playing». */
+  mount.addEventListener("playing",(event)=>{
+    const current=event.target;
+    if(!current.classList.contains("c2-inline")||!window.LISAN_AUDIO_RING)return;
+    window.LISAN_AUDIO_RING(mount.querySelector(`button[data-action="c2-word-${current.dataset.c2Id}"]`),false);
   },true);
   function clearWord(event){
     if(event.target.classList.contains("c2-inline"))mount.querySelector(`button[data-action="c2-word-${event.target.dataset.c2Id}"]`)?.setAttribute("aria-pressed","false");
