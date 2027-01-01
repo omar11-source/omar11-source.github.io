@@ -5198,3 +5198,30 @@ button.is-blocked:active{
   white-space: nowrap;
   justify-content: center;
 }
+
+/* His spec for a clip the learner has not downloaded yet: the audio button
+   stays exactly as it is, and a ring turns inside it until the sound starts.
+   The speaker icon gives way to the ring so the button does not grow. */
+[data-action="a1play"].is-loading svg {
+  display: none;
+}
+[data-action="a1play"] .a1-spin {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  animation: a1-spin 0.8s linear infinite;
+  vertical-align: -3px;
+}
+@keyframes a1-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-action="a1play"] .a1-spin {
+    animation-duration: 2.4s;
+  }
+}

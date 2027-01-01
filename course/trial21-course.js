@@ -8269,12 +8269,41 @@ function a1stop() {
     a1playId = null;
   }
   player.playbackRate = 1;
+  document.querySelectorAll('[data-action="a1play"].is-loading').forEach((b) => a1Loading(false, b));
   document
     .querySelectorAll('[data-action="a1play"][aria-pressed="true"]')
     .forEach((b) => b.setAttribute("aria-pressed", "false"));
 }
 player.addEventListener("ended", () => {
   if (a1playId) a1stop();
+});
+/* His spec: a clip that has not been downloaded yet shows a ring turning inside
+   the audio button, and the button keeps its shape and its words. */
+function a1Loading(on, b = a1playId) {
+  if (!b) return;
+  const ring = () => b.querySelector(".a1-spin");
+  if (on) {
+    b.classList.add("is-loading");
+    b.setAttribute("aria-busy", "true");
+    if (!ring()) {
+      const i = document.createElement("i");
+      i.className = "a1-spin";
+      i.setAttribute("aria-hidden", "true");
+      b.appendChild(i);
+    }
+    clearTimeout(b._loadTimer);
+    b._loadTimer = setTimeout(() => a1Loading(false, b), 8000);
+  } else {
+    clearTimeout(b._loadTimer);
+    b.classList.remove("is-loading");
+    b.removeAttribute("aria-busy");
+    const i = ring();
+    if (i) i.remove();
+  }
+}
+player.addEventListener("playing", () => a1Loading(false));
+player.addEventListener("canplay", () => {
+  if (a1playId && !player.paused) a1Loading(false);
 });
 
 /* A B1 listening clip is cut from a word or a dialogue line of its lesson. When
@@ -8306,6 +8335,7 @@ function a1play(b) {
   player.src = asset.data || u2.audio[asset.ref].data;
   player.playbackRate = b.dataset.slow ? 0.8 : 1;
   b.setAttribute("aria-pressed", "true");
+  a1Loading(true, b);
   /* Safari needs the element loaded inside the tap before play() is called */
   try {
     player.load();
