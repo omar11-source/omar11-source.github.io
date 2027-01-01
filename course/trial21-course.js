@@ -407,7 +407,7 @@ function u2Home() {
      return `<button type="button" class="outline row path-row${current ? " current" : ""}${done ? " complete" : ""}" data-action="u2lesson-${i}" ${current ? 'aria-current="step"' : ""} ${locked ? "disabled" : ""}><span class="path-node" aria-hidden="true">${done ? svg("check") : intl(alphaSize() + i + 1)}</span><span class="path-text fill">${e(l.title)}<small>${done ? t("مكتمل · يمكنك إعادته", "Пройден · можно повторить") : locked ? t("يتاح بعد الدرس السابق", "Откроется после предыдущего урока") : current ? t("الدرس التالي", "Следующий урок") : t("متاح للتجربة", "Доступен для пробы")}</small></span>${svg(locked ? "lock" : "arrow", "arrow")}</button>`;
    })
    .join("")}</div>
- <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t(`${intl(tn)} أسئلة، والنجاح من نصفها: ${intl(Math.ceil(tn / 2))} من ${intl(tn)}.`, `${tn} заданий, для зачёта половина: ${Math.ceil(tn / 2)} из ${tn}.`)}</p>${button(memory[target].has(`${target}-u2-review`) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "u2test", "outline", openLessonsTrial() || next === -1 ? "" : "disabled")}${openLessonsTrial() || next === -1 ? "" : `<p class="note muted">${t("يتاح الاختبار بعد الدروس الأربعة.", "Проверка откроется после четырёх уроков.")}</p>`}</div>
+ <div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${t(`${intl(tn)} أسئلة، والنجاح من نصفها: ${intl(Math.ceil(tn / 2))} من ${intl(tn)}.`, `${tn} заданий, для зачёта половина: ${Math.ceil(tn / 2)} из ${tn}.`)}</p>${button(a1UnitTestPassed(2) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "u2test", "outline", unitTestOpen(next === -1) ? "" : "disabled")}${openLessonsTrial() || next === -1 ? "" : `<p class="note muted">${t("يتاح الاختبار بعد الدروس الأربعة.", "Проверка откроется после четырёх уроков.")}</p>`}</div>
  
  ${button(t(`راجع أخطاء الوحدة (${intl(pending)})`, `Разобрать ошибки в модуле (${intl(pending)})`), "u2mistakes", "outline", pending ? "" : "disabled")}${a1NextUnitCard(2)}${button(t("مصادر الصوت", "Источники аудио"), "u2refs", "text")}${button(t("العودة إلى الوحدة الأولى: الحروف", "К модулю 1: алфавит"), "unit1", "text")}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}${grammarUnitEnd("A1", 2)}</section>`;
 }
@@ -955,7 +955,7 @@ function home() {
         return n
           ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)} في المحاولة الأولى.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n} с первой попытки.`)
           : t("عشر أسئلة، والنجاح من نصفها: خمس من عشر في المحاولة الأولى.", "Десять заданий, для зачёта половина: пять из десяти с первой попытки.");
-      })()}</p>${button(t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", next === -1 ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
+      })()}</p>${button(a1UnitTestPassed(1) ? t("أعد الاختبار · مجتاز", "Повторить проверку · зачтено") : t("اختبار الوحدة (١٠ أسئلة)", "Проверка модуля (10 заданий)"), "review", "outline", unitTestOpen(next === -1) ? "" : "disabled")}${next === -1 ? "" : `<p class="note unit-gate" role="status">${t("يتاح الاختبار بعد إكمال جميع دروس الوحدة.", "Проверка откроется после завершения всех уроков модуля.")}</p>`}</div>
  ${button(t(`راجع أخطاءك (${intl(mistakes)})`, `Разобрать ошибки (${intl(mistakes)})`), "mistakes", "outline", mistakes ? "" : "disabled")}
  ${button(t("مراجع الوحدة", "Источники модуля"), "refs", "text")}${a1NextUnitCard(1)}${button(t(`خريطة مستوى ${levelName("A1")}`, `К карте уровня «${levelName("A1")}»`), "a1map", "text")}</section>`;
 }
@@ -1035,7 +1035,7 @@ function review() {
         ],
     `${target}-review`,
     true,
-    "review",
+    "test",
   );
 }
 function encouragingCopy() {
@@ -1170,7 +1170,10 @@ function practiceView() {
     order && !ended && !round.review && round.tries === 2 && round.order.length === 0;
   /* The same header shape as every other task screen: the section kicker, the
      question as the heading, then the counter under it. */
-  return `<section class="a1-page stack practice-page">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
+  /* A unit test is a paper, not practice: it says so, and it carries the
+     exam-page class that keeps the hearts out of a scored run. */
+  const testRun = round.mode === "test";
+  return `<section class="a1-page stack practice-page${testRun ? " exam-page" : ""}">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(testRun ? t("اختبار الوحدة", "ПРОВЕРКА МОДУЛЯ") : t("تدرّب على ما تعلّمته", "ПРИМЕНИТЕ ИЗУЧЕННОЕ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
     ${firstHint && !round.review ? `<div class="panel a1-guide" data-hint><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
@@ -3438,6 +3441,18 @@ setInterval(() => {
 }, 4000);
 const a1key = (l) => `${target}-a1-lesson-${l}`,
   a1pass = (u) => `${target}-a1-unit-${u}`;
+/* A passed unit test is its own fact, kept apart from a1pass, which marks the
+   level exam that unlocks the next unit. */
+const a1TestKey = (u) => `${target}-a1-unit-test-${u}`,
+  /* The old unit-2 marker was read in two places but written nowhere, so a
+     passed unit 2 never counted. It is honoured here for any saved progress. */
+  a1UnitTestPassed = (u) =>
+    memory[target].has(a1TestKey(u)) || (u === 2 && memory[target].has(`${target}-u2-review`));
+function a1MarkUnitTest(u) {
+  if (a1UnitTestPassed(u)) return;
+  memory[target].add(a1TestKey(u));
+  reportCourse();
+}
 const a1track = (u) => a1.units.find((x) => x.id === u - 1)?.tracks[target];
 const a1lesson = () => a1track(a1u)?.lessons[a1l];
 // Display numbers can change. Do not renumber synced lesson/unit keys or the browser-local grammar13 key.
@@ -3497,7 +3512,7 @@ const a1passed = (u) =>
   u === 1
     ? alphaUnitPassed()
     : u === 2
-      ? memory[target].has(`${target}-u2-review`)
+      ? a1UnitTestPassed(2)
       : u === FINAL_UNIT
         ? examPassed()
         : memory[target].has(a1pass(u - 1));
@@ -11938,7 +11953,7 @@ mount.addEventListener("click", (ev) => {
     mistakesRound(true);
   } else if (action === "u2test") {
     if (openLessonsTrial() || u2Next() === -1)
-      play(u2Test(target), `${target}-u2-review`, true, "review");
+      play(u2Test(target), `${target}-u2-review`, true, "test");
   } else if (action === "u2-write-next") {
     if (stage !== "u2-write" || !["ok", "bad-word"].includes(round.writePractice?.status)) return;
     stage = "speak";
@@ -11961,6 +11976,8 @@ mount.addEventListener("click", (ev) => {
     round.model = lesson.models.find((m) => m.key === key);
   } else if (action === "show-result") {
     dropMic();
+    if (round.mode === "test" && round.score >= Math.ceil(round.originalCount / 2))
+      a1MarkUnitTest(round.id.includes("-u2-review") ? 2 : 1);
     stage = "result";
   } else if (action === "refs") {
     stage = "refs";
