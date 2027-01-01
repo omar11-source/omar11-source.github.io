@@ -5956,7 +5956,7 @@ function a2ExamReviewBlock() {
 }
 function a2ExamOpen() {
   const x = a2Attempt.result;
-  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2FullMax(), x.speakingUnscored) : ""}${x ? cgExamLayer("A2", x.passed, x.total, a2FullMax(), t("اختبار A2", "Экзамен A2")) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2FullMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div>${a2SpeakingOn() ? `<div class="exam-result-line"><span>${e(a2Sect()[5])}</span><strong>${examScore(x.speaking || 0, 10)}</strong></div>${x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : ""}${Array.isArray(x.strengths) && x.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(x.improvements) && x.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${x ? a2ExamReviewBlock() : ""}${a2WritingPanel()}${a2Status()}</section>`;
+  return `<section class="a1-page stack a2-page exam">${a2Top("A2", x ? (x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت اختبار A2", "Экзамен A2 сдан") : t("لم تجتز اختبار A2 هذه المرة", "Экзамен A2 пока не сдан")) : t("قسم الكتابة: الترجمة", "Раздел письма: перевод"))}${x ? cgExamVerdict(x.passed, x.total / a2FullMax(), x.speakingUnscored) : ""}${x ? cgExamLayer("A2", x.passed, x.total, a2FullMax(), t("اختبار A2", "Экзамен A2"), x.speakingUnscored) : ""}${x ? `<div class="panel stack a2-result"><p class="exam-total">${examScore(x.total, a2FullMax())}</p><p class="note">${a2PassRule()}</p>${x.scores.map((v, i) => `<div class="exam-result-line"><span>${e(a2Sect()[i])}</span><strong>${examScore(v, a2ExamSectTotal(i))}</strong></div>`).join("")}<div class="exam-result-line"><span>${e(a2Sect()[4])}</span><strong>${examScore(x.writing || 0, (a2WritingItems() || []).length)}</strong></div>${a2SpeakingOn() ? `<div class="exam-result-line"><span>${e(a2Sect()[5])}</span><strong>${examScore(x.speaking || 0, 10)}</strong></div>${x.note ? `<p class="note exam-teacher">${dirPrompt(x.note)}</p>` : ""}${Array.isArray(x.strengths) && x.strengths.length ? `<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${x.strengths.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}${Array.isArray(x.improvements) && x.improvements.length ? `<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${x.improvements.map((v) => `<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>` : ""}` : ""}</div>${x.passed ? button(t("اعرض شهادتك", "Открыть сертификат"), "a2exam-certificate") : ""}${button(t("ابدأ محاولة جديدة", "Начать заново"), "a2exam-restart", "outline")}${button(t("نزّل النتيجة", "Скачать результаты"), "a2exam-export", "outline")}` : button(t("راجع أسئلة الاختيار", "Вернуться к вопросам"), "a2exam-review", "outline")}${x ? a2ExamReviewBlock() : ""}${a2WritingPanel()}${a2Status()}</section>`;
 }
 function a2ExamExport() {
   const x = a2Attempt?.result;
@@ -7433,7 +7433,7 @@ function a1ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a1exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a1exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a1exam-speak-submit", "primary") : ""}${(["idle", "failed", "error", "pending"].includes(s.state)) ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a1exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
@@ -7615,7 +7615,7 @@ function a2ExamSpeakView() {
     s.state === "recording"
       ? button(t("أوقف التسجيل", "Остановить запись"), "a2exam-speak-stop", "outline")
       : button(t("سجّل صوتك", "Записать голос"), "a2exam-speak-record", "outline", busy ? "disabled" : "")
-  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
+  }${ready ? button(t("أرسل الإجابة", "Отправить ответ"), "a2exam-speak-submit", "primary") : ""}${(["idle", "failed", "error", "pending"].includes(s.state)) ? button(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "a2exam-speak-skip", "outline") : ""}</div>${
     busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
   }${
     s.state === "failed"
@@ -7907,7 +7907,7 @@ function a1ExamReviewBlock() {
 }
 function examResults() {
   const r = examAttempt;
-  return `<section class="a1-page stack exam">${a1head(examLabel(), r.speakingUnscored ? speakUnscoredTitle() : r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()), r.speakingUnscored)}${cgExamLayer("A1", r.passed, Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN(), examLabel())}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
+  return `<section class="a1-page stack exam">${a1head(examLabel(), r.speakingUnscored ? speakUnscoredTitle() : r.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرة", "Экзамен не сдан"))}${cgExamVerdict(r.passed, (Number.isFinite(r.grand) ? r.grand : r.total) / (Number.isFinite(r.grand) ? a1ExamMax() : examTotalN()), r.speakingUnscored)}${cgExamLayer("A1", r.passed, Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN(), examLabel(), r.speakingUnscored)}<div class="panel stack"><p class="exam-total">${examScore(Number.isFinite(r.grand) ? r.grand : r.total, Number.isFinite(r.grand) ? a1ExamMax() : examTotalN())}</p><p class="note">${examPassMark()}</p></div><div class="panel stack"><h2>${t("النتيجة حسب القسم", "Результаты по разделам")}</h2>${examTitles()
     .map(
       (title, i) =>
         `<div class="exam-result-line"><span>${e(title)}</span><strong>${examScore(r.scores[i], examLens()[i])}</strong></div>`,
@@ -10654,7 +10654,7 @@ function b1ExamSpeakView() {
       s.state === "recording"
         ? b1Btn(t("أوقف التسجيل", "Остановить запись"), "exam-speak-stop", "outline")
         : b1Btn(t("سجّل صوتك", "Записать голос"), "exam-speak-record", "outline", busy)
-    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(s.state === "failed" || s.state === "error" || s.state === "pending") ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
+    }${ready ? b1Btn(t("أرسل الإجابة", "Отправить ответ"), "exam-speak-submit", "primary") : ""}${(["idle", "failed", "error", "pending"].includes(s.state)) ? b1Btn(t("أكمل بلا علامة المحادثة", "Завершить без оценки устной части"), "exam-speak-skip", "outline") : ""}</div>${
       busy && s.state === "grading" ? `<p class="note" role="status">${t("جارٍ التصحيح…", "Проверяем…")}</p>` : ""
     }${s.state === "failed" ? `<p class="note" role="status">${speakFailNote(s.why)}</p>` : ""}${
       s.state === "error" ? `<p class="note" role="status">${t("لا يمكن الوصول إلى الميكروفون.", "Нет доступа к микрофону.")}</p>` : ""
@@ -10672,7 +10672,7 @@ function b1ExamReviewBlock() {
 function b1ExamResult() {
   const x = b1Run.result;
   return b1Wrap(
-    `${b1Top(b1Label(), x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax(), x.speakingUnscored)}${cgExamLayer("B1", x.passed, x.total, b1FullMax(), b1Label())}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
+    `${b1Top(b1Label(), x.speakingUnscored ? speakUnscoredTitle() : x.passed ? t("اجتزت الاختبار", "Экзамен сдан") : t("لم تجتز الاختبار هذه المرّة", "В этот раз экзамен не сдан"))}${cgExamVerdict(x.passed, x.total / b1FullMax(), x.speakingUnscored)}${cgExamLayer("B1", x.passed, x.total, b1FullMax(), b1Label(), x.speakingUnscored)}<article class="panel stack"><h2>${t("نتيجتك", "Ваш результат")}</h2><p>${b1Score(x.total, b1FullMax())}</p><ul>${b1Data()
       .exam.map((g, i) => `<li>${e(g.title)}: ${b1Score(x.scores[i], b1ExamGroupMax(g))}</li>`).concat(
         b1SpeakingOn()
           ? [
@@ -12160,7 +12160,11 @@ const cgExamShown = new Set();
    exam's own words. A pass gets the happy face and the burst; a fail gets the
    sad face standing there, the boxes, and the way back to the result. No gems
    are paid here: an exam is not a lesson and cgAward would count it as one. */
-function cgExamLayer(level, passed, score, total, title) {
+function cgExamLayer(level, passed, score, total, title, undecided) {
+  /* A run with the speaking section left unmarked has no verdict yet: the result
+     page says so, and the layer used to contradict it with a pass or a fail face
+     from the score ratio alone. No verdict, no layer. */
+  if (undecided) return "";
   const key = `${level}|exam|${title}|${total}`;
   if (!total || cgExamShown.has(key)) return "";
   cgExamShown.add(key);
