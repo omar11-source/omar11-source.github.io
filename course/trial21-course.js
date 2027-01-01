@@ -670,10 +670,29 @@ const examQuiet = () => {
   if (st === "a2-test") return true;
   if (st === "practice" && round && round.mode === "test") return true;
   if (st === "b1-task") return typeof b1Run !== "undefined" && b1Run && b1Run.mode === "exam";
+  /* C2 runs its unit test at the same stage as a lesson, so the stage name
+     alone let every C2 check blip through. The run's own mode decides. */
+  if (st === "c2-practice") return typeof c2Run !== "undefined" && !!c2Run && c2Run.mode !== "lesson";
   if (st === "b2-practice") return typeof b2Run !== "undefined" && b2Run && b2Run.mode === "exam";
   if (st === "c1-practice") return typeof c1Run !== "undefined" && c1Run && c1Run.mode === "exam";
   return false;
 };
+/* Omar: the last answer of a round stays silent, so the result screen's own
+   win or loss sound is the only thing heard after it. Every engine keeps its
+   run in a different place; this asks each one whether the question on screen
+   is its last. */
+function roundLastAnswer() {
+  const at = (run, list, i) =>
+    !!(run && Array.isArray(list) && list.length > 1 && i === list.length - 1);
+  try {
+    if (typeof round !== "undefined" && round && at(round, round.tasks, round.i)) return true;
+    if (typeof a1r !== "undefined" && a1r && at(a1r, a1r.list, a1r.i)) return true;
+    if (typeof b2Run !== "undefined" && b2Run && at(b2Run, b2Run.questions, b2Run.i)) return true;
+    if (typeof c1Run !== "undefined" && c1Run && at(c1Run, c1Run.questions, c1Run.i)) return true;
+    if (typeof c2Run !== "undefined" && c2Run && at(c2Run, c2Run.questions, c2Run.i)) return true;
+  } catch (_) {}
+  return false;
+}
 function buzz(event) {
   /* Omar: nothing sounds inside an exam - not the answer blips, not the fanfare
      - until the final result is on screen after writing and speaking. */
@@ -684,6 +703,7 @@ function buzz(event) {
     } catch {}
   /* One place decides how an answer sounds: the marimba for a correct answer,
      the short low pair for a miss. Both are the sounds he picked. */
+  if ((event === "good" || event === "retry") && roundLastAnswer()) return;
   if (event === "good") cgCheer();
   if (event === "retry") cgPlay("wrong-answer.ogg");
   /* A finished run plays the fanfare on every level. Until now only the A1-B1
