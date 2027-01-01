@@ -708,7 +708,7 @@ function b2Action(action) {
     if(a==="record")return b2Record();
     if(a==="stop"&&b2Mic?.state==="recording")return b2Mic.stop();
     if(a==="finish"&&!exam&&p.text.trim()&&p.oral&&r?.mode==="lesson"&&r.questions.every((_,i)=>r.records[i]?.checked)){
-      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.complete=true;delete p.quiz;a1save();return b2Go("result");
+      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.complete=true;delete p.quiz;a1save();cgLessonDone("B2",p.score===r.questions.length);return b2Go("result");
     }
   }
 }

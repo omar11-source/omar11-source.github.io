@@ -838,7 +838,7 @@ function c2Action(action) {
     if(a==="record")return c2Record();
     if(a==="stop"&&c2Mic?.state==="recording")return c2Mic.stop();
     if(a==="finish"&&!exam&&p.text.trim()&&r?.mode==="lesson"&&r.questions.every((_,i)=>r.records[i]?.checked)){
-      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.max=r.questions.length;p.complete=true;delete p.quiz;a1save();return c2Go("result");
+      p.score=r.records.filter((x,i)=>x.pick===(r.questions[i].answerIndex??0)).length;p.max=r.questions.length;p.complete=true;delete p.quiz;a1save();cgLessonDone("C2",p.score===r.questions.length);return c2Go("result");
     }
   }
 }

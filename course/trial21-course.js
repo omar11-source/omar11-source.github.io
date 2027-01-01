@@ -3884,17 +3884,23 @@ function officialReview() {
    mistake earns ten gems, once a day. Tapping the card used to drop the learner
    on the review screen, which says there is nothing to review — so the card
    gets its own screen that says what the challenge is and how far along it is. */
+/* The card is on every level's home now, so this screen answers for the level
+   it was opened from. A1 keeps its lesson CTA and its review button; the other
+   levels continue on their own page. */
+let challengeLevel = "A1";
 function a1Challenge() {
-  const ls = a1track(a1u)?.lessons || [],
-    idx = ls.findIndex((l) => !a1lessonDone(l.id)),
-    next = idx >= 0 ? ls[idx] : null,
-    s = cgStore(),
-    today = s.days[cgDay()] || {},
-    perfectToday = Math.min(3, today.perfect || 0),
-    paid = !!today.challengePaid,
-    due = a1Due(false).length;
+  const level = challengeLevel || "A1",
+    a1only = level === "A1",
+    ch = cgChallenge(level),
+    perfectToday = ch.count,
+    paid = ch.paid,
+    ls = a1only ? a1track(a1u)?.lessons || [] : [],
+    idx = a1only ? ls.findIndex((l) => !a1lessonDone(l.id)) : -1,
+    next = a1only && idx >= 0 ? ls[idx] : null,
+    due = a1only ? a1Due(false).length : 0,
+    cta = a1only ? (next ? `a1lesson-${idx}` : "a1reviewhub") : homeLevelAction(level, homeLevelUnits(level));
   return `<section class="a1-page stack">
- <div class="official-top"><p class="u2-kicker">${levelCaption("A1")}</p>${heading(t("تحدّي اليوم", "Задание дня"))}<p class="note muted">${t("ثلاثة دروس اليوم بدون أي خطأ، وتربح عشر جواهر.", "Три урока сегодня без единой ошибки — и вы получаете десять кристаллов.")}</p></div>
+ <div class="official-top"><p class="u2-kicker">${levelCaption(level)}</p>${heading(t("تحدّي اليوم", "Задание дня"))}<p class="note muted">${t("ثلاثة دروس اليوم بدون أي خطأ، وتربح عشر جواهر.", "Три урока сегодня без единой ошибки — и вы получаете десять кристаллов.")}</p></div>
  <article class="home-card home-challenge${paid ? " paid" : ""}">
   <span class="home-trophy">${officialIcon("badge")}</span>
   <span class="home-challenge-text"><b>${paid ? t("استلمت جواهر اليوم", "Награда за сегодня получена") : t("تقدّمك في التحدّي", "Ваш прогресс")}</b><small>${t(`${cgNum(perfectToday)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(perfectToday)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
@@ -3903,8 +3909,8 @@ function a1Challenge() {
  ${segs(perfectToday, 3)}
  <div class="panel stack"><b>${t("ما الذي يُحسب درسًا بدون خطأ؟", "Что считается уроком без ошибок?")}</b><p class="note muted">${t("يُحسب الدرس عندما تُجيب عن جميع تمارينه إجابة صحيحة من المحاولة الأولى. أي خطأ بسيط يعيد العدّاد إلى هذا الدرس، وتبدأ من جديد غدًا.", "Урок засчитывается, когда все его задания решены верно с первой попытки. Одна ошибка — и этот урок не считается; новая попытка будет завтра.")}</p></div>
  ${paid ? `<div class="panel stack"><b>${t("جواهر اليوم في محفظتك", "Кристаллы уже у вас")}</b><p class="note muted">${t("غدًا يصلك تحدٍّ جديد.", "Завтра будет новое задание.")}</p></div>` : ""}
- ${next ? button(t(`أكمل الدرس ${cgNum(idx + 1)}`, `Продолжить урок ${cgNum(idx + 1)}`), `a1lesson-${idx}`, "home-go") : button(t("التمارين", "Задания"), "a1reviewhub", "home-go")}
- ${button(t(`المراجعة${due ? ` · ${cgNum(due)} سؤال جاهز` : ""}`, `Повторение${due ? ` · ${cgNum(due)} задание` : ""}`), "a1reviewhub", "outline")}
+ ${button(a1only ? (next ? t(`أكمل الدرس ${cgNum(idx + 1)}`, `Продолжить урок ${cgNum(idx + 1)}`) : t("التمارين", "Задания")) : t("أكمل", "Продолжить"), cta, "home-go")}
+ ${a1only ? button(t(`المراجعة${due ? ` · ${cgNum(due)} سؤال جاهز` : ""}`, `Повторение${due ? ` · ${cgNum(due)} задание` : ""}`), "a1reviewhub", "outline") : ""}
 </section>`;
 }
 function officialMicView() {
@@ -4148,6 +4154,18 @@ const a2MarkLesson = (id) => {
   if (!x.done.includes(id)) {
     x.done.push(id);
     a2Store(x);
+  }
+};
+/* A2's own rule for a clean lesson: every graded item right on the first try.
+   The writing stage adds its own items when it is a separate step. */
+const a2LessonClean = () => {
+  try {
+    const practice = a2PracticeTasks.length,
+      writeInPractice = a2PracticeTasks.at(-1)?.type === "write",
+      writing = a2LessonWriting && typeof a2LessonWriting.first === "number" ? a2LessonWriting.first : 0;
+    return a2Score >= practice + (writeInPractice ? 0 : writing);
+  } catch (_) {
+    return false;
   }
 };
 
@@ -6423,11 +6441,13 @@ function a2LayoutAction(action) {
       a2WriteFeedback = null;
     } else if (a2PracticeTasks.at(-1)?.type === "write") {
       a2MarkLesson(a2LessonNow().id);
+      cgLessonDone("A2", a2LessonClean());
       stage = "a2-result";
     } else stage = "a2-lesson-write";
   } else if (action === "a2write-finish" && stage === "a2-lesson-write" && a2LessonWritingDone()) {
     a2LessonWordRetry = a2LessonWord.status === "bad-word" ? a2WriteValue() : null;
     a2MarkLesson(a2LessonNow().id);
+    cgLessonDone("A2", a2LessonClean());
     stage = "a2-result";
   } else if (action === "a2nextlesson" && stage === "a2-result") {
     a2OpenLesson(a2l + 1);
@@ -10357,6 +10377,7 @@ function b1TaskNext() {
     const l = b1Lesson(),
       old = b1Read()?.lessons || {};
     b1Save("lessons", { ...old, [l.id]: 1 });
+    cgLessonDone("B1", r.records.reduce((n, x) => n + (x.first ? 1 : 0), 0) === r.items.length);
     stage = "b1-lesson-result";
   }
   return true;
@@ -10947,7 +10968,7 @@ const views = {
   "a1-result": a1Result,
   "a1-celebrate": a1Celebrate,
   "a1-cards": a1Cards,
-  "a1-home": a1Home,
+  "a1-home": homePage,
   "a1-credits": a1Credits,
   pick: choose,
   gate,
@@ -11187,14 +11208,44 @@ function cgAward() {
   if (cgPerfect()) today.perfect = (today.perfect || 0) + 1;
   s.days[day] = today;
   s.gems += cgPerfect() ? 15 : 10;
-  /* The daily challenge pays once, and only when three lessons really went
-     through without a single mistake. */
-  if ((today.perfect || 0) >= 3 && !today.challengePaid) {
-    today.challengePaid = true;
-    s.gems += 10;
-    s.log = [...s.log, { at: Date.now(), kind: "challenge" }].slice(-200);
-  }
   s.log = [...s.log, { at: Date.now(), kind: "lesson" }].slice(-200);
+  try {
+    localStorage.setItem("lisan.game.v1", JSON.stringify(s));
+  } catch (_) {}
+  /* The lesson lands in A1's own challenge bucket, and the payment happens
+     there, once, when that bucket reaches three. */
+  return cgLessonDone("A1", cgPerfect());
+}
+/* ---- the daily challenge, one bucket per level --------------------------
+   Three lessons in a day without a single mistake. It used to count A1 only,
+   so the card had nothing to say on any other level and the home dropped it;
+   every level now keeps its own bucket, and a home shows the bucket of the
+   level it is showing. Moving up to A2 starts A2's challenge. */
+function cgChallenge(level) {
+  const s = cgStore(),
+    today = s.days[cgDay()] || {},
+    by = today.perfectBy || {},
+    paidBy = today.challengePaidBy || {};
+  /* A day that began before the buckets existed keeps its A1 count. */
+  const count = level === "A1" && by.A1 === undefined ? Number(today.perfect) || 0 : Number(by[level]) || 0;
+  const paid = level === "A1" && paidBy.A1 === undefined ? !!today.challengePaid : !!paidBy[level];
+  return { count: Math.min(3, count), paid };
+}
+function cgLessonDone(level, clean) {
+  const s = cgStore(),
+    day = cgDay(),
+    today = s.days[day] || { answers: 0, correct: 0 };
+  today.perfectBy = { ...(today.perfectBy || {}) };
+  today.challengePaidBy = { ...(today.challengePaidBy || {}) };
+  if (level === "A1" && today.perfectBy.A1 === undefined) today.perfectBy.A1 = Number(today.perfect) || 0;
+  if (level === "A1" && today.challengePaidBy.A1 === undefined && today.challengePaid) today.challengePaidBy.A1 = true;
+  if (clean) today.perfectBy[level] = (today.perfectBy[level] || 0) + 1;
+  if ((today.perfectBy[level] || 0) >= 3 && !today.challengePaidBy[level]) {
+    today.challengePaidBy[level] = true;
+    s.gems += 10;
+    s.log = [...s.log, { at: Date.now(), kind: "challenge", level }].slice(-200);
+  }
+  s.days[day] = today;
   try {
     localStorage.setItem("lisan.game.v1", JSON.stringify(s));
   } catch (_) {}
@@ -11419,16 +11470,150 @@ const safeText = (fn, fallback) => {
     return fallback;
   }
 };
+/* ---- the home page follows the learner's level -------------------------
+   A level is finished when its exam is passed, the same rule the level list
+   uses. Home shows the first level that is not finished; with everything
+   finished it stays on the last level and says so. */
+const HOME_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+function homeExamPassed(level) {
+  try {
+    if (level === "A1") return examPassed();
+    if (level === "A2") return a2ExamPassed();
+    if (level === "B1") return b1ExamPassed();
+    if (level === "B2") return !!b2State().review;
+    if (level === "C1") return !!c1State().review;
+    if (level === "C2") return !!c2State().review;
+  } catch (_) {}
+  return false;
+}
+function homeLevel() {
+  for (const lv of HOME_LEVELS) if (!homeExamPassed(lv)) return lv;
+  return HOME_LEVELS[HOME_LEVELS.length - 1];
+}
+/* Every level keeps its units and its lesson marks differently; each row below
+   asks the level's own functions and links to that level's own page. */
+function homeLevelUnits(level) {
+  const rows = [];
+  const push = (n, title, done, total, action) =>
+    rows.push({ n, title: String(title || ""), done, total, action });
+  try {
+    if (level === "A1") {
+      a1titles().forEach(([u, title]) => push(u, title, a1DoneCount(u), a1UnitTotal(u), `a1unit-${u}`));
+    } else if (level === "A2") {
+      a2.units.forEach((u) =>
+        push(u.id, a2Ui(u.title), a2DoneCount(u), u.lessons.length, `a2unit-${u.id}`),
+      );
+    } else if (level === "B1") {
+      b1Units().forEach((u, i) => {
+        const done = (u.lessons || []).filter((l) => b1Read()?.lessons?.[l.id]).length;
+        push(i + 1, u.title, done, (u.lessons || []).length, "b1-map");
+      });
+    } else {
+      const units = level === "B2" ? b2Units() : level === "C1" ? c1Units() : c2Units();
+      const st = level === "B2" ? b2State() : level === "C1" ? c1State() : c2State();
+      units.forEach((u, i) => {
+        const lessons = (u.lessons || []).filter((l) => !(level === "C2" && C2_HIDDEN.has(l.id)));
+        const done = lessons.filter((l) => st.lessons?.[l.id]?.complete).length;
+        push(i + 1, u.title, done, lessons.length, `${level.toLowerCase()}-map`);
+      });
+    }
+  } catch (_) {}
+  return rows;
+}
+/* The level's own page for the CTA: A1 and A2 open their current unit, the
+   others open their map, because that is where their lessons are listed. */
+function homeLevelAction(level, rows) {
+  const now = rows.find((r) => r.done < r.total) || rows[rows.length - 1];
+  if (!now) return level === "A1" ? "a1map" : `${level.toLowerCase()}-map`;
+  return now.action;
+}
+function levelHome(level) {
+  /* The card opens the challenge of the level this home belongs to. */
+  challengeLevel = level;
+  const rows = homeLevelUnits(level),
+    now = rows.find((r) => r.done < r.total) || rows[rows.length - 1],
+    s = cgStore(),
+    ch = cgChallenge(level),
+    finished = rows.every((r) => r.total && r.done >= r.total);
+  /* The same frame as the A1 home: the balance pills and the greeting, the card
+     for the unit he is in with a circle per lesson, then the level's units. */
+  const circles = (() => {
+    if (level !== "A2" || !now) return "";
+    const u = a2.units.find((x) => x.id === now.n);
+    if (!u) return "";
+    return `<ol class="home-steps">${u.lessons
+      .map((l) => {
+        const done = a2State().done.includes(l.id);
+        return `<li class="home-step ${done ? "done" : "next"}">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</li>`;
+      })
+      .join("")}</ol>`;
+  })();
+  const nextLesson = (() => {
+    if (level !== "A2" || !now) return null;
+    const u = a2.units.find((x) => x.id === now.n);
+    return (u?.lessons || []).find((l) => !a2State().done.includes(l.id)) || null;
+  })();
+  const cta = homeLevelAction(level, rows);
+  return `<section class="a1-page home-page stack">
+ <header class="home-top">
+  <div class="home-pills">
+   <span class="home-hearts" aria-label="${t("القلوب", "Сердца")}">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.hearts ? "on" : ""}"></i>`).join("")}</span>
+   <span class="home-pill home-pill-gems">${cgNum(s.gems)}${CG_GEM}</span>
+   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
+  </div>
+  <div class="home-greet">
+   <p class="u2-kicker">${e(levelCaption(level))}</p>
+   <h1 class="home-hello">${t("أهلاً بك", "Здравствуйте")}</h1>
+   <p class="home-line">${t("لنكمل من حيث توقفت", "Продолжим с того места, где вы остановились")}</p>
+  </div>
+ </header>
+ <article class="home-card home-unit-card">
+  <div class="home-card-top"><span class="home-tag">${e(
+    now
+      ? t(`تقدّمك في الوحدة ${intl(now.n)} · ${levelName(level)}`, `Прогресс в модуле ${now.n} · ${levelName(level)}`)
+      : levelName(level),
+  )}</span><bdi class="home-figure">${now ? t(`${cgNum(now.done)} / ${lessonPhrase(now.total)}`, `${now.done} / ${lessonPhrase(now.total, true)}`) : ""}</bdi></div>
+  ${circles}
+  <div class="home-next">
+   <div class="home-next-text"><b>${e(now ? now.title : levelName(level))}</b><small>${
+     finished
+       ? t("أنهيت دروس هذا المستوى", "Уроки этого уровня пройдены")
+       : nextLesson
+         ? e(a2Ui(nextLesson.title))
+         : t(`${cgNum(now.done)} من ${cgNum(now.total)} دروس`, `${now.done} из ${now.total} уроков`)
+   }</small></div>
+   ${button(finished ? t("راجع المستوى", "Повторить уровень") : t("أكمل", "Продолжить"), cta, "home-go")}
+  </div>
+ </article>
+ <button type="button" class="home-card home-challenge${ch.paid ? " paid" : ""}" data-action="a1challenge">
+  <span class="home-trophy">${officialIcon("badge")}</span>
+  <span class="home-challenge-text"><b>${t("تحدّي اليوم", "Задание дня")}</b><small>${ch.paid ? t("استلمت الجواهر · غدًا تحدٍّ جديد", "Награда получена · новое задание завтра") : t(`${cgNum(ch.count)} من ${cgNum(3)} دروس بدون غلط`, `${cgNum(ch.count)} из ${cgNum(3)} уроков без ошибок`)}</small></span>
+  <span class="home-pill ${ch.paid ? "home-pill-done" : "home-pill-gems"}">${ch.paid ? t("تمّ", "Готово") : `${cgNum(10)}${CG_GEM}`}</span>
+ </button>
+ <div class="home-units-head"><h2>${t(`وحدات ${levelName(level)}`, `Модули уровня «${levelName(level)}»`)}</h2></div>
+ <div class="home-units">${rows
+   .map(
+     (r) =>
+       `<button type="button" class="home-unit ${r.total && r.done >= r.total ? "done" : ""}" data-action="${r.action}"><span class="home-unit-icon">${officialIcon(HOME_UNIT_ICON[(r.n - 1) % HOME_UNIT_ICON.length])}</span><span class="home-unit-t">${e(r.title)}</span><small>${cgNum(r.done)} / ${cgNum(r.total)}</small></button>`,
+   )
+   .join("")}</div>
+</section>`;
+}
+function homePage() {
+  const level = homeLevel();
+  return level === "A1" ? a1Home() : levelHome(level);
+}
 function a1Home() {
+  challengeLevel = "A1";
   const ls = a1track(a1u)?.lessons || [],
     idx = ls.findIndex((l) => !a1lessonDone(l.id)),
     next = idx >= 0 ? ls[idx] : null,
     units = a1.units || [],
     done = ls.filter((l) => a1lessonDone(l.id)).length,
     s = cgStore(),
-    today = s.days[cgDay()] || {},
-    perfectToday = Math.min(3, today.perfect || 0),
-    challengePaid = !!today.challengePaid,
+    ch = cgChallenge("A1"),
+    perfectToday = ch.count,
+    challengePaid = ch.paid,
     words = next ? (next.items || []).length : 0,
     circles = ls
       .map((l, k) => {
