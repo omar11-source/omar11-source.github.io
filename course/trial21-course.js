@@ -5902,7 +5902,7 @@ function a2Grade() {
     writing,
     speaking,
     note: (a2SpeakRun && a2SpeakRun.note) || "",
-    strengths: a2SpeakRun && Array.isArray(a2SpeakRun.strengths) ? a2SpeakRun.strengths : [],
+    strengths: cgStrengths(a2SpeakRun && a2SpeakRun.strengths),
     improvements: a2SpeakRun && Array.isArray(a2SpeakRun.improvements) ? a2SpeakRun.improvements : [],
     speakingUnscored: !speakingGraded,
     date: examDate(),
@@ -7640,7 +7640,7 @@ function a1ExamFinish() {
     grand,
     max: a1ExamMax(),
     note: (a1SpeakRun && a1SpeakRun.note) || "",
-    strengths: (a1SpeakRun && Array.isArray(a1SpeakRun.strengths) ? a1SpeakRun.strengths : []),
+    strengths: cgStrengths(a1SpeakRun && a1SpeakRun.strengths),
     improvements: (a1SpeakRun && Array.isArray(a1SpeakRun.improvements) ? a1SpeakRun.improvements : []),
     passed,
     speakingUnscored: !speakingGraded,
@@ -10574,7 +10574,7 @@ function b1GradeExam() {
     passed,
     speaking,
     note: (b1SpeakRun && b1SpeakRun.note) || "",
-    strengths: b1SpeakRun && Array.isArray(b1SpeakRun.strengths) ? b1SpeakRun.strengths : [],
+    strengths: cgStrengths(b1SpeakRun && b1SpeakRun.strengths),
     improvements: b1SpeakRun && Array.isArray(b1SpeakRun.improvements) ? b1SpeakRun.improvements : [],
     speakingUnscored: !graded,
     date: examDate(),
@@ -12192,6 +12192,13 @@ function cgExamLayer(level, passed, score, total, title, undecided) {
 </div>`;
 }
 
+/* The speaking grader files "the recording held no speech" under strengths when
+   it could not hear anything. That is not a strength, and on a failed result it
+   read as one, so the line is dropped where the result is assembled and a list
+   made only of such lines disappears. */
+const CG_NO_SPEECH =
+  /لم تتضمن التسجيل|لم يتضمن التسجيل|لا يحتوي التسجيل|التسجيل فارغ|لم يُسمع|لم يسمع|لا يوجد صوت|без речи|нет речи|тишин|no speech|silent record|inaudible/i;
+const cgStrengths = (list) => (Array.isArray(list) ? list.filter((v) => !CG_NO_SPEECH.test(String(v))) : []);
 function cgSadMascot(score, total, passed) {
   const ok = typeof passed === "boolean" ? passed : total ? score / total >= 0.5 : true;
   if (ok) return "";

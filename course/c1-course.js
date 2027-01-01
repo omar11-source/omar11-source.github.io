@@ -225,7 +225,7 @@ function c1LessonView() {
   const u=c1Unit();
   const firstLesson=u.lessons[0]?.id===l.id;
   if(firstLesson&&u.rule&&!c1State().rules?.[u.id]){c1State().rules={...(c1State().rules||{}),[u.id]:1};a1save();}
-  return c1Wrap(`${firstLesson?c1RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c1Text(l.explanation,"u2-phrase")}${c1AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2><p class="u2-phrase" dir="${uiDir()}">${c1BiModel(l.model)}</p></article><details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c1GlossaryRows(l)}</ul></details>${c1Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
+  return c1Wrap(`${firstLesson?c1RuleCard(u):""}${a1head(t("انظر واستمع", "Смотрите и слушайте"),l.title,l.goal)}<article class="panel a1-card stack"><h2>${l.unit === 12 ? t("خطة النموذج", "Структура варианта") : t("شرح قصير", "Короткое объяснение")}</h2>${c1Text(l.explanation,"u2-phrase")}${c1AudioView(`${l.id}-e`,t("استمع إلى الشرح", "Послушайте объяснение"))}<details><summary>${t("توضيح اختياري", "Дополнительное пояснение")}</summary><p>${e(l.hint)}</p></details></article><article class="panel a1-card stack"><h2>${t("نموذج تطبيقي", "Образец")}</h2><p class="u2-phrase" dir="${uiDir()}">${c1BiModel(l.model)}</p></article>${(l.v || []).length ? `<details class="panel lesson-vocab" open><summary>${t("مفردات الدرس", "Слова урока")}</summary><ul class="b1-vocab">${c1GlossaryRows(l)}</ul></details>` : ""}${c1Button(t("انتقل إلى الاستماع", "К аудированию"),"dialogue")}`);
 }
 function c1Dialogue() {
   const l=c1Lesson();
@@ -514,7 +514,7 @@ function c1FinishRun() {
   const max=scored?c1FullMax(r.questions.length):r.questions.length;
   r.result={speakingUnscored:scored&&!speakingGraded,scores,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
     note:scored?((c1SpeakRun&&c1SpeakRun.note)||""):"",
-    strengths:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.strengths)?c1SpeakRun.strengths:[],
+    strengths:scored?cgStrengths(c1SpeakRun&&c1SpeakRun.strengths):[],
     improvements:scored&&c1SpeakRun&&Array.isArray(c1SpeakRun.improvements)?c1SpeakRun.improvements:[]};
   if(r.mode==="review"){c1State().review=true;delete c1State().reviewDraft;}
   else if(r.mode==="test"){

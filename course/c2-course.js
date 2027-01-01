@@ -550,7 +550,7 @@ function c2FinishRun() {
   const max=scored?c2FullMax(r.questions.length):r.questions.length;
   r.result={speakingUnscored:scored&&!speakingGraded,scores,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
     note:scored?((c2SpeakRun&&c2SpeakRun.note)||""):"",
-    strengths:scored&&c2SpeakRun&&Array.isArray(c2SpeakRun.strengths)?c2SpeakRun.strengths:[],
+    strengths:scored?cgStrengths(c2SpeakRun&&c2SpeakRun.strengths):[],
     improvements:scored&&c2SpeakRun&&Array.isArray(c2SpeakRun.improvements)?c2SpeakRun.improvements:[]};
   if(r.mode==="review")c2State().review=true;
   else if(r.mode==="test"){
