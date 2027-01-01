@@ -227,7 +227,7 @@
   /* Omar: points buy hearts. One price in one place - a level-exam pass refills
      the hearts for free, so this is the only way points turn back into a heart.
      The price is a single constant so it can move without hunting the code. */
-  var HEART_PRICE = 100;
+  var HEART_PRICE = 20;
   function arUI() { return document.documentElement.lang === 'ar'; }
   function say(a, r) { return arUI() ? a : r; }
   function heartsRow() {
