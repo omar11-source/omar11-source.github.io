@@ -3563,7 +3563,7 @@ const officialAction = (label, act, icon, kind = "outline", disabled = false, re
   }
   return `<button type="button" class="${kind} official-action" data-action="${act}"${disabled ? " disabled" : ""}>${officialIcon(icon)}<span>${e(label)}</span></button>`;
 };
-function officialNav(lessonsAction = "a1map") {
+function officialNav(lessonsAction = "a1map", practiceAction = "a1reviewhub") {
   /* One nav for every level: the four tabs, with the lessons tab pointing at
      the level the learner is in. */
   const current =
@@ -3571,7 +3571,7 @@ function officialNav(lessonsAction = "a1map") {
   return `<nav class="official-nav" aria-label="${t("التنقّل", "Навигация")}">${[
     ["home", "a1home", t("الرئيسية", "Главная")],
     ["lessons", lessonsAction, t("الدروس", "Уроки")],
-    ["practice", "a1reviewhub", t("التمارين", "Задания")],
+    ["practice", practiceAction, t("التمارين", "Задания")],
     ["me", "a1progress", t("ملفي", "Профиль")],
   ]
     .map(
@@ -5215,7 +5215,7 @@ function a2MicButton(available) {
     : pending
       ? t("بانتظار إذن الميكروفون", "Ожидаем разрешение на микрофон")
       : t("ابدأ التسجيل", "Начать запись");
-  return `<button type="button" class="a2-pron-mic ${recording ? "is-recording" : ""}" data-action="${recording ? "a2pron-stop" : "a2pron-start"}" aria-label="${e(label)}" aria-pressed="${recording}"${pending || !a2Mic.ok || !available ? " disabled" : ""}><svg aria-hidden="true" viewBox="0 0 40 40" width="44" height="44" focusable="false"><rect x="13.2" y="3" width="13.6" height="22" rx="6.8" fill="currentColor"/><path d="M8 20a12 12 0 1 0 24 0M20 32v5m-5 0h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>`;
+  return `<button type="button" class="a2-pron-mic ${recording ? "is-recording" : ""}" data-action="${recording ? "a2pron-stop" : "a2pron-start"}" aria-label="${e(label)}" aria-pressed="${recording}"${pending || !available ? " disabled" : ""}><svg aria-hidden="true" viewBox="0 0 40 40" width="44" height="44" focusable="false"><rect x="13.2" y="3" width="13.6" height="22" rx="6.8" fill="currentColor"/><path d="M8 20a12 12 0 1 0 24 0M20 32v5m-5 0h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>`;
 }
 function a2PronPanel(role = stage === "a2-role") {
   const item = role ? null : a2PronItems()[a2Mic.i],
@@ -5334,6 +5334,13 @@ function a2PronReplay() {
 function a2PronAction(action) {
   if (!a2MicView()) return;
   if (action === "a2pron-start") {
+    /* The button used to be disabled until the consent box was ticked, so a
+       press did nothing and said nothing. It says why now. */
+    if (!a2Mic.ok) {
+      a2Mic.err = t("وافق على استخدام الميكروفون أولًا.", "Сначала разрешите использование микрофона.");
+      a2PronRefresh("a2pron-start");
+      return;
+    }
     a2PronStart();
     return;
   }
@@ -6120,7 +6127,10 @@ function a2Progress() {
   return `<section class="a1-page stack"><div class="official-top"><p class="u2-kicker">${e(levelCaption("A2"))}</p>${heading(t("التقدّم", "Прогресс"))}</div><div class="hero official-focus stack"><h2>${t("الدروس المكتملة", "Пройденные уроки")}</h2><p><bdi dir="ltr">${intl(a2.units.reduce((n, u) => n + a2DoneCount(u), 0))} / ${intl(a2PathTotal)}</bdi></p></div>${a2.units.map((u) => `<div class="panel stack"><b>${e(a2Ui(u.title))}</b>${bar(a2DoneCount(u), u.id === A2_FINAL ? 1 : u.lessons.length)}</div>`).join("")}</section>`;
 }
 function a2Nav() {
-  return officialNav("a2map");
+  /* A2 has no review hub of its own, and the shared tab was sending the
+     learner to the A1 one - letter and phrase mistakes from another level.
+     It opens the A2 units, which is where the level's exercises live. */
+  return officialNav("a2map", "a2map");
 }
 function a2LayoutAction(action) {
   /* The A2 level page is its own stage (`a2-map`); it used to answer only on
