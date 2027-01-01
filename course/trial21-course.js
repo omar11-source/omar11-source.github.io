@@ -15,6 +15,10 @@ const notifyShell = (payload) =>
 let shellReady = false;
 // This separate trial version relaxes course sequencing only after the existing signed-in shell starts the course.
 const openLessonsTrial = () => shellReady;
+/* One gate for every unit test, on every level: the unit's lessons come first,
+   and the trial build opens them all. A2, B1 and B2 had it, A1 phrased it its
+   own way, and C1 and C2 had no gate at all. */
+const unitTestOpen = (done) => !!done || openLessonsTrial();
 const validCourseId = (id) => typeof id === "string" && id.startsWith(target + "-");
 const reportCourse = () => {
   if (shellReady)
@@ -6090,7 +6094,7 @@ function a2UnitPage() {
         n = 0;
       }
       const done = a2UnitDone(u);
-      return `<div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${n ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}.`) : t("عشرون سؤالًا، والنجاح من نصفها: عشر من عشرين.", "Двадцать заданий, для зачёта половина: десять из двадцати.")}</p>${button(a2TestPassed(u.id) ? t("أعد الاختبار · مجتاز", "Пройти ещё раз · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "a2test-start", "outline", done ? "" : "disabled")}${done ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>`;
+      return `<div class="panel stack"><b>${t("اختبار الوحدة", "Проверка модуля")}</b><p class="note muted">${n ? t(`${intl(n)} سؤالًا، والنجاح من نصفها: ${intl(Math.ceil(n / 2))} من ${intl(n)}.`, `${n} заданий, для зачёта половина: ${Math.ceil(n / 2)} из ${n}.`) : t("عشرون سؤالًا، والنجاح من نصفها: عشر من عشرين.", "Двадцать заданий, для зачёта половина: десять из двадцати.")}</p>${button(a2TestPassed(u.id) ? t("أعد الاختبار · مجتاز", "Пройти ещё раз · зачтено") : t("ابدأ الاختبار", "Начать проверку"), "a2test-start", "outline", unitTestOpen(done) ? "" : "disabled")}${unitTestOpen(done) ? "" : `<p class="note unit-gate" role="status">${t("أكمل دروس الوحدة أولًا، ثم يُفتح الاختبار.", "Сначала пройдите уроки модуля — затем откроется проверка.")}</p>`}</div>`;
     })()}${a2NextUnitCard(u.id)}${button(t(`خريطة مستوى ${levelName("A2")}`, `К карте уровня «${levelName("A2")}»`), "a2map", "text")}${grammarUnitEnd("A2", a2u)}</section>`;
 }
 let a2VocabOpen = true;
