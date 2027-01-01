@@ -897,9 +897,12 @@ html[dir="rtl"] .badge {
 .unit-result {
   max-width: 100%;
   text-align: start;
-  /* The page is a card here, and the shell stretches every page to the viewport
-     height, which painted ~220px of empty card below the buttons. A result hugs
-     its content instead. */
+}
+/* The page is a card here, and the shell stretches every page to the viewport
+   height, which painted ~150px of empty card below the buttons. A result hugs
+   its content instead. This needs the #app prefix: the screen layer sets the
+   page height on a more specific selector, which beat the plain class. */
+#app .a1-page.unit-result {
   flex-grow: 0;
   min-height: 0;
 }
