@@ -439,7 +439,7 @@ function c2ScoreView() {
   const maxima=c2Run?.questions?.reduce((m,q)=>{const k=c2Bucket(q.kind);m[k]=(m[k]??0)+1;return m;},{})??{read:0,listen:0,use:result.max};
   const halfNote=review?"":`<p class="note muted">${t(`النجاح من نصف العلامة: ${intl(window.LISAN_MARKS.markHalf(result.max))} من ${intl(result.max)}.`, `Для зачёта нужна половина: ${intl(window.LISAN_MARKS.markHalf(result.max))} из ${intl(result.max)}.`)}</p>`;
   const verdict=review?"":`<p>${exam?(result.speakingUnscored?speakUnscoredNote():(result.passed?t("اجتزت الاختبار.", "Экзамен сдан."):t("لم تجتز الاختبار هذه المرة.", "В этот раз экзамен не сдан."))):(result.passed?t("استوفيت شروط الجزء الموضوعي.", "Условия автоматической части выполнены."):t("لم تستوفِ شروط الجزء الموضوعي بعد.", "Условия автоматической части пока не выполнены."))}</p><ul>${Object.entries(result.scores).filter(([k])=>maxima[k]).map(([k,v])=>`<li>${c2Badge(k)}: ${c2Score(v,maxima[k])}</li>`).join("")}${exam?`<li>${e(t("الكتابة", "Письмо"))}: ${c2Score(result.writing||0,10)}</li><li>${e(t("المحادثة", "Говорение"))}: ${result.speakingUnscored ? t("— لم تُقيَّم", "— не проверено") : c2Score(result.speaking||0,10)}</li>`:""}</ul>${exam&&result.note?`<p class="note exam-teacher">${dirPrompt(result.note)}</p>`:""}${exam&&result.strengths&&result.strengths.length?`<div class="exam-fb"><h4>${e(t("نقاط قوية", "Сильные стороны"))}</h4><ul>${result.strengths.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}${exam&&result.improvements&&result.improvements.length?`<div class="exam-fb"><h4>${e(t("ما تحسّنه", "Что улучшить"))}</h4><ul>${result.improvements.map((v)=>`<li>${dirPrompt(String(v))}</li>`).join("")}</ul></div>`:""}`;
-  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}${(result.mode==="exam"||c2Run?.mode==="exam") ? cgExamLayer("C2", result.passed, result.total, result.max, c2Label(), result.speakingUnscored, true) : ""}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):exam?(result.speakingUnscored?speakUnscoredTitle():t("نتيجتك في الاختبار", "Результат экзамена")):c2ObjectiveLabel()}</h2><p>${review?c2Score(result.total,result.max):c2Score(result.total,result.max,result.max)}</p>${halfNote}${verdict}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?"":c2ReviewBlock()}${exam&&result.speakingUnscored&&c2Run?c2Button(t("أعد المحادثة", "Повторить устную часть"),"exam-retry-speak"):""}${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(c2State().lastProduction&&String(c2State().lastProduction.text||"").trim())?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
+  return c2Wrap(`${a2Top(c2Label(),review?t("أنهيت المراجعة", "Повторение завершено"):t("نتيجة الاختبار", "Результат экзамена"))}${(result.mode==="exam"||c2Run?.mode==="exam") ? cgExamLayer("C2", result.passed, result.total, result.max, c2Label(), false, true) : ""}<article class="panel stack"><h2>${review?t("نتيجة المراجعة", "Результат повторения"):exam?t("نتيجتك في الاختبار", "Результат экзамена"):c2ObjectiveLabel()}</h2><p>${review?c2Score(result.total,result.max):c2Score(result.total,result.max,result.max)}</p>${halfNote}${verdict}<p class="note c2-device-note">${c2DeviceNote()}</p></article>${review?"":c2ReviewBlock()}${exam&&result.speakingUnscored&&c2Run?c2Button(t("أعد المحادثة", "Повторить устную часть"),"exam-retry-speak"):""}${review?c2Button(t("افتح الاختبار", "Открыть экзамен"),"exam"):(c2State().lastProduction&&String(c2State().lastProduction.text||"").trim())?c2Button(t("راجع آخر إجابة مفتوحة", "Последний открытый ответ"),"exam-readback"):""}${c2Button(t("العودة إلى المراجعة والاختبار", "К повторению и экзамену"),"final","outline")}`);
 }
 function c2ExamWriteView() {
   const bank = c2WriteBank();
@@ -571,14 +571,15 @@ function c2FinishRun() {
   r.questions.forEach((q,i)=>{if(r.records[i].pick===(q.answerIndex??0))scores[c2Bucket(q.kind)]++;});
   const objective=Object.values(scores).reduce((a,b)=>a+b,0);
   const writing=c2WriteRun?c2WriteRun.score:0;
-  /* An ungraded speaking answer cannot count as a pass, the same guard A1-C1
-     carry: the paper is judged only once the speaking task was graded. */
+  /* Omar: an ungraded speaking answer scores zero and the paper is decided on
+     its total. It used to block the verdict, which read as neither pass nor
+     fail while the screen still showed a score. */
   const speakingGraded=!!(c2SpeakRun&&c2SpeakRun.state==="graded");
   const speaking=speakingGraded?c2SpeakRun.score:0;
   const scored=r.mode==="exam";
   const total=objective+(scored?writing+speaking:0);
   const max=scored?c2FullMax(r.questions.length):r.questions.length;
-  r.result={speakingUnscored:scored&&!speakingGraded,scores,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(speakingGraded&&window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
+  r.result={speakingUnscored:scored&&!speakingGraded,scores,total,max,objective,writing,speaking,mode:r.mode,passed:scored?(window.LISAN_MARKS.markPassed(total,max)):r.mode==="test"&&window.LISAN_MARKS.markPassed(total,max),
     note:scored?((c2SpeakRun&&c2SpeakRun.note)||""):"",
     strengths:scored?cgStrengths(c2SpeakRun&&c2SpeakRun.strengths):[],
     improvements:scored&&c2SpeakRun&&Array.isArray(c2SpeakRun.improvements)?c2SpeakRun.improvements:[]};
