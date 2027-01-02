@@ -12570,10 +12570,23 @@ function renderInner({ move = false, focus } = {}) {
   const crumb = up
     ? `<div class="official-breadcrumb">${officialAction(upLabel, "a1up", ar() ? "right" : "left", "text")}</div>`
     : "";
+  /* A result screen can render twice in one visit: the first paint carries the
+     finish layer, the second one rebuilds the subtree without it, and the guard
+     that stops the layer paying twice also stopped it drawing again. The learner
+     saw the mascot, the burst and the tiles appear and then vanish. The layer is
+     carried across a re-render of the same stage instead. */
+  const carriedLayer = (() => {
+    const el = mount.querySelector(".cg-celebrate-layer");
+    return el && el.dataset.stage === stage ? el : null;
+  })();
   mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav()) : ""}`;
   shownScreen = screen;
+  if (carriedLayer && !mount.querySelector(".cg-celebrate-layer")) mount.prepend(carriedLayer);
   /* The layer carries the same moment A1's celebrate page does, once per layer. */
   const finishLayer = document.getElementById("cg-celebrate-layer");
+  /* Which screen this layer belongs to, so a re-render of the same screen keeps
+     it and a move to another screen drops it. */
+  if (finishLayer) finishLayer.dataset.stage = stage;
   if (finishLayer && finishLayer.dataset.burst !== "1") {
     finishLayer.dataset.burst = "1";
     cgStop(CG_MISS);
