@@ -10658,30 +10658,9 @@ function b1RecordCheck() {
        misses hand the question back, the third marks it wrong and costs the
        mark. Tests and exams keep a single attempt. */
     const tries = (old.tries || 0) + (x.ok ? 0 : 1);
-    if (!x.ok && !b1Silent(r.mode) && tries < 3) {
-      r.records[r.i] = { text: value, checked: false, tries, ...x, points: 0, first: old.first ?? 0 };
-      /* A rejected answer used to leave the screen exactly as it was, so the
-         learner could not tell the try had counted. Say it, and say how many
-         tries are left; the text stays in the box. */
-      /* The message has to live in the run, not in the DOM: the check redraws
-         the screen and an element written before the redraw is wiped. */
-      r.notice =
-        tries === 1
-          ? t(
-              "ليست بعد. جرّب مرة أخرى — بقيت لك محاولتان.",
-              "Пока нет. Попробуйте ещё раз — осталось две попытки.",
-            )
-          : t(
-              "ليست بعد. جرّب مرة أخرى — بقيت لك محاولة واحدة.",
-              "Пока нет. Попробуйте ещё раз — осталась одна попытка.",
-            );
-      /* The same gap on the written half: a rejected sentence is a wrong
-         answer, so it costs a heart even though the item comes back. */
-      try {
-        window.LISANGame?.wrong?.();
-      } catch (_) {}
-      return true;
-    }
+    /* Omar: one miss, and the answer is shown - the three-try ladder for a
+       written answer in a lesson is gone, the same as every other practice
+       surface. A unit test and an exam never had tries. */
     /* The third miss marks the item wrong, and that is a miss like any other. */
     if (!x.ok && !b1Silent(r.mode)) {
       try {
