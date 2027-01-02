@@ -718,15 +718,13 @@ function buzz(event) {
     } catch {}
   /* One place decides how an answer sounds: the marimba for a correct answer,
      the short low pair for a miss. Both are the sounds he picked. */
-  /* The last item of a run stays silent so the finish sound lands clean - but
-     only the SOUND. This used to return outright, which also skipped the heart
-     below, so the last answer of every exercise was free: a wrong one cost
-     nothing and the learner could not tell why the row never moved. */
-  const lastAnswer = roundLastAnswer();
-  if (!lastAnswer) {
-    if (event === "good") cgCheer();
-    if (event === "retry") cgPlay("wrong-answer.ogg");
-  }
+  /* Omar: the answer sound plays on EVERY question, the last one included. The
+     old guard silenced the last item so the finish sound would land clean; that
+     is dead. The two never collide by design - the answer sounds when it is
+     answered, the finish when its layer mounts - and if they ever did, the
+     finish wins, because cgPlay stops a miss when it starts a finish clip. */
+  if (event === "good") cgCheer();
+  if (event === "retry") cgPlay("wrong-answer.ogg");
   /* A finished run plays the fanfare on every level. Until now only the A1-B1
      result screens asked for it, so B2, C1 and C2 ended in silence. */
   if (event === "complete") cgFanfare();
@@ -1257,7 +1255,7 @@ function practiceView() {
   return `<section class="a1-page stack practice-page${testRun ? " exam-page" : ""}">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(testRun ? t("اختبار الوحدة", "ПРОВЕРКА МОДУЛЯ") : t("تدرّب على ما تعلّمته", "ПОПРАКТИКУЙТЕ ТО, ЧТО ВЫУЧИЛИ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
     ${firstHint && !round.review ? `${button(t("أظهر التلميح", "Показать подсказку"), "hint-open", "outline", 'aria-expanded="false"')}<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
-    ${round.review ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
+    ${round.review || q.type !== "order" ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
     ${order ? `<div class="panel selected-box tiles" dir="${studyDir()}">${round.order.length ? round.order.map((i) => `<button type="button" class="tile used" data-action="remove-${i}" ${ended ? "disabled" : ""} aria-label="${e(t("إزالة الجزء", "Удалить часть") + ": " + all[i])}">${targetText(all[i])}</button>`).join("") : `<span class="note" dir="${uiDir()}">${t("اختر الأجزاء من القائمة أدناه", "Выберите части снизу")}</span>`}</div>` : ""}
     <div class="tiles${order ? " order-row" : ""}">${all.map((value, i) => `<button type="button" class="tile${showHintTile && value === q.answer[0] ? " tile-hint" : ""}${i === correctIdx && ended ? " right" : ""}${i === wrongIdx && !ended ? " wrong" : ""}" data-action="option-${i}" ${order ? "" : `aria-pressed="${round.selected === i}"`} ${ended || (order && round.order.includes(i)) || i === round.excluded ? "disabled" : ""} ${showHintTile && value === q.answer[0] ? `aria-label="${e(value + " · " + t("أول جزء", "Первая часть"))}"` : ""}>${sentence ? `<bdi dir="${uiDir()}">${e(value)}</bdi>` : targetText(value)}</button>`).join("")}</div>
     <div id="feedback"${feedback ? "" : " hidden"} class="reaction ${round.solved ? "good" : "retry"}"><span class="react-icon">${svg(round.solved ? "check" : "light")}</span><div><p class="react-title">${e(feedback)}</p>${q.type === "u2-choice" && ended ? `<p class="react-answer">${targetText(q.answer)}<br><bdi dir="${uiDir()}">${e(q.meaning)}</bdi></p>` : sentence && ended ? `<p class="react-answer">${targetText(q.model)}<br><bdi dir="${uiDir()}">${e(q.answer)}</bdi></p>` : round.revealed ? `<p class="react-answer">${targetText(order ? q.model : q.answer)}</p>` : ""}<p class="react-detail">${e(supporting)}</p></div></div></article>
@@ -12877,7 +12875,9 @@ mount.addEventListener("click", (ev) => {
       round.tries++;
       round.selected = null;
       round.order = [];
-      if (round.review || round.tries >= 3) {
+      /* Omar: a choice question gets one attempt. The retry ladder stays for
+         ordering items, where a second try is part of solving the sentence. */
+      if (round.review || q.type !== "order" || round.tries >= 3) {
         round.revealed = true;
         focus = "next";
         if (!round.review) {
