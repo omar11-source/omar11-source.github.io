@@ -668,7 +668,7 @@ function c2DotTrim(v) {
   return String(v == null ? "" : v).replace(/^[\s·]+|[\s·]+$/g, "");
 }
 function c2Up() {
-  return ({"c2-map":"course-levels","c2-unit":"c2-map","c2-vocab":"c2-map","c2-book":"c2-map","c2-progress":"c2-map","c2-lesson":"c2-unit","c2-dialogue":"c2-lesson","c2-practice":c2Run?.mode==="exam"?"c2-exam":c2Run?.mode==="test"?"c2-unit":c2Run?.mode==="review"?"c2-final":"c2-dialogue","c2-write":"c2-practice","c2-result":"c2-unit","c2-final":"c2-map","c2-exam":"c2-final","c2-confirm":"c2-practice","c2-score":"c2-final","c2-exam-production":"c2-practice","c2-exam-readback":"c2-score","c2-exam-write":"c2-practice","c2-exam-speak":"c2-practice","c2-rule":c2RuleBack})[stage]??null;
+  return ({"c2-map":"course-levels","c2-unit":"c2-map","c2-vocab":"c2-map","c2-book":"c2-map","c2-progress":"c2-map","c2-lesson":"c2-unit","c2-dialogue":"c2-lesson","c2-practice":c2Run?.mode==="exam"?(c2Draft()?"c2-confirm":"c2-exam"):c2Run?.mode==="test"?"c2-unit":c2Run?.mode==="review"?"c2-final":"c2-dialogue","c2-write":"c2-practice","c2-result":"c2-unit","c2-final":"c2-map","c2-exam":"c2-final","c2-confirm":"c2-practice","c2-score":"c2-final","c2-exam-production":"c2-practice","c2-exam-readback":"c2-score","c2-exam-write":"c2-practice","c2-exam-speak":"c2-practice","c2-rule":c2RuleBack})[stage]??null;
 }
 function c2UpLabel(dest) {
   if(dest==="c2-map")return t("العودة إلى وحدات C2", "К модулям C2");
@@ -683,6 +683,12 @@ function c2UpLabel(dest) {
   return null;
 }
 function c2Back() {
+  /* The draft has to be saved before the destination is chosen. The up map sends
+     an exam paper back to the confirmation screen when a draft exists, and saving
+     after the lookup meant that branch could never be taken: backing out of a C2
+     exam paper always landed on the exam home, and the confirm screen - with its
+     submit button and its reason note - could not be reached at all. */
+  if(stage==="c2-practice"||stage==="c2-confirm")c2RunSave();
   const dest=c2Up();
   if(!dest)return;
   c2StopPlayback();
