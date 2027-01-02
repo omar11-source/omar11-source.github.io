@@ -7028,7 +7028,14 @@ function a2TestPage() {
     n = a2TestTasks.length;
   if (a2TestStep >= n) {
     const pass = markPassed(a2TestScore, n);
-    return `<section class="a1-page stack exam">${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(markOf(a2TestScore, n, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваш результат: ${intl(markOf(a2TestScore, n, MARK_TEST))} из ${intl(MARK_TEST)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("للنجاح نصف العلامة: خمس من عشر.", "Для зачёта нужна половина: пять из десяти.")}</b></div>${a2TestReviewBlock()}${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
+    /* Omar: a passed unit test celebrates and pays like C1's - 30 gems and 30
+       points - and the reward flies to the bar. A2 had no finish layer at all. */
+    const layer = cgExamLayer("A2", pass, markOf(a2TestScore, n, MARK_TEST), MARK_TEST, a2Ui(u.title), false, {
+      gems: 30,
+      points: 30,
+      key: `A2:unit:${u.id}`,
+    });
+    return `<section class="a1-page stack exam">${layer}${a1head(t("اختبار الوحدة", "Проверка модуля"), a2Ui(u.title), t(`نتيجتك ${intl(markOf(a2TestScore, n, MARK_TEST))} من ${intl(MARK_TEST)}.`, `Ваш результат: ${intl(markOf(a2TestScore, n, MARK_TEST))} из ${intl(MARK_TEST)}.`))}<div class="panel stack"><b>${pass ? t("اجتزت اختبار الوحدة.", "Проверка модуля пройдена.") : t("للنجاح نصف العلامة: خمس من عشر.", "Для зачёта нужна половина: пять из десяти.")}</b></div>${a2TestReviewBlock()}${button(t("أعد الاختبار", "Пройти ещё раз"), "a2test-again", "outline")}${button(t("العودة إلى الوحدة", "К модулю"), "a2test-exit", "primary")}</section>`;
   }
   const q = a2TestTasks[a2TestStep],
     options = q.options || [];
@@ -10480,8 +10487,15 @@ function b1FinishTest() {
 function b1TestResult() {
   const x = b1Run?.result || {},
     u = b1At();
+  /* Omar: a passed unit test celebrates and pays like C1's. B1's unit test had
+     a result page with no finish layer and no reward. */
+  const layer = cgExamLayer("B1", x.passed === true, x.total || 0, b1FullMax(), u.title, false, {
+    gems: 30,
+    points: 30,
+    key: `B1:unit:${u.id}`,
+  });
   return b1Wrap(
-    `${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${(() => { const tot = x.total ?? 20, half = Math.ceil(tot / 2); return t(`${intl(half)} إجابات من ${intl(tot)} تكفي للنجاح.`, `Для зачёта достаточно ${intl(half)} из ${intl(tot)}.`); })()}</p></article>${b1ReviewBlock()}<div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
+    `${layer}${b1Top("B1", t("نتيجة اختبار الوحدة", "Результат проверки модуля"), u.title)}<article class="panel stack"><h2>${x.passed ? t("اجتزت اختبار الوحدة", "Проверка модуля пройдена") : t("لم تجتز هذه المرّة", "В этот раз не сдано")}</h2><p>${t(`علامتك ${intl(x.correct ?? 0)} من ${intl(x.total ?? 20)}.`, `Ваша оценка: ${intl(x.correct ?? 0)} из ${intl(x.total ?? 20)}.`)}</p><p class="note muted">${(() => { const tot = x.total ?? 20, half = Math.ceil(tot / 2); return t(`${intl(half)} إجابات من ${intl(tot)} تكفي للنجاح.`, `Для зачёта достаточно ${intl(half)} из ${intl(tot)}.`); })()}</p></article>${b1ReviewBlock()}<div class="b1-links">${b1Btn(t("أعد المحاولة", "Попробовать снова"), "test-retry")}${b1Btn(t("العودة إلى الوحدة", "К модулю"), "test-back", "outline")}</div>`,
     "b1-test",
   );
 }

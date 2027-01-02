@@ -698,6 +698,10 @@ function b2Action(action) {
     if(r.mode==="exam"||r.mode==="test"){
       if(r.i<r.questions.length-1){r.i++;b2RunSave();return b2Go("practice");}
       if(r.mode==="test")return b2FinishRun();
+      /* The paper is not over at the last question: an exam goes on into
+         its writing and speaking sections, which is what the old next
+         handler did before this button took over the commit. */
+      b2WriteRun={i:0,values:[],score:0,said:""};b2SpeakRun=null;return b2Go("exam-write");
     }
   }
   /* A recording that will not play must not trap the learner on one question:

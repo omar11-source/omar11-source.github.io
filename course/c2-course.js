@@ -832,6 +832,10 @@ function c2Action(action) {
     if(r.mode==="exam"||r.mode==="test"){
       if(r.i<r.questions.length-1){r.i++;c2RunSave();return c2Go("practice");}
       if(r.mode==="test")return c2FinishRun();
+      /* The paper is not over at the last question: an exam goes on into
+         its writing and speaking sections, which is what the old next
+         handler did before this button took over the commit. */
+      c2WriteRun=c2WriteResume();c2SpeakRun=null;return c2Go("exam-write");
     }
   }
   /* A recording that will not play must not trap the learner on one question:
