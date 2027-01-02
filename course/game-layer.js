@@ -18,10 +18,10 @@
   /* A learner arrives with enough gems for six clues, so the bulb in the bar is
      never a dead control on the first screens. The owner's rule (Dec 30): the
      clue keeps its 5-gem price, and the opening balance is 30. */
-  var START_GEMS = 50;
-  /* Omar: every new learner opens with 50 gems and 50 stars. The grant is a
-     floor applied once per profile (the `opening` flag), so a reload or a later
-     sign-in never re-grants it and no balance is ever lowered. */
+  var START_GEMS = 30;
+  /* Omar: a brand-new learner opens with 50 gems and 50 stars; an existing
+     account keeps whatever balance it has, even under 50. The grant is applied
+     only when there is no saved record at all. */
   var START_POINTS = 50;
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   var HINT_COST = 5;
@@ -97,10 +97,13 @@
      flag is set, so every paint - and paint() reloads the record each time -
      shows the poster state without the record ever being written. */
   var captureOverride = null;
+  var hadRecord = false;
   function load() {
     var base;
     try {
-      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      var rawRecord = localStorage.getItem(KEY);
+      hadRecord = !!rawRecord;
+      var s = JSON.parse(rawRecord || '{}');
       base = {
         hearts: typeof s.hearts === 'number' ? s.hearts : MAX_HEARTS,
         gems: typeof s.gems === 'number' ? s.gems : START_GEMS,
@@ -137,14 +140,17 @@
      once per device (the `seeded` flag) rather than only to a brand-new one:
      the balance is topped up to the opening 30 and never again. */
   if (!state.seeded) {
-    if (state.gems < START_GEMS) state.gems = START_GEMS;
+    /* The old rule topped an unseeded device up to the opening balance. Omar:
+       an existing account keeps its balance untouched, so only the flag is set
+       now and no gem moves. */
     state.seeded = true;
     if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
-  /* The opening balance, once per profile. */
-  if (!state.opening) {
-    if (state.gems < START_GEMS) state.gems = START_GEMS;
-    if ((state.points || 0) < START_POINTS) state.points = START_POINTS;
+  /* A profile with no saved record is new: it opens with the opening balance.
+     A profile that has a record keeps it exactly, whatever it holds. */
+  if (!state.opening && !hadRecord) {
+    state.gems = START_POINTS === 50 ? 50 : START_GEMS;
+    state.points = START_POINTS;
     state.opening = true;
     if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }

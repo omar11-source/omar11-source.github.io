@@ -11583,12 +11583,14 @@ const OPENING_GEMS = 50,
   if (CG_CAPTURE) return;
   try {
     const key = "lisan.game.v1";
-    const s = JSON.parse(localStorage.getItem(key) || "{}");
-    if (s.opening === true) return;
-    s.gems = Math.max(typeof s.gems === "number" ? s.gems : 0, OPENING_GEMS);
-    s.points = Math.max(typeof s.points === "number" ? s.points : 0, OPENING_POINTS);
-    s.opening = true;
-    localStorage.setItem(key, JSON.stringify(s));
+    const raw = localStorage.getItem(key);
+    /* Omar: the opening balance belongs to a new learner only. A profile that
+       already has a record keeps its balance untouched, even under 50. */
+    if (raw) return;
+    localStorage.setItem(
+      key,
+      JSON.stringify({ gems: OPENING_GEMS, points: OPENING_POINTS, opening: true }),
+    );
   } catch (_) {}
 })();
 /* A finished lesson: pay the gems, count the day for the streak, remember the lesson. */
