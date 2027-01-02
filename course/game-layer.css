@@ -313,21 +313,10 @@
   line-height: 1;
 }
 .game-bar.game-bar-pinned > * { min-width: 0; }
-/* The capsule itself is translucent, so page text scrolling in the gap above it
-   and in its side margins showed through as a ghost line. This paints a solid
-   page-teal strip behind the capsule only; the capsule's own fill, shape,
-   colours and height are untouched. */
-.game-bar.game-bar-pinned::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  bottom: -8px;
-  left: -10px;
-  right: -10px;
-  background: #0e4649;
-  z-index: 0;
-}
-.game-bar.game-bar-pinned > * { position: relative; z-index: 1; }
+/* Omar rejected the solid strip that used to sit behind the capsule: it read as
+   a darker block against the page gradient. The capsule is back to the approved
+   look on every page - translucent, no backdrop - and the faint ghost of text
+   scrolling under it is accepted rather than traded for a visible band. */
 /* No chips: the reference sits straight on the page with a hairline capsule. */
 .game-bar.game-bar-pinned .game-group,
 .game-bar.game-bar-pinned .game-streak,
