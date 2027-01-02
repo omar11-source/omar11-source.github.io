@@ -459,12 +459,11 @@
        The home page now carries the same bar as every other surface, and its old
        row is an empty placeholder so the header keeps its layout. */
     var isHome = !isLesson && !isMap && (page.matches('.home-page') || !!page.querySelector('[data-home-balance]'));
-    /* PREVIEW ONLY (Omar asked to see the pinned bar before approving it): with
-       ?pinbar=1 the bar mounts on every page, lessons, unit tests and exams
-       included, and it is pinned to the top of the page with the back row
-       directly beneath it. Nothing about this path is on for a learner who
-       does not pass the flag. */
-    var PIN = /[?&]pinbar=1/.test(location.search);
+    /* Omar approved the pinned bar (Telegram 343646479) after reviewing the
+       390px frames: the bar mounts on every page - lessons, unit tests and
+       exams included - pinned to the top with the back row directly beneath it.
+       The ?pinbar=1 preview flag is gone; this is the default. */
+    var PIN = true;
     if (!PIN && !isLesson && !isMap && !isHome) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
