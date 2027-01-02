@@ -6838,7 +6838,7 @@ function lessonRuleCard(lessonId) {
   const g = r && gText(r);
   if (!g) return "";
   const rules = (Array.isArray(g.rule) ? g.rule : [g.rule]).filter(Boolean);
-  return `<details class="panel stack b1-rule-card"><summary>${t("قاعدة هذا الدرس", "Правило этого урока")} · ${e(g.title)}</summary>${g.example ? `<p class="b1-passage" dir="${studyDir()}" lang="${target}">${targetText(g.example)}</p>` : ""}<h3>${t("القاعدة ببساطة", "Простое правило")}</h3>${rules.map((x) => `<p>${e(x)}</p>`).join("")}${g.trap ? `<h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(g.trap)}</p>` : ""}</details>`;
+  return `<details class="panel stack b1-rule-card"${b1RulePick !== null || b1RuleOpen ? " open" : ""}><summary>${t("قاعدة هذا الدرس", "Правило этого урока")} · ${e(g.title)}</summary>${g.example ? `<p class="b1-passage" dir="${studyDir()}" lang="${target}">${targetText(g.example)}</p>` : ""}<h3>${t("القاعدة ببساطة", "Простое правило")}</h3>${rules.map((x) => `<p>${e(x)}</p>`).join("")}${g.trap ? `<h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(g.trap)}</p>` : ""}</details>`;
 }
 function a1Model() {
   /* One lesson page, the same shape as C2: head, every model at once with its
@@ -9529,6 +9529,10 @@ let b1u = 1,
   b1RuleUnit = 1,
   b1RuleBack = "b1-unit",
   b1RulePick = null,
+  /* Whether the rule card is unfolded. The card is a <details>, and a re-render
+     rebuilt it closed, so a tap on one of its options answered the question and
+     then looked like it had done nothing at all. */
+  b1RuleOpen = false,
   b1CertBack = "b1-final",
   b1CertName = "";
 const b1Read = () => a1state[target]?.b1StudyV1;
@@ -9735,6 +9739,7 @@ let b1ModelCard = 0,
 
 function b1OpenLesson(i) {
   b1i = i;
+  b1RuleOpen = false;
   b1ModelCard = 0;
   b1ModelSeen = 0;
   b1Transcript = false;
@@ -9760,7 +9765,7 @@ function b1LessonView() {
   if (b1RuleFirst && b1Read()?.opened?.[b1RuleUnitNow.id] !== 1)
     b1Save("opened", { ...(b1Read()?.opened || {}), [b1RuleUnitNow.id]: 1 });
   const b1RuleCard = b1RuleFirst
-    ? `<details class="panel stack b1-rule-card"><summary>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</summary><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${targetText(b1Rule.example)}</p><p>${e(b1Rule.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(b1Rule.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(b1Rule.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${dirPrompt(b1Rule.check.prompt)}</p>${b1Choices(b1Options(b1Rule.check, b1RuleUnitNow.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<div class="panel a1-feedback ${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "check" : "review")}</span><div><b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "" : `<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(b1Options(b1Rule.check, b1RuleUnitNow.id + 1)[b1Correct(b1Rule.check, b1RuleUnitNow.id + 1)])}</p>`}</div></div>`}</details>`
+    ? `<details class="panel stack b1-rule-card"${b1RulePick !== null || b1RuleOpen ? " open" : ""}><summary>${t("مثال وقاعدة قصيرة", "Пример и короткое правило")}</summary><p class="note muted">${t("في بداية الدرس، لاحظ المثال ثم اقرأ القاعدة باختصار.", "В начале урока посмотрите пример и прочитайте короткое правило.")}</p><p class="b1-passage">${targetText(b1Rule.example)}</p><p>${e(b1Rule.gloss)}</p><h3>${t("القاعدة ببساطة", "Простое правило")}</h3><p>${e(b1Rule.rule)}</p><h3>${t("انتبه لهذا الخطأ", "Не попадитесь на эту ошибку")}</h3><p>${e(b1Rule.trap)}</p><h3>${t("جرّب الآن", "Попробуйте")}</h3><p>${dirPrompt(b1Rule.check.prompt)}</p>${b1Choices(b1Options(b1Rule.check, b1RuleUnitNow.id + 1), b1RulePick, false, "rulepick", true)}${b1RulePick === null ? "" : `<div class="panel a1-feedback ${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "good" : "retry"}" role="status"><span class="official-node">${officialIcon(b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "check" : "review")}</span><div><b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? t("صحيح.", "Верно.") : t("ليس تمامًا. اقرأ المثال ثم جرّب مرة أخرى.", "Не совсем. Перечитайте пример и попробуйте ещё раз.")}</b>${b1RulePick === b1Correct(b1Rule.check, b1RuleUnitNow.id + 1) ? "" : `<p class="note">${t("الإجابة الصحيحة:", "Правильный ответ:")} ${e(b1Options(b1Rule.check, b1RuleUnitNow.id + 1)[b1Correct(b1Rule.check, b1RuleUnitNow.id + 1)])}</p>`}</div></div>`}</details>`
     : "";
   return b1Wrap(
     `${a1head(t(`الدرس ${intl(seq)} · انظر واستمع`, `УРОК ${seq} · СМОТРИТЕ И СЛУШАЙТЕ`), l.title, l.goal)}${b1RuleCard}<article class="panel a1-card stack"><h2>${t("النماذج", "Образцы")}</h2><ul class="a1-model-list">${l.words.map((r) => `<li class="a1-model-row"><span class="a1-model-text">${targetText(r.text, "study-word")}<span class="a1-model-gloss note muted" dir="${uiDir()}">${e(r.hint)}</span></span>${a2WordAudio(r.clip, r.text)}</li>`).join("")}</ul>${a2Status()}</article>${grammarLessonLink("B1", b1u, l.id)}${b1Btn(t("استمع إلى الحوار", "Послушать диалог"), "dialogue")}`,
@@ -12670,6 +12675,16 @@ document.addEventListener("click", (ev) => {
   }
 });
 
+/* A <details> is rebuilt closed on every render, so the learner's unfold has to
+   be remembered here or the card shuts itself the moment they touch it. */
+mount.addEventListener(
+  "toggle",
+  (ev) => {
+    const el = ev.target;
+    if (el && el.classList && el.classList.contains("b1-rule-card")) b1RuleOpen = !!el.open;
+  },
+  true,
+);
 mount.addEventListener("click", (ev) => {
   const control = ev.target.closest("button[data-action]");
   if (!control || control.disabled) return;
