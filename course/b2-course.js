@@ -300,7 +300,7 @@ function b2PracticeView() {
      a plain hint everywhere else. Tests and the exam stay silent. */
   const clue=!silent&&q.why?`<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p>${a2BiText(q.why)}</p></div>`:"";
   const feedback=verified&&!silent?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${clue}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified&&!silent?b2WhyCard(q):""}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(silent?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${blocked&&!verified?b2Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
+  return b2Wrap(`${a1head(title,b2Badge(q.kind))}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${b2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task"><h2>${e(q.prompt)}</h2>${clue}${q.kind==="read"?b2Text(q.reading,"u2-phrase"):q.kind==="listen"?b2AudioView(q.clip,b2Badge("listen")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified&&!silent?b2WhyCard(q):""}<p class="note" id="b2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?b2Button(t("تابع", "Далее"),"task-next"):b2Button(silent?t("تابع", "Далее"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${silent?b2Button(t("رجوع", "Назад"),"task-prev","outline",r.i===0?"disabled":""):""}${blocked&&!verified?b2Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
 function b2Production(mode) {
   const l = mode==="lesson" ? b2Lesson() : b2Track().exam;
@@ -692,7 +692,10 @@ function b2Action(action) {
     /* One sound rule for the whole app: the marimba for a hit, the low pair
        for a miss. */
     buzz(item.pick===(q.answerIndex??0)?"good":"retry");
-    item.checked=true;b2RunSave();return render({focus:"b2-task-next"});
+    item.checked=true;b2RunSave();
+    /* Omar: in an exam the pick is the answer. One press of تابع saves it and
+       moves on, so there is no separate save step. */
+    if(r.mode==="exam"&&r.i<r.questions.length-1){r.i++;b2RunSave();return b2Go("practice");}
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */
@@ -712,6 +715,14 @@ function b2Action(action) {
     if(good){item.ok=true;item.checked=true;item.pick=0;}
     else if(item.tries>=3){item.ok=false;item.checked=true;item.pick=-1;}
     b2RunSave();return render({focus:item.checked?"b2-task-next":"b2-write-input"});
+  }
+  if(a==="task-prev"&&stage==="b2-practice"&&r.mode==="exam"&&r.i>0){
+    /* Back to the previous question with its saved pick, editable, saving the
+       same way. Nothing about correctness is shown. */
+    r.i--;
+    const prevRec=r.records[r.i];
+    if(prevRec)prevRec.checked=false;
+    b2RunSave();return b2Go("practice");
   }
   if(a==="task-next"&&stage==="b2-practice"&&r.records[r.i]?.checked){
     if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return b2Go("confirm");}

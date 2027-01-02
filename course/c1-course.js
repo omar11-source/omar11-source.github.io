@@ -349,7 +349,7 @@ function c1PracticeView() {
   /* A grammar item points at a numbered blank in the memo, so it needs the memo
      on screen exactly like a reading item does. */
   const stimulus=(q.kind==="read"||q.kind==="lang")?c1Text(q.reading,"u2-phrase"):q.kind==="listen"?(c1HasSound(q.clip)?c1AudioView(q.clip,c1Badge("listen")):c1Text(q.listening||q.reading||"","a2-spoken")):"";
-  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${bidiPrompt(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("احفظ الإجابة", "Сохранить ответ"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${blocked&&!verified?c1Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
+  return c1Wrap(`${a1head(title,c1Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c1Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${clue}<h2>${bidiPrompt(q.prompt)}</h2>${stimulus}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c1WhyCardOf(q):""}<p class="note" id="c1-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c1Button(t("تابع", "Далее"),"task-next"):c1Button(r.mode==="exam"?t("تابع", "Далее"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${r.mode==="exam"?c1Button(t("رجوع", "Назад"),"task-prev","outline",r.i===0?"disabled":""):""}${blocked&&!verified?c1Button(t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
 function c1Production(mode) {
   const l = mode==="lesson" ? c1Lesson() : c1Track().exam;
@@ -792,7 +792,10 @@ function c1Action(action) {
     /* One sound rule for the whole app: the marimba for a hit, the low pair
        for a miss. */
     buzz(item.pick===(q.answerIndex??0)?"good":"retry");
-    item.checked=true;c1RunSave();return render({focus:"c1-task-next"});
+    item.checked=true;c1RunSave();
+    /* Omar: in an exam the pick is the answer. One press of تابع saves it and
+       moves on, so there is no separate save step. */
+    if(r.mode==="exam"&&r.i<r.questions.length-1){r.i++;c1RunSave();return c1Go("practice");}
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */
@@ -812,6 +815,14 @@ function c1Action(action) {
     if(good){item.ok=true;item.checked=true;item.pick=0;}
     else if(item.tries>=3){item.ok=false;item.checked=true;item.pick=-1;}
     c1RunSave();return render({focus:item.checked?"c1-task-next":"c1-write-input"});
+  }
+  if(a==="task-prev"&&stage==="c1-practice"&&r.mode==="exam"&&r.i>0){
+    /* Back to the previous question with its saved pick, editable, saving the
+       same way. Nothing about correctness is shown. */
+    r.i--;
+    const prevRec=r.records[r.i];
+    if(prevRec)prevRec.checked=false;
+    c1RunSave();return c1Go("practice");
   }
   if(a==="task-next"&&stage==="c1-practice"&&r.records[r.i]?.checked){
     if(r.mode==="exam"&&r.returnConfirm){r.returnConfirm=false;return c1Go("confirm");}
