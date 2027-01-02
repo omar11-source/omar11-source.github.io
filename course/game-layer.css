@@ -279,3 +279,8 @@
 .game-shop-buy { background: linear-gradient(180deg, #ffe9b8, #ffd170); color: #3d2c05; }
 .game-shop-buy[disabled] { opacity: .45; cursor: default; }
 .game-shop-close { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #f2f7f5; }
+
+/* The bar is pinned to the top edge of a finish layer, so the layer has to
+   reserve its height. Without this the first line of the layer - the kicker -
+   rendered underneath the bar, which read as the bar squeezing the page. */
+#app .cg-celebrate-layer { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
