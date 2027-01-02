@@ -71,10 +71,7 @@
      account keeps whatever balance it has, even under 50. The grant is applied
      only when there is no saved record at all. */
   var START_POINTS = 50;
-  /* Reveal on the first miss prints the answer instead of a retry line, so the
-     miss is read from that line too: without it a wrong answer in A1 practice
-     cost no heart at all. */
-  var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё', 'اعرض الحلّ', 'Посмотрим ответ'];
+  var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   var HINT_COST = 5;
 
   /* Drawn inline so the flame is the same on every device: an emoji would fall
@@ -783,6 +780,12 @@
     }
     if (!isCheck) return;
     last = null;
+    /* The page's own code is the one place a heart moves: every level calls
+       buzz('good'/'retry') and that pays or charges exactly once. Reading the
+       verdict back off the page as well charged a miss twice (5 -> 3) and paid a
+       correct answer twice (1 -> 3 hearts, two gems) whenever the feedback line
+       happened to match. Kept out of the loop on purpose. */
+    if (true) return;
     setTimeout(function () {
       var kind = feedbackKind();
       if (kind === last) return;
