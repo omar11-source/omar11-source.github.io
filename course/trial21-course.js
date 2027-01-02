@@ -12254,7 +12254,18 @@ function cgExamLayer(level, passed, score, total, title, undecided, reward) {
   const key = `${level}|exam|${title}|${total}`;
   if (cgExamShown.has(key)) return cgExamHtml.get(key) || "";
   const html = cgExamLayerBuild(level, passed, score, total, title, undecided, reward);
-  if (html) cgExamHtml.set(key, html);
+  if (html) {
+    cgExamHtml.set(key, html);
+    /* The paper finishes and the result screen can be painted before this build
+       lands, with no render after it: the cache is full, the screen is bare, and
+       nothing ever asks again. One deferred render puts the layer on the screen
+       it belongs to. It only fires on a score screen that has no layer. */
+    setTimeout(() => {
+      try {
+        if (!mount.querySelector(".cg-celebrate-layer") && /-score$/.test(String(stage))) render({ move: false });
+      } catch (_) {}
+    }, 0);
+  }
   return html;
 }
 /* Unit tests and level exams finish on the same layer the lessons do, with the
