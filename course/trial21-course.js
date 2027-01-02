@@ -11580,7 +11580,10 @@ function cgStore() {
 const OPENING_GEMS = 50,
   OPENING_POINTS = 50;
 (function openingBalance() {
-  if (CG_CAPTURE) return;
+  /* CG_CAPTURE is declared further down this file, and reading it here threw
+     "cannot access before initialization", which killed the whole script and
+     left the picker blank. The capture check is inlined instead. */
+  if (/[?&]capture=celebrate(?:&|$)/.test(location.search)) return;
   try {
     const key = "lisan.game.v1";
     const raw = localStorage.getItem(key);
