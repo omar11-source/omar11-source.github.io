@@ -189,7 +189,7 @@
 /* Omar: a level-exam pass pays points as well as gems, so the bar carries a
    points counter for them to land on. Same weight as the gem and the flame. */
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-points,
-.game-bar .game-points { color: var(--text, #f2f7f5); }
+.game-bar .game-points { color: #ffd170; }
 #app :is(.a1-page, .u2-page, .practice-page) .game-bar .game-point,
 .game-bar .game-point { display: inline-block; vertical-align: -2px; margin-inline-end: 3px; width: 13px !important; height: 13px !important; }
 

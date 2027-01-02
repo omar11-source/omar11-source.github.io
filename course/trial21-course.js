@@ -11358,6 +11358,10 @@ function cgAward(level = "A1") {
   try {
     localStorage.setItem("lisan.game.v1", JSON.stringify(s));
   } catch (_) {}
+  /* What this finish just paid, so the layer can fly it to the bar. Set only
+     here, where the record is actually written, so a render that pays nothing
+     never animates a payment. */
+  cgLastAward = { gems: 20, points: 20 };
   /* The lesson lands in A1's own challenge bucket, and the payment happens
      there, once, when that bucket reaches three. */
   return cgLessonDone(level, cgPerfect());
@@ -11655,6 +11659,7 @@ function cgWaPlay(src) {
 }
 
 /* One sound at a time: a lesson ends on the marimba, a level exam on the fanfare. */
+let cgLastAward = null;
 const CG_FINISH = new Set([CHEER_SRC, FANFARE_SRC, "cheer-whoosh.ogg", VICTORY_SRC, LOSS_SRC]);
 const CG_MISS = "wrong-answer.ogg";
 function cgStop(src) {
@@ -12139,15 +12144,15 @@ function a1Celebrate() {
     passedRun = a1RunPassed(r),
     score = typeof r.score === "number" ? r.score : 0,
     total = Array.isArray(r.list) ? r.list.length : 0,
-    tile = (icon, value, label) =>
-      `<div class="celebrate-tile">${cgIcon(icon)}<bdi class="celebrate-value">${typeof value === "number" ? cgNum(value) : e(String(value))}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
+    tile = (icon, value, label, fly) =>
+      `<div class="celebrate-tile"${fly ? ` data-fly-${fly}` : ""}>${cgIcon(icon)}<bdi class="celebrate-value">${typeof value === "number" ? cgNum(value) : e(String(value))}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
   return `<section class="a1-page celebrate-page">
  <p class="celebrate-kicker">${cgPraise(total ? score / total : 0)}</p>
  <h1 class="celebrate-title">${t("أتممت الدرس!", "Урок пройден!")}</h1>
  <p class="celebrate-sub">${e(l.title)}${total ? ` · <bdi>${cgNum(score)} / ${cgNum(total)}</bdi> ${t("من أول محاولة", "с первой попытки")}` : ""}</p>
  ${cgPerfect() ? `<p class="celebrate-perfect">${t("دون أي خطأ!", "Ни одной ошибки!")}</p>` : ""}
  <div class="celebrate-stage"><img class="celebrate-mascot ${passedRun ? "cg-happy-move" : "cg-sad-move"}" src="${passedRun ? "mascot-blob.png" : "mascot-blob-sad.png"}" alt="" width="481" height="486" decoding="async"></div>
- <div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, `+${cgNum(20)}`, t("جواهر", "Кристаллы"))}${tile(CG_STAR, `+${cgNum(20)}`, t("نقاط", "Очки"))}</div>
+ <div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, `+${cgNum(20)}`, t("جواهر", "Кристаллы"), "gems")}${tile(CG_STAR, `+${cgNum(20)}`, t("نقاط", "Очки"), "points")}</div>
  <p class="celebrate-streak">${CG_FLAME}${cgStreak(s.streak.count)}</p>
  <div class="celebrate-actions">${next ? button(t("الدرس التالي", "Следующий урок"), "a1next-lesson", "celebrate-go") : button(t("العودة إلى المسار", "К маршруту"), "a1unitback", "celebrate-go")}${next ? button(t("العودة إلى المسار", "К маршруту"), "a1unitback", "celebrate-quiet") : ""}</div>
 </section>`;
@@ -12280,12 +12285,12 @@ function cgSadMascot(score, total, passed) {
 function cgRewardTiles(level, score) {
   const s = cgAward(level);
   const val = (v) => (typeof v === "number" ? cgNum(v) : e(String(v)));
-  const tile = (icon, value, label) =>
-    `<div class="celebrate-tile">${cgIcon(icon)}<bdi class="celebrate-value">${val(value)}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
+  const tile = (icon, value, label, fly) =>
+    `<div class="celebrate-tile"${fly ? ` data-fly-${fly}` : ""}>${cgIcon(icon)}<bdi class="celebrate-value">${val(value)}</bdi><span class="celebrate-label">${e(label)}</span></div>`;
   /* Omar: the row shows what the finish paid, in the bar's order, the same three
      boxes the exam layers draw. The points box used to show score × 10, a number
      nothing ever paid, which is why the bar read zero beside it. */
-  return `<div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, `+${cgNum(20)}`, t("جواهر", "Кристаллы"))}${tile(CG_STAR, `+${cgNum(20)}`, t("نقاط", "Очки"))}</div>`;
+  return `<div class="celebrate-tiles">${tile(CG_HEART, s.hearts, t("قلوب", "Сердца"))}${tile(CG_GEM, `+${cgNum(20)}`, t("جواهر", "Кристаллы"), "gems")}${tile(CG_STAR, `+${cgNum(20)}`, t("نقاط", "Очки"), "points")}</div>`;
 }
 /* The clips are separate files, so a tap used to wait for a download. Warm the
    ones on the current screen as soon as it renders; each is fetched once per
@@ -12522,6 +12527,17 @@ function renderInner({ move = false, focus } = {}) {
        would now sit on top of the clip's opening, which reads as clutter. */
     cgPlay(VICTORY_SRC, true);
     cgBurst();
+    /* Omar: the lesson finish flies its gems and points to the bar too, the way
+       the exam pass does. Only when this render actually paid. */
+    if (cgLastAward) {
+      const aw = cgLastAward;
+      cgLastAward = null;
+      setTimeout(() => {
+        try {
+          LISANGame.flyReward({ gems: aw.gems, points: aw.points });
+        } catch (_) {}
+      }, 140);
+    }
   }
   announcer.setAttribute("lang", ar() ? "ar" : "ru");
   if (
