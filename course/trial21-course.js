@@ -3889,7 +3889,7 @@ function lessonPhrase(n, ru) {
 function lisanWeekPanel() {
   var days = {};
   try {
-    days = JSON.parse(localStorage.getItem("lisan.game.v1") || "{}").days || {};
+    days = JSON.parse(localStorage.getItem(gameKey()) || "{}").days || {};
   } catch (_) {
     days = {};
   }
@@ -11557,10 +11557,32 @@ const cgDay = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+/* Same rule as the game layer: the balance is keyed by the signed-in account,
+   and only the user id is read out of the shell's session. No token is touched. */
+function gameAccountId() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !/auth-token|supabase|sb-[a-z0-9]+-auth/i.test(k)) continue;
+      const v = JSON.parse(localStorage.getItem(k) || "{}");
+      const id =
+        (v && v.user && v.user.id) ||
+        (v && v.currentSession && v.currentSession.user && v.currentSession.user.id) ||
+        (v && v.session && v.session.user && v.session.user.id) ||
+        null;
+      if (id) return String(id);
+    }
+  } catch (_) {}
+  return null;
+}
+const gameKey = () => {
+  const id = gameAccountId();
+  return id ? `lisan.game.v1.${id}` : "lisan.game.v1";
+};
 const cgNum = (v) => new Intl.NumberFormat(ar() ? "ar-EG" : "ru-RU").format(v);
 function cgStore() {
   try {
-    const s = JSON.parse(localStorage.getItem("lisan.game.v1") || "{}");
+    const s = JSON.parse(localStorage.getItem(gameKey()) || "{}");
     return {
       hearts: typeof s.hearts === "number" ? s.hearts : 5,
       gems: typeof s.gems === "number" ? s.gems : 0,
@@ -11585,7 +11607,7 @@ const OPENING_GEMS = 50,
      left the picker blank. The capture check is inlined instead. */
   if (/[?&]capture=celebrate(?:&|$)/.test(location.search)) return;
   try {
-    const key = "lisan.game.v1";
+    const key = gameKey();
     const raw = localStorage.getItem(key);
     /* Omar: the opening balance belongs to a new learner only. A profile that
        already has a record keeps its balance untouched, even under 50. */

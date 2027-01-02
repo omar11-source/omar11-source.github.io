@@ -6,7 +6,29 @@
    Kept in its own storage key so it can never corrupt the study document.
    Presentation only: it observes the course page and never rewrites course state. */
 (function () {
-  var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000, KEY = 'lisan.game.v1';
+  var MAX_HEARTS = 5, LOCK_MS = 5 * 60 * 1000;
+  /* The balance belongs to the signed-in account, not to the device. Only the
+     user id is read out of the shell's session; no token is copied, stored or
+     logged. With no session the guest record is used, so guest progress is
+     never touched by an account. */
+  function accountId() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/auth-token|supabase|sb-[a-z0-9]+-auth/i.test(k)) continue;
+        var v = JSON.parse(localStorage.getItem(k) || '{}');
+        var id =
+          (v && v.user && v.user.id) ||
+          (v && v.currentSession && v.currentSession.user && v.currentSession.user.id) ||
+          (v && v.session && v.session.user && v.session.user.id) ||
+          null;
+        if (id) return String(id);
+      }
+    } catch (_) {}
+    return null;
+  }
+  var ACCOUNT = accountId();
+  var KEY = ACCOUNT ? 'lisan.game.v1.' + ACCOUNT : 'lisan.game.v1';
   /* QA only: ?hearts=off on the URL, or lisan.hearts.off in storage, keeps the
      heart economy out of the way so a walker can reach a fail layer, a retake or
      a lock-free run without waiting out the five-minute refill. It defaults off,
