@@ -454,7 +454,12 @@
        against the observer without settling - so it goes in as a sticky row that
        does not take part in that column's sizing. */
     var isMap = !isLesson && !!page.querySelector('.path-row');
-    if (!isLesson && !isMap) { if (bar) { bar.remove(); bar = null; } return null; }
+    /* Omar: the home page kept its own older row of chips, so the balance there
+       was a different component with a different shape - no points chip at all.
+       The home page now carries the same bar as every other surface, and its old
+       row is an empty placeholder so the header keeps its layout. */
+    var isHome = !isLesson && !isMap && (page.matches('.home-page') || !!page.querySelector('[data-home-balance]'));
+    if (!isLesson && !isMap && !isHome) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
     lastHtml = null;
@@ -475,7 +480,7 @@
       bar.style.zIndex = '70';
       bar.style.borderRadius = '0 0 18px 18px';
       bar.style.paddingTop = 'max(10px, env(safe-area-inset-top))';
-    } else if (isMap) {
+    } else if (isMap || isHome) {
       bar.style.position = 'sticky';
       bar.style.top = '0';
       bar.style.zIndex = '30';

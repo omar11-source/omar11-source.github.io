@@ -12091,11 +12091,7 @@ function levelHome(level) {
   const cta = homeLevelAction(level, rows);
   return `<section class="a1-page home-page stack">
  <header class="home-top">
-  <div class="home-pills">
-   <span class="home-hearts" aria-label="${t("القلوب", "Сердца")}">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.hearts ? "on" : ""}"></i>`).join("")}</span>
-   <span class="home-pill home-pill-gems">${cgNum(s.gems)}${CG_GEM}</span>
-   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
-  </div>
+  <div class="home-pills" data-home-balance aria-hidden="true"></div>
   <div class="home-greet">
    <p class="u2-kicker">${e(levelCaption(level))}</p>
    <h1 class="home-hello">${t("أهلاً بك", "Здравствуйте")}</h1>
@@ -12158,11 +12154,7 @@ function a1Home() {
       .join("");
   return `<section class="a1-page home-page stack">
  <header class="home-top">
-  <div class="home-pills">
-   <span class="home-hearts" aria-label="${t("القلوب", "Сердца")}">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.hearts ? "on" : ""}"></i>`).join("")}</span>
-   <span class="home-pill home-pill-gems">${cgNum(s.gems)}${CG_GEM}</span>
-   <span class="home-pill home-pill-streak">${cgNum(s.streak.count)}${CG_FLAME}</span>
-  </div>
+  <div class="home-pills" data-home-balance aria-hidden="true"></div>
   <div class="home-greet">
    <h1 class="home-hello">${t("أهلاً بك", "Здравствуйте")}</h1>
    <p class="home-line">${t("لنكمل من حيث توقفت", "Продолжим с того места, где вы остановились")}</p>
