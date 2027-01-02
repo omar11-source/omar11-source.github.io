@@ -69,6 +69,22 @@
     paint();
   }
 
+  /* The clue is opened from two places - the bulb in the bar and the card's own
+     «أظهر التلميح» - and both must cost the same five gems. This is the one door
+     they share; it returns false when the learner cannot pay, so the caller
+     leaves the clue folded instead of giving it away. */
+  function openHint() {
+    var el = hintEl();
+    if (!el) return true;
+    if (hintUsed(el)) { el.hidden = false; return true; }
+    if (state.gems < HINT_COST) {
+      toast(say('لا يوجد لديك جواهر كافية', 'Недостаточно кристаллов'));
+      return false;
+    }
+    revealHint();
+    return true;
+  }
+
   function today() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -644,6 +660,7 @@
     refresh: function () { paint(); },
     payExam: payExam,
     flyReward: flyReward,
+    openHint: openHint,
     openShop: openShop,
     heartPrice: function () { return HEART_PRICE; },
     /* The course page sets the hold before it writes the reward, so the bar

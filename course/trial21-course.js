@@ -12642,7 +12642,12 @@ mount.addEventListener("click", (ev) => {
      untouched, so the next question renders folded again. */
   if (action === "hint-open") {
     const panel = mount.querySelector("[data-hint]");
-    if (panel) panel.hidden = false;
+    if (!panel) return;
+    /* Same reveal as the bulb, same price: the card button goes through the game
+       layer's charge instead of opening the clue for free. */
+    const game = window.LISANGame;
+    if (game && game.openHint && game.openHint() === false) return;
+    if (panel.hidden) panel.hidden = false;
     control.setAttribute("aria-expanded", "true");
     control.hidden = true;
     return;
