@@ -12260,11 +12260,24 @@ function cgExamLayer(level, passed, score, total, title, undecided, reward) {
        lands, with no render after it: the cache is full, the screen is bare, and
        nothing ever asks again. One deferred render puts the layer on the screen
        it belongs to. It only fires on a score screen that has no layer. */
-    setTimeout(() => {
+    /* The build can happen while the paper is still on screen, so a single next
+       tick may arrive before the result stage does. Retry a few times across the
+       first second and a half; every attempt is guarded by "a score screen with
+       no layer", so a screen that already has it is never repainted.
+       The counters are read by the QA verifier to tell a build that never
+       scheduled from a timeout that never fired. */
+    const tries = [0, 150, 600, 1200];
+    window.__cgExamBuild = (window.__cgExamBuild || 0) + 1;
+    window.__cgExamDeferFired = window.__cgExamDeferFired || 0;
+    window.__cgExamDeferSkipped = window.__cgExamDeferSkipped || 0;
+    window.__cgExamDeferStage = String(stage);
+    tries.forEach((delay) => setTimeout(() => {
+      window.__cgExamDeferFired += 1;
       try {
         if (!mount.querySelector(".cg-celebrate-layer") && /-score$/.test(String(stage))) render({ move: false });
-      } catch (_) {}
-    }, 0);
+        else window.__cgExamDeferSkipped += 1;
+      } catch (_) { window.__cgExamDeferErr = String(_ && _.message || _); }
+    }, delay));
   }
   return html;
 }
