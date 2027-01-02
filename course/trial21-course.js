@@ -9931,23 +9931,101 @@ function b1CluePanel(q, exam) {
 }
 /* Three meanings from the same lesson, the asked-about one first: every
    distractor is the lesson's own material, never an invented word. */
-function b1MeaningOptions(rows, row) {
-  const out = row && row.hint ? [row.hint] : [];
-  for (const x of rows) {
-    if (out.length === 3) break;
-    if (!x || x === row || !x.hint || out.includes(x.hint)) continue;
-    out.push(x.hint);
+/* Distractors are chosen for length as well as for meaning. Taking the first two
+   candidates in data order is how a generated item ended up with an answer that
+   was the only long option - a learner can guess that without knowing the word.
+   The picker scores every pair of candidates against the band the item is asked
+   for and takes the closest: L the key is the longest, S the shortest, M it sits
+   between two, T it shares a length with another option. */
+const B1_BAND_ORDER = { L: 0, S: 1, M: 2, T: 3 };
+function b1BandOf(key, pair) {
+  const k = String(key || "").trim().length;
+  const ls = pair.map((x) => String(x).trim().length);
+  if (ls.some((l) => l === k)) return "T";
+  if (ls.every((l) => k > l)) return "L";
+  if (ls.every((l) => k < l)) return "S";
+  return "M";
+}
+function b1LengthPick(cands, key, want) {
+  const seen = new Set([String(key || "").trim()]);
+  const uniq = [];
+  for (const c of cands) {
+    const t = String(c || "").trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    uniq.push(t);
   }
+  if (!want) return uniq.slice(0, 2);
+  let best = null,
+    bestScore = Infinity;
+  for (let i = 0; i < uniq.length; i++)
+    for (let j = i + 1; j < uniq.length; j++) {
+      const pair = [uniq[i], uniq[j]];
+      const band = b1BandOf(key, pair);
+      const score = band === want ? 0 : 1 + Math.abs(B1_BAND_ORDER[band] - B1_BAND_ORDER[want]);
+      if (score < bestScore) {
+        bestScore = score;
+        best = pair;
+      }
+    }
+  return best || uniq.slice(0, 2);
+}
+/* The band each item lands in is tracked while the lesson is built, so a
+   generated item can ask for the band the pool is shortest of instead of taking
+   its turn in a fixed cycle. Feasibility comes first: only bands the candidate
+   set can actually produce are offered. */
+let b1BandTally = { L: 0, S: 0, M: 0, T: 0 };
+function b1BandsOf(cands, key) {
+  const seen = new Set([String(key || "").trim()]);
+  const uniq = [];
+  for (const c of cands) {
+    const t = String(c || "").trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    uniq.push(t);
+  }
+  const out = [];
+  for (let i = 0; i < uniq.length; i++)
+    for (let j = i + 1; j < uniq.length; j++) {
+      const b = b1BandOf(key, [uniq[i], uniq[j]]);
+      if (!out.includes(b)) out.push(b);
+    }
   return out;
 }
-function b1TargetOptions(rows, row) {
-  const out = row && row.text ? [row.text] : [];
-  for (const x of rows) {
-    if (out.length === 3) break;
-    if (!x || x === row || !x.text || out.includes(x.text)) continue;
-    out.push(x.text);
-  }
-  return out;
+function b1ChooseBand(cands, key) {
+  const ach = b1BandsOf(cands, key);
+  /* Middle first: it is the band a small candidate set struggles to produce, and
+     a key that sits between two options is the one a learner cannot spot by
+     length at all. Then whichever band the pool is shortest of. */
+  let best = ach[0] || "L",
+    bestN = Infinity;
+  for (const b of ["M", "L", "S", "T"])
+    if (ach.includes(b) && b1BandTally[b] < bestN) {
+      bestN = b1BandTally[b];
+      best = b;
+    }
+  return best;
+}
+function b1NoteBand(options, answerIndex) {
+  if (!options || options.length < 2) return;
+  const ai = answerIndex || 0;
+  const key = String(options[ai] || "").trim();
+  const others = options.filter((_, j) => j !== ai);
+  b1BandTally[b1BandOf(key, others)]++;
+}
+function b1MeaningOptions(rows, row, want) {
+  const key = row && row.hint ? row.hint : "";
+  const cands = rows.filter((x) => x && x !== row && x.hint).map((x) => x.hint);
+  const band = typeof want === "function" ? want(cands, key) : want;
+  const pair = b1LengthPick(cands, key, band);
+  return key ? [key, ...pair] : pair;
+}
+function b1TargetOptions(rows, row, want) {
+  const key = row && row.text ? row.text : "";
+  const cands = rows.filter((x) => x && x !== row && x.text).map((x) => x.text);
+  const band = typeof want === "function" ? want(cands, key) : want;
+  const pair = b1LengthPick(cands, key, band);
+  return key ? [key, ...pair] : pair;
 }
 const b1WhichMeans = (meaning) =>
   t(`أيّ كلمة تعني «${meaning}»؟`, `Какое слово значит «${meaning}»?`);
@@ -9958,6 +10036,13 @@ const b1WhichMeans = (meaning) =>
 const B1_LESSON_CAP = 18;
 const b1Surplus = new Map();
 const b1PracticeItems = (l) => {
+  /* The authored tasks are counted before anything is generated, so a generated
+     item asks for a band the finished pool is short of - not one the first ten
+     items happen to be short of. */
+  b1BandTally = { L: 0, S: 0, M: 0, T: 0 };
+  for (const x of l.tasks || [])
+    if (Array.isArray(x.options) && (x.beat === "guided" || x.beat === "fresh" || x.beat === "transfer"))
+      b1NoteBand(x.options, x.answerIndex ?? 0);
   const u = b1At(),
     words = l.words || [],
     lines = l.dialogue || [],
@@ -9965,11 +10050,17 @@ const b1PracticeItems = (l) => {
     rule = (u.rule && u.rule.items && u.rule.items[b1i]) || null,
     items = [],
     asked = new Set(),
+    /* Generated items ask for the band the pool is shortest of, so the lesson's
+       mix spreads across long, short, middle and tie instead of the first two
+       candidates in data order deciding it. */
+    nextBand = b1ChooseBand,
     add = (q) => {
       const key = [q.kind, q.prompt, q.text, q.clip || "", (q.answers || []).join("~")].join("|");
       if (!q.prompt || (!q.options && !q.answers) || asked.has(key)) return;
       asked.add(key);
       items.push(q);
+      if (q.options && (q.kind === "choice" || q.kind === "listen"))
+        b1NoteBand(q.options, q.answerIndex || 0);
     },
     word = (i) => words[i] || {},
     line = (i) => lines[i] || {},
@@ -9986,7 +10077,7 @@ const b1PracticeItems = (l) => {
       "استمع إلى الكلمة. أيّ معنى سمعت؟",
       "Послушайте слово. Какое значение вы услышали?",
     ),
-    options: b1MeaningOptions(words, word(0)),
+    options: b1MeaningOptions(words, word(0), nextBand),
     answerIndex: 0,
     hint: b1Clue(l, "w0"), why: b1Why(l, "w0"),
     beat: "guided",
@@ -10004,7 +10095,7 @@ const b1PracticeItems = (l) => {
   add({
     kind: "choice",
     prompt: b1WhichMeans(recog.hint),
-    options: b1TargetOptions(words, recog),
+    options: b1TargetOptions(words, recog, nextBand),
     answerIndex: 0,
     /* The clue belongs to the word this item actually asks about. It used to be
        pinned to w1 while recog could be any word after the first, so five
@@ -10016,7 +10107,7 @@ const b1PracticeItems = (l) => {
     kind: "choice",
     text: line(0).text,
     prompt: t("ماذا تعني هذه العبارة؟", "Что значит эта фраза?"),
-    options: b1MeaningOptions(lines, line(0)),
+    options: b1MeaningOptions(lines, line(0), nextBand),
     answerIndex: 0,
     hint: b1Clue(l, "d0"), why: b1Why(l, "d0"),
   });
@@ -10037,7 +10128,7 @@ const b1PracticeItems = (l) => {
       "استمع إلى العبارة. ماذا قال المتحدّث؟",
       "Послушайте реплику. Что сказал собеседник?",
     ),
-    options: b1MeaningOptions(lines, line(2)),
+    options: b1MeaningOptions(lines, line(2), nextBand),
     answerIndex: 0,
     hint: b1Clue(l, "d2"), why: b1Why(l, "d2"),
   });
@@ -10093,7 +10184,7 @@ const b1PracticeItems = (l) => {
       .map((x) => () => ({
         kind: "choice",
         prompt: b1WhichMeans(x.hint),
-        options: b1TargetOptions(words, x),
+        options: b1TargetOptions(words, x, nextBand),
         answerIndex: 0,
         hint: b1Clue(l, "w3"), why: b1Why(l, "w3"),
       })),
