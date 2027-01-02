@@ -657,7 +657,14 @@ function c1Action(action) {
   if (stage === "c1-exam-speak" && action === "c1-exam-speak-stop") return a1SpeakStop();
   if (stage === "c1-exam-speak" && action === "c1-exam-speak-submit") return c1ExamSpeakSubmit();
   if (stage === "c1-exam-speak" && action === "c1-exam-speak-skip") {
-    c1SpeakRun = { state: "skipped", score: 0 };
+    /* QA only: ?speaking=N gives the paper a real speaking mark when the browser
+       has no microphone, exactly as it does on the A1 paper, so a store capture
+       can show a passed C1 exam. Without the flag a skip scores zero and the
+       paper cannot pass without it. */
+    c1SpeakRun =
+      typeof QA_SPEAK_MARK !== "undefined" && QA_SPEAK_MARK !== null
+        ? { state: "graded", score: QA_SPEAK_MARK }
+        : { state: "skipped", score: 0 };
     c1FinishRun();
     return;
   }
