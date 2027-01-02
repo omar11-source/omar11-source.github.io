@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="lisan-build" content="lisan-pwa-20261288000000">
+<meta name="lisan-build" content="lisan-pwa-20261289000000">
 <script>/* The build this page was served from. Bumped with the service worker
    version on every deploy, so "which build did you test" is one line in the
    console: window.LISAN_BUILD, or document.querySelector('meta[name=lisan-build]').content. */
-window.LISAN_BUILD = "lisan-pwa-20261288000000";</script>
+window.LISAN_BUILD = "lisan-pwa-20261289000000";</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: 'self'; font-src 'self'; media-src data: blob: 'self'; connect-src 'self' https://pwvdqtafiutxumyfbgyw.supabase.co; form-action 'none'; base-uri 'none'">
@@ -565,16 +565,31 @@ html[dir="rtl"] #app .unit-path .path-row::after {
 }
 #app .a1-options .row:hover { border-color: rgba(255, 255, 255, .26); background: var(--glass-strong); }
 /* Omar: a picked option was so close to an unpicked one that he could not see
-   his own choice before pressing تحقّق. The picked row now lifts a shade
-   lighter, with a ring and a one-pixel rise, and it stays distinguishable from
-   the answered right/wrong colours below. */
+   his own choice before pressing تحقّق. The picked option now lifts a shade
+   lighter, with a ring and a one-pixel rise. It is held off the answered
+   right/wrong colours, so a wrong pick still reads red once it is checked.
+   The options render as button.outline, not .row, so both shapes are named,
+   and aria-pressed covers every picker that sets it: the A1 and A2 options,
+   the picture options, the A2 exam, the level exam and the B1 choices. */
 #app .a1-options .row.picked,
-#app .a1-options .row[aria-pressed="true"] {
-  border-color: var(--mint);
-  background: linear-gradient(180deg, rgba(86, 237, 186, .28), rgba(86, 237, 186, .14));
+#app .a1-options button.picked,
+#app .a1-options .row[aria-pressed="true"],
+#app .a1-options button[aria-pressed="true"],
+#app .a1-options .picture-option.picked,
+#app .a1-page .a2-option.picked,
+#app .a1-page .exam-option[aria-pressed="true"] {
+  border-color: rgba(86, 237, 186, .95);
+  background: linear-gradient(180deg, rgba(86, 237, 186, .26), rgba(86, 237, 186, .12));
   color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(86, 237, 186, .38), 0 8px 20px rgba(86, 237, 186, .14);
+  box-shadow: 0 0 0 2px rgba(86, 237, 186, .34), 0 8px 20px rgba(86, 237, 186, .12);
   transform: translateY(-1px);
+}
+#app .a1-options .row.picked.right,
+#app .a1-options button.picked.right,
+#app .a1-options .row.picked.wrong,
+#app .a1-options button.picked.wrong {
+  transform: none;
+  box-shadow: none;
 }
 #app .a1-options .row.correct,
 #app .a1-options .row.ok {
@@ -599,6 +614,7 @@ html[dir="rtl"] #app .unit-path .path-row::after {
   font-weight: 800;
 }
 #app .a1-options .row.picked .a1-letter,
+#app .a1-options button.picked .a1-letter,
 #app .a1-options .row.correct .a1-letter,
 #app .a1-options .row[aria-pressed="true"] .a1-letter {
   background: rgba(11, 61, 71, .18);
