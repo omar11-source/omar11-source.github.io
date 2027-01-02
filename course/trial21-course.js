@@ -12357,6 +12357,24 @@ let shownScreen = null;
    they tapped instead of the top of the list. */
 const scrollMemo = new Map();
 let scrollBack = false;
+/* Which item a running exercise is on. A lesson, an exercise and a paper all
+   re-render in place as the learner moves through their questions, so without
+   the item in the screen key every question looked like the same screen: the
+   next one opened at the previous one's scroll offset, and on a long question
+   the learner landed halfway down it. */
+function runPosition() {
+  try {
+    if (typeof round !== "undefined" && round && stage === "practice") return round.i;
+    if (typeof a1r !== "undefined" && a1r && stage.startsWith("a1-")) return a1r.i;
+    if (typeof b1Run !== "undefined" && b1Run && stage.startsWith("b1-")) return b1Run.i;
+    if (typeof b2Run !== "undefined" && b2Run && stage.startsWith("b2-")) return b2Run.i;
+    if (typeof c1Run !== "undefined" && c1Run && stage.startsWith("c1-")) return c1Run.i;
+    if (typeof c2Run !== "undefined" && c2Run && stage.startsWith("c2-")) return c2Run.i;
+    if (typeof examRun !== "undefined" && examRun && stage === "a1-exam-question")
+      return examRun.i;
+  } catch (_) {}
+  return "";
+}
 function screenKey() {
   try {
     switch (stage) {
@@ -12370,7 +12388,7 @@ function screenKey() {
       case "grammar-rule":
         return `${stage}:${gRule?.id || ""}`;
       default:
-        return stage;
+        return `${stage}:${runPosition()}`;
     }
   } catch (_) {
     return stage;
@@ -12936,8 +12954,12 @@ mount.addEventListener("click", (ev) => {
           .filter(Boolean)
           .join(" ");
     });
-    if (top) window.scrollTo({ top: 0, behavior: "instant" });
-    else {
+    /* Answering must not move the page. The success banner used to scroll the
+       viewport to the top so it could be seen, which yanked a learner out of
+       the middle of a long question; the feedback panel already sits under the
+       options, and the next question starts at the top on its own now that the
+       item is part of the screen key. */
+    {
       /* On a long question the primary button sits below the fold and the
          learner could not get to «تابع». Bring it into view, measured rather
          than left to scrollIntoView, which did nothing here. */
