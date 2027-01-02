@@ -12761,7 +12761,22 @@ function renderInner({ move = false, focus } = {}) {
     "home",
     "u2-home",
     "a1-vocab",
+    /* Omar: the levels above A2 carried no bottom nav at all, so the map and the
+       unit page had no way back to Home, the level's lessons or the profile. */
+    "b1-map",
+    "b1-unit",
+    "b2-map",
+    "b2-unit",
+    "c1-map",
+    "c1-unit",
+    "c2-map",
+    "c2-unit",
   ].includes(stage);
+  /* The lessons tab points at the level the learner is standing in, and a level
+     with no review flow of its own gets no practice tab. */
+  const navLevel = (String(stage).match(/^(b1|b2|c1|c2)-/) || [])[1];
+  const navLessons = navLevel ? `${navLevel}-map` : "a1map";
+  const navPractice = navLevel ? null : "a1reviewhub";
   /* The Home tab is a tab root, not a page under something: a breadcrumb there
      read as a leftover «العودة إلى الوحدة» pill pointing at a place the learner
      was not coming from. */
@@ -12814,7 +12829,7 @@ function renderInner({ move = false, focus } = {}) {
     const el = mount.querySelector(".cg-celebrate-layer");
     return el && el.dataset.stage === stage ? el : null;
   })();
-  mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav()) : ""}`;
+  mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav(navLessons, navPractice)) : ""}`;
   shownScreen = screen;
   if (carriedLayer && !mount.querySelector(".cg-celebrate-layer")) mount.prepend(carriedLayer);
   /* The result view only asks for the finish layer while the run that owns it is
