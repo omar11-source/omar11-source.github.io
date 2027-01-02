@@ -1295,7 +1295,7 @@ function result() {
       ? cgCelebrateLayer("A1", round.score, round.originalCount || 1, title, "start", t("يحتاج هذا الدرس مراجعة", "Этот урок стоит повторить"))
       : "";
   return `<section class="a1-page stack unit-result">${finishLayer}<p class="tag">${t("نتيجة التدريب", "РЕЗУЛЬТАТ")}</p>${heading(title)}
-  <div class="unit-stats"><div id="score"><bdi class="numeric-counter" dir="ltr">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
+  <div class="unit-stats"><div id="score"><bdi class="numeric-counter" dir="${uiDir()}">${intl(round.score)} / ${intl(round.originalCount)}</bdi><span>${t("إجابات صحيحة من المحاولة الأولى", "Верно с первой попытки")}</span></div><div><bdi>${intl(Math.max(0, round.originalCount - round.score))}</bdi><span>${t("أسئلة أُخطئ فيها هنا", "Ошибок в этом наборе")}</span></div></div>
   <div class="result-callout"><p class="note">${round.review ? (passed ? (shellAccount && shellAccount.seen ? t("حُفظ تقدّمك في حسابك ويتزامن بين أجهزتك.", "Прогресс сохранён в вашем аккаунте и синхронизируется между устройствами.") : t("يُحفظ تقدّمك على هذا الجهاز إذا كان المتصفّح يسمح بذلك.", "Прогресс сохраняется на этом устройстве, если браузер позволяет.")) : t("للنجاح نصف العلامة: خمس من عشر في المحاولة الأولى.", "Для зачёта нужна половина: пять из десяти с первой попытки.")) : isMistakes ? t("يُحذف السؤال من قائمة الأخطاء إذا أجبت عنه إجابة صحيحة من المحاولة الأولى أثناء المراجعة.", "Задание исчезает из списка, если вы решили его с первой попытки при повторении.") : t("تسجيل الصوت اختياري ولا يؤثّر في الدرجة.", "Запись голоса необязательна и не влияет на результат.")}</p></div>
   <div class="result-actions">${button(t("العودة إلى مسار التعلّم", "Вернуться к учебному пути"), "finish")}${pending && !isMistakes ? button(t("راجع الأخطاء الآن", "Разобрать ошибки сейчас"), "result-mistakes", "outline") : ""}</div></section>`;
 }
@@ -7303,7 +7303,7 @@ function a1Result() {
   const r = a1r,
     test = r.mode === "test" || r.mode === "review47" || r.mode === "final48";
   const passed = a1RunPassed(r);
-  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}${r.mode === "lesson" ? cgCelebrateLayer("A1", r.score, r.list.length || 1, a1Title(a1u), "a1exercises") : r.mode === "test" ? cgExamLayer("A1", passed, r.score, MARK_TEST, a1Title(a1u), false, { gems: 20, points: 20, key: `A1:test:${(a1u && a1u.id) || ""}` }) : cgSadMascot(r.score, r.list.length || 1, a1RunPassed(r))}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="ltr">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="ltr">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="ltr">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
+  return `<section class="a1-page stack">${a1head(t("النتيجة", "РЕЗУЛЬТАТ"), passed ? t("أحسنت!", "Отлично!") : t("يمكنك تحسين نتيجتك", "Есть что повторить"))}${test ? cgExamVerdict(passed, r.score / (r.list.length || 1)) : ""}${r.mode === "lesson" ? cgCelebrateLayer("A1", r.score, r.list.length || 1, a1Title(a1u), "a1exercises") : r.mode === "test" ? cgExamLayer("A1", passed, r.score, MARK_TEST, a1Title(a1u), false, { gems: 20, points: 20, key: `A1:test:${(a1u && a1u.id) || ""}` }) : cgSadMascot(r.score, r.list.length || 1, a1RunPassed(r))}<div class="panel stack a1-score"><bdi class="numeric-counter" dir="${uiDir()}">${intl(r.score)} / ${intl(test ? MARK_TEST : r.list.length)}</bdi><p>${t("إجابات صحيحة من أول مرة", "Верных ответов с первой попытки")}</p>${r.mode === "final48" ? `<p class="note muted">${t("جمل مكتوبة صحيحة", "Верных письменных фраз")}: <bdi class="numeric-counter" dir="${uiDir()}">${intl(r.writeCorrect)} / ${intl(3)}</bdi> · ${t("المهام", "Задания")}: <bdi class="numeric-counter" dir="${uiDir()}">${intl(r.practicalGroups)} / ${intl(4)}</bdi></p>` : ""}${test ? `<p class="note muted">${passed ? t("اجتزت هذه المرحلة.", "Этап пройден.") : t("راجع الإجابات وجرّب مرة ثانية.", "Разберите ответы и попробуйте ещё раз.")}</p>` : ""}</div><ul class="stack a1-results">${r.results
     /* A question with nothing to print used to leave an empty card on the
        result screen - the blank box Omar marked. The lesson's writing question
        has no prompt and no target answer, so it is left out of this list
@@ -9653,7 +9653,7 @@ const b1Btn = (label, act, cls = "primary", off = false) =>
 const b1Label = () => levelCaption("B1");
 const b1UnitLabel = (id) =>
   t(`الوحدة ${intl(id)} · ${levelName("B1")}`, `Модуль ${id} · ${b1Label()}`);
-const b1Score = (n, d) => `<bdi dir="ltr">${intl(n)} / ${intl(d)}</bdi>`;
+const b1Score = (n, d) => `<bdi dir="${uiDir()}">${intl(n)} / ${intl(d)}</bdi>`;
 const b1RuleLabel = () => t("لنفهم القاعدة", "Разберёмся с правилом");
 const b1BookLabel = () => t("دفتر قواعد B1", "Тетрадь по грамматике B1");
 /* `say` is the text the player falls back to when a clip will not play. It was
@@ -12259,6 +12259,12 @@ function cgPassMoment(run) {
    carries no verdict (a unit test, a saved score with no attempt). */
 function examStageVerdict() {
   if (stage === "a1-exam-result") return examAttempt ? examAttempt.passed === true : null;
+  /* The A1 unit test lands on a1-result, the same stage a lesson finishes on, so
+     a failed test was read as a lesson finish and got the fanfare on top of the
+     lose sound. Only a scored run answers a verdict here; a lesson still ends on
+     its fanfare. */
+  if (stage === "a1-result" && a1r && ["test", "review47", "final48"].includes(a1r.mode))
+    return a1RunPassed(a1r) === true;
   if (stage === "a2-exam-result" || stage === "a2-exam-open")
     return a2Attempt?.result ? a2Attempt.result.passed === true : null;
   if (stage === "b1-exam-result") return b1Run?.result ? b1Run.result.passed === true : null;
@@ -12702,6 +12708,13 @@ function renderInner({ move = false, focus } = {}) {
     cgStop(CG_MISS);
     delete cgPlayed[FANFARE_SRC];
     cgFanfare();
+  } else if (examStageVerdict() === false) {
+    /* A failed A1 unit test: the lose sound alone, never under a fanfare. */
+    cgStop(CG_MISS);
+    cgStop(FANFARE_SRC);
+    cgStop(VICTORY_SRC);
+    delete cgPlayed[LOSS_SRC];
+    cgPlay(LOSS_SRC, true);
   }
   if (stage === "a1-exam-result" && examAttempt) cgExamMoment(examAttempt);
   if (stage === "a2-exam-open" && a2Attempt?.result) cgExamMoment(a2Attempt.result);
@@ -12805,7 +12818,7 @@ function renderInner({ move = false, focus } = {}) {
     finishLayer.dataset.burst = "1";
     cgStop(CG_MISS);
     delete cgPlayed[CHEER_SRC];
-    if (finishLayer.classList.contains("cg-sad-layer")) {
+    if (finishLayer.classList.contains("cg-sad-layer") || examStageVerdict() === false) {
       /* a failed run gets no party: the lose sound is the moment */
       cgPlay(LOSS_SRC, true);
       return;
