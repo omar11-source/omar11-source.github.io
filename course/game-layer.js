@@ -417,7 +417,10 @@
     /* A finish layer is a full-screen screen of its own, painted over the page
        underneath: a bar put into the page would sit behind it and never be
        seen. The layer comes first when it is on screen. */
-    var page = document.querySelector('#app #cg-celebrate-layer') || document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page');
+    /* The speaking step is a lesson stage too: it is the last screen of a lesson,
+       and it carries no .a1-page of its own, so the bar used to vanish the moment
+       the learner reached it. */
+    var page = document.querySelector('#app #cg-celebrate-layer') || document.querySelector('#app .a1-page') || document.querySelector('#app .u2-page') || document.querySelector('#app .practice-page') || document.querySelector('#app .speak-step');
     if (!page) { if (bar) { bar.remove(); bar = null; } return null; }
     /* Lesson screens swap actions as they advance: a1next on the model cards,
        a1check while answering, a1advance on the feedback card. The bar must
@@ -427,7 +430,7 @@
        on the unit map and the level list, and the bar must not be inserted there:
        the map is a flex column of path rows, and putting the bar at its top made
        the page re-lay-out against the observer without settling. */
-    var isLesson = page.matches('.practice-page, .u2-page, .celebrate-page') || examPage() || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
+    var isLesson = page.matches('.practice-page, .u2-page, .celebrate-page, .speak-step') || examPage() || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
     if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
