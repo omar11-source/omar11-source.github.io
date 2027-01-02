@@ -1278,9 +1278,7 @@ function practiceView() {
   const supporting = round.solved
     ? t("انتقل إلى السؤال التالي.", "Можно перейти к следующему заданию.")
     : round.revealed
-      ? q.retryCopy || round.review
-        ? q.hint
-        : `${q.hint} ${t("سيظهر هذا السؤال مرة أخرى بعد قليل.", "Мы вернёмся к этому заданию чуть позже.")}`
+      ? q.hint
       : round.failed
         ? round.tries === 1
           ? firstHint
@@ -13393,17 +13391,13 @@ mount.addEventListener("click", (ev) => {
       round.order = [];
       /* Omar: a choice question gets one attempt. The retry ladder stays for
          ordering items, where a second try is part of solving the sentence. */
-      if (round.review || q.type !== "order" || round.tries >= 3) {
-        round.revealed = true;
-        focus = "next";
-        if (!round.review) {
-          if (q.retryCopy) round.repeatMisses++;
-          else round.tasks.push({ ...q, retryCopy: true });
-        }
-      } else {
-        if (round.tries === 2 && q.type !== "order") round.excluded = wasSelected;
-        focus = round.excluded === 0 ? "option-1" : "option-0";
-      }
+      /* Omar: reveal on the first miss, everywhere in practice. The first
+         wrong answer is wrong, the correct one is shown, the item is not asked
+         again, and there is no «حاول مرة أخرى» - the ordering retry ladder and
+         the re-ask later in the run are both gone. A unit test and an exam
+         never reach this branch: they show no feedback until the end. */
+      round.revealed = true;
+      focus = "next";
     }
     move = false;
   } else if (action === "next") {

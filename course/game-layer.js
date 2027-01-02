@@ -71,7 +71,10 @@
      account keeps whatever balance it has, even under 50. The grant is applied
      only when there is no saved record at all. */
   var START_POINTS = 50;
-  var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
+  /* Reveal on the first miss prints the answer instead of a retry line, so the
+     miss is read from that line too: without it a wrong answer in A1 practice
+     cost no heart at all. */
+  var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё', 'اعرض الحلّ', 'Посмотрим ответ'];
   var HINT_COST = 5;
 
   /* Drawn inline so the flame is the same on every device: an emoji would fall
