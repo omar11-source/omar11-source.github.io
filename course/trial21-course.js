@@ -529,27 +529,34 @@ const u2AssessmentPrompts = {
   ],
 };
 const u2Test = (lang) => {
-  const choices = u2.lessons[lang].map((l) => l.tasks.filter((q) => q.type === "u2-choice"));
-  const picks = [
-    [0, 0],
-    [0, 3],
-    [0, 4],
-    [1, 0],
-    [1, 2],
-    [2, 1],
-    [2, 2],
-    [3, 0],
-    [3, 2],
-    [3, 3],
-  ];
-  return picks.map(([l, i], j) => {
-    const q = choices[l][i];
+  /* Omar: twenty items from the unit's own material, no repeats. The test used
+     to take ten hardcoded picks; it now uses every multiple-choice task the unit
+     teaches exactly once, plus one of the unit's own listen-and-choose items,
+     which keeps the paper at twenty on both tracks. Nothing is invented and no
+     question appears twice. */
+  const lessons = u2.lessons[lang];
+  const items = [];
+  lessons.forEach((l) =>
+    l.tasks.forEach((q) => {
+      if (q.type === "u2-choice") items.push(q);
+    }),
+  );
+  if (items.length < 20) {
+    const heard = [];
+    lessons.forEach((l) =>
+      l.tasks.forEach((q) => {
+        if (q.type === "sentence" && Array.isArray(q.options) && q.options.length >= 2) heard.push(q);
+      }),
+    );
+    if (heard.length) items.push(heard[0]);
+  }
+  return items.slice(0, 20).map((q, j) => {
     const opts = [...q.options];
     opts.push(opts.shift());
     return {
       ...q,
       id: `${lang}-u2-test-${j}`,
-      prompt: u2AssessmentPrompts[lang][j],
+      prompt: (u2AssessmentPrompts[lang] && u2AssessmentPrompts[lang][j]) || q.prompt,
       options: opts,
     };
   });
