@@ -14,7 +14,7 @@
 /* The build stamp. It changes on every deploy, even when nothing else in this
    file does: a worker only updates when these bytes change, so a deploy that
    left this line alone would leave every open app on the previous build. */
-const VERSION = 'lisan-pwa-20261301000000';
+const VERSION = 'lisan-pwa-20261302000000';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -209,5 +209,6 @@ self.addEventListener('fetch', (event) => {
     return res;
   })());
 });
+
 
 

@@ -401,8 +401,15 @@
       last = Math.max(last, DUR);
       return 1;
     }
-    var any = flyChip(document.querySelector('[data-fly-gems]'), 'gem', '[data-game-gems]', gems, GEM) +
-      flyChip(document.querySelector('[data-fly-points]'), 'point', '[data-game-points]', points, POINTS);
+    /* Nothing in the app ever marked a tile as the flight's origin, so every
+       fly looked for [data-fly-gems], found nothing and returned without drawing
+       - the animation had never run. The origin falls back to the reward tiles
+       of the finish layer, which is where the numbers are shown. */
+    var tiles = document.querySelectorAll('#cg-celebrate-layer .celebrate-tile');
+    var srcG = document.querySelector('[data-fly-gems]') || tiles[0] || document.querySelector('#cg-celebrate-layer');
+    var srcP = document.querySelector('[data-fly-points]') || tiles[1] || tiles[0] || document.querySelector('#cg-celebrate-layer');
+    var any = flyChip(srcG, 'gem', '[data-game-gems]', gems, GEM) +
+      flyChip(srcP, 'point', '[data-game-points]', points, POINTS);
     if (!any) { flyer.remove(); hold.gems = 0; hold.points = 0; paint(); return; }
     /* The layer holds nothing but the dots, and it goes the moment the last one
        lands - not after the counter finishes, which left them resting on the
