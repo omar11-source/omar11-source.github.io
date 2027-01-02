@@ -837,6 +837,11 @@ function c2Action(action) {
          handler did before this button took over the commit. */
       c2WriteRun=c2WriteResume();c2SpeakRun=null;return c2Go("exam-write");
     }
+    /* Lesson and review: the answer is marked here, so the screen has to
+       repaint with the feedback and «تابع». It used to fall through with no
+       render, and the question froze on its answered state - the review run
+       could not be finished at all. */
+    return render({ focus: "c2-task-next" });
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */

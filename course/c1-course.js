@@ -807,6 +807,11 @@ function c1Action(action) {
          handler did before this button took over the commit. */
       c1WriteRun={i:0,values:[],score:0,said:""};c1SpeakRun=null;return c1Go("exam-write");
     }
+    /* Lesson and review: the answer is marked here, so the screen has to
+       repaint with the feedback and «تابع». It used to fall through with no
+       render, and the question froze on its answered state - the review run
+       could not be finished at all. */
+    return render({ focus: "c1-task-next" });
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */
