@@ -14,7 +14,7 @@
 /* The build stamp. It changes on every deploy, even when nothing else in this
    file does: a worker only updates when these bytes change, so a deploy that
    left this line alone would leave every open app on the previous build. */
-const VERSION = 'lisan-pwa-20261265000000';
+const VERSION = 'lisan-pwa-20261266000000';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -90,17 +90,40 @@ const SHELL = [
   "version.json"
 ];
 
+/* The install must finish even when the network does not. A precache request
+   that never settles used to hold install open for as long as the socket lived,
+   so the new worker stayed in "installing", skipWaiting was never reached, and
+   a returning guest kept the previous build with no controllerchange to react
+   to. Every request now gives up after INSTALL_REQUEST_MS, and the whole
+   precache gives up after INSTALL_DEADLINE_MS: whatever has landed by then is
+   kept, the rest stays for the runtime cache to pick up on first use. */
+const INSTALL_REQUEST_MS = 15000;
+const INSTALL_DEADLINE_MS = 30000;
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    await Promise.all(SHELL.map(async (url) => {
+    const live = new Set();
+    const grab = async (url) => {
+      const ctl = new AbortController();
+      live.add(ctl);
+      const timer = setTimeout(() => ctl.abort(), INSTALL_REQUEST_MS);
       try {
-        const res = await fetch(new Request(url, { cache: 'reload' }));
+        const res = await fetch(new Request(url, { cache: 'reload', signal: ctl.signal }));
         if (res && res.ok) await cache.put(url, res);
       } catch (e) {
-        /* a missing optional file must not fail the install */
+        /* a missing, slow or aborted optional file must not fail or stall the install */
+      } finally {
+        clearTimeout(timer);
+        live.delete(ctl);
       }
-    }));
+    };
+    const deadline = setTimeout(() => live.forEach((c) => c.abort()), INSTALL_DEADLINE_MS);
+    await Promise.race([
+      Promise.all(SHELL.map(grab)),
+      new Promise((resolve) => setTimeout(resolve, INSTALL_DEADLINE_MS)),
+    ]);
+    clearTimeout(deadline);
     await self.skipWaiting();
   })());
 });
