@@ -12242,11 +12242,26 @@ function cgCelebrateLayer(level, score, total, title, retryAction, sadTitle) {
 }
 /* The same mascot with its mouth turned down, for a run that did not pass. */
 const cgExamShown = new Set();
+/* The layer a result screen drew, kept so a later render of the same screen can
+   draw it again. The Set above stops the layer PAYING twice; it must not stop it
+   DRAWING twice. On C1 the exam result repaints after the first paint, the view
+   asks for the layer again, the Set said "already shown" and answered with an
+   empty string - the learner was left on a result with no mascot, no burst and
+   no tiles. The built HTML is cached per key and returned again instead. */
+const cgExamHtml = new Map();
+function cgExamLayer(level, passed, score, total, title, undecided, reward) {
+  if (undecided || !total) return "";
+  const key = `${level}|exam|${title}|${total}`;
+  if (cgExamShown.has(key)) return cgExamHtml.get(key) || "";
+  const html = cgExamLayerBuild(level, passed, score, total, title, undecided, reward);
+  if (html) cgExamHtml.set(key, html);
+  return html;
+}
 /* Unit tests and level exams finish on the same layer the lessons do, with the
    exam's own words. A pass gets the happy face and the burst; a fail gets the
    sad face standing there, the boxes, and the way back to the result. No gems
    are paid here: an exam is not a lesson and cgAward would count it as one. */
-function cgExamLayer(level, passed, score, total, title, undecided, reward) {
+function cgExamLayerBuild(level, passed, score, total, title, undecided, reward) {
   /* A run with the speaking section left unmarked has no verdict yet: the result
      page says so, and the layer used to contradict it with a pass or a fail face
      from the score ratio alone. No verdict, no layer. */
