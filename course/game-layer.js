@@ -448,7 +448,13 @@
        the map is a flex column of path rows, and putting the bar at its top made
        the page re-lay-out against the observer without settling. */
     var isLesson = page.matches('.practice-page, .u2-page, .celebrate-page, .speak-step') || examPage() || !!page.querySelector('.a1-top, [data-action="a1check"], [data-action="a1next"], [data-action="a1advance"], [data-action^="a1opt-"], [data-action^="a1card-"], [data-action="b1-task-check"], [data-action="b1-task-next"], [data-action^="b1-pick-"], .practice-page, .u2-page');
-    if (!isLesson) { if (bar) { bar.remove(); bar = null; } return null; }
+    /* Omar, 2:09 PM: the balance belongs on the map and the unit pages too, not
+       only inside a lesson. Those pages are a flex column of path rows, and an
+       earlier attempt to put the bar at their top made the page re-lay-out
+       against the observer without settling - so it goes in as a sticky row that
+       does not take part in that column's sizing. */
+    var isMap = !isLesson && !!page.querySelector('.path-row');
+    if (!isLesson && !isMap) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
     lastHtml = null;
@@ -469,6 +475,12 @@
       bar.style.zIndex = '70';
       bar.style.borderRadius = '0 0 18px 18px';
       bar.style.paddingTop = 'max(10px, env(safe-area-inset-top))';
+    } else if (isMap) {
+      bar.style.position = 'sticky';
+      bar.style.top = '0';
+      bar.style.zIndex = '30';
+      bar.style.flex = '0 0 auto';
+      bar.style.margin = '0 0 10px';
     } else if (bar.getAttribute('style')) {
       bar.removeAttribute('style');
     }
