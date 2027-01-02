@@ -262,6 +262,9 @@
     if (state.hearts >= MAX_HEARTS && state.deficitDay) { state.deficitDay = null; changed = true; }
     if (changed) save();
   }
+  /* Every control that spends a heart. Shared: the lock handler swallows these
+     clicks and the paint greys them out, and both must agree on the list. */
+  var CHECK_ACTION_LIST = ['a1check', 'check', 'a2check', 'b1-task-check', 'b2-task-check', 'c1-task-check', 'c2-task-check'];
   function locked() { return !QA_NO_HEARTS && Date.now() < state.lockedUntil; }
   function lockLeft() { return Math.max(0, state.lockedUntil - Date.now()); }
   /* Numerals follow the interface language, exactly as the course text does:
@@ -692,7 +695,7 @@
        Only the buttons this lock disabled are re-enabled when it lifts, so a
        check that is grey for its own reason stays grey. */
     try {
-      var checkSel = Object.keys(CHECK_ACTIONS).map(function (k) { return '[data-action="' + k + '"]'; }).join(',');
+      var checkSel = CHECK_ACTION_LIST.map(function (k) { return '[data-action="' + k + '"]'; }).join(',');
       var checks = checkSel ? document.querySelectorAll('#app ' + checkSel) : [];
       for (var ci = 0; ci < checks.length; ci++) {
         var checkBtn = checks[ci];
@@ -753,6 +756,8 @@
        of them: it used to fire on the literal 'a1check' only, which left the
        lock decorative on A2, B1, B2, C1 and C2 - a locked learner could keep
        answering there and even win a heart back mid-lock. */
+    /* The same list the paint uses to grey a check control while the lock is
+       on: it lives at the top of the module so both can read it. */
     var CHECK_ACTIONS = {
       a1check: 1,
       check: 1,
