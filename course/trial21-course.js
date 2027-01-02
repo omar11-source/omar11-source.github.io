@@ -718,9 +718,15 @@ function buzz(event) {
     } catch {}
   /* One place decides how an answer sounds: the marimba for a correct answer,
      the short low pair for a miss. Both are the sounds he picked. */
-  if ((event === "good" || event === "retry") && roundLastAnswer()) return;
-  if (event === "good") cgCheer();
-  if (event === "retry") cgPlay("wrong-answer.ogg");
+  /* The last item of a run stays silent so the finish sound lands clean - but
+     only the SOUND. This used to return outright, which also skipped the heart
+     below, so the last answer of every exercise was free: a wrong one cost
+     nothing and the learner could not tell why the row never moved. */
+  const lastAnswer = roundLastAnswer();
+  if (!lastAnswer) {
+    if (event === "good") cgCheer();
+    if (event === "retry") cgPlay("wrong-answer.ogg");
+  }
   /* A finished run plays the fanfare on every level. Until now only the A1-B1
      result screens asked for it, so B2, C1 and C2 ended in silence. */
   if (event === "complete") cgFanfare();
