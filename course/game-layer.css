@@ -284,3 +284,30 @@
    reserve its height. Without this the first line of the layer - the kicker -
    rendered underneath the bar, which read as the bar squeezing the page. */
 #app .cg-celebrate-layer { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
+
+/* PREVIEW ONLY: the bar pinned to the very top of the page, with the back row
+   beneath it. Enabled by ?pinbar=1 and never on for a learner who does not ask
+   for it. Opaque, because a translucent bar lets the list scroll through it. */
+.game-bar.game-bar-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 8px;
+  border-radius: 0 0 18px 18px;
+  border: 0;
+  background: linear-gradient(180deg, #10494c, #123f3c);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .28);
+  /* Full bleed means 40px less room than the in-page bar had, and the flame
+     chip dropped to a second row. One row, tighter gaps, smaller type. */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  padding: 8px 10px;
+  font-size: .9rem;
+}
+.game-bar.game-bar-pinned > * { min-width: 0; }
+.game-bar.game-bar-pinned .game-group { gap: 2px !important; }
+.game-bar.game-bar-pinned .game-heart { font-size: .95rem; }
+html.pinbar-on #app main { padding-top: 0; }

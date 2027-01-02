@@ -12500,7 +12500,10 @@ function cgExamLayerBuild(level, passed, score, total, title, undecided, reward)
      page says so, and the layer used to contradict it with a pass or a fail face
      from the score ratio alone. No verdict, no layer. */
   if (undecided) return "";
-  const key = `${level}|exam|${title}|${total}`;
+  /* The same verdict key the caller uses. With the verdict-less key here, a
+     retake that passed asked with a new key, missed the html cache, and this
+     guard refused on the old one - a bare result screen after a pass. */
+  const key = `${level}|exam|${title}|${total}|${passed ? "pass" : "fail"}`;
   if (!total || cgExamShown.has(key)) return "";
   cgExamShown.add(key);
   const s = cgStore();

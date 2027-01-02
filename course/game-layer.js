@@ -459,14 +459,27 @@
        The home page now carries the same bar as every other surface, and its old
        row is an empty placeholder so the header keeps its layout. */
     var isHome = !isLesson && !isMap && (page.matches('.home-page') || !!page.querySelector('[data-home-balance]'));
-    if (!isLesson && !isMap && !isHome) { if (bar) { bar.remove(); bar = null; } return null; }
+    /* PREVIEW ONLY (Omar asked to see the pinned bar before approving it): with
+       ?pinbar=1 the bar mounts on every page, lessons, unit tests and exams
+       included, and it is pinned to the top of the page with the back row
+       directly beneath it. Nothing about this path is on for a learner who
+       does not pass the flag. */
+    var PIN = /[?&]pinbar=1/.test(location.search);
+    if (!PIN && !isLesson && !isMap && !isHome) { if (bar) { bar.remove(); bar = null; } return null; }
     if (bar && bar.isConnected) { dropStrays(bar); return bar; }
     dropStrays(null);
     lastHtml = null;
     bar = document.createElement('div');
-    bar.className = 'game-bar';
+    bar.className = PIN ? 'game-bar game-bar-pinned' : 'game-bar';
     bar.setAttribute('role', 'status');
-    page.insertBefore(bar, page.firstChild);
+    if (PIN) {
+      /* Above the back row, so the bar is the first thing on the page and the
+         back pill sits directly under it. Sticky takes its own space in the
+         flow, so the content starts below it without extra padding. */
+      var host = document.querySelector('#app main') || page;
+      document.documentElement.classList.add('pinbar-on');
+      host.insertBefore(bar, host.firstChild);
+    } else page.insertBefore(bar, page.firstChild);
     /* A finish layer is a full-screen page whose content is centred: a bar left
        in that flow floats in the middle of the screen. Pinned to the top edge
        here, inline, because the layer is a stacking context of its own and a
