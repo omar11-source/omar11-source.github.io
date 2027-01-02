@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="lisan-build" content="lisan-pwa-20261266000000">
+<meta name="lisan-build" content="lisan-pwa-20261267000000">
 <script>/* The build this page was served from. Bumped with the service worker
    version on every deploy, so "which build did you test" is one line in the
    console: window.LISAN_BUILD, or document.querySelector('meta[name=lisan-build]').content. */
-window.LISAN_BUILD = "lisan-pwa-20261266000000";</script>
+window.LISAN_BUILD = "lisan-pwa-20261267000000";</script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src data: 'self'; font-src 'self'; media-src data: blob: 'self'; connect-src 'self' https://pwvdqtafiutxumyfbgyw.supabase.co; form-action 'none'; base-uri 'none'">
@@ -2336,5 +2336,51 @@ body {
 
 </script>
 <script src="game-layer.js"></script>
+<script>
+/* QA capture for the store poster: ?capture=celebrate renders the A1 lesson
+   finish with a fixed state. Nothing in play can reach it - no button, no
+   action and no link sets the flag - and it writes nothing: game-layer skips
+   every save while the flag is set, so the profile is untouched. */
+(function () {
+  if (!/[?&]capture=celebrate(?:&|$)/.test(location.search)) return;
+  var tries = 0;
+  function go() {
+    if (typeof LISANGame === 'undefined' || !LISANGame.captureSeed ||
+        typeof render !== 'function' || typeof a1r === 'undefined' || typeof a1u === 'undefined') {
+      if (++tries < 150) return setTimeout(go, 200);
+      return;
+    }
+    LISANGame.captureSeed({ points: 384, gems: 160, streak: 2, hearts: 5 });
+    /* a1track looks a unit up as id = a1u - 1, so the first unit is a1u = 4.
+       A capture can pick another with ?u=5&l=2; l is the lesson position. */
+    var qs = new URLSearchParams(location.search);
+    var uq = Number(qs.get('u')), lq = Number(qs.get('l'));
+    a1u = Number.isInteger(uq) && uq > 0 ? uq : 4;
+    a1l = Number.isInteger(lq) && lq >= 0 ? lq : 0;
+    a1r = { score: 8, list: [true, true, true, true, true, true, true, true], mode: 'practice' };
+    stage = 'a1-celebrate';
+    function paintCapture() {
+      if (typeof stage !== 'undefined' && stage !== 'a1-celebrate') stage = 'a1-celebrate';
+      render({ move: false });
+    }
+    paintCapture();
+    /* The app finishes booting well after DOMContentLoaded and paints its own
+       screen over this one, so the capture keeps re-asserting its frame until
+       the page has settled: it stops as soon as the frame has held still. */
+    var held = 0;
+    var guard = setInterval(function () {
+      var t = document.querySelector('.celebrate-tile:last-child .celebrate-value');
+      var ok = t && t.textContent.replace(/[^\u0660-\u0669\u06F0-\u06F9]/g, '') !== '٠';
+      if (ok) { if (++held >= 4) clearInterval(guard); return; }
+      held = 0;
+      paintCapture();
+    }, 700);
+    setTimeout(function () { clearInterval(guard); }, 90000);
+    document.documentElement.setAttribute('data-capture', 'celebrate');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 400); });
+  else setTimeout(go, 400);
+})();
+</script>
 </body>
 </html>

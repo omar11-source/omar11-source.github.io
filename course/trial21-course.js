@@ -11373,7 +11373,12 @@ function cgStore() {
   }
 }
 /* A finished lesson: pay the gems, count the day for the streak, remember the lesson. */
+/* QA capture (?capture=celebrate): the poster frame needs a fixed award and
+   must not touch the store, so the capture path returns the numbers the screen
+   shows and writes nothing. */
+const CG_CAPTURE = /[?&]capture=celebrate(?:&|$)/.test(location.search);
 function cgAward(level = "A1") {
+  if (CG_CAPTURE) return { hearts: 5, gems: 0, points: 0, streak: { count: 2, lastDay: cgDay() } };
   const s = cgStore(),
     day = cgDay(),
     st = s.streak;

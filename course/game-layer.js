@@ -89,10 +89,15 @@
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  /* The seeded numbers a capture paints. load() answers with them while the
+     flag is set, so every paint - and paint() reloads the record each time -
+     shows the poster state without the record ever being written. */
+  var captureOverride = null;
   function load() {
+    var base;
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return {
+      base = {
         hearts: typeof s.hearts === 'number' ? s.hearts : MAX_HEARTS,
         gems: typeof s.gems === 'number' ? s.gems : START_GEMS,
         points: typeof s.points === 'number' ? s.points : 0,
@@ -105,12 +110,23 @@
         log: Array.isArray(s.log) ? s.log : [],
       };
     } catch (_) {
-      return { hearts: MAX_HEARTS, gems: START_GEMS, points: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, seeded: true, days: {}, log: [] };
+      base = { hearts: MAX_HEARTS, gems: START_GEMS, points: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, deficitDay: null, seeded: true, days: {}, log: [] };
     }
+    if (CAPTURE && captureOverride) {
+      base.gems = captureOverride.gems;
+      base.points = captureOverride.points;
+      base.hearts = captureOverride.hearts;
+      base.streak = { count: captureOverride.streak, lastDay: base.streak && base.streak.lastDay };
+    }
+    return base;
   }
   var state = load();
   var syncedGems = state.gems;
   var syncedPoints = state.points || 0;
+  /* QA capture: a seeded screen for the store poster, reachable only through
+     ?capture=celebrate. While it is set the layer never writes, so a capture
+     leaves the profile exactly as it found it. */
+  var CAPTURE = /[?&]capture=celebrate(?:&|$)/.test(location.search);
   /* One-time seeding. A device that was already in use before the opening
      balance existed carries a saved state with 0 gems, so the rule is applied
      once per device (the `seeded` flag) rather than only to a brand-new one:
@@ -118,13 +134,14 @@
   if (!state.seeded) {
     if (state.gems < START_GEMS) state.gems = START_GEMS;
     state.seeded = true;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
   /* The course page writes this same record: lesson gems and the daily
      challenge buckets. Writing this page-load snapshot back erased them, so
      the stored record is the base and only this layer's own fields are applied
      on top of it, gems as a delta from what this layer last wrote. */
   function save() {
+    if (CAPTURE) return;
     state.log = state.log.slice(-200);
     var stored = load();
     var out = stored;
@@ -671,6 +688,22 @@
     hold: function (gems, points) {
       hold.gems = Math.max(0, Number(gems) || 0);
       hold.points = Math.max(0, Number(points) || 0);
+    },
+    /* QA only: seeds the balance for a capture. Refuses without the flag, so a
+       real page cannot be handed a fake purse. */
+    captureSeed: function (o) {
+      if (!CAPTURE || !o) return false;
+      captureOverride = {
+        points: Number(o.points) || 0,
+        gems: Number(o.gems) || 0,
+        hearts: typeof o.hearts === 'number' ? o.hearts : MAX_HEARTS,
+        streak: typeof o.streak === 'number' ? o.streak : 0,
+      };
+      state = load();
+      syncedGems = state.gems;
+      syncedPoints = state.points;
+      paint();
+      return true;
     },
   };
   /* The bar's own repaint must not trigger another pass, but any other change
