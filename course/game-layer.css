@@ -284,3 +284,57 @@
    reserve its height. Without this the first line of the layer - the kicker -
    rendered underneath the bar, which read as the bar squeezing the page. */
 #app .cg-celebrate-layer { padding-top: calc(78px + env(safe-area-inset-top, 0px)); }
+
+/* PREVIEW ONLY: the bar pinned to the very top of the page, with the back row
+   beneath it. Enabled by ?pinbar=1 and never on for a learner who does not ask
+   for it. Opaque, because a translucent bar lets the list scroll through it. */
+.game-bar.game-bar-pinned {
+  /* Omar's reference bar, matched: a slim translucent capsule on the teal page,
+     flame and star on the left, the gem count with a pale diamond, pink-red
+     hearts on the right, and no chip backgrounds behind any of them. */
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+  margin: 0 8px 6px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(12, 66, 68, .38);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  padding: 0 16px;
+  font-size: .8rem;
+  line-height: 1;
+  overflow: hidden;
+}
+.game-bar.game-bar-pinned > * { min-width: 0; }
+/* No chips: the reference sits straight on the page with a hairline capsule. */
+.game-bar.game-bar-pinned .game-group,
+.game-bar.game-bar-pinned .game-streak,
+.game-bar.game-bar-pinned .game-gems,
+.game-bar.game-bar-pinned .game-points {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 3px !important;
+}
+.game-bar.game-bar-pinned .game-group b { font-size: .8rem; font-weight: 700; }
+.game-bar.game-bar-pinned .game-group svg { width: 14px; height: 14px; }
+/* The gem is a pale diamond, the way the reference draws it. */
+.game-bar.game-bar-pinned .game-gems::before { content: none !important; }
+.game-bar.game-bar-pinned .game-gems svg { display: block !important; }
+.game-bar.game-bar-pinned .game-gems svg * { fill: #eef7f5 !important; stroke: #eef7f5 !important; }
+/* Hearts are pink-red, as in the reference, lit and unlit. */
+.game-bar.game-bar-pinned .game-heart { font-size: .82rem !important; color: rgba(255, 255, 255, .20) !important; }
+.game-bar.game-bar-pinned .game-heart.on { color: #ff6b81 !important; text-shadow: 0 0 6px rgba(255, 107, 129, .45); }
+html.pinbar-on #app main { padding-top: 0; }
+/* The row under the bar keeps the same separation on every page type: on the
+   unit test the back pill sat flush against the bar, on the map it had 10px. */
+html.pinbar-on #app main > .game-bar.game-bar-pinned + * { margin-top: 10px !important; }
