@@ -335,3 +335,6 @@
 .game-bar.game-bar-pinned .game-heart { font-size: .82rem !important; color: rgba(255, 255, 255, .20) !important; }
 .game-bar.game-bar-pinned .game-heart.on { color: #ff6b81 !important; text-shadow: 0 0 6px rgba(255, 107, 129, .45); }
 html.pinbar-on #app main { padding-top: 0; }
+/* The row under the bar keeps the same separation on every page type: on the
+   unit test the back pill sat flush against the bar, on the map it had 10px. */
+html.pinbar-on #app main > .game-bar.game-bar-pinned + * { margin-top: 10px !important; }
