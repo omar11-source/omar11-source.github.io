@@ -10459,7 +10459,18 @@ function b1RecordCheck() {
               "ليست بعد. جرّب مرة أخرى — بقيت لك محاولة واحدة.",
               "Пока нет. Попробуйте ещё раз — осталась одна попытка.",
             );
+      /* The same gap on the written half: a rejected sentence is a wrong
+         answer, so it costs a heart even though the item comes back. */
+      try {
+        window.LISANGame?.wrong?.();
+      } catch (_) {}
       return true;
+    }
+    /* The third miss marks the item wrong, and that is a miss like any other. */
+    if (!x.ok && !b1Silent(r.mode)) {
+      try {
+        window.LISANGame?.wrong?.();
+      } catch (_) {}
     }
     r.notice = null;
     r.records[r.i] = {
@@ -10474,6 +10485,16 @@ function b1RecordCheck() {
   } else {
     const ok = old.pick === b1Correct(q, seed);
     r.records[r.i] = { pick: old.pick, checked: true, ok, points: Number(ok), first: Number(ok) };
+    /* A miss has to reach the game layer. The bar reads its answer out of the
+       page text, and B1's copy («ليست هذه الإجابة.») is not one of the phrases
+       it knows, so a wrong pick here spent no heart at all - measured: five
+       hearts before the check, five after. Say it outright in a lesson, where
+       a heart is the price; a test and a paper stay exempt. */
+    if (!ok && !b1Silent(r.mode)) {
+      try {
+        window.LISANGame?.wrong?.();
+      } catch (_) {}
+    }
   }
   if (exam && r.editing) {
     r.editing = false;
