@@ -8928,6 +8928,7 @@ function a1Act(action, b) {
          option is shown on the first miss instead of the third. Flagged so the
          change can be judged before it becomes the default. */
       a1r.feedback = { failed: a1r.mode !== "lesson" || a1r.attempt >= (A1_REVEAL_FIRST ? 1 : 3) };
+      /* No retry ladder in a lesson any more: the first miss reveals the answer. */
       buzz("retry");
     }
     if (a1r.feedback.solved || a1r.feedback.failed) {
@@ -11667,7 +11668,10 @@ const OPENING_GEMS = 50,
    shows and writes nothing. */
 const CG_CAPTURE = /[?&]capture=celebrate(?:&|$)/.test(location.search);
 /* Preview flag: reveal the correct option on the first wrong pick. */
-const A1_REVEAL_FIRST = /[?&]reveal=1(?:&|$)/.test(location.search);
+/* Omar approved the first-miss reveal as the default: one miss, the answer is
+   shown, the item counts wrong and the run moves on. The ?reveal=1 preview flag
+   is gone with it. */
+const A1_REVEAL_FIRST = true;
 function cgAward(level = "A1") {
   if (CG_CAPTURE) return { hearts: 5, gems: 0, points: 0, streak: { count: 2, lastDay: cgDay() } };
   const s = cgStore(),
