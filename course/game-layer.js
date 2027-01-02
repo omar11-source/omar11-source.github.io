@@ -28,7 +28,33 @@
     return null;
   }
   var ACCOUNT = accountId();
-  var KEY = ACCOUNT ? 'lisan.game.v1.' + ACCOUNT : 'lisan.game.v1';
+  /* Omar: the whole bar is per track as well as per account - hearts, gems,
+     points, streak and the refill lock. The record is keyed by the track the
+     page is showing, which the course page publishes as window.LISAN_TRACK.
+     A record from before this change (no track suffix) is moved to the first
+     track opened after the update, and never overwrites an existing one. */
+  function trackName() {
+    var t = '';
+    try { t = String(window.LISAN_TRACK || ''); } catch (_) {}
+    return t === 'ar' || t === 'ru' ? t : null;
+  }
+  function keyName() {
+    var base = ACCOUNT ? 'lisan.game.v1.' + ACCOUNT : 'lisan.game.v1';
+    var tk = trackName();
+    if (!tk) return base;
+    var key = base + '.' + tk;
+    try {
+      if (localStorage.getItem(key) === null) {
+        var legacy = localStorage.getItem(base);
+        if (legacy !== null) {
+          localStorage.setItem(key, legacy);
+          localStorage.removeItem(base);
+        }
+      }
+    } catch (_) {}
+    return key;
+  }
+  var KEY = keyName();
   /* QA only: ?hearts=off on the URL, or lisan.hearts.off in storage, keeps the
      heart economy out of the way so a walker can reach a fail layer, a retake or
      a lock-free run without waiting out the five-minute refill. It defaults off,
@@ -123,7 +149,7 @@
   function load() {
     var base;
     try {
-      var rawRecord = localStorage.getItem(KEY);
+      var rawRecord = localStorage.getItem(keyName());
       hadRecord = !!rawRecord;
       var s = JSON.parse(rawRecord || '{}');
       base = {
@@ -166,7 +192,7 @@
        an existing account keeps its balance untouched, so only the flag is set
        now and no gem moves. */
     state.seeded = true;
-    if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    if (!CAPTURE) try { localStorage.setItem(keyName(), JSON.stringify(state)); } catch (_) {}
   }
   /* A profile with no saved record is new: it opens with the opening balance.
      A profile that has a record keeps it exactly, whatever it holds. */
@@ -174,7 +200,7 @@
     state.gems = START_POINTS === 50 ? 50 : START_GEMS;
     state.points = START_POINTS;
     state.opening = true;
-    if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    if (!CAPTURE) try { localStorage.setItem(keyName(), JSON.stringify(state)); } catch (_) {}
   }
   /* The course page writes this same record: lesson gems and the daily
      challenge buckets. Writing this page-load snapshot back erased them, so
@@ -212,7 +238,7 @@
     state = out;
     syncedGems = out.gems;
     syncedPoints = out.points || 0;
-    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (_) {}
+    try { localStorage.setItem(keyName(), JSON.stringify(out)); } catch (_) {}
   }
   /* The approved rule, corrected by Omar: a lost heart stays lost. Only when
      all five are gone does the five-minute timer start, and when it runs out
@@ -387,7 +413,7 @@
     state = stored;
     syncedGems = stored.gems;
     syncedPoints = stored.points;
-    try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (_) {}
+    try { localStorage.setItem(keyName(), JSON.stringify(stored)); } catch (_) {}
     return { gems: gems, points: points };
   }
   /* Omar: the reward lands in the bar, not on the tile. The course page pays

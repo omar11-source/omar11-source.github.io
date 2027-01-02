@@ -10971,8 +10971,10 @@ function b1Up() {
     case "b1-map":
       return "course-levels";
     case "b1-task":
-      return b1Run.mode === "exam"
-        ? "b1-exam-home"
+      /* Omar: inside a paper the back pill leaves the paper and lands on the
+         module page, not on the screen one tap from «ابدأ محاولة جديدة». */
+      return b1Run.mode === "exam" || b1Run.mode === "test"
+        ? "b1-unit"
         : b1Run.mode === "review"
           ? "b1-final"
           : "b1-dialogue";
@@ -10986,7 +10988,7 @@ function b1Up() {
     case "b1-lesson-result":
       return "b1-unit";
     case "b1-exam-confirm":
-      return "b1-task";
+      return "b1-unit";
     case "b1-test-result":
       return "b1-unit";
     case "b1-review-result":
@@ -11397,7 +11399,7 @@ function courseUpTarget() {
     case "a2-pron":
       return "a2-unit";
     case "a2-exam-q":
-      return "a2-exam-home";
+      return "a2-unit";
     case "a2-exam-certificate":
       return a2CertBack;
     case "a2-role":
@@ -11591,7 +11593,26 @@ function gameAccountId() {
 }
 const gameKey = () => {
   const id = gameAccountId();
-  return id ? `lisan.game.v1.${id}` : "lisan.game.v1";
+  const base = id ? `lisan.game.v1.${id}` : "lisan.game.v1";
+  /* Per track as well as per account: hearts, gems, points, streak and the
+     refill lock all belong to the track on screen. A record from before this
+     change moves to the first track opened after it, and never overwrites an
+     existing record. */
+  /* Before a track is chosen there is no track to claim the old record, so the
+     legacy key is read as it is; the first track the learner opens takes it. */
+  const tk = target === "ar" || target === "ru" ? target : null;
+  if (!tk) return base;
+  const key = `${base}.${tk}`;
+  try {
+    if (localStorage.getItem(key) === null) {
+      const legacy = localStorage.getItem(base);
+      if (legacy !== null) {
+        localStorage.setItem(key, legacy);
+        localStorage.removeItem(base);
+      }
+    }
+  } catch (_) {}
+  return key;
 };
 const cgNum = (v) => new Intl.NumberFormat(ar() ? "ar-EG" : "ru-RU").format(v);
 function cgStore() {
@@ -12693,6 +12714,11 @@ function warmClips() {
    learner with an empty page: fall back to the level list, then to a message. */
 let lastHistoryStage = null;
 function render(opts = {}) {
+  /* The game layer keeps its own record per track, so it needs to know which
+     track the page is showing. Published here because every screen renders. */
+  try {
+    window.LISAN_TRACK = target === "ar" || target === "ru" ? target : "";
+  } catch (_) {}
   try {
     /* Every screen the learner reaches gets its own history entry, so the
        browser's back button moves one course step instead of leaving the app. */
@@ -12911,7 +12937,7 @@ function renderInner({ move = false, focus } = {}) {
           ? t("العودة إلى أسئلة الاختيار", "К вопросам с вариантами ответа")
           : stage === "a2-dialogue"
             ? t("العودة إلى الدرس", "К уроку")
-            : stage === "a2-exam-q"
+            : stage === "a2-exam-q" && up === "a2-exam-home"
               ? t("العودة إلى الاختبار", "К экзамену")
               : stage === "a2-exam-certificate" && up === "a2-exam-open"
                 ? t("العودة إلى النتيجة", "К результатам")

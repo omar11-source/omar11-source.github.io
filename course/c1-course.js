@@ -656,7 +656,11 @@ function c1OpenLesson(l) {
 }
 function c1Up() {
   return ({"c1-map":"course-levels","c1-unit":"c1-map","c1-vocab":"c1-map","c1-book":"c1-map","c1-progress":"c1-map","c1-lesson":"c1-unit","c1-dialogue":"c1-lesson",/* Same as B2: mid-paper the way back is the review-and-send screen. */
-"c1-practice":c1Run?.mode==="exam"?(c1Draft()?"c1-confirm":"c1-exam"):c1Run?.mode==="review"?"c1-final":c1Run?.mode==="test"?"c1-unit":"c1-dialogue","c1-write":"c1-practice","c1-result":"c1-unit","c1-final":"c1-map","c1-exam":"c1-final","c1-confirm":"c1-practice","c1-score":c1Run?.mode==="test"?"c1-unit":"c1-final","c1-exam-production":"c1-practice","c1-exam-readback":"c1-score","c1-rule":c1RuleBack,"c1-exam-write":"c1-practice","c1-exam-speak":"c1-practice"})[stage]??null;
+/* Omar: inside a paper the back pill must leave the paper. It used to point
+     at the send screen, so the learner ping-ponged between the questions and
+     «أرسل الإجابات» and never reached the module page. The run is saved on the
+     way out, so the paper resumes where it was. */
+"c1-practice":c1Run?.mode==="exam"||c1Run?.mode==="test"?"c1-unit":c1Run?.mode==="review"?"c1-final":"c1-dialogue","c1-write":"c1-practice","c1-result":"c1-unit","c1-final":"c1-map","c1-exam":"c1-final","c1-confirm":"c1-unit","c1-score":c1Run?.mode==="test"?"c1-unit":"c1-final","c1-exam-production":"c1-practice","c1-exam-readback":"c1-score","c1-rule":c1RuleBack,"c1-exam-write":"c1-practice","c1-exam-speak":"c1-practice"})[stage]??null;
 }
 function c1UpLabel(dest) {
   if(dest==="c1-map")return t("العودة إلى وحدات C1", "К модулям C1");

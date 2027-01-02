@@ -4523,11 +4523,19 @@ html[data-course-level="B1"] .exam #exam-cert-preview {
   margin: 0;
 }
 
-/* Desktop scrollbars: the browser default grey bar on a dark page reads as a
-   stray element. Slim, tinted, and still there to grab. */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(47, 227, 192, .35) transparent;
+/* Desktop scrollbars: the page is RTL, so the page scrollbar sits on the LEFT,
+   and the tinted thumb drew a tall teal line down the side of every screen that
+   scrolls and cut across the pinned bar (Omar, laptop). The page scrollbar is
+   hidden on wide screens; the wheel, the trackpad and the keyboard still
+   scroll, and inner scroll containers keep a slim thumb. */
+@media (min-width: 900px) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
 }
 ::-webkit-scrollbar {
   width: 8px;
