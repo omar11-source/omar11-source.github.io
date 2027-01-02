@@ -414,6 +414,12 @@ function b2ExamSpeakRecord() {
 async function b2ExamSpeakSubmit() {
   const s = b2SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
+  const audio = speakAudioB64(s);
+  if (speakAudioTooSmall(audio)) {
+    b2SpeakRun = { ...s, state: "failed", why: "empty" };
+    render({ move: true });
+    return;
+  }
   b2SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
@@ -421,13 +427,25 @@ async function b2ExamSpeakSubmit() {
         learner_id: a1LearnerId(),
         level: "B2",
         track: target,
-        audio: String(s.url).split(",")[1] || "",
+        audio,
         mime: s.mime || "audio/webm",
         duration_ms: 120000,
       });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
-      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      /* Only a 5xx is the service's own failure. A 4xx carries a reason we can act
+      on: an unusable recording means record again, anything else means send
+      again. Treating every error body as "server" is what put a dead-end line
+      in front of a learner whose recording had simply come out empty. */
+      const code = String((data && data.error) || "");
+      const why =
+        res.status === 429 || code === "quota_exhausted"
+          ? "quota"
+          : /no_audio|bad_audio|too_short|empty/.test(code)
+            ? "empty"
+            : res.status >= 500
+              ? "server"
+              : "retry";
       b2SpeakRun = { ...s, state: "failed", why };
       render({ move: true });
       return;

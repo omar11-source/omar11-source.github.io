@@ -7187,14 +7187,23 @@ const promptDir = (text) => {
   const m = String(text == null ? "" : text).match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF]|[\u0600-\u06FF]/);
   return m && /[\u0600-\u06FF]/.test(m[0]) ? "rtl" : "ltr";
 };
+/* Omar hit «خدمة التصحيح مشغولة الآن» on a live paper, which reads like a dead
+   end. Two things were wrong behind it: an empty recording and a server error
+   both landed in the same fallback line, and the fallback line itself told the
+   learner to wait instead of telling him what to do. Every reason now has its
+   own next step, and the generic one says to press send again. */
 const speakFailNote = (why) =>
   why === "quota"
     ? t("وصلت حصّتك من التصحيح اليوم. جرّب غدًا.", "Дневной лимит проверок исчерпан. Попробуйте завтра.")
     : why === "network"
       ? t("تعذّر الاتصال. تحقّق من الشبكة وأعد المحاولة.", "Нет связи. Проверьте сеть и попробуйте ещё раз.")
-      : why === "retry"
-        ? t("لم نستطع قراءة التسجيل. أعد التسجيل ثم أرسله.", "Не удалось разобрать запись. Запишите ещё раз и отправьте.")
-        : t("خدمة التصحيح مشغولة الآن. أعد المحاولة بعد قليل.", "Служба проверки сейчас занята. Попробуйте чуть позже.");
+      : why === "empty"
+        ? t("لم يصل من التسجيل صوت. أعد التسجيل ثم أرسله.", "Запись пришла пустой. Запишите ещё раз и отправьте.")
+        : why === "retry"
+          ? t("لم نستطع قراءة التسجيل. أعد التسجيل ثم أرسله.", "Не удалось разобрать запись. Запишите ещё раз и отправьте.")
+          : why === "server"
+            ? t("تعذّر التصحيح الآن. اضغط «أرسل الإجابة» مرّة أخرى، وإن تكرّر فأعد التسجيل.", "Проверка не удалась. Нажмите «Отправить ответ» ещё раз, а если повторится — запишите заново.")
+            : t("خدمة التصحيح مشغولة الآن. أعد المحاولة بعد قليل.", "Служба проверки сейчас занята. Попробуйте чуть позже.");
 /* unicode-bidi:plaintext lets the browser pick the paragraph direction from the
    text itself, so a pure-Russian line inside the Arabic page keeps its full stop
    at the end instead of flipping it to the start. */
@@ -7369,19 +7378,28 @@ const LISAN_GRADER =
 /* One transient failure should not tell a learner their connection is broken.
    A dropped request or an edge error page without CORS headers makes fetch
    throw; the second attempt costs a moment and often just works. */
+/* The recording travels to the grader as base64. An empty one used to be sent
+   anyway and came back as a generic error the learner could not act on, so it is
+   caught here first and told plainly: record again. */
+const speakAudioB64 = (s) => String((s && s.url) || "").split(",")[1] || "";
+const speakAudioTooSmall = (b64) => String(b64 || "").length < 4000;
 const lisanGradeFetch = async (payload) => {
   let last;
+  /* A 5xx from the edge is as transient as a dropped socket, so it earns the
+     same second attempt. A 4xx is the request's fault and is returned at once. */
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return await fetch(LISAN_GRADER, {
+      const res = await fetch(LISAN_GRADER, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.status < 500 || attempt === 1) return res;
+      last = new Error("grade " + res.status);
     } catch (err) {
       last = err;
-      await new Promise((r) => setTimeout(r, 900));
     }
+    await new Promise((r) => setTimeout(r, 900));
   }
   throw last;
 };const a1WritingBank = () => {
@@ -7541,6 +7559,12 @@ function a1SpeakStop() {
 async function a1SpeakSubmit() {
   const s = a1SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
+  const audio = speakAudioB64(s);
+  if (speakAudioTooSmall(audio)) {
+    a1SpeakRun = { ...s, state: "failed", why: "empty" };
+    render({ move: true });
+    return;
+  }
   a1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
@@ -7548,7 +7572,7 @@ async function a1SpeakSubmit() {
         learner_id: a1LearnerId(),
         level: "A1",
         track: target,
-        audio: String(s.url).split(",")[1] || "",
+        audio,
         mime: s.mime || "audio/webm",
         duration_ms: 60000,
       });
@@ -7557,7 +7581,19 @@ async function a1SpeakSubmit() {
       /* Omar met «تعذّر التصحيح» with no way to tell a busy server from a
          recording the grader could not use. The reason travels with the state
          so the card can say what to do next. */
-      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      /* Only a 5xx is the service's own failure. A 4xx carries a reason we can act
+      on: an unusable recording means record again, anything else means send
+      again. Treating every error body as "server" is what put a dead-end line
+      in front of a learner whose recording had simply come out empty. */
+      const code = String((data && data.error) || "");
+      const why =
+        res.status === 429 || code === "quota_exhausted"
+          ? "quota"
+          : /no_audio|bad_audio|too_short|empty/.test(code)
+            ? "empty"
+            : res.status >= 500
+              ? "server"
+              : "retry";
       a1SpeakRun = { ...s, state: "failed", why };
       render({ move: true });
       return;
@@ -7591,6 +7627,12 @@ function a2SpeakStop() {
 async function a2SpeakSubmit() {
   const s = a2SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
+  const audio = speakAudioB64(s);
+  if (speakAudioTooSmall(audio)) {
+    a2SpeakRun = { ...s, state: "failed", why: "empty" };
+    render({ move: true });
+    return;
+  }
   a2SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
@@ -7598,13 +7640,25 @@ async function a2SpeakSubmit() {
         learner_id: a1LearnerId(),
         level: "A2",
         track: target,
-        audio: String(s.url).split(",")[1] || "",
+        audio,
         mime: s.mime || "audio/webm",
         duration_ms: 60000,
       });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
-      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      /* Only a 5xx is the service's own failure. A 4xx carries a reason we can act
+      on: an unusable recording means record again, anything else means send
+      again. Treating every error body as "server" is what put a dead-end line
+      in front of a learner whose recording had simply come out empty. */
+      const code = String((data && data.error) || "");
+      const why =
+        res.status === 429 || code === "quota_exhausted"
+          ? "quota"
+          : /no_audio|bad_audio|too_short|empty/.test(code)
+            ? "empty"
+            : res.status >= 500
+              ? "server"
+              : "retry";
       a2SpeakRun = { ...s, state: "failed", why };
       render({ move: true });
       return;
@@ -10752,6 +10806,12 @@ function b1SpeakRecord() {
 async function b1SpeakSubmit() {
   const s = b1SpeakRun;
   if (!s || !s.url || s.state === "grading") return;
+  const audio = speakAudioB64(s);
+  if (speakAudioTooSmall(audio)) {
+    b1SpeakRun = { ...s, state: "failed", why: "empty" };
+    render({ move: true });
+    return;
+  }
   b1SpeakRun = { ...s, state: "grading", at: Date.now() };
   render({ move: true });
   try {
@@ -10759,13 +10819,25 @@ async function b1SpeakSubmit() {
         learner_id: a1LearnerId(),
         level: "B1",
         track: target,
-        audio: String(s.url).split(",")[1] || "",
+        audio,
         mime: s.mime || "audio/webm",
         duration_ms: 90000,
       });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || typeof data.score !== "number") {
-      const why = res.status === 429 || data.error === "quota_exhausted" ? "quota" : res.status >= 500 || data.error ? "server" : "retry";
+      /* Only a 5xx is the service's own failure. A 4xx carries a reason we can act
+      on: an unusable recording means record again, anything else means send
+      again. Treating every error body as "server" is what put a dead-end line
+      in front of a learner whose recording had simply come out empty. */
+      const code = String((data && data.error) || "");
+      const why =
+        res.status === 429 || code === "quota_exhausted"
+          ? "quota"
+          : /no_audio|bad_audio|too_short|empty/.test(code)
+            ? "empty"
+            : res.status >= 500
+              ? "server"
+              : "retry";
       b1SpeakRun = { ...s, state: "failed", why };
       render({ move: true });
       return;
