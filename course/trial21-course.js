@@ -11574,6 +11574,23 @@ function cgStore() {
     return { hearts: 5, gems: 0, streak: { count: 0, lastDay: null }, lockedUntil: 0, days: {}, log: [] };
   }
 }
+/* Omar: a new learner opens with 50 gems and 50 stars. One-time and a floor: the
+   record carries an `opening` flag so a reload or a later sign-in never grants it
+   again, and a balance that is already higher is left alone. */
+const OPENING_GEMS = 50,
+  OPENING_POINTS = 50;
+(function openingBalance() {
+  if (CG_CAPTURE) return;
+  try {
+    const key = "lisan.game.v1";
+    const s = JSON.parse(localStorage.getItem(key) || "{}");
+    if (s.opening === true) return;
+    s.gems = Math.max(typeof s.gems === "number" ? s.gems : 0, OPENING_GEMS);
+    s.points = Math.max(typeof s.points === "number" ? s.points : 0, OPENING_POINTS);
+    s.opening = true;
+    localStorage.setItem(key, JSON.stringify(s));
+  } catch (_) {}
+})();
 /* A finished lesson: pay the gems, count the day for the streak, remember the lesson. */
 /* QA capture (?capture=celebrate): the poster frame needs a fixed award and
    must not touch the store, so the capture path returns the numbers the screen

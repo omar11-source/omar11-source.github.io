@@ -18,7 +18,11 @@
   /* A learner arrives with enough gems for six clues, so the bulb in the bar is
      never a dead control on the first screens. The owner's rule (Dec 30): the
      clue keeps its 5-gem price, and the opening balance is 30. */
-  var START_GEMS = 30;
+  var START_GEMS = 50;
+  /* Omar: every new learner opens with 50 gems and 50 stars. The grant is a
+     floor applied once per profile (the `opening` flag), so a reload or a later
+     sign-in never re-grants it and no balance is ever lowered. */
+  var START_POINTS = 50;
   var WRONG = ['جرّب مرة ثانية', 'Попробуйте ещё', 'попробуйте ещё'];
   var HINT_COST = 5;
 
@@ -106,6 +110,7 @@
         deficitDay: typeof s.deficitDay === 'string' ? s.deficitDay : null,
         examPaid: s.examPaid && typeof s.examPaid === 'object' && !Array.isArray(s.examPaid) ? s.examPaid : {},
         seeded: s.seeded === true,
+        opening: s.opening === true,
         days: s.days && typeof s.days === 'object' ? s.days : {},
         log: Array.isArray(s.log) ? s.log : [],
       };
@@ -134,6 +139,13 @@
   if (!state.seeded) {
     if (state.gems < START_GEMS) state.gems = START_GEMS;
     state.seeded = true;
+    if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  /* The opening balance, once per profile. */
+  if (!state.opening) {
+    if (state.gems < START_GEMS) state.gems = START_GEMS;
+    if ((state.points || 0) < START_POINTS) state.points = START_POINTS;
+    state.opening = true;
     if (!CAPTURE) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
   }
   /* The course page writes this same record: lesson gems and the daily

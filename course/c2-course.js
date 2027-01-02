@@ -379,7 +379,7 @@ function c2PracticeView() {
   const blocked=q.kind==="listen"&&c2HasSound(q.clip)&&!r.heard.has(c2HeardKey(q,r.i))&&!old.checked;
   const choices=c2Shuffled(q,r.i).map((o)=>`<button type="button" class="outline b1-choice${verified&&r.mode!=="exam"&&r.mode!=="test"?(o===(q.answerIndex??0)?" right":old.pick===o?" wrong":""):old.pick===o?" picked":""}" data-action="c2-pick-${o}" aria-pressed="${old.pick===o}"${verified?" disabled":""}>${b1Phrase(q.options[o])}</button>`).join("");
   const feedback=verified&&r.mode!=="exam"&&r.mode!=="test"?`<p class="note" role="status">${old.pick===(q.answerIndex??0)?t("إجابة صحيحة", "Верно"):t("الإجابة الصحيحة:", "Правильный ответ:")+" "+e(q.options[q.answerIndex??0])}</p>`:"";
-  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${(q.hint&&r.mode!=="exam"&&r.mode!=="test")?`<div class="panel a1-guide c2-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(typeof q.hint==="string"?q.hint:(q.hint[target]||q.hint.ar||q.hint.ru||""))}</p></div>`:""}<h2>${bidiPrompt(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?(c2HasSound(q.clip)?c2AudioView(q.clip,c2Badge("listen")):c2Text(q.listening||q.reading||"","a2-spoken")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c2WhyCardOf(q):""}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button(r.mode==="exam"?t("تابع", "Далее"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${r.mode==="exam"?c2Button(t("رجوع", "Назад"),"task-prev","outline",r.i===0?"disabled":""):""}${blocked&&!verified?c2Button(r.mode==="test"||r.mode==="exam"?t("تخطَّ (تُحسب خاطئة)", "Пропустить (считается ошибкой)"):t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
+  return c2Wrap(`${a1head(title,c2Badge(q.kind))}${q.beat==="transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}${bar(r.i+1,r.questions.length)}<p class="note muted">${c2Score(r.i+1,r.questions.length)}</p><article class="panel stack b1-task">${(q.hint&&r.mode!=="exam"&&r.mode!=="test")?`<div class="panel a1-guide c2-clue" data-hint hidden><small class="a1-tag">${q.beat==="guided"?t("الخطوة الأولى", "Первый шаг"):t("تلميح", "Подсказка")}</small><p dir="auto">${e(typeof q.hint==="string"?q.hint:(q.hint[target]||q.hint.ar||q.hint.ru||""))}</p></div>`:""}<h2>${bidiPrompt(q.prompt)}</h2>${q.kind==="read"?c2Text(q.reading,"u2-phrase"):q.kind==="listen"?(c2HasSound(q.clip)?c2AudioView(q.clip,c2Badge("listen")):c2Text(q.listening||q.reading||"","a2-spoken")):""}<div class="stack b1-choices">${choices}</div>${feedback}${verified?c2WhyCardOf(q):""}<p class="note" id="c2-task-status" role="status">${blocked?t("استمع حتى نهاية التسجيل أولًا.", "Сначала прослушайте запись до конца."):""}</p></article>${verified?c2Button(t("تابع", "Далее"),"task-next"):c2Button((r.mode==="exam"||r.mode==="test")?t("تابع", "Далее"):t("تحقّق", "Проверить"),"task-check","primary",blocked||!Number.isInteger(old.pick))}${(r.mode==="exam"||r.mode==="test")?c2Button(t("رجوع", "Назад"),"task-prev","outline",r.i===0?"disabled":""):""}${blocked&&!verified?c2Button(r.mode==="test"||r.mode==="exam"?t("تخطَّ (تُحسب خاطئة)", "Пропустить (считается ошибкой)"):t("لا يعمل الصوت؟ تخطَّ", "Звук не работает? Пропустить"),"task-skip","outline"):""}`);
 }
 function c2Production(mode) {
   const l = mode==="lesson" ? c2Lesson() : c2Track().exam;
@@ -829,7 +829,10 @@ function c2Action(action) {
     item.checked=true;c2RunSave();
     /* Omar: in an exam the pick is the answer. One press of تابع saves it and
        moves on, so there is no separate save step. */
-    if(r.mode==="exam"&&r.i<r.questions.length-1){r.i++;c2RunSave();return c2Go("practice");}
+    if(r.mode==="exam"||r.mode==="test"){
+      if(r.i<r.questions.length-1){r.i++;c2RunSave();return c2Go("practice");}
+      if(r.mode==="test")return c2FinishRun();
+    }
   }
   /* A recording that will not play must not trap the learner on one question:
      skipping leaves it unanswered and moves on. */
@@ -871,7 +874,7 @@ function c2Action(action) {
     else if(item.tries>=3){item.ok=false;item.checked=true;item.pick=-1;}
     c2RunSave();return render({focus:item.checked?"c2-task-next":"c2-write-input"});
   }
-  if(a==="task-prev"&&stage==="c2-practice"&&r.mode==="exam"&&r.i>0){
+  if(a==="task-prev"&&stage==="c2-practice"&&(r.mode==="exam"||r.mode==="test")&&r.i>0){
     /* Back to the previous question with its saved pick, editable, saving the
        same way. Nothing about correctness is shown. */
     r.i--;
