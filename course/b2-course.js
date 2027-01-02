@@ -467,7 +467,9 @@ async function b2ExamSpeakSubmit() {
 function b2FinishRun() {
   /* The fanfare the A1-B1 result screens play. It was never wired on this
      level, so finishing a run here was silent. */
-  try { buzz("complete"); } catch (_) {}
+  /* A failed paper must not open with the completion buzz and then the loss
+     sound: the buzz belongs to a pass. The verdict is decided below, so the buzz
+     waits for it. */
   const r=b2Run;
   if(r.questions.some((_,i)=>!r.records[i]?.checked))return;
   const scores={read:0,listen:0,use:0},maxes={read:0,listen:0,use:0};
@@ -487,6 +489,9 @@ function b2FinishRun() {
     note:scored?((b2SpeakRun&&b2SpeakRun.note)||""):"",
     strengths:scored?cgStrengths(b2SpeakRun&&b2SpeakRun.strengths):[],
     improvements:scored&&b2SpeakRun&&Array.isArray(b2SpeakRun.improvements)?b2SpeakRun.improvements:[]};
+  /* The completion buzz belongs to a run that ended well: on a failed paper it
+     used to land right before the loss sound. */
+  if (r.mode === "review" || (r.result.passed && r.mode !== "exam")) { try { buzz("complete"); } catch (_) {} }
   if(r.mode==="review")b2State().review=true;
   else if(r.mode==="test"){
     const all=b2State().tests??{},

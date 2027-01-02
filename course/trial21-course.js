@@ -12426,6 +12426,29 @@ function cgCelebrateLayer(level, score, total, title, retryAction, sadTitle) {
 }
 /* The same mascot with its mouth turned down, for a run that did not pass. */
 const cgExamShown = new Set();
+/* The stages whose screen carries an exam verdict, and the result object behind
+   the one on screen. Used to keep a verdict sound to one per result. */
+const EXAM_RESULT_STAGES = [
+  "a1-exam-result",
+  "a2-exam-result",
+  "a2-exam-open",
+  "b1-exam-result",
+  "b2-score",
+  "c1-score",
+  "c2-score",
+];
+let cgVerdictSoundFor = null;
+function examStageResult() {
+  try {
+    if (stage === "a1-exam-result") return examAttempt || null;
+    if (stage === "a2-exam-result" || stage === "a2-exam-open") return a2Attempt?.result || null;
+    if (stage === "b1-exam-result") return b1Run?.result || null;
+    if (stage === "b2-score") return (b2Run?.mode === "exam" ? b2Run.result : b2State().best) || null;
+    if (stage === "c1-score") return (c1Run?.mode === "exam" ? c1Run.result : c1State().best) || null;
+    if (stage === "c2-score") return (c2Run?.mode === "exam" ? c2Run.result : c2State().best) || null;
+  } catch (_) {}
+  return null;
+}
 /* The layer a result screen drew, kept so a later render of the same screen can
    draw it again. The Set above stops the layer PAYING twice; it must not stop it
    DRAWING twice. On C1 the exam result repaints after the first paint, the view
@@ -12435,7 +12458,10 @@ const cgExamShown = new Set();
 const cgExamHtml = new Map();
 function cgExamLayer(level, passed, score, total, title, undecided, reward) {
   if (undecided || !total) return "";
-  const key = `${level}|exam|${title}|${total}`;
+  /* The verdict is part of the key. Without it a failed paper cached its layer
+     under the level and total, and the pass that followed a retry in the same
+     page session got the cached fail layer with the old score on it. */
+  const key = `${level}|exam|${title}|${total}|${passed ? "pass" : "fail"}`;
   if (cgExamShown.has(key)) return cgExamHtml.get(key) || "";
   const html = cgExamLayerBuild(level, passed, score, total, title, undecided, reward);
   if (html) {
@@ -12711,16 +12737,24 @@ function renderInner({ move = false, focus } = {}) {
   if (stage === "a1-celebrate") cgCelebrateMoment();
   /* A final exam ends on its verdict: the win sound for a pass, the lose sound
      for a fail. It used to play the fanfare on every result, pass or fail. */
-  if (["a1-exam-result", "a2-exam-result", "a2-exam-open", "b1-exam-result", "b2-score", "c1-score", "c2-score"].includes(stage)) {
+  if (EXAM_RESULT_STAGES.includes(stage)) {
+    /* One verdict sound per result, not per render. A C1 fail played the loss
+       clip here and the layer's own sad branch played it again, and every
+       re-render of the same result replayed it because the guard was deleted
+       each time. The result object itself is the guard. */
     const verdict = examStageVerdict();
-    cgStop(CG_MISS);
-    cgStop(FANFARE_SRC);
-    if (verdict === false) {
-      delete cgPlayed[LOSS_SRC];
-      cgPlay(LOSS_SRC, true);
-    } else {
-      delete cgPlayed[VICTORY_SRC];
-      cgPlay(VICTORY_SRC, true);
+    const result = examStageResult();
+    if (result && result !== cgVerdictSoundFor) {
+      cgVerdictSoundFor = result;
+      cgStop(CG_MISS);
+      cgStop(FANFARE_SRC);
+      if (verdict === false) {
+        delete cgPlayed[LOSS_SRC];
+        cgPlay(LOSS_SRC, true);
+      } else {
+        delete cgPlayed[VICTORY_SRC];
+        cgPlay(VICTORY_SRC, true);
+      }
     }
   } else if (["b1-certificate", "a2-result", "b2-result", "c1-result", "c2-result"].includes(stage)) {
     cgStop(CG_MISS);
@@ -12827,7 +12861,16 @@ function renderInner({ move = false, focus } = {}) {
      carried across a re-render of the same stage instead. */
   const carriedLayer = (() => {
     const el = mount.querySelector(".cg-celebrate-layer");
-    return el && el.dataset.stage === stage ? el : null;
+    if (!el || el.dataset.stage !== stage) return null;
+    /* A fail layer must not ride into a pass that follows a retry on the same
+       stage: the layer is carried to survive a repaint, not to survive a new
+       verdict. */
+    if (
+      EXAM_RESULT_STAGES.includes(stage) &&
+      el.classList.contains("cg-sad-layer") !== (examStageVerdict() === false)
+    )
+      return null;
+    return el;
   })();
   mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav(navLessons, navPractice)) : ""}`;
   shownScreen = screen;
@@ -12837,10 +12880,14 @@ function renderInner({ move = false, focus } = {}) {
      screen. The layer was built and cached when the paper finished, so put it
      back on a score screen of its own level. */
   if (!mount.querySelector(".cg-celebrate-layer") && /^[a-z0-9]+-score$/.test(stage)) {
+    /* Only the layer that belongs to the verdict on screen. Taking the first
+       cached layer of the level put a cached fail layer on a pass that followed
+       a retry in the same page session. */
     const lv = stage.slice(0, 2).toUpperCase();
-    for (const [k, html] of cgExamHtml) {
-      if (html && k.startsWith(lv + "|")) { mount.insertAdjacentHTML("beforeend", html); break; }
-    }
+    const want = examStageVerdict() === false ? "fail" : "pass";
+    let html = null;
+    for (const [k, v] of cgExamHtml) if (v && k.startsWith(lv + "|") && k.endsWith("|" + want)) html = v;
+    if (html) mount.insertAdjacentHTML("beforeend", html);
   }
   /* The layer carries the same moment A1's celebrate page does, once per layer. */
   const finishLayer = document.getElementById("cg-celebrate-layer");
@@ -12852,8 +12899,14 @@ function renderInner({ move = false, focus } = {}) {
     cgStop(CG_MISS);
     delete cgPlayed[CHEER_SRC];
     if (finishLayer.classList.contains("cg-sad-layer") || examStageVerdict() === false) {
-      /* a failed run gets no party: the lose sound is the moment */
-      cgPlay(LOSS_SRC, true);
+      /* a failed run gets no party: the lose sound is the moment. On an exam
+         result the stage watcher has already played it for this result, so this
+         branch stays silent instead of doubling it. */
+      if (!EXAM_RESULT_STAGES.includes(stage)) cgPlay(LOSS_SRC, true);
+      return;
+    }
+    if (EXAM_RESULT_STAGES.includes(stage)) {
+      cgBurst();
       return;
     }
     /* One sound, the finish clip: the whoosh used to run under the cheer and
