@@ -6,6 +6,9 @@ let c1UnitId = 1;
 let c1LessonId = "";
 let c1ListeningText = false;
 let c1Run = null;
+/* Why the submit refused, shown on the confirmation screen. Empty means the last
+   press was not refused. */
+let c1SubmitNote = "";
 let c1Restart = false;
 let c1Mic = null;
 let c1MicURL = "";
@@ -376,7 +379,21 @@ function c1Exam() {
 }
 function c1Confirm() {
   const r=c1Run;
-  return c1Wrap(`${a2Top(c1Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>c1Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${c1Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${c1Button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!c1ExamPending().text.trim()||!c1ExamPending().oral)}`);
+  /* The submit button is disabled until the paper can be sent, and a disabled
+     button with no reason beside it is the learner asking «لماذا؟» with nothing
+     to read. The same sentence the refusal would print is shown here, always,
+     while anything is still missing. */
+  const missing=(()=>{
+    if(!r)return "";
+    const open=r.questions.map((q,i)=>i).filter((i)=>!r.records[i]?.checked);
+    const parts=[];
+    if(open.length)parts.push(t(`بقي ${intl(open.length)} من ${intl(r.questions.length)} بلا إجابة. ابدأ بالسؤال ${intl(open[0]+1)}.`,`Без ответа: ${intl(open.length)} из ${intl(r.questions.length)}. Начните с задания ${intl(open[0]+1)}.`));
+    if(!c1ExamPending().text.trim())parts.push(t("لم تكتب الإجابة المفتوحة بعد.","Открытый ответ ещё не написан."));
+    if(!c1ExamPending().oral)parts.push(t("لم تُكمل المحادثة بعد.","Устная часть ещё не завершена."));
+    return parts.join(" ");
+  })();
+  const whyNote=c1SubmitNote||missing;
+  return c1Wrap(`${a2Top(c1Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}${whyNote?`<p class="note" role="status">${e(whyNote)}</p>`:""}<div class="b1-links">${r.questions.map((q,i)=>c1Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${c1Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${c1Button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!c1ExamPending().text.trim()||!c1ExamPending().oral)}`);
 }
 /* The reasons behind this run's items, as plain text for the review list. */
 function c1ReviewBlock(){
@@ -786,7 +803,19 @@ function c1Action(action) {
     if(r.mode==="review"||r.mode==="test")return c1FinishRun();
     return c1Go("write");
   }
+  /* A refused submit used to say nothing at all. Say what is missing, and which
+     question to open first, so the learner is not left pressing a dead button. */
+  if(a==="submit"&&stage==="c1-confirm"&&r?.mode==="exam"&&!(c1ExamPending().text.trim()&&c1ExamPending().oral)){
+    const open=r.questions.map((q,i)=>i).filter((i)=>!r.records[i]?.checked);
+    const parts=[];
+    if(open.length)parts.push(t(`بقي ${intl(open.length)} من ${intl(r.questions.length)} بلا إجابة. ابدأ بالسؤال ${intl(open[0]+1)}.`,`Без ответа: ${intl(open.length)} из ${intl(r.questions.length)}. Начните с задания ${intl(open[0]+1)}.`));
+    if(!c1ExamPending().text.trim())parts.push(t("لم تكتب الإجابة المفتوحة بعد.","Открытый ответ ещё не написан."));
+    if(!c1ExamPending().oral)parts.push(t("لم تُكمل المحادثة بعد.","Устная часть ещё не завершена."));
+    c1SubmitNote=parts.join(" ");
+    return render({move:false});
+  }
   if(a==="submit"&&stage==="c1-confirm"&&r?.mode==="exam"&&c1ExamPending().text.trim()&&c1ExamPending().oral){
+    c1SubmitNote="";
     c1WriteRun={i:0,values:[],score:0,said:""};
     c1SpeakRun=null;
     stage="c1-exam-write";

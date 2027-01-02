@@ -6,6 +6,8 @@ let c2UnitId = 1;
 let c2LessonId = "";
 let c2ListeningText = false;
 let c2Run = null;
+/* Why the submit refused, shown on the confirmation screen. */
+let c2SubmitNote = "";
 let c2Restart = false;
 let c2Mic = null;
 let c2MicURL = "";
@@ -407,7 +409,17 @@ function c2Exam() {
 }
 function c2Confirm() {
   const r=c2Run;
-  return c2Wrap(`${a2Top(c2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}<div class="b1-links">${r.questions.map((q,i)=>c2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${c2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${c2Button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!c2ExamPending().text.trim()||!c2ExamPending().oral)}`);
+  const missing=(()=>{
+    if(!r)return "";
+    const open=r.questions.map((q,i)=>i).filter((i)=>!r.records[i]?.checked);
+    const parts=[];
+    if(open.length)parts.push(t(`بقي ${intl(open.length)} من ${intl(r.questions.length)} بلا إجابة. ابدأ بالسؤال ${intl(open[0]+1)}.`,`Без ответа: ${intl(open.length)} из ${intl(r.questions.length)}. Начните с задания ${intl(open[0]+1)}.`));
+    if(!c2ExamPending().text.trim())parts.push(t("لم تكتب الإجابة المفتوحة بعد.","Открытый ответ ещё не написан."));
+    if(!c2ExamPending().oral)parts.push(t("لم تُكمل المحادثة بعد.","Устная часть ещё не завершена."));
+    return parts.join(" ");
+  })();
+  const whyNote=c2SubmitNote||missing;
+  return c2Wrap(`${a2Top(c2Label(),t("أرسل الإجابات", "Отправка ответов"),t("راجع إجاباتك أو عدّلها قبل الإرسال.", "Проверьте или измените ответы перед отправкой."))}${whyNote?`<p class="note" role="status">${e(whyNote)}</p>`:""}<div class="b1-links">${r.questions.map((q,i)=>c2Button(String(intl(i+1)),`edit-${i}`,"outline")).join("")}</div>${c2Button(t("راجع الكتابة والمحادثة", "К письму и устной части"),"exam-open-edit","outline")}${c2Button(t("سلّم وكمّل للكتابة", "Сдать и продолжить к письму"),"submit","primary",r.questions.some((_,i)=>!r.records[i]?.checked)||!c2ExamPending().text.trim()||!c2ExamPending().oral)}`);
 }
 /* The reasons behind this run's items, as plain text for the review list. */
 function c2ReviewBlock(){
@@ -839,7 +851,17 @@ function c2Action(action) {
     if(r.mode==="review"||r.mode==="test")return c2FinishRun();
     return c2Go("write");
   }
+  if(a==="submit"&&stage==="c2-confirm"&&r?.mode==="exam"&&!(c2ExamPending().text.trim()&&c2ExamPending().oral)){
+    const open=r.questions.map((q,i)=>i).filter((i)=>!r.records[i]?.checked);
+    const parts=[];
+    if(open.length)parts.push(t(`بقي ${intl(open.length)} من ${intl(r.questions.length)} بلا إجابة. ابدأ بالسؤال ${intl(open[0]+1)}.`,`Без ответа: ${intl(open.length)} из ${intl(r.questions.length)}. Начните с задания ${intl(open[0]+1)}.`));
+    if(!c2ExamPending().text.trim())parts.push(t("لم تكتب الإجابة المفتوحة بعد.","Открытый ответ ещё не написан."));
+    if(!c2ExamPending().oral)parts.push(t("لم تُكمل المحادثة بعد.","Устная часть ещё не завершена."));
+    c2SubmitNote=parts.join(" ");
+    return render({move:false});
+  }
   if(a==="submit"&&stage==="c2-confirm"&&r?.mode==="exam"&&c2ExamPending().text.trim()&&c2ExamPending().oral){
+    c2SubmitNote="";
     c2WriteRun=c2WriteResume();
     c2SpeakRun=null;
     stage="c2-exam-write";
