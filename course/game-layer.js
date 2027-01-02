@@ -685,6 +685,25 @@
        button explains nothing. Whenever the lock is on, the reason and the
        return time sit right under the bar in the learner's own language, and
        the one-second repaint keeps the countdown honest. */
+    /* The check control greys out the moment the last heart goes. The comment
+       below promised that, but nothing implemented it: the button stayed live
+       and the click was swallowed by the lock handler, so a review with no
+       hearts left looked frozen - the question never marked and nothing moved.
+       Only the buttons this lock disabled are re-enabled when it lifts, so a
+       check that is grey for its own reason stays grey. */
+    try {
+      var checkSel = Object.keys(CHECK_ACTIONS).map(function (k) { return '[data-action="' + k + '"]'; }).join(',');
+      var checks = checkSel ? document.querySelectorAll('#app ' + checkSel) : [];
+      for (var ci = 0; ci < checks.length; ci++) {
+        var checkBtn = checks[ci];
+        if (!isExam && locked()) {
+          if (!checkBtn.disabled) { checkBtn.disabled = true; checkBtn.setAttribute('data-game-locked', '1'); }
+        } else if (checkBtn.getAttribute('data-game-locked')) {
+          checkBtn.removeAttribute('data-game-locked');
+          checkBtn.disabled = false;
+        }
+      }
+    } catch (_) {}
     var lockNote = document.getElementById('game-lock-note');
     if (!isExam && locked() && bar && bar.isConnected) {
       if (!lockNote) {
