@@ -8819,7 +8819,10 @@ function a1Act(action, b) {
       a1r.lastWrong = a1r.select;
       a1r.select = null;
       a1r.order = [];
-      a1r.feedback = { failed: a1r.mode !== "lesson" || a1r.attempt >= 3 };
+      /* Preview of the first-wrong-pick reveal: with ?reveal=1 the correct
+         option is shown on the first miss instead of the third. Flagged so the
+         change can be judged before it becomes the default. */
+      a1r.feedback = { failed: a1r.mode !== "lesson" || a1r.attempt >= (A1_REVEAL_FIRST ? 1 : 3) };
       buzz("retry");
     }
     if (a1r.feedback.solved || a1r.feedback.failed) {
@@ -11377,6 +11380,8 @@ function cgStore() {
    must not touch the store, so the capture path returns the numbers the screen
    shows and writes nothing. */
 const CG_CAPTURE = /[?&]capture=celebrate(?:&|$)/.test(location.search);
+/* Preview flag: reveal the correct option on the first wrong pick. */
+const A1_REVEAL_FIRST = /[?&]reveal=1(?:&|$)/.test(location.search);
 function cgAward(level = "A1") {
   if (CG_CAPTURE) return { hearts: 5, gems: 0, points: 0, streak: { count: 2, lastDay: cgDay() } };
   const s = cgStore(),
