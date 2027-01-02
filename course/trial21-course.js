@@ -1123,22 +1123,37 @@ function play(tasks, id, review = false, mode = "lesson") {
   stage = "practice";
 }
 function review() {
-  const l = trackData().lessons,
-    tasks = l.map((x) => x.tasks);
-  play(
-    l.length === 8
-      ? [...tasks.map((q) => q[0]), l[1].listen, tasks[7][1]]
-      : [
-          ...tasks.map((q) => q[0]),
-          l[1].listen,
-          l[3].sentence || l[0].sentence || tasks[3][1],
-          tasks[5][1],
-          tasks.at(-1).at(-1),
-        ],
-    `${target}-review`,
-    true,
-    "test",
-  );
+  /* Omar: a unit test serves twenty items, and units 1 and 2 were still on the
+     old ten-item round - one task per lesson plus three specials - which is why
+     they read as a different test from every other unit. The round is now drawn
+     from the unit's own lessons, lesson by lesson, twenty distinct questions,
+     no repeats, and nothing added that the unit does not teach. If a unit cannot
+     supply twenty honest items the draw stops at what it has. */
+  const l = trackData().lessons;
+  const mc = (x) => Array.isArray(x.options) && x.options.length >= 2;
+  const items = [];
+  const seen = new Set();
+  const key = (q) =>
+    `${q.id || ""}|${typeof q.prompt === "string" ? q.prompt : JSON.stringify(q.prompt || "")}|${
+      typeof q.correct === "string" ? q.correct : ""
+    }`;
+  const push = (q) => {
+    if (!q || !mc(q) || items.length >= 20) return;
+    const k = key(q);
+    if (seen.has(k)) return;
+    seen.add(k);
+    items.push(q);
+  };
+  /* One item per lesson first, so every lesson is examined, then a second and a
+     third pass until the paper is full. */
+  for (let roundNo = 0; roundNo < 6 && items.length < 20; roundNo++)
+    for (let i = 0; i < l.length && items.length < 20; i++) {
+      const own = (l[i].tasks || []).filter(mc);
+      if (roundNo === 0 && l[i].listen) push(l[i].listen);
+      push(own[roundNo]);
+      if (roundNo === 0 && l[i].sentence) push(l[i].sentence);
+    }
+  play(items, `${target}-review`, true, "test");
 }
 function encouragingCopy() {
   const lines = t(
@@ -1276,12 +1291,12 @@ function practiceView() {
      exam-page class that keeps the hearts out of a scored run. */
   const testRun = round.mode === "test";
   return `<section class="a1-page stack practice-page${testRun ? " exam-page" : ""}">${bar(Math.min(round.i, total), total)}<article class="panel stack b1-task">${a1head(testRun ? t("اختبار الوحدة", "ПРОВЕРКА МОДУЛЯ") : t("تدرّب على ما تعلّمته", "ПОПРАКТИКУЙТЕ ТО, ЧТО ВЫУЧИЛИ"), q.prompt)}${q.beat === "transfer" ? `<p class="transfer-tag">${t("انقل القاعدة إلى مثال جديد", "Примените правило на новом примере")}</p>` : ""}<p class="small muted a2-question-count" dir="${uiDir()}">${position}${round.review ? ` · ${t("تُحسب أول إجابة فقط", "Оценивается первый ответ")}` : ""}</p>
-    ${firstHint && !round.review ? `${button(t("أظهر التلميح", "Показать подсказку"), "hint-open", "outline", 'aria-expanded="false"')}<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
+    ${firstHint && !round.review && round.mode !== "test" ? `${button(t("أظهر التلميح", "Показать подсказку"), "hint-open", "outline", 'aria-expanded="false"')}<div class="panel a1-guide" data-hint hidden><small class="a1-tag">${t("تلميح", "Подсказка")}</small><p>${e(firstHint)}</p></div>` : ""}
     ${q.type === "u2-choice" ? "" : listen ? `<div class="audio-question">${letterControl(null)}<p class="note">${t("بتقدر تعيد السماع.", "Можно прослушать ещё раз.")}</p><p class="note" id="letter-play-status" role="status" hidden></p></div>` : `${q.display || order ? `<div class="question">${order ? `<p class="bold">${e(q.display)}</p>` : targetText(q.display, "glyph")}${order && (!round.review || ended) ? `<p>${targetText(q.model, "target")}</p>` : ""}</div>` : ""}`}
     ${round.review || q.type !== "order" ? "" : `<p class="attempt-label" data-tries="${round.tries}">${round.revealed ? t("وصلت لآخر محاولة", "Три попытки использованы") : round.solved ? t("الإجابة صح", "Ответ верный") : t(`محاولة ${intl(round.tries + 1)} من ${intl(3)}`, `Попытка ${round.tries + 1} из 3`)}</p>`}
     ${order ? `<div class="panel selected-box tiles" dir="${studyDir()}">${round.order.length ? round.order.map((i) => `<button type="button" class="tile used" data-action="remove-${i}" ${ended ? "disabled" : ""} aria-label="${e(t("إزالة الجزء", "Удалить часть") + ": " + all[i])}">${targetText(all[i])}</button>`).join("") : `<span class="note" dir="${uiDir()}">${t("اختر الأجزاء من القائمة أدناه", "Выберите части снизу")}</span>`}</div>` : ""}
-    <div class="tiles${order ? " order-row" : ""}">${all.map((value, i) => `<button type="button" class="tile${showHintTile && value === q.answer[0] ? " tile-hint" : ""}${i === correctIdx && ended ? " right" : ""}${i === wrongIdx && !ended ? " wrong" : ""}" data-action="option-${i}" ${order ? "" : `aria-pressed="${round.selected === i}"`} ${ended || (order && round.order.includes(i)) || i === round.excluded ? "disabled" : ""} ${showHintTile && value === q.answer[0] ? `aria-label="${e(value + " · " + t("أول جزء", "Первая часть"))}"` : ""}>${sentence ? `<bdi dir="${uiDir()}">${e(value)}</bdi>` : targetText(value)}</button>`).join("")}</div>
-    <div id="feedback"${feedback ? "" : " hidden"} class="reaction ${round.solved ? "good" : "retry"}"><span class="react-icon">${svg(round.solved ? "check" : "light")}</span><div><p class="react-title">${e(feedback)}</p>${q.type === "u2-choice" && ended ? `<p class="react-answer">${targetText(q.answer)}<br><bdi dir="${uiDir()}">${e(q.meaning)}</bdi></p>` : sentence && ended ? `<p class="react-answer">${targetText(q.model)}<br><bdi dir="${uiDir()}">${e(q.answer)}</bdi></p>` : round.revealed ? `<p class="react-answer">${targetText(order ? q.model : q.answer)}</p>` : ""}<p class="react-detail">${e(supporting)}</p></div></div></article>
+    <div class="tiles${order ? " order-row" : ""}">${all.map((value, i) => `<button type="button" class="tile${showHintTile && value === q.answer[0] ? " tile-hint" : ""}${round.mode !== "test" && i === correctIdx && ended ? " right" : ""}${round.mode !== "test" && i === wrongIdx && !ended ? " wrong" : ""}" data-action="option-${i}" ${order ? "" : `aria-pressed="${round.selected === i}"`} ${ended || (order && round.order.includes(i)) || i === round.excluded ? "disabled" : ""} ${showHintTile && value === q.answer[0] ? `aria-label="${e(value + " · " + t("أول جزء", "Первая часть"))}"` : ""}>${sentence ? `<bdi dir="${uiDir()}">${e(value)}</bdi>` : targetText(value)}</button>`).join("")}</div>
+    <div id="feedback"${feedback || round.mode === "test" && ended ? "" : " hidden"} class="reaction ${round.mode === "test" ? "recorded" : round.solved ? "good" : "retry"}"><span class="react-icon">${svg(round.mode === "test" || round.solved ? "check" : "light")}</span><div><p class="react-title">${e(round.mode === "test" ? t("تم تسجيل إجابتك.", "Ответ записан.") : feedback)}</p>${round.mode === "test" ? "" : q.type === "u2-choice" && ended ? `<p class="react-answer">${targetText(q.answer)}<br><bdi dir="${uiDir()}">${e(q.meaning)}</bdi></p>` : sentence && ended ? `<p class="react-answer">${targetText(q.model)}<br><bdi dir="${uiDir()}">${e(q.answer)}</bdi></p>` : round.revealed ? `<p class="react-answer">${targetText(order ? q.model : q.answer)}</p>` : ""}${round.mode === "test" ? "" : `<p class="react-detail">${e(supporting)}</p>`}</div></div></article>
     ${button(ended ? t("تابع", "Далее") : t("تحقّق", "Проверить"), ended ? "next" : "check", "primary", !ended && !filled ? "disabled" : "")}
     </section>`;
 }

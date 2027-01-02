@@ -311,9 +311,23 @@
   padding: 0 16px;
   font-size: .8rem;
   line-height: 1;
-  overflow: hidden;
 }
 .game-bar.game-bar-pinned > * { min-width: 0; }
+/* The capsule itself is translucent, so page text scrolling in the gap above it
+   and in its side margins showed through as a ghost line. This paints a solid
+   page-teal strip behind the capsule only; the capsule's own fill, shape,
+   colours and height are untouched. */
+.game-bar.game-bar-pinned::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -10px;
+  right: -10px;
+  background: #0e4649;
+  z-index: 0;
+}
+.game-bar.game-bar-pinned > * { position: relative; z-index: 1; }
 /* No chips: the reference sits straight on the page with a hairline capsule. */
 .game-bar.game-bar-pinned .game-group,
 .game-bar.game-bar-pinned .game-streak,
