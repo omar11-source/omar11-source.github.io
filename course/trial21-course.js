@@ -7206,14 +7206,24 @@ function bidiPrompt(text) {
      the run: letting it continue merged two quoted phrases into one left-to-right
      isolate, and the Arabic sentence around them broke across lines. */
   const cyr = "[\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*(?:[ \\u00A0][\\u0400-\\u04FF][\\u0400-\\u04FF\\u0300-\\u036F'\u2019-]*)*";
-  return raw.replace(new RegExp(`(«)?(${cyr})(»)?`, 'g'), (m, open, body, close) => {
+  /* A whole quoted Russian sentence is one LTR run even when its own ellipsis
+     splits it into pieces: isolating each piece separately let the Arabic
+     paragraph put the last piece first («метро́ ... Я вы́шел»). The quote marks
+     belong to the isolate, so the sentence stays in reading order. */
+  const quoted = new RegExp("(«[^»]*[\\u0400-\\u04FF][^»]*»)", "g");
+  const runs = new RegExp(`(«)?(${cyr})(»)?`, 'g');
+  const run = (m, open, body, close) => {
     const phrase = (open || "") + body.trim() + (close || "");
     /* The isolate keeps the quote with its phrase; the run must still be free
        to wrap. Keeping a short phrase on one line (an earlier attempt) blew the
        layout out on 58 of the 462 Arabic-track items, where the Russian prompt
        itself is longer than the card. */
     return `<bdi dir="ltr" style="unicode-bidi:isolate">${e(phrase)}</bdi>`;
-  });
+  };
+  return raw
+    .split(quoted)
+    .map((part, i) => (i % 2 ? `<bdi dir="ltr" style="unicode-bidi:isolate">${e(part)}</bdi>` : part.replace(runs, run)))
+    .join("");
 }
 
 /* A prompt is either pure Russian (the ar track) or Arabic carrying a Russian
