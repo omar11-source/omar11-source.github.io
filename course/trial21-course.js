@@ -12602,6 +12602,16 @@ function renderInner({ move = false, focus } = {}) {
   mount.innerHTML = `<main id="main" class="${stage === "pick" ? "picker" : showTabs ? "with-tabbar" : ""}">${crumb}${successBanner()}${views[stage]()}</main>${showTabs ? (stage.startsWith("a2-") ? a2Nav() : officialNav()) : ""}`;
   shownScreen = screen;
   if (carriedLayer && !mount.querySelector(".cg-celebrate-layer")) mount.prepend(carriedLayer);
+  /* The result view only asks for the finish layer while the run that owns it is
+     still alive, and a repaint after the run is cleared leaves a bare score
+     screen. The layer was built and cached when the paper finished, so put it
+     back on a score screen of its own level. */
+  if (!mount.querySelector(".cg-celebrate-layer") && /^[a-z0-9]+-score$/.test(stage)) {
+    const lv = stage.slice(0, 2).toUpperCase();
+    for (const [k, html] of cgExamHtml) {
+      if (html && k.startsWith(lv + "|")) { mount.insertAdjacentHTML("beforeend", html); break; }
+    }
+  }
   /* The layer carries the same moment A1's celebrate page does, once per layer. */
   const finishLayer = document.getElementById("cg-celebrate-layer");
   /* Which screen this layer belongs to, so a re-render of the same screen keeps
